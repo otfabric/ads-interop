@@ -12,7 +12,7 @@ Independent implementations of ADS, the protocol of Beckhoff TwinCAT devices, in
 | `ads-client` | ads-client (Node.js), 2.2.0 | client |
 | `ads-async` | ads-async (Python, SLAC), 0.3.1 | server |
 
-**Release:** [v0.1.0](https://github.com/otfabric/ads-interop/releases/tag/v0.1.0), with container contract 1.0. It has no `ads-async` image and no server in `ads-rs`: those, and contract 1.1, come with v0.2.0.
+**Release:** [v0.2.0](https://github.com/otfabric/ads-interop/releases/tag/v0.2.0), with container contract 1.1.
 
 It serves [go-ads](https://github.com/otfabric/go-ads) and [adsctl](https://github.com/otfabric/adsctl), but depends on neither, and any other ADS implementation can use it ([REQUIREMENTS.md](REQUIREMENTS.md)).
 
@@ -21,7 +21,7 @@ It serves [go-ads](https://github.com/otfabric/go-ads) and [adsctl](https://gith
 You need Docker. The images are public, for linux/amd64 and linux/arm64:
 
 ```bash
-export VERSION=v0.1.0
+export VERSION=v0.2.0
 docker compose run --rm client state
 docker compose run --rm client read --symbol Main.int1 --length 2
 CLIENT=ads-rs docker compose run --rm client symbols
@@ -34,17 +34,18 @@ To build them from this checkout instead, with GNU make and Python 3, leave `VER
 
 ### Pin the images
 
-A tag can move, a digest cannot: a test suite pulls by digest. These are the digests of v0.1.0, each of an index with both architectures:
+A tag can move, a digest cannot: a test suite pulls by digest. These are the digests of v0.2.0, each of an index with both architectures:
 
 | Image | Digest |
 |---|---|
-| `ghcr.io/otfabric/ads-interop-beckhoff-dotnet:v0.1.0` | `sha256:f0aa2e18f10f674e6ba5c52b2cb7c71f932ffa1531fcbad922d231f683d6e170` |
-| `ghcr.io/otfabric/ads-interop-adslib:v0.1.0` | `sha256:c8faade2d3914163ca4caf7dd11f949a737497a54c15982d5c64877cc657455e` |
-| `ghcr.io/otfabric/ads-interop-ads-rs:v0.1.0` | `sha256:f5ad9078d460bb2d8a4c67ef5b8204238adfb76cdb819e472ff9f729a2be9afc` |
-| `ghcr.io/otfabric/ads-interop-ads-client:v0.1.0` | `sha256:24e754fcfffef0655510fa3bfd9cabe6298490cb290efc2f66bc89d2d12824bc` |
+| `ghcr.io/otfabric/ads-interop-beckhoff-dotnet:v0.2.0` | `sha256:09738542ac484c29ea69f5e6d1f8b135dcbc276a216f1991318a0e94bc568ff0` |
+| `ghcr.io/otfabric/ads-interop-adslib:v0.2.0` | `sha256:551708a8b1fb4534a87d85c2eba4241603cf17f05bfbaed76f4a84a209cd59e8` |
+| `ghcr.io/otfabric/ads-interop-ads-rs:v0.2.0` | `sha256:dbe9ee4afd8723d4296e4134775890b3879863daeef052141c06e3d7e68534ea` |
+| `ghcr.io/otfabric/ads-interop-ads-client:v0.2.0` | `sha256:2767290259969c61640d2aa8e15bae887e630ecb3d163b4283c2a26b49df7f4a` |
+| `ghcr.io/otfabric/ads-interop-ads-async:v0.2.0` | `sha256:e1749784e659699490577cc8d9398527303eae979492ea35b5389c3a5a9b746c` |
 
 ```bash
-docker pull ghcr.io/otfabric/ads-interop-adslib@sha256:c8faade2d3914163ca4caf7dd11f949a737497a54c15982d5c64877cc657455e
+docker pull ghcr.io/otfabric/ads-interop-adslib@sha256:551708a8b1fb4534a87d85c2eba4241603cf17f05bfbaed76f4a84a209cd59e8
 ```
 
 The notes of every [release](https://github.com/otfabric/ads-interop/releases) have its digests, and its `manifest.json` has them for scripts, with the upstream versions. When you move to another release, replace the digests together.
