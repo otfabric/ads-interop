@@ -1,0 +1,12 @@
+# Machine-readable version manifest for ads-interop.
+# Upstream pins and base image digests are release inputs; nothing floats.
+# scripts/check-versions.sh fails when this file disagrees with the Dockerfiles.
+
+interop_version: "0.0.0"       # not released
+contract_version: "0.1"        # docs/CONTAINER_CONTRACT.md, a draft; 1.0 comes with the first adapters
+
+protocol:
+  name: "ADS/AMS"
+
+# No adapter yet: docs/ROADMAP.md lists the candidates.
+implementations: {}

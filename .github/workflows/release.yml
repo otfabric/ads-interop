@@ -1,0 +1,40 @@
+# A tag vX.Y.Z equal to interop_version in versions.yaml makes the GitHub
+# release from its section in RELEASE.md. Building and publishing the images
+# is added with the first adapters: until then a tag fails here.
+name: Release
+run-name: Release ${{ github.ref_name }}
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: There is something to release
+        run: |
+          if grep -qxF 'implementations: {}' versions.yaml; then
+            echo "::error::there are no adapters to release"; exit 1
+          fi
+      - name: The tag is interop_version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -nE 's/^interop_version: "([^"]+)".*/\1/p' versions.yaml)
+          [ "$TAG" = "v$version" ] || { echo "::error::tag $TAG, but interop_version is $version"; exit 1; }
+      - run: make check
+      - name: GitHub release
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scripts/release-notes.sh "$TAG" > notes.md
+          gh release create "$TAG" --title "ads-interop $TAG" --notes-file notes.md --verify-tag
