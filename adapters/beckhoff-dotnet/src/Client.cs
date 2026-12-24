@@ -25,7 +25,7 @@ static class ClientCommand
             "read-raw" => ["index-group", "index-offset", "length"],
             "write-raw" => ["index-group", "index-offset", "data"],
             "read-value" => ["symbol"],
-            "sum-read" => ["items"],
+            "sum-read" or "sum-write" or "sum-read-write" => ["items"],
             _ => [],
         };
         var flags = new Flags(args.Skip(1), [.. own, "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms"]);
@@ -180,21 +180,59 @@ static class ClientCommand
             }
             case "sum-read":
             {
-                var items = flags.Need("items").Split(',').Select(i =>
-                    i.Split(':').Select(Flags.ParseNumber).ToArray() is [{ } g, { } o, { } l] && l is > 0 and <= 1 << 20
-                        ? new IgIoSumReadEntry(g, o, (int)l) : throw new UsageException($"--items: {i} is not GROUP:OFFSET:LENGTH")).ToList();
+                var items = Items(flags, i => i is [var g, var o, var l] ? new IgIoSumReadEntry(Number(g), Number(o), Length(l)) : null);
                 return c =>
                 {
                     // No fallback to single reads: the sum command is what is tested.
                     var sum = new SumRead(c, items, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
-                    var read = sum.ReadRaw();
-                    read.ThrowOnError();
+                    return new { items = Blocks(sum, sum.ReadRaw()) };
+                };
+            }
+            case "sum-write":
+            {
+                var items = Items(flags, i => i is [var g, var o, var d] ? (Group: Number(g), Offset: Number(o), Data: Bytes(d)) : ((uint Group, uint Offset, byte[] Data)?)null);
+                return c =>
+                {
+                    var entries = items.Select(i => (SumDataEntry)new IgIoSumWriteEntry(i!.Value.Group, i.Value.Offset, i.Value.Data.Length)).ToList();
+                    var sum = new SumWrite(c, entries, SumAccessMode.IndexGroupIndexOffset, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
+                    var write = sum.WriteRaw(items.SelectMany(i => i!.Value.Data).ToArray());
+                    write.ThrowOnError();
                     if (!sum.ExecutedAsSum) throw new InvalidOperationException("not executed as a sum command");
-                    return new { items = read.ReadBlocks!.Select((d, i) => new { adsError = (uint)read.SubErrors![i], data = Hex(d) }).ToArray() };
+                    return new { items = write.SubErrors!.Select(e => new { adsError = (uint)e }).ToArray() };
+                };
+            }
+            case "sum-read-write":
+            {
+                var items = Items(flags, i => i is [var g, var o, var l, var d] ? (Group: Number(g), Offset: Number(o), Length: Length(l), Data: Bytes(d)) : ((uint Group, uint Offset, int Length, byte[] Data)?)null);
+                return c =>
+                {
+                    var entries = items.Select(i => (SumDataEntry)new IgIoSumEntry(i!.Value.Group, i.Value.Offset, i.Value.Length, i.Value.Data.Length)).ToList();
+                    var sum = new SumReadWrite(c, entries, SumAccessMode.IndexGroupIndexOffset, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
+                    return new { items = Blocks(sum, sum.ReadWriteRaw(items.SelectMany(i => i!.Value.Data).ToArray())) };
                 };
             }
             default: throw new UsageException("unknown operation");
         }
+    }
+
+    /// <summary>The items of a sum command; <paramref name="parse"/> gives null for another number of parts.</summary>
+    static List<T> Items<T>(Flags flags, Func<string[], T?> parse) =>
+        flags.Need("items").Split(',').Select(i => parse(i.Split(':')) ?? throw new UsageException($"--items: {i} has the wrong form")).ToList();
+
+    static uint Number(string s) => Flags.ParseNumber(s) ?? throw new UsageException($"--items: {s} is not a number");
+    static int Length(string s) => Number(s) is > 0 and <= 1 << 20 and var n ? (int)n : throw new UsageException($"--items: {s} is not a length");
+    static byte[] Bytes(string s)
+    {
+        try { return s.Length > 0 ? Convert.FromHexString(s) : throw new FormatException(); }
+        catch (FormatException) { throw new UsageException($"--items: {s} is not hex"); }
+    }
+
+    static object[] Blocks(SumCommandBase sum, ResultSumReadRaw read)
+    {
+        read.ThrowOnError();
+        if (!sum.ExecutedAsSum) throw new InvalidOperationException("not executed as a sum command");
+        // An item that failed has no data; what the package keeps for it is not the device's.
+        return read.SubErrors!.Select((e, i) => (object)new { adsError = (uint)e, data = e == 0 ? Hex(read.ReadBlocks![i]) : "" }).ToArray();
     }
 
     static ISymbolCollection<ISymbol> Symbols(AdsClient client) =>

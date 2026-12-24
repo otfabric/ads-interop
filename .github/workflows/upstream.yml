@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        adapter: [beckhoff-dotnet, adslib, ads-rs, ads-client]
+        adapter: [beckhoff-dotnet, adslib, ads-rs, ads-client, ads-async]
     steps:
       - uses: actions/checkout@v7
       - name: Resolve the pin against upstream

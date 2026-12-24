@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: MIT
 #
-# ads-interop adapter for the ads crate, ads-rs (Rust): client only.
+# ads-interop adapter for the ads crate, ads-rs (Rust): client and server.
 #
 # Build from the repository root: make image-ads-rs
 #
 # Upstream: the ads crate on crates.io (MIT OR Apache-2.0); Cargo.lock pins the graph.
-# Nothing is vendored or patched.
+# Nothing is vendored or patched. The server is the device of the crate's own
+# tests: src/server.rs compiles it from the sources cargo verified, with the
+# same "test" configuration the crate uses for it.
 
 # The registry of the base images. The digests are of the multi-arch index, so
 # a mirror of Docker Hub serves exactly the same images.
@@ -32,8 +34,10 @@ RUN set -eu; \
     cargo fetch --locked; \
     checksum=$(awk '$0 == "name = \"ads\"" { found = 1 } found && /^checksum = / { gsub(/checksum = |"/, ""); print; exit }' Cargo.lock); \
     test -n "${checksum}"; \
+    cp -R "$(find "${CARGO_HOME}/registry/src" -mindepth 2 -maxdepth 2 -type d -name "ads-${UPSTREAM_VERSION}")" upstream; \
     ADAPTER_VERSION="${ADAPTER_VERSION}" UPSTREAM_VERSION="${UPSTREAM_VERSION}" UPSTREAM_REVISION="sha256:${checksum}" \
-        cargo build --locked --offline --release
+        cargo build --locked --offline --release --bin ads-interop; \
+    cargo rustc --locked --offline --release --bin ads-interop-server -- --cfg test -A explicit_builtin_cfgs_in_flags
 RUN set -eu; \
     sh ./collect-licenses.sh /licenses/crates; \
     doc=$(rustc --print sysroot)/share/doc/rust; \
@@ -42,16 +46,20 @@ RUN set -eu; \
 
 FROM ${BASE_REGISTRY}/debian:trixie-slim@${DEBIAN_DIGEST} AS runtime
 ARG ADAPTER_VERSION=dev
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin interop
-COPY --from=build /src/adapter/target/release/ads-interop /usr/local/bin/ads-interop
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin interop \
+    && mkdir -p /run/ads-interop \
+    && chown interop /run/ads-interop
+COPY --from=build /src/adapter/target/release/ads-interop /src/adapter/target/release/ads-interop-server /usr/local/bin/
 COPY --from=build /licenses /licenses
 COPY LICENSE /licenses/ads-interop/LICENSE
 COPY fixtures /fixtures
 LABEL org.opencontainers.image.title="ads-interop-ads-rs" \
-      org.opencontainers.image.description="ADS reference client built on the ads crate (ads-rs)" \
+      org.opencontainers.image.description="ADS reference client and server built on the ads crate (ads-rs)" \
       org.opencontainers.image.source="https://github.com/otfabric/ads-interop" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${ADAPTER_VERSION}"
 USER 10001:10001
+EXPOSE 48898
+HEALTHCHECK --interval=2s --timeout=2s --start-period=20s --retries=15 CMD test -f /run/ads-interop/ready
 ENTRYPOINT ["/usr/local/bin/ads-interop"]
 CMD ["print-capabilities"]

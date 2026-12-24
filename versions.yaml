@@ -2,8 +2,8 @@
 # Upstream pins and base image digests are release inputs; nothing floats.
 # scripts/check-versions.sh fails when this file disagrees with the Dockerfiles.
 
-interop_version: "0.1.0"
-contract_version: "1.0"        # docs/CONTAINER_CONTRACT.md
+interop_version: "0.2.0"
+contract_version: "1.1"        # docs/CONTAINER_CONTRACT.md
 fixture_schema: "1.0"          # fixtures/schema/ads-fixture.schema.json
 
 protocol:
@@ -29,7 +29,7 @@ implementations:
     version: "0.4.4"
     crate_sha256: "a4959a41a182e57ce11b83058b6c7838ca65ea648d3142d86928431f26896738"
     license: "MIT OR Apache-2.0"
-    roles: [client]
+    roles: [server, client]     # the server is the test device in the crate's sources
   ads-client:
     upstream: "ads-client"
     source: "https://www.npmjs.com/package/ads-client"
@@ -37,10 +37,18 @@ implementations:
     tarball_integrity: "sha512-HTDVQkjs2bJUriyfzgL8gCIy9fIXSdm7r97x7cTEFql0z3lxQhmz8LcqFTVzC4bBjlWT1t7F9AGKKNLiwWgKfQ=="
     license: "MIT"
     roles: [client]
+  ads-async:
+    upstream: "ads-async"
+    source: "https://pypi.org/project/ads-async/"
+    version: "0.3.1"
+    wheel_sha256: "756a1f01b63b027a43bd594f48c0243f3448f3a94eaff6145b6029da1aeb9478"
+    license: "BSD-3-Clause (SLAC variant)"
+    roles: [server]
 
 base_images:                    # multi-arch index digests, linux/amd64 and linux/arm64
   debian_trixie_slim: "sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4"
   rust_1_99_0_slim_trixie: "sha256:2752b332db73fdbb7dc576f06c82ed1f312005784ef913d7e04a28f5f55dc581"
+  python_3_14_11_slim_trixie: "sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0"
   node_26_13_0_trixie_slim: "sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072"
   dotnet_sdk_10_0_401_noble: "sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317"
   dotnet_runtime_10_0_12_alpine3_24: "sha256:c13f5945240d31ae6cdc99e2c7d48c355d3e78bc98ef1415e9482ce193eef32e"

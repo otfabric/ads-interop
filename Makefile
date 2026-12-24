@@ -12,7 +12,7 @@ PYTHON ?= python3
 # Repeats a registry operation that failed on a rate limit, a 5xx or a timeout.
 RETRY := scripts/retry.sh
 
-ADAPTERS ?= beckhoff-dotnet adslib ads-rs ads-client
+ADAPTERS ?= beckhoff-dotnet adslib ads-rs ads-client ads-async
 image = $(REGISTRY)/ads-interop-$(1)
 export REGISTRY VERSION
 

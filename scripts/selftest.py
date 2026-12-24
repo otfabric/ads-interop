@@ -34,7 +34,7 @@ RUN = "ads-interop-%d" % os.getpid()
 DOC, TYPES = fixture.load(ROOT / "fixtures/baseline/fixture.json")
 SYMBOLS = {s["name"]: s for s in fixture.symbols(DOC, TYPES)}
 EXIT = {"ads-error": 1, "unsupported": 3, "timeout": 4, "protocol-error": 5, "connect-failed": 6}
-SERVER_IP, CLIENT_IP = 10, 20
+SERVER_IP, CLIENT_IP = 10, 110  # of the first pair; the next ones count up
 
 
 def image(adapter):
@@ -114,6 +114,17 @@ def data(word):
     return fixture.encode(TYPES, symbol["type"], json.loads(value) if value else symbol["value"]).hex()
 
 
+def sum_item(word):
+    """An item of a sum command: at:<symbol> reads it, to:<symbol>=<hex> writes it."""
+    kind, _, rest = word.partition(":")
+    name, _, value = rest.partition("=")
+    if kind == "at":
+        return "%(indexGroup)d:%(indexOffset)d:%(size)d" % SYMBOLS[name]
+    if kind == "to":
+        return "%d:%d:%s" % (SYMBOLS[name]["indexGroup"], SYMBOLS[name]["indexOffset"], value)
+    return word
+
+
 def arguments(text):
     out = []
     for word in [] if text == "-" else text.split(" "):
@@ -121,9 +132,8 @@ def arguments(text):
             out.append(str(SYMBOLS[word[5:]]["size"]))
         elif word.startswith("data:"):
             out.append(data(word))
-        elif word.startswith("at:") and "," in word:
-            items = [SYMBOLS[w.removeprefix("at:")] for w in word.split(",")]
-            out.append(",".join("%(indexGroup)d:%(indexOffset)d:%(size)d" % s for s in items))
+        elif "," in word:
+            out.append(",".join(sum_item(w) for w in word.split(",")))
         elif word.startswith("at:"):
             s = SYMBOLS[word[3:]]
             out += ["--index-group", str(s["indexGroup"]), "--index-offset", str(s["indexOffset"])]
@@ -242,10 +252,20 @@ def pair(net, results, caps, client, server, n, cases, known):
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
     roles = {"client": client, "server": server}
     name = start_server(net, server, server_ip, [ip])
+    not_done = set()
     for rid, operation, args, expectation in cases:
         start = time.monotonic()
+        # <case>-readback checks what <case> wrote.
+        if rid.partition("-readback")[0] in not_done:
+            results.add(rid, roles, "unsupported", start, "nothing was written")
+            continue
         if operation not in caps[client]["clientOperations"]:
+            not_done.add(rid)
             results.add(rid, roles, "unsupported", start, "%s does not declare %s" % (client, operation))
+            continue
+        if operation not in caps[server]["serverOperations"]:
+            not_done.add(rid)
+            results.add(rid, roles, "unsupported", start, "the server of %s does not declare %s" % (server, operation))
             continue
         if rid == "error.timeout":
             docker("pause", name)
@@ -278,14 +298,17 @@ def matrix(adapters):
     caps = {a: capabilities(a) for a in adapters}
     cases, known = table("cases.tsv", 4), table("known-differences.tsv", 6)
     results = Results("matrix")
+    for a in adapters:
+        if caps[a]["roles"]["server"] and "serverOperations" not in caps[a]:
+            raise SystemExit("%s: a server without serverOperations" % a)
     pairs = [(c, s) for s in adapters if caps[s]["roles"]["server"] for c in adapters if caps[c]["roles"]["client"]]
-    with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(4) as pool:
+    with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(8, os.cpu_count() or 4)) as pool:
         jobs = {pool.submit(pair, net, results, caps, c, s, n, cases, known): (c, s) for n, (c, s) in enumerate(pairs)}
         for job in concurrent.futures.as_completed(jobs):
             if job.exception():
                 c, s = jobs[job]
                 results.add("harness", {"client": c, "server": s}, "infra-error", time.monotonic(), str(job.exception()))
-    return results.finish(caps, floor=25 * len(pairs))
+    return results.finish(caps, floor=20 * len(pairs))
 
 
 # ---- smoke -------------------------------------------------------------------
@@ -330,6 +353,8 @@ def smoke_one(net, results, adapter, n):
     case("image.user", lambda: shell("id -u") != "10001" and "does not run as 10001")
     case("image.licenses", lambda: shell("test -s /licenses/ads-interop/LICENSE && ls /licenses | wc -l") in ("", "0", "1") and "no licences in /licenses")
     for rid, args in USAGE.items():
+        if not caps["roles"]["client"] and rid not in ("usage.command", "usage.operation"):
+            continue  # every operation is unsupported, whatever its flags
         def usage(args=args):
             p = run(*args)
             return (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200])

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! ads-interop adapter for the `ads` crate (ads-rs): the client of
-//! docs/CONTAINER_CONTRACT.md. The crate has no server.
+//! docs/CONTAINER_CONTRACT.md. The server is a program of its own, server.rs.
 
 use std::collections::HashMap;
 use std::net::ToSocketAddrs;
+use std::os::unix::process::CommandExt;
 use std::process::exit;
 use std::time::Duration;
 
@@ -11,8 +12,13 @@ use ads::notif::{Attributes, TransmissionMode};
 use ads::{AmsAddr, AmsNetId, Client, Device, Error, Handle, Source, Timeouts};
 use serde_json::{json, Value};
 
-const OPERATIONS: [&str; 9] =
-    ["device-info", "state", "read", "write", "read-raw", "write-raw", "symbols", "notify", "sum-read"];
+const OPERATIONS: [&str; 11] = [
+    "device-info", "state", "read", "write", "read-raw", "write-raw", "symbols", "notify", "sum-read", "sum-write",
+    "sum-read-write",
+];
+/// What the crate's test device has an answer for. Its name and version are its
+/// own, and it knows one symbol, SYMBOL.
+const SERVER_OPERATIONS: [&str; 6] = ["state", "read-raw", "write-raw", "sum-read", "sum-write", "sum-read-write"];
 /// ADSIGRP_SYM_VALBYHND: the value of a symbol, by its handle.
 const VALUE_BY_HANDLE: u32 = 0xF005;
 
@@ -57,11 +63,19 @@ impl Flags {
     }
 
     fn data(&self) -> Vec<u8> {
-        let s = self.need("data");
-        if s.is_empty() || s.len() % 2 != 0 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
-            usage("--data is not hex");
-        }
-        (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
+        parse_hex(self.need("data")).unwrap_or_else(|| usage("--data is not hex"))
+    }
+
+    /// The items of a sum command, each of `parts` parts separated by colons.
+    fn items(&self, parts: usize, form: &str) -> Vec<Vec<&str>> {
+        let items = self.need("items").split(',').map(|item| {
+            let item: Vec<&str> = item.split(':').collect();
+            if item.len() != parts {
+                usage(&format!("--items: {} is not {form}", item.join(":")));
+            }
+            item
+        });
+        items.collect()
     }
 
     fn net_id(&self, name: &str) -> AmsNetId {
@@ -74,6 +88,35 @@ impl Flags {
 
 fn parse_number(s: &str) -> Option<u32> {
     s.bytes().all(|b| b.is_ascii_digit()).then(|| s.parse().ok()).flatten()
+}
+
+fn parse_hex(s: &str) -> Option<Vec<u8>> {
+    if s.is_empty() || s.len() % 2 != 0 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok()).collect()
+}
+
+/// The parts of an item of a sum command.
+fn number(s: &str) -> u32 {
+    parse_number(s).unwrap_or_else(|| usage(&format!("--items: {s} is not a number")))
+}
+
+fn size(s: &str) -> usize {
+    Some(number(s)).filter(|n| (1..=1 << 20).contains(n)).unwrap_or_else(|| usage(&format!("--items: {s} is not a length"))) as usize
+}
+
+fn bytes(s: &str) -> Vec<u8> {
+    parse_hex(s).unwrap_or_else(|| usage(&format!("--items: {s} is not hex")))
+}
+
+/// The outcome of one item: its ADS error, or its data.
+fn item(data: Result<&[u8], Error>) -> Result<Value, Failure> {
+    match data {
+        Ok(data) => Ok(json!({"adsError": 0, "data": hex(data)})),
+        Err(Error::Ads(_, _, code)) => Ok(json!({"adsError": code, "data": ""})),
+        Err(e) => Err(e.into()),
+    }
 }
 
 fn hex(data: &[u8]) -> String {
@@ -169,28 +212,47 @@ fn parse(op: &str, f: &Flags, timeout: Duration) -> Operation {
                 Ok(json!({"samples": samples}))
             })
         }
-        _ => {
-            let items: Vec<(u32, u32, usize)> = f
-                .need("items")
-                .split(',')
-                .map(|item| match item.split(':').map(parse_number).collect::<Vec<_>>()[..] {
-                    [Some(g), Some(o), Some(l)] if (1..=1 << 20).contains(&l) => (g, o, l as usize),
-                    _ => usage(&format!("--items: {item} is not GROUP:OFFSET:LENGTH")),
-                })
-                .collect();
+        "sum-read" => {
+            let items = f.items(3, "GROUP:OFFSET:LENGTH");
+            let items: Vec<_> = items.iter().map(|i| (number(i[0]), number(i[1]), size(i[2]))).collect();
             Box::new(move |_, d| {
                 let mut buffers: Vec<Vec<u8>> = items.iter().map(|i| vec![0; i.2]).collect();
                 let mut requests: Vec<_> =
                     items.iter().zip(&mut buffers).map(|(i, b)| ads::client::ReadRequest::new(i.0, i.1, b)).collect();
                 d.read_multi(&mut requests)?;
+                let list = requests.iter().map(|r| item(r.data())).collect::<Result<Vec<_>, _>>()?;
+                Ok(json!({"items": list}))
+            })
+        }
+        "sum-write" => {
+            let items = f.items(3, "GROUP:OFFSET:DATA");
+            let items: Vec<_> = items.iter().map(|i| (number(i[0]), number(i[1]), bytes(i[2]))).collect();
+            Box::new(move |_, d| {
+                let mut requests: Vec<_> = items.iter().map(|i| ads::client::WriteRequest::new(i.0, i.1, &i.2)).collect();
+                d.write_multi(&mut requests)?;
                 let mut list = Vec::new();
                 for r in &requests {
-                    list.push(match r.data() {
-                        Ok(data) => json!({"adsError": 0, "data": hex(data)}),
-                        Err(Error::Ads(_, _, code)) => json!({"adsError": code, "data": ""}),
+                    list.push(match r.ensure() {
+                        Ok(()) => json!({"adsError": 0}),
+                        Err(Error::Ads(_, _, code)) => json!({"adsError": code}),
                         Err(e) => return Err(e.into()),
                     });
                 }
+                Ok(json!({"items": list}))
+            })
+        }
+        _ => {
+            let items = f.items(4, "GROUP:OFFSET:LENGTH:DATA");
+            let items: Vec<_> = items.iter().map(|i| (number(i[0]), number(i[1]), size(i[2]), bytes(i[3]))).collect();
+            Box::new(move |_, d| {
+                let mut buffers: Vec<Vec<u8>> = items.iter().map(|i| vec![0; i.2]).collect();
+                let mut requests: Vec<_> = items
+                    .iter()
+                    .zip(&mut buffers)
+                    .map(|(i, b)| ads::client::WriteReadRequest::new(i.0, i.1, &i.3, b))
+                    .collect();
+                d.write_read_multi(&mut requests)?;
+                let list = requests.iter().map(|r| item(r.data())).collect::<Result<Vec<_>, _>>()?;
                 Ok(json!({"items": list}))
             })
         }
@@ -216,7 +278,7 @@ fn client(args: &[String]) -> i32 {
         "write" | "notify" => &["symbol", "data"],
         "read-raw" => &["index-group", "index-offset", "length"],
         "write-raw" => &["index-group", "index-offset", "data"],
-        "sum-read" => &["items"],
+        "sum-read" | "sum-write" | "sum-read-write" => &["items"],
         _ => &[],
     });
     let f = Flags::parse(&args[1..], &known);
@@ -265,14 +327,17 @@ fn main() {
     exit(match args.first().map(String::as_str).unwrap_or("print-capabilities") {
         "client" => client(&args[1..]),
         "server" => {
-            eprintln!("unsupported: the crate has no server");
-            3
+            // Only returns when the program cannot be started.
+            let error = std::process::Command::new("/usr/local/bin/ads-interop-server").args(&args[1..]).exec();
+            eprintln!("cannot start the server: {error}");
+            1
         }
         "print-capabilities" => {
             println!("{}", json!({"schemaVersion": "1.0", "adapter": "ads-rs", "adapterVersion": version, "protocol": "ads",
                 "upstream": {"name": "ads (ads-rs)", "version": upstream, "revision": env!("UPSTREAM_REVISION"),
                     "license": "MIT OR Apache-2.0", "independentEngine": true},
-                "roles": {"server": false, "client": true}, "clientOperations": OPERATIONS}));
+                "roles": {"server": true, "client": true}, "clientOperations": OPERATIONS,
+                "serverOperations": SERVER_OPERATIONS}));
             0
         }
         "print-fixture" => {

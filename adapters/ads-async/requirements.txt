@@ -1,0 +1,2 @@
+# The only dependency. ads-async is pure Python and requires nothing itself.
+ads-async==0.3.1 --hash=sha256:756a1f01b63b027a43bd594f48c0243f3448f3a94eaff6145b6029da1aeb9478

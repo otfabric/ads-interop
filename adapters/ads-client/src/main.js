@@ -9,7 +9,7 @@ const { Client } = require('ads-client');
 const build = require('../build-info.json');
 
 const ADAPTER = 'ads-client';
-const OPERATIONS = ['device-info', 'state', 'read', 'write', 'read-raw', 'write-raw', 'read-value', 'symbols', 'notify', 'sum-read'];
+const OPERATIONS = ['device-info', 'state', 'read', 'write', 'read-raw', 'write-raw', 'read-value', 'symbols', 'notify', 'sum-read', 'sum-write', 'sum-read-write'];
 const COMMON = ['host', 'port', 'target-netid', 'target-port', 'local-netid', 'timeout-ms'];
 const OWN = {
   read: ['symbol', 'length'],
@@ -19,6 +19,8 @@ const OWN = {
   'write-raw': ['index-group', 'index-offset', 'data'],
   'read-value': ['symbol'],
   'sum-read': ['items'],
+  'sum-write': ['items'],
+  'sum-read-write': ['items'],
 };
 
 class Usage extends Error {}
@@ -40,6 +42,10 @@ function parseFlags(args, known) {
     if (i + 1 === args.length) throw new Usage(`${args[i]} needs a value`);
     values[name] = args[i + 1];
   }
+  const hex = (name, s) => {
+    if (!/^([0-9a-fA-F]{2})+$/.test(s)) throw new Usage(`${name}: ${s} is not hex`);
+    return Buffer.from(s, 'hex');
+  };
   const need = (name) => values[name] ?? (() => { throw new Usage(`--${name} is required`); })();
   const check = (name, s, min, max) => {
     if (!/^\d+$/.test(s) || Number(s) < min || Number(s) > max) throw new Usage(`${name} is not a number from ${min} to ${max}`);
@@ -49,20 +55,21 @@ function parseFlags(args, known) {
     need,
     number: (name, min = 0, max = 0xffffffff, fallback) =>
       (values[name] === undefined && fallback !== undefined ? fallback : check(`--${name}`, need(name), min, max)),
-    data: () => {
-      if (!/^([0-9a-fA-F]{2})+$/.test(need('data'))) throw new Usage('--data is not hex');
-      return Buffer.from(values.data, 'hex');
-    },
+    data: () => hex('--data', need('data')),
     netId: (name) => {
       const parts = need(name).split('.');
       if (parts.length !== 6) throw new Usage(`--${name} is not an AMS NetID`);
       parts.forEach((p) => check(`--${name}`, p, 0, 255));
       return values[name];
     },
-    items: () => need('items').split(',').map((item) => {
-      const p = item.split(':');
-      if (p.length !== 3) throw new Usage(`--items: ${item} is not GROUP:OFFSET:LENGTH`);
-      return { indexGroup: check('--items', p[0], 0, 0xffffffff), indexOffset: check('--items', p[1], 0, 0xffffffff), size: check('--items', p[2], 1, 1 << 20) };
+    // The items of a sum command; the form names its parts.
+    items: (form) => need('items').split(',').map((item) => {
+      const [parts, p] = [form.split(':'), item.split(':')];
+      if (p.length !== parts.length) throw new Usage(`--items: ${item} is not ${form}`);
+      const command = { indexGroup: check('--items', p[0], 0, 0xffffffff), indexOffset: check('--items', p[1], 0, 0xffffffff) };
+      if (parts.includes('LENGTH')) command.size = check('--items', p[parts.indexOf('LENGTH')], 1, 1 << 20);
+      if (parts.includes('DATA')) command.value = hex('--items', p[parts.indexOf('DATA')]);
+      return command;
     }),
   };
 }
@@ -154,8 +161,18 @@ function parse(op, f, timeout) {
         return { samples };
       };
     }
+    case 'sum-write': {
+      const items = f.items('GROUP:OFFSET:DATA');
+      return async (c) => ({ items: (await c.writeRawMulti(items)).map((r) => ({ adsError: r.errorCode })) });
+    }
+    case 'sum-read-write': {
+      const items = f.items('GROUP:OFFSET:LENGTH:DATA');
+      return async (c) => ({
+        items: (await c.readWriteRawMulti(items)).map((r) => ({ adsError: r.errorCode, data: r.success ? r.data.toString('hex') : '' })),
+      });
+    }
     default: {
-      const items = f.items();
+      const items = f.items('GROUP:OFFSET:LENGTH');
       return async (c) => ({
         items: (await c.readRawMulti(items)).map((r) => ({
           adsError: r.success ? 0 : r.errorInfo.errorCode, data: r.success ? r.value.toString('hex') : '',

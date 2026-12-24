@@ -78,6 +78,7 @@ class Tables(unittest.TestCase):
     def test_arguments(self):
         self.assertEqual(selftest.arguments("--length size:Main.struct1"), ["--length", "16"])
         self.assertEqual(selftest.arguments("at:Main.byte1"), ["--index-group", "16416", "--index-offset", "1"])
+        self.assertEqual(selftest.arguments("--items at:Main.byte1,to:Main.sint1=ff,1:0:2"), ["--items", "16416:1:1,16416:2:ff,1:0:2"])
         self.assertEqual(selftest.arguments("--items at:Main.bool1,at:Main.byte1"), ["--items", "16416:0:1,16416:1:1"])
 
 
