@@ -11,23 +11,55 @@ Independent implementations of ADS, the protocol of Beckhoff TwinCAT devices, in
 | `ads-rs` | the ads crate (Rust), 0.4.4 | client |
 | `ads-client` | ads-client (Node.js), 2.2.0 | client |
 
-[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) has what works between them, and where they differ. **No image is published yet**: build them as below.
+**Release:** [v0.1.0](https://github.com/otfabric/ads-interop/releases/tag/v0.1.0), with container contract 1.0.
 
 It serves [go-ads](https://github.com/otfabric/go-ads) and [adsctl](https://github.com/otfabric/adsctl), but depends on neither, and any other ADS implementation can use it ([REQUIREMENTS.md](REQUIREMENTS.md)).
 
 ## Use
 
-You need Docker, GNU make and Python 3.
+You need Docker. The images are public, for linux/amd64 and linux/arm64:
 
 ```bash
-make images
+export VERSION=v0.1.0
 docker compose run --rm client state
 docker compose run --rm client read --symbol Main.int1 --length 2
 CLIENT=ads-rs docker compose run --rm client symbols
 docker compose down
 ```
 
+To build them from this checkout instead, with GNU make and Python 3, leave `VERSION` unset and run `make images` first.
+
+### Pin the images
+
+A tag can move, a digest cannot: a test suite pulls by digest. These are the digests of v0.1.0, each of an index with both architectures:
+
+| Image | Digest |
+|---|---|
+| `ghcr.io/otfabric/ads-interop-beckhoff-dotnet:v0.1.0` | `sha256:f0aa2e18f10f674e6ba5c52b2cb7c71f932ffa1531fcbad922d231f683d6e170` |
+| `ghcr.io/otfabric/ads-interop-adslib:v0.1.0` | `sha256:c8faade2d3914163ca4caf7dd11f949a737497a54c15982d5c64877cc657455e` |
+| `ghcr.io/otfabric/ads-interop-ads-rs:v0.1.0` | `sha256:f5ad9078d460bb2d8a4c67ef5b8204238adfb76cdb819e472ff9f729a2be9afc` |
+| `ghcr.io/otfabric/ads-interop-ads-client:v0.1.0` | `sha256:24e754fcfffef0655510fa3bfd9cabe6298490cb290efc2f66bc89d2d12824bc` |
+
+```bash
+docker pull ghcr.io/otfabric/ads-interop-adslib@sha256:c8faade2d3914163ca4caf7dd11f949a737497a54c15982d5c64877cc657455e
+```
+
+The notes of every [release](https://github.com/otfabric/ads-interop/releases) have its digests, and its `manifest.json` has them for scripts, with the upstream versions. When you move to another release, replace the digests together.
+
 Never point a client at a real device: see [SECURITY.md](SECURITY.md).
+
+## Results
+
+`make matrix` with the images of v0.1.0: every client against the only server, `beckhoff-dotnet`, in 51 cases each. CI runs the same matrix on both architectures for every change.
+
+| Client | Pass | Not offered by the adapter | Known difference |
+|---|---|---|---|
+| `beckhoff-dotnet` | 50 | 0 | 1 |
+| `adslib` | 33 | 17 | 1 |
+| `ads-rs` | 33 | 16 | 2 |
+| `ads-client` | 50 | 0 | 1 |
+
+A known difference is between two references, and never counts as a pass. The server has no sum commands, so nothing here checks them yet, and no TwinCAT runtime or Beckhoff device was tested. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) has the details.
 
 ## Test
 
