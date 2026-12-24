@@ -1,0 +1,15 @@
+{
+  "name": "ads-interop-ads-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ads-interop adapter for ads-client (jisotalo/ads-client)",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "ads-client": "2.2.0"
+  }
+}

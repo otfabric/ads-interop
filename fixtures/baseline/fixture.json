@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "name": "baseline",
+  "netId": "192.0.2.10.1.1",
+  "adsPort": 25000,
+  "deviceName": "ads-interop",
+  "deviceVersion": {"major": 3, "minor": 1, "build": 4024},
+  "adsState": 5,
+  "deviceState": 0,
+  "types": [
+    {"name": "ST_Sample", "kind": "struct", "members": [
+      {"name": "flag", "type": "BOOL"},
+      {"name": "count", "type": "DINT"},
+      {"name": "ratio", "type": "LREAL"}
+    ]},
+    {"name": "E_Color", "kind": "enum", "base": "DINT", "values": {"None": 0, "Red": 1, "Yellow": 2, "Green": 3}},
+    {"name": "T_Level", "kind": "alias", "base": "INT"}
+  ],
+  "symbols": [
+    {"name": "Main.bool1", "type": "BOOL", "value": true},
+    {"name": "Main.byte1", "type": "BYTE", "value": 165},
+    {"name": "Main.sint1", "type": "SINT", "value": -5},
+    {"name": "Main.int1", "type": "INT", "value": -12345},
+    {"name": "Main.uint1", "type": "UINT", "value": 54321},
+    {"name": "Main.dint1", "type": "DINT", "value": -123456789},
+    {"name": "Main.udint1", "type": "UDINT", "value": 4000000000},
+    {"name": "Main.lint1", "type": "LINT", "value": -9007199254740991},
+    {"name": "Main.real1", "type": "REAL", "value": 1.5},
+    {"name": "Main.lreal1", "type": "LREAL", "value": 3.141592653589793},
+    {"name": "Main.string1", "type": "STRING(80)", "value": "Hello ADS"},
+    {"name": "Main.wstring1", "type": "WSTRING(20)", "value": "Grüße €"},
+    {"name": "Main.array1", "type": "ARRAY [0..4] OF INT", "value": [1, -2, 300, -400, 32767]},
+    {"name": "Main.struct1", "type": "ST_Sample", "value": {"flag": true, "count": 77, "ratio": -0.25}},
+    {"name": "Main.enum1", "type": "E_Color", "value": 3},
+    {"name": "Main.alias1", "type": "T_Level", "value": 1234},
+    {"name": "Main.scratchDint", "type": "DINT", "value": 0},
+    {"name": "Main.scratchString", "type": "STRING(80)", "value": ""},
+    {"name": "Main.watched", "type": "INT", "value": 10}
+  ]
+}

@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: MIT
+using System.Net;
+using System.Runtime.InteropServices;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
+using TwinCAT.Ads;
+using TwinCAT.Ads.Server;
+using TwinCAT.Ads.Server.TypeSystem;
+using TwinCAT.Ads.TcpRouter;
+using TwinCAT.Ads.TypeSystem;
+using TwinCAT.TypeSystem;
+
+namespace AdsInterop;
+
+/// <summary>
+/// The package's symbolic server with the symbols of a fixture. The package
+/// does the protocol: symbol and type upload, handles, access by address and
+/// notifications. This class only keeps the bytes of the values.
+/// </summary>
+sealed class FixtureServer(Fixture fixture, IConfiguration configuration)
+    : AdsSymbolicServer(fixture.AdsPort, fixture.DeviceName, configuration, NullLoggerFactory.Instance)
+{
+    readonly Dictionary<string, byte[]> _values = fixture.Symbols.ToDictionary(s => s.Name, s => s.Data, StringComparer.OrdinalIgnoreCase);
+    readonly Lock _lock = new();
+
+    protected override void OnCreateSymbols()
+    {
+        var area = new DataArea("Main", 0x4020, 0, 0x10000);
+        foreach (var type in fixture.Types.Values) symbolFactory!.AddType(type);
+        symbolFactory!.AddDataArea(area);
+        foreach (var s in fixture.Symbols) symbolFactory.AddSymbol(s.Name, s.Type, area);
+    }
+
+    protected override Task<ResultReadDeviceState> OnReadDeviceStateAsync(AmsAddress sender, uint invokeId, CancellationToken cancel) =>
+        Task.FromResult(ResultReadDeviceState.CreateSuccess(new StateInfo((AdsState)fixture.AdsState, fixture.DeviceState)));
+
+    // Marked obsolete upstream, with no other way to answer a version of choice.
+#pragma warning disable CS0672
+    protected override Task<AdsErrorCode> ReadDeviceInfoIndicationAsync(AmsAddress sender, uint invokeId, CancellationToken cancel) =>
+        ReadDeviceInfoResponseAsync(sender, invokeId, AdsErrorCode.NoError, fixture.DeviceName, fixture.DeviceVersion, cancel);
+#pragma warning restore CS0672
+
+    /// <summary>The stored bytes a symbol covers: a part of its root's for a member or an element.</summary>
+    Span<byte> Locate(ISymbol symbol)
+    {
+        var root = symbol;
+        while (!_values.ContainsKey(root.InstancePath)) root = root.Parent ?? throw new KeyNotFoundException(symbol.InstancePath);
+        var start = ((IProcessImageAddress)symbol).IndexOffset - ((IProcessImageAddress)root).IndexOffset;
+        return _values[root.InstancePath].AsSpan((int)start, symbol.ByteSize);
+    }
+
+    protected override AdsErrorCode OnReadRawValue(ISymbol symbol, Span<byte> span)
+    {
+        lock (_lock)
+        {
+            var data = Locate(symbol);
+            // A read by address may ask for less, such as the first member only.
+            data[..Math.Min(data.Length, span.Length)].CopyTo(span);
+            return AdsErrorCode.NoError;
+        }
+    }
+
+    // SetValue is what makes the package notify.
+    protected override AdsErrorCode OnWriteRawValue(ISymbol symbol, ReadOnlySpan<byte> span) =>
+        span.Length <= symbol.ByteSize ? SetValue(symbol, span.ToArray()) : AdsErrorCode.DeviceInvalidSize;
+
+    protected override AdsErrorCode OnSetValue(ISymbol symbol, object value, out bool valueChanged)
+    {
+        lock (_lock)
+        {
+            var data = Locate(symbol)[..((byte[])value).Length];
+            valueChanged = !data.SequenceEqual((byte[])value);
+            ((byte[])value).CopyTo(data);
+            return AdsErrorCode.NoError;
+        }
+    }
+
+    protected override AdsErrorCode OnGetValue(ISymbol symbol, out object? value)
+    {
+        lock (_lock) value = Locate(symbol).ToArray();
+        return AdsErrorCode.NoError;
+    }
+
+    protected override AdsErrorCode OnRpcInvoke(IInterfaceInstance instance, IRpcMethod method, object[] parameters, out object? returnValue)
+    {
+        returnValue = null;
+        return AdsErrorCode.DeviceServiceNotSupported;
+    }
+}
+
+static class ServerCommand
+{
+    const string ReadyFile = "/run/ads-interop/ready";
+
+    public static async Task<int> Run(Flags flags)
+    {
+        var port = (int)flags.Number("port", 48898, 1, 65535);
+        var routes = flags.All("route").Select(ParseRoute).ToList();
+        Fixture fixture;
+        try { fixture = Fixture.Load(Fixture.PathOf(flags.Get("fixture") ?? "baseline")); }
+        catch (Exception e) { Console.Error.WriteLine($"invalid fixture: {e.Message}"); return 2; }
+
+        using var stop = new CancellationTokenSource();
+        void Stop(PosixSignalContext c) { c.Cancel = true; stop.Cancel(); }
+        using var term = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Stop);
+        using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Stop);
+
+        var configuration = Program.RouterConfiguration(fixture.NetId, port, routes);
+        var router = new AmsTcpIpRouter(configuration, NullLoggerFactory.Instance);
+        var routing = router.StartAsync(stop.Token);
+        var server = new FixtureServer(fixture, configuration);
+        var connected = new TaskCompletionSource();
+        server.ServerConnectionStateChanged += (_, e) => { if (e.State == ServerConnectionState.Connected) connected.TrySetResult(); };
+        try
+        {
+            while (!router.IsRunning && !routing.IsCompleted) await Task.Delay(20, stop.Token);
+            var serving = server.ConnectServerAndWaitAsync(stop.Token);
+            await Task.WhenAny(connected.Task, serving, routing);
+            if (!connected.Task.IsCompletedSuccessfully)
+            {
+                Console.Error.WriteLine($"cannot serve: {routing.Exception?.InnerException?.Message ?? serving.Exception?.InnerException?.Message}");
+                return 1;
+            }
+            File.WriteAllText(ReadyFile, "");
+            Program.Print(new { @event = "ready", adapter = Program.Adapter, fixture = fixture.Name, netId = fixture.NetId, adsPort = fixture.AdsPort, port });
+            await Task.WhenAny(serving, routing);
+        }
+        catch (OperationCanceledException) { }
+        File.Delete(ReadyFile);
+        if (!stop.IsCancellationRequested) { Console.Error.WriteLine("the server stopped by itself"); return 1; }
+        Program.Print(new { @event = "stopped" });
+        return 0;
+    }
+
+    static (string, IPAddress) ParseRoute(string s) =>
+        s.Split('=') is [var id, var ip] && IPAddress.TryParse(ip, out var address)
+            ? (Flags.CheckNetId(id), address) : throw new UsageException($"--route {s} is not NETID=IP");
+}
