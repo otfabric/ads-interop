@@ -1,9 +1,9 @@
-# The reference server and one client, to try by hand:
+# A reference server and one client, to try by hand:
 #   make images && docker compose run --rm client state
 # See docs/CONTAINER_CONTRACT.md for the operations.
 services:
   server:
-    image: ghcr.io/otfabric/ads-interop-beckhoff-dotnet:${VERSION:-dev}
+    image: ghcr.io/otfabric/ads-interop-${SERVER:-beckhoff-dotnet}:${VERSION:-dev}
     command: [server, --route, 192.0.2.20.1.1=10.213.0.20]
     read_only: true
     tmpfs: ["/run/ads-interop:uid=10001"]

@@ -8,10 +8,11 @@ Independent implementations of ADS, the protocol of Beckhoff TwinCAT devices, in
 |---|---|---|
 | `beckhoff-dotnet` | Beckhoff's .NET packages, 8.0.123 | server, client |
 | `adslib` | Beckhoff's AdsLib (C++), v113.0.33 | client |
-| `ads-rs` | the ads crate (Rust), 0.4.4 | client |
+| `ads-rs` | the ads crate (Rust), 0.4.4 | server for sum commands, client |
 | `ads-client` | ads-client (Node.js), 2.2.0 | client |
+| `ads-async` | ads-async (Python, SLAC), 0.3.1 | server |
 
-**Release:** [v0.1.0](https://github.com/otfabric/ads-interop/releases/tag/v0.1.0), with container contract 1.0.
+**Release:** [v0.1.0](https://github.com/otfabric/ads-interop/releases/tag/v0.1.0), with container contract 1.0. It has no `ads-async` image and no server in `ads-rs`: those, and contract 1.1, come with v0.2.0.
 
 It serves [go-ads](https://github.com/otfabric/go-ads) and [adsctl](https://github.com/otfabric/adsctl), but depends on neither, and any other ADS implementation can use it ([REQUIREMENTS.md](REQUIREMENTS.md)).
 
@@ -26,6 +27,8 @@ docker compose run --rm client read --symbol Main.int1 --length 2
 CLIENT=ads-rs docker compose run --rm client symbols
 docker compose down
 ```
+
+`SERVER` chooses another server than `beckhoff-dotnet`, such as `ads-async`.
 
 To build them from this checkout instead, with GNU make and Python 3, leave `VERSION` unset and run `make images` first.
 
@@ -50,16 +53,24 @@ Never point a client at a real device: see [SECURITY.md](SECURITY.md).
 
 ## Results
 
-`make matrix` with the images of v0.1.0: every client against the only server, `beckhoff-dotnet`, in 51 cases each. CI runs the same matrix on both architectures for every change.
+`make matrix` runs 59 cases for every client against every server. CI runs the same matrix on both architectures for every change.
 
-| Client | Pass | Not offered by the adapter | Known difference |
-|---|---|---|---|
-| `beckhoff-dotnet` | 50 | 0 | 1 |
-| `adslib` | 33 | 17 | 1 |
-| `ads-rs` | 33 | 16 | 2 |
-| `ads-client` | 50 | 0 | 1 |
+| Server | Client | Pass | Not offered by one of them | Known difference |
+|---|---|---|---|---|
+| `beckhoff-dotnet` | `beckhoff-dotnet` | 50 | 9 | 0 |
+| | `adslib` | 33 | 25 | 1 |
+| | `ads-rs` | 33 | 25 | 1 |
+| | `ads-client` | 50 | 9 | 0 |
+| `ads-async` | `beckhoff-dotnet` | 5 | 28 | 26 |
+| | `adslib` | 29 | 30 | 0 |
+| | `ads-rs` | 29 | 28 | 2 |
+| | `ads-client` | 30 | 28 | 1 |
+| `ads-rs` | `beckhoff-dotnet` | 13 | 44 | 2 |
+| | `adslib` | 6 | 53 | 0 |
+| | `ads-rs` | 15 | 44 | 0 |
+| | `ads-client` | 13 | 44 | 2 |
 
-A known difference is between two references, and never counts as a pass. The server has no sum commands, so nothing here checks them yet, and no TwinCAT runtime or Beckhoff device was tested. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) has the details.
+A known difference is between two references, and never counts as a pass. No TwinCAT runtime or Beckhoff device was tested. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) has the details, and says which sum commands are checked by independent implementations.
 
 ## Test
 

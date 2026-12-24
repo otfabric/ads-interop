@@ -2,6 +2,19 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.2.0
+
+Two more servers, for the sum commands that the .NET server does not have.
+
+- **ads-async** is a new adapter: the server of ads-async 0.3.1 (Python, SLAC). It has sum read (0xF080), and reads and writes by name.
+- **ads-rs** now has a server too: the device the tests of ads 0.4.4 run against. It has sum write (0xF081), sum read-write (0xF082) and sum read with lengths (0xF083), with an error for each item. It is no complete device; `docs/CAPABILITIES.md` says what it lacks.
+- **Container contract 1.1**: the client operations `sum-write` and `sum-read-write`, in beckhoff-dotnet, ads-rs and ads-client, and `serverOperations` in the capabilities of a server. Nothing of 1.0 changed.
+- An item of a `sum-read` that failed now has empty `data` in beckhoff-dotnet, as in the other adapters.
+
+No server here gives an error for a single item of a sum read with 0xF080. `docs/COMPATIBILITY.md` lists what independent implementations confirm for each sum command.
+
+---
+
 ## v0.1.0
 
 The first release: four independent ADS implementations behind container contract 1.0.

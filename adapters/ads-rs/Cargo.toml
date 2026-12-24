@@ -16,9 +16,22 @@ description = "ads-interop reference adapter built on the ads crate"
 name = "ads-interop"
 path = "src/main.rs"
 
+[[bin]]
+name = "ads-interop-server"
+path = "src/server.rs"
+
 [dependencies]
 ads = { version = "=0.4.4" }
 serde_json = { version = "=1.0.151", default-features = false, features = ["std"] }
+libc = { version = "=0.2.192", default-features = false }
+# What the sources of the ads crate use, for src/server.rs. The versions are
+# those the crate itself resolves to in Cargo.lock; once_cell is for its tests.
+byteorder = "1.5.0"
+crossbeam-channel = "0.5.13"
+itertools = "0.13.0"
+once_cell = "=1.21.4"
+thiserror = "1.0.63"
+zerocopy = { version = "0.7.35", features = ["derive"] }
 
 [profile.release]
 strip = true

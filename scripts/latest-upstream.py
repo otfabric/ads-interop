@@ -80,11 +80,17 @@ def ads_client():
     return newest(v for v, meta in package["versions"].items() if not meta.get("deprecated")), "", "npm"
 
 
+def ads_async():
+    package = json.loads(fetch("https://pypi.org/pypi/ads-async/json"))
+    return newest(v for v, files in package["releases"].items() if files and not all(f["yanked"] for f in files)), "", "PyPI"
+
+
 RESOLVERS = {
     "beckhoff-dotnet": beckhoff_dotnet,
     "adslib": adslib,
     "ads-rs": ads_rs,
     "ads-client": ads_client,
+    "ads-async": ads_async,
 }
 
 

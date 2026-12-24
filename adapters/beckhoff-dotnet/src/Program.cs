@@ -19,7 +19,10 @@ static class Program
     static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public static readonly string[] Operations =
-        ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read"];
+        ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write"];
+
+    // The package's server refuses every sum command as an unknown service.
+    static readonly string[] ServerOperations = Operations.Where(o => !o.StartsWith("sum-")).ToArray();
 
     // Set in Main, before anything of the package can write to the console.
     static TextWriter Out = TextWriter.Null;
@@ -62,6 +65,7 @@ static class Program
         upstream = new { name = "Beckhoff.TwinCAT.Ads", version = UpstreamVersion, license = "MIT", independentEngine = true },
         roles = new { server = true, client = true },
         clientOperations = Operations,
+        serverOperations = ServerOperations,
     });
 
     /// <summary>The configuration of the in-process AMS router, which both roles need.</summary>

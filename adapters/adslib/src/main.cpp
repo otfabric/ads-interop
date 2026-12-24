@@ -306,7 +306,7 @@ static int client(int argc, char **argv)
 	bool known = false;
 	for (const auto o : OPERATIONS)
 		known = known || op == o;
-	if (op == "sum-read" || op == "read-value")
+	if (op == "sum-read" || op == "sum-write" || op == "sum-read-write" || op == "read-value")
 		return fail(op, 3, "unsupported", 0, "AdsLib has no function for it");
 	if (!known)
 		throw Usage("unknown operation " + op);

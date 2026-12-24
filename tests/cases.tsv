@@ -4,6 +4,7 @@
 # Arguments and expectations may use the baseline fixture, encoded by
 # scripts/fixture.py: size:<symbol>, data:<symbol>[=<JSON value>],
 # value:<symbol>, at:<symbol> (its address), symbols (the whole list).
+# In a list of items, at:<symbol> reads a symbol and to:<symbol>=<hex> writes one.
 # An expectation is the "result" object, or an error code with its ADS error.
 # error.timeout runs last, against a server that is paused.
 device.info	device-info	-	{"name": "ads-interop", "version": {"major": 3, "minor": 1, "build": 4024}}
@@ -55,5 +56,14 @@ value.enum1	read-value	--symbol Main.enum1	value:Main.enum1
 value.alias1	read-value	--symbol Main.alias1	value:Main.alias1
 notify.change	notify	--symbol Main.watched --data 0b00	{"samples": ["0a00", "0b00"]}
 sum.read	sum-read	--items at:Main.int1,at:Main.dint1	{"items": [{"adsError": 0, "data": "c7cf"}, {"adsError": 0, "data": "eb32a4f8"}]}
+sum.read-error	sum-read	--items at:Main.int1,1:0:2,at:Main.byte1	{"items": [{"adsError": 0, "data": "c7cf"}, {"adsError": 1794, "data": ""}, {"adsError": 0, "data": "a5"}]}
+sum.write	sum-write	--items to:Main.scratchDint=0a0b0c0d,to:Main.watched=2a00	{"items": [{"adsError": 0}, {"adsError": 0}]}
+sum.write-readback	read-raw	at:Main.scratchDint --length 4	{"data": "0a0b0c0d"}
+sum.write-readback-2	read-raw	at:Main.watched --length 2	{"data": "2a00"}
+sum.write-error	sum-write	--items to:Main.scratchDint=01020304,1:0:0000,to:Main.watched=2b00	{"items": [{"adsError": 0}, {"adsError": 1794}, {"adsError": 0}]}
+sum.write-error-readback	read-raw	at:Main.scratchDint --length 4	{"data": "01020304"}
+sum.write-error-readback-2	read-raw	at:Main.watched --length 2	{"data": "2b00"}
+# Handles by name (index group 0xF003). SYMBOL is the one name the server of ads-rs knows, not the fixture's.
+sum.read-write	sum-read-write	--items 61443:0:4:53594d424f4c,61443:0:4:4e4f5045,1:0:2:00	{"items": [{"adsError": 0, "data": "4d000000"}, {"adsError": 1808, "data": ""}, {"adsError": 1794, "data": ""}]}
 error.refused	state	--port 4000	connect-failed
 error.timeout	state	--timeout-ms 1500	timeout

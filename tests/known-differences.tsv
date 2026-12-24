@@ -1,8 +1,11 @@
 # Differences between two references that are not a defect of this harness:
 # client, server, case (a regular expression), what happens instead, id, evidence.
 # A line that no longer reproduces fails the run: remove it then.
-beckhoff-dotnet	beckhoff-dotnet	sum\.read	ads-error 1793	dotnet-server-no-sum	https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.SymbolicServer/8.0.123
-ads-rs	beckhoff-dotnet	sum\.read	ads-error 1793	dotnet-server-no-sum	https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.SymbolicServer/8.0.123
-ads-client	beckhoff-dotnet	sum\.read	ads-error 1793	dotnet-server-no-sum	https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.SymbolicServer/8.0.123
 adslib	beckhoff-dotnet	symbols\.upload	ads-error 1793	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/SymbolAccess.cpp
 ads-rs	beckhoff-dotnet	notify\.change	timeout	dotnet-server-notification-length	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/client.rs
+beckhoff-dotnet	ads-async	(read|write)\..+	ads-error 1796	dotnet-client-needs-symbol-list	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py
+beckhoff-dotnet	ads-async	sum\.read-error	ads-error 1796	ads-async-one-error-for-all	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py
+ads-client	ads-async	sum\.read-error	ads-error 1796	ads-async-one-error-for-all	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py
+ads-rs	ads-async	sum\.read(-error)?	ads-error 1792	ads-async-no-sum-read-ex	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py
+beckhoff-dotnet	ads-rs	sum\.read(-error)?	ads-error 1794	ads-rs-only-sum-read-ex	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/test/mod.rs
+ads-client	ads-rs	sum\.read(-error)?	ads-error 1794	ads-rs-only-sum-read-ex	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/test/mod.rs

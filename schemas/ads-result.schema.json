@@ -41,11 +41,12 @@
       {"if": {"properties": {"operation": {"const": "read-value"}}}, "then": {"properties": {"result": {"required": ["value"], "additionalProperties": false, "properties": {"value": {}}}}}},
       {"if": {"properties": {"operation": {"const": "symbols"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/symbols"}}}},
       {"if": {"properties": {"operation": {"const": "notify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/samples"}}}},
-      {"if": {"properties": {"operation": {"const": "sum-read"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/items"}}}}
+      {"if": {"properties": {"operation": {"const": "sum-write"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/written"}}}},
+      {"if": {"properties": {"operation": {"enum": ["sum-read", "sum-read-write"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/items"}}}}
     ]
   },
   "$defs": {
-    "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read"]},
+    "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write"]},
     "hex": {"type": "string", "pattern": "^([0-9a-f]{2})*$"},
     "u32": {"type": "integer", "minimum": 0, "maximum": 4294967295},
     "deviceInfo": {
@@ -62,6 +63,12 @@
       "properties": {"symbols": {"type": "array", "items": {
         "type": "object", "additionalProperties": false, "required": ["name", "type", "size", "indexGroup", "indexOffset"],
         "properties": {"name": {"type": "string"}, "type": {"type": "string"}, "size": {"$ref": "#/$defs/u32"}, "indexGroup": {"$ref": "#/$defs/u32"}, "indexOffset": {"$ref": "#/$defs/u32"}}}}}
+    },
+    "written": {
+      "additionalProperties": false, "required": ["items"],
+      "properties": {"items": {"type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["adsError"],
+        "properties": {"adsError": {"$ref": "#/$defs/u32"}}}}}
     },
     "items": {
       "additionalProperties": false, "required": ["items"],
