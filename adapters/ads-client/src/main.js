@@ -175,7 +175,7 @@ function parse(op, f, timeout) {
       const items = f.items('GROUP:OFFSET:LENGTH');
       return async (c) => ({
         items: (await c.readRawMulti(items)).map((r) => ({
-          adsError: r.success ? 0 : r.errorInfo.errorCode, data: r.success ? r.value.toString('hex') : '',
+          adsError: r.errorCode, data: r.success ? r.value.toString('hex') : '',
         })),
       });
     }

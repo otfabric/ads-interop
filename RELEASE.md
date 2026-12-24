@@ -2,6 +2,16 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.2.1
+
+One fix, in the client of ads-client.
+
+- `sum-read` gave a `protocol-error` when an item failed, instead of the `adsError` of that item. No server here gives an error for a single item of a sum read, so the matrix did not see it; the server of go-ads did.
+
+Nothing else changed: the contract is still 1.1, and the upstream versions are those of v0.2.0.
+
+---
+
 ## v0.2.0
 
 Two more servers, for the sum commands that the .NET server does not have.
