@@ -29,6 +29,8 @@ validate: ## versions.yaml agrees with the Dockerfiles, RELEASE.md has notes, th
 	@scripts/check-versions.sh
 	@scripts/release-notes.sh > /dev/null && echo "ok   RELEASE.md has the notes of interop_version"
 	@$(PYTHON) scripts/fixture.py check
+	@for f in scripts/*.sh scripts/*.py; do case $$f in scripts/test_*|scripts/interop_result.py) continue;; esac; \
+		[ -x $$f ] || { echo "$$f is not executable, but the workflows run it"; exit 1; }; done
 
 unittests: ## Tests of the scripts
 	@$(PYTHON) -m unittest discover -q -s scripts -p 'test_*.py'
