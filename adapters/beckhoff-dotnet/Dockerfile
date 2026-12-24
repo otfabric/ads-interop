@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: MIT
+#
+# ads-interop adapter for Beckhoff's TwinCAT.Ads packages (C#/.NET): server,
+# client and the AMS router both need.
+#
+# Build from the repository root: make image-beckhoff-dotnet
+#
+# Upstream: the Beckhoff.TwinCAT.Ads.* packages on nuget.org (MIT). Nothing is
+# vendored or patched; packages.lock.json holds the content hashes.
+
+# The .NET images come from the Microsoft registry: BASE_REGISTRY, which every
+# adapter build receives, does not apply.
+ARG BASE_REGISTRY=docker.io/library
+ARG DOTNET_SDK_DIGEST=sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
+ARG DOTNET_RUNTIME_DIGEST=sha256:c13f5945240d31ae6cdc99e2c7d48c355d3e78bc98ef1415e9482ce193eef32e
+
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.401-noble@${DOTNET_SDK_DIGEST} AS build
+ARG UPSTREAM_VERSION=8.0.123
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 NUGET_XMLDOC_MODE=skip
+WORKDIR /src
+COPY adapters/beckhoff-dotnet/nuget.config adapters/beckhoff-dotnet/AdsInterop.csproj adapters/beckhoff-dotnet/packages.lock.json ./
+# At the pin the lock file decides. A candidate build resolves its own.
+RUN set -eu; \
+    if grep -q ">${UPSTREAM_VERSION}</AdsVersion>" AdsInterop.csproj; then \
+        dotnet restore -p:AdsVersion="${UPSTREAM_VERSION}" --locked-mode; \
+    else \
+        rm packages.lock.json; \
+        dotnet restore -p:AdsVersion="${UPSTREAM_VERSION}"; \
+    fi
+COPY adapters/beckhoff-dotnet/src ./src
+RUN dotnet publish -c Release --no-restore -p:AdsVersion="${UPSTREAM_VERSION}" -o /out
+# The licence files of every package in the image, and the list of them.
+COPY adapters/beckhoff-dotnet/collect-licenses.sh ./
+RUN sh collect-licenses.sh /licenses
+
+FROM mcr.microsoft.com/dotnet/runtime:10.0.12-alpine3.24@${DOTNET_RUNTIME_DIGEST} AS runtime
+ARG ADAPTER_VERSION=dev
+RUN adduser -D -H -u 10001 -s /sbin/nologin interop \
+    && mkdir -p /run/ads-interop /licenses/dotnet \
+    && chown interop /run/ads-interop \
+    && cp /usr/share/dotnet/LICENSE.txt /usr/share/dotnet/ThirdPartyNotices.txt /licenses/dotnet/ \
+    && printf '%s\n' '#!/bin/sh' 'exec dotnet /opt/ads-interop/ads-interop.dll "$@"' > /usr/local/bin/ads-interop \
+    && chmod +x /usr/local/bin/ads-interop
+COPY --from=build /out /opt/ads-interop
+COPY --from=build /licenses /licenses
+COPY LICENSE /licenses/ads-interop/LICENSE
+COPY fixtures /fixtures
+ENV ADAPTER_VERSION=${ADAPTER_VERSION} DOTNET_EnableDiagnostics=0 DOTNET_NOLOGO=1 DOTNET_TieredPGO=0
+LABEL org.opencontainers.image.title="ads-interop-beckhoff-dotnet" \
+      org.opencontainers.image.description="ADS reference server and client built on Beckhoff's TwinCAT.Ads packages" \
+      org.opencontainers.image.source="https://github.com/otfabric/ads-interop" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="${ADAPTER_VERSION}"
+USER 10001:10001
+EXPOSE 48898
+HEALTHCHECK --interval=2s --timeout=2s --start-period=20s --retries=15 CMD test -f /run/ads-interop/ready
+ENTRYPOINT ["/usr/local/bin/ads-interop"]
+CMD ["server"]

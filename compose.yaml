@@ -1,0 +1,31 @@
+# The reference server and one client, to try by hand:
+#   make images && docker compose run --rm client state
+# See docs/CONTAINER_CONTRACT.md for the operations.
+services:
+  server:
+    image: ghcr.io/otfabric/ads-interop-beckhoff-dotnet:${VERSION:-dev}
+    command: [server, --route, 192.0.2.20.1.1=10.213.0.20]
+    read_only: true
+    tmpfs: ["/run/ads-interop:uid=10001"]
+    networks:
+      ads:
+        ipv4_address: 10.213.0.10
+  client:
+    image: ghcr.io/otfabric/ads-interop-${CLIENT:-adslib}:${VERSION:-dev}
+    entrypoint:
+      - sh
+      - -c
+      - 'op=$$1; shift; exec ads-interop client "$$op" --host 10.213.0.10 --target-netid 192.0.2.10.1.1 --target-port 25000 --local-netid 192.0.2.20.1.1 "$$@"'
+      - client
+    profiles: [client]
+    depends_on:
+      server:
+        condition: service_healthy
+    networks:
+      ads:
+        ipv4_address: 10.213.0.20
+networks:
+  ads:
+    ipam:
+      config:
+        - subnet: 10.213.0.0/24

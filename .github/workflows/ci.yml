@@ -4,18 +4,61 @@ name: CI
 run-name: "CI (${{ github.event_name }}) on ${{ github.ref_name }} by @${{ github.actor }}"
 
 on:
+  schedule:
+    # Weekly: catches drift in what the pinned builds fetch.
+    - cron: "17 3 * * 1"
   workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  # Anonymous pulls from Docker Hub are rate limited per runner address.
+  BASE_REGISTRY: mirror.gcr.io/library
+  REQUIRE_SCHEMA: "1"
+
 jobs:
   validate:
-    name: Versions, scripts
+    name: Versions, fixtures, scripts
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema==4.26.0
       # shellcheck is part of the runner image.
       - run: make check
+
+  # Built and tested natively on both architectures: no emulation.
+  selftest:
+    name: Build, smoke, matrix (${{ matrix.arch }})
+    needs: validate
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema==4.26.0
+      - run: make images
+      - run: make smoke
+      - run: make matrix
+      - name: Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-${{ matrix.arch }}
+          path: reports/
+          if-no-files-found: ignore

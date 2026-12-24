@@ -1,0 +1,8 @@
+# Differences between two references that are not a defect of this harness:
+# client, server, case (a regular expression), what happens instead, id, evidence.
+# A line that no longer reproduces fails the run: remove it then.
+beckhoff-dotnet	beckhoff-dotnet	sum\.read	ads-error 1793	dotnet-server-no-sum	https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.SymbolicServer/8.0.123
+ads-rs	beckhoff-dotnet	sum\.read	ads-error 1793	dotnet-server-no-sum	https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.SymbolicServer/8.0.123
+ads-client	beckhoff-dotnet	sum\.read	ads-error 1793	dotnet-server-no-sum	https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.SymbolicServer/8.0.123
+adslib	beckhoff-dotnet	symbols\.upload	ads-error 1793	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/SymbolAccess.cpp
+ads-rs	beckhoff-dotnet	notify\.change	timeout	dotnet-server-notification-length	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/client.rs

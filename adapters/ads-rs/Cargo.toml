@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+#
+# Every direct dependency is pinned to an exact version and Cargo.lock pins
+# the whole graph. The Dockerfile reads the "ads" line, the upstream pin, and
+# rewrites it for a candidate build: keep it on one line in this form.
+
+[package]
+name = "ads-interop-ads-rs"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "ads-interop reference adapter built on the ads crate"
+
+[[bin]]
+name = "ads-interop"
+path = "src/main.rs"
+
+[dependencies]
+ads = { version = "=0.4.4" }
+serde_json = { version = "=1.0.151", default-features = false, features = ["std"] }
+
+[profile.release]
+strip = true

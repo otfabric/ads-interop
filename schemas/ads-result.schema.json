@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ads-interop client result 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "adapter", "operation", "ok", "result", "error"],
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "adapter": {"type": "string"},
+    "operation": {"$ref": "#/$defs/operation"},
+    "ok": {"type": "boolean"},
+    "result": {"type": ["object", "null"]},
+    "error": {"type": ["object", "null"]}
+  },
+  "if": {"properties": {"ok": {"const": false}}},
+  "then": {
+    "properties": {
+      "result": {"type": "null"},
+      "error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "adsError", "message"],
+        "properties": {
+          "code": {"enum": ["ads-error", "unsupported", "timeout", "protocol-error", "connect-failed"]},
+          "adsError": {"type": ["integer", "null"], "minimum": 1, "maximum": 4294967295},
+          "message": {"type": "string"}
+        },
+        "if": {"properties": {"code": {"const": "ads-error"}}},
+        "then": {"properties": {"adsError": {"type": "integer"}}},
+        "else": {"properties": {"adsError": {"type": "null"}}}
+      }
+    }
+  },
+  "else": {
+    "properties": {"error": {"type": "null"}, "result": {"type": "object"}},
+    "allOf": [
+      {"if": {"properties": {"operation": {"const": "device-info"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/deviceInfo"}}}},
+      {"if": {"properties": {"operation": {"const": "state"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/state"}}}},
+      {"if": {"properties": {"operation": {"enum": ["read", "read-raw"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/data"}}}},
+      {"if": {"properties": {"operation": {"enum": ["write", "write-raw"]}}}, "then": {"properties": {"result": {"maxProperties": 0}}}},
+      {"if": {"properties": {"operation": {"const": "read-value"}}}, "then": {"properties": {"result": {"required": ["value"], "additionalProperties": false, "properties": {"value": {}}}}}},
+      {"if": {"properties": {"operation": {"const": "symbols"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/symbols"}}}},
+      {"if": {"properties": {"operation": {"const": "notify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/samples"}}}},
+      {"if": {"properties": {"operation": {"const": "sum-read"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/items"}}}}
+    ]
+  },
+  "$defs": {
+    "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read"]},
+    "hex": {"type": "string", "pattern": "^([0-9a-f]{2})*$"},
+    "u32": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "deviceInfo": {
+      "additionalProperties": false, "required": ["name", "version"],
+      "properties": {"name": {"type": "string"}, "version": {
+        "type": "object", "additionalProperties": false, "required": ["major", "minor", "build"],
+        "properties": {"major": {"type": "integer"}, "minor": {"type": "integer"}, "build": {"type": "integer"}}}}
+    },
+    "state": {"additionalProperties": false, "required": ["adsState", "deviceState"], "properties": {"adsState": {"type": "integer"}, "deviceState": {"type": "integer"}}},
+    "data": {"additionalProperties": false, "required": ["data"], "properties": {"data": {"$ref": "#/$defs/hex"}}},
+    "samples": {"additionalProperties": false, "required": ["samples"], "properties": {"samples": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/hex"}}}},
+    "symbols": {
+      "additionalProperties": false, "required": ["symbols"],
+      "properties": {"symbols": {"type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "type", "size", "indexGroup", "indexOffset"],
+        "properties": {"name": {"type": "string"}, "type": {"type": "string"}, "size": {"$ref": "#/$defs/u32"}, "indexGroup": {"$ref": "#/$defs/u32"}, "indexOffset": {"$ref": "#/$defs/u32"}}}}}
+    },
+    "items": {
+      "additionalProperties": false, "required": ["items"],
+      "properties": {"items": {"type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["adsError", "data"],
+        "properties": {"adsError": {"$ref": "#/$defs/u32"}, "data": {"$ref": "#/$defs/hex"}}}}}
+    }
+  }
+}

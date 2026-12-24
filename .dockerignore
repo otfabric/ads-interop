@@ -1,0 +1,8 @@
+.git
+.github
+reports
+**/target
+**/node_modules
+**/bin
+**/obj
+**/__pycache__

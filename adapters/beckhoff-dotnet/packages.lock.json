@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Beckhoff.TwinCAT.Ads": {
+        "type": "Direct",
+        "requested": "[8.0.123, 8.0.123]",
+        "resolved": "8.0.123",
+        "contentHash": "f8qzwtFwNuR7acpionlLolvo+0qUJ/51KR2i212aMGjtHVxARFOddieKfpCKmmWPLfhT9k/WrOr/G666WILGaA==",
+        "dependencies": {
+          "Beckhoff.TwinCAT.Ads.Server": "8.0.123",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "System.ComponentModel.Composition": "10.0.16",
+          "System.Reactive": "7.0.0"
+        }
+      },
+      "Beckhoff.TwinCAT.Ads.ConfigurationProviders": {
+        "type": "Direct",
+        "requested": "[8.0.123, 8.0.123]",
+        "resolved": "8.0.123",
+        "contentHash": "WIYdvEFpDSZwoEArhCghvy3B0Bc1g3P/a2tY5pGNKI77SSSuEvNcV/2f9PqskJej6Fwuef7F2g9g6XxeBmeCsg==",
+        "dependencies": {
+          "Beckhoff.TwinCAT.Ads.Abstractions": "8.0.123",
+          "Microsoft.Extensions.Configuration": "10.0.16",
+          "System.ComponentModel.Composition": "10.0.16"
+        }
+      },
+      "Beckhoff.TwinCAT.Ads.SymbolicServer": {
+        "type": "Direct",
+        "requested": "[8.0.123, 8.0.123]",
+        "resolved": "8.0.123",
+        "contentHash": "lsQYt8fQy+1brnwxP8QfezQArUG0AavIa+mAZG/A5V5pz973vZvmKEnTlFEkIpMK1VxdAsa0mxO76CJEyMhWvg==",
+        "dependencies": {
+          "Beckhoff.TwinCAT.Ads": "8.0.123",
+          "Beckhoff.TwinCAT.Ads.Abstractions": "8.0.123",
+          "Beckhoff.TwinCAT.Ads.Server": "8.0.123",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "System.Reactive": "7.0.0"
+        }
+      },
+      "Beckhoff.TwinCAT.Ads.TcpRouter": {
+        "type": "Direct",
+        "requested": "[8.0.123, 8.0.123]",
+        "resolved": "8.0.123",
+        "contentHash": "aj2fwVBQEDpfiwEBclLzulluxMImagpF/GOqEyTJtDrBXEFIpnnv3n6vcBXakkUSPBNfKf6L810XWSItdl6HuA==",
+        "dependencies": {
+          "Beckhoff.TwinCAT.Ads.Abstractions": "8.0.123",
+          "Beckhoff.TwinCAT.Ads.ConfigurationProviders": "8.0.123",
+          "Microsoft.Extensions.Configuration": "10.0.16",
+          "Microsoft.Extensions.Configuration.Binder": "10.0.16",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "System.Reactive": "7.0.0"
+        }
+      },
+      "Beckhoff.TwinCAT.Ads.Abstractions": {
+        "type": "Transitive",
+        "resolved": "8.0.123",
+        "contentHash": "7RzbSdgeMtaHlTfhYdCPiqRuM0FcP384VJm1pK9iH+eHo9MeTd5sKiQlhXYsQnJMiXrMRzmYmBmk8sm1Dx8rVQ==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "System.ServiceProcess.ServiceController": "10.0.16"
+        }
+      },
+      "Beckhoff.TwinCAT.Ads.Server": {
+        "type": "Transitive",
+        "resolved": "8.0.123",
+        "contentHash": "EOG89gFXN/UhG4cnoGCFJ8sY5cESU2uXtbUFZd1Z2iowPKYm3q9sn/YeuRGm4as/O450f9MNogHyZYdBzoTemA==",
+        "dependencies": {
+          "Beckhoff.TwinCAT.Ads.Abstractions": "8.0.123",
+          "Beckhoff.TwinCAT.Ads.ConfigurationProviders": "8.0.123",
+          "Microsoft.Extensions.Configuration": "10.0.16",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "System.ComponentModel.Composition": "10.0.16",
+          "System.Reactive": "7.0.0"
+        }
+      },
+      "Microsoft.Extensions.Configuration": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "JzWFv0nL69Mh1qlW5CxUjxpRvCmLzAorXPfcbcBvtx5QThicCZFWjNAqrGYad5h6C906lfL/7zc/WWtT7Na3LQ==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Primitives": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Configuration.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "v/yNkEOxCtEZZ4BwirjeqhdAW5pM9XuwApYMtrxkfe02ebgAdA6puBA2LBPik9iWC8fE5HPfmnlBgmgJZSMO0A==",
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Configuration.Binder": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "SjduvMkbc8tOVOLxsHwpouUhz4DFQQwyEgdW3u0oVz5bL2vBocUxY4flOzemFV/KTx+Hk+daPjmlbwa5OnQHjg==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.16",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
+      },
+      "Microsoft.Extensions.Logging.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "DBqfxE5p/mFWbrJECJHtSUL5PYVjcdFabCdhiolUiMAUNGAI56m2yxKKcpXvWczgNk0YECquO9lC5kh1T9nzig==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Primitives": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "AsbSnJ2d+0jNwsFl5ifd1L69l0NHk7vyT7cE1nANIblfny2+RRftIoCGEQ7ZmPchgVWKgNbzPa1nPGXO5/AYGA=="
+      },
+      "System.ComponentModel.Composition": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "JkrOEWeW+kRCSHGvvH77E7mPjer9cmxK+YnZWHq2AhhAwYPZTlQfsKc0XssTuA9+y3ogQjRFCB9f3l2o/D9N3A=="
+      },
+      "System.Diagnostics.EventLog": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "GXiV+e8OfUV0IKyZc103jnnL4UR3t8c1iTopRLO5/vrtI7SvtsdLhLwz94GU7fDT1Z+t9slpfqmj8PDunjUTeA=="
+      },
+      "System.Reactive": {
+        "type": "Transitive",
+        "resolved": "7.0.0",
+        "contentHash": "VYaSP2Kt+45GFnr3q7c/b4awT48VvueOJV4jPjdUXi5MxC9mSUy+HkJYtm8rGZ6fC3tNHG9gBu/YwNAR/FYqhg=="
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA==",
+        "dependencies": {
+          "System.Diagnostics.EventLog": "10.0.16"
+        }
+      }
+    }
+  }
+}

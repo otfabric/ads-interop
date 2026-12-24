@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: MIT
+#
+# ads-interop adapter for the ads crate, ads-rs (Rust): client only.
+#
+# Build from the repository root: make image-ads-rs
+#
+# Upstream: the ads crate on crates.io (MIT OR Apache-2.0); Cargo.lock pins the graph.
+# Nothing is vendored or patched.
+
+# The registry of the base images. The digests are of the multi-arch index, so
+# a mirror of Docker Hub serves exactly the same images.
+ARG BASE_REGISTRY=docker.io/library
+# rust:1.99.0-slim-trixie, multi-arch index (linux/amd64 and linux/arm64).
+ARG RUST_DIGEST=sha256:2752b332db73fdbb7dc576f06c82ed1f312005784ef913d7e04a28f5f55dc581
+# debian:trixie-slim, multi-arch index (linux/amd64 and linux/arm64).
+ARG DEBIAN_DIGEST=sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4
+
+FROM ${BASE_REGISTRY}/rust:1.99.0-slim-trixie@${RUST_DIGEST} AS build
+ARG UPSTREAM_VERSION=0.4.4
+ARG ADAPTER_VERSION=dev
+WORKDIR /src/adapter
+COPY adapters/ads-rs/Cargo.toml adapters/ads-rs/Cargo.lock adapters/ads-rs/collect-licenses.sh ./
+COPY adapters/ads-rs/src ./src
+# At the pin, --locked refuses any drift. A candidate build moves only the ads
+# crate in the lock file and is locked again from there on.
+RUN set -eu; \
+    pinned=$(sed -n 's/^ads = { version = "=\([^"]*\)".*/\1/p' Cargo.toml); \
+    if [ "${pinned}" != "${UPSTREAM_VERSION}" ]; then \
+        sed -i "s/^ads = { version = \"=${pinned}\"/ads = { version = \"=${UPSTREAM_VERSION}\"/" Cargo.toml; \
+        cargo update --package ads --precise "${UPSTREAM_VERSION}"; \
+    fi; \
+    cargo fetch --locked; \
+    checksum=$(awk '$0 == "name = \"ads\"" { found = 1 } found && /^checksum = / { gsub(/checksum = |"/, ""); print; exit }' Cargo.lock); \
+    test -n "${checksum}"; \
+    ADAPTER_VERSION="${ADAPTER_VERSION}" UPSTREAM_VERSION="${UPSTREAM_VERSION}" UPSTREAM_REVISION="sha256:${checksum}" \
+        cargo build --locked --offline --release
+RUN set -eu; \
+    sh ./collect-licenses.sh /licenses/crates; \
+    doc=$(rustc --print sysroot)/share/doc/rust; \
+    mkdir -p /licenses/rust-std; \
+    cp -R "${doc}/COPYRIGHT-library.html" "${doc}/licenses" /licenses/rust-std/
+
+FROM ${BASE_REGISTRY}/debian:trixie-slim@${DEBIAN_DIGEST} AS runtime
+ARG ADAPTER_VERSION=dev
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin interop
+COPY --from=build /src/adapter/target/release/ads-interop /usr/local/bin/ads-interop
+COPY --from=build /licenses /licenses
+COPY LICENSE /licenses/ads-interop/LICENSE
+COPY fixtures /fixtures
+LABEL org.opencontainers.image.title="ads-interop-ads-rs" \
+      org.opencontainers.image.description="ADS reference client built on the ads crate (ads-rs)" \
+      org.opencontainers.image.source="https://github.com/otfabric/ads-interop" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="${ADAPTER_VERSION}"
+USER 10001:10001
+ENTRYPOINT ["/usr/local/bin/ads-interop"]
+CMD ["print-capabilities"]
