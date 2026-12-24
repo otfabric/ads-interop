@@ -1,37 +1,82 @@
 # Container contract
 
-Version: **0.1, a draft** (`contract_version` in [versions.yaml](../versions.yaml)). No adapter implements it yet. Version 1.0 comes with the first adapters and may differ from this text; from then on a breaking change bumps the major version and an addition the minor one.
+Version: **1.0** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one.
 
-Every adapter image will have the same commands, documents and exit codes, so that a consumer depends on this document and not on an adapter.
+Every adapter image has the same commands, documents and exit codes, so a consumer depends on this document and not on an adapter. `make smoke` checks it for every adapter.
 
 ## Commands
 
 ```text
-ads-interop server [flags]
+ads-interop server [--fixture NAME] [--port N] [--route NETID=IP]...
 ads-interop client <operation> --host HOST [flags]
 ads-interop print-capabilities
 ads-interop print-fixture [NAME]
 ads-interop version
 ```
 
-- `server` serves the ADS device a fixture describes, until SIGTERM or SIGINT.
-- `client` runs one operation and prints one result. The operations are defined with version 1.0.
-- `print-capabilities` says which roles and operations the adapter has, and which upstream version it wraps.
+The image name is `ghcr.io/otfabric/ads-interop-<adapter>`. Images run as user 10001, work with a read-only root file system (a server needs a writable `/run/ads-interop`), and carry the licences of what they contain in `/licenses`.
+
+## Server
+
+It serves the ADS device a [fixture](FIXTURES.md) describes on TCP port 48898, or `--port`, until SIGTERM or SIGINT.
+
+- `--route NETID=IP` lets a client in: its AMS NetID and its IPv4 address. A router drops the requests of a client it has no route for, so the client sees a timeout or a closed connection.
+- A server is ready when `/run/ads-interop/ready` exists; the health check of the image tests for it.
+- stdout has one JSON line when it is ready, `{"event":"ready",...}`, and one when it was told to stop, `{"event":"stopped"}`.
+- An invalid or unknown fixture exits with 2.
+
+Give every client an IP address of its own. An AMS router keeps one connection for each address, so a second one breaks the first.
+
+## Client
+
+A run does one operation and prints one result.
+
+| Flag | Meaning |
+|---|---|
+| `--host` | The server's name or IPv4 address; required |
+| `--port` | TCP port; 48898 by default |
+| `--target-netid`, `--target-port` | AMS address of the device; required |
+| `--local-netid` | The client's own AMS NetID, the one of the server's route; required |
+| `--timeout-ms` | Limit of each wait; 5000 by default |
+
+| Operation | Flags | `result` |
+|---|---|---|
+| `device-info` | | `name`, `version` with `major`, `minor`, `build` |
+| `state` | | `adsState`, `deviceState` |
+| `read` | `--symbol`, `--length` | `data`: the value, read by a handle |
+| `write` | `--symbol`, `--data` | `{}` |
+| `read-raw` | `--index-group`, `--index-offset`, `--length` | `data` |
+| `write-raw` | `--index-group`, `--index-offset`, `--data` | `{}` |
+| `read-value` | `--symbol` | `value`: decoded by the library, from the type the device declares |
+| `symbols` | | `symbols`: `name`, `type`, `size`, `indexGroup`, `indexOffset` of each, in any order |
+| `notify` | `--symbol`, `--data` | `samples`: subscribes on change, waits for the first sample, writes `--data`, waits for the next |
+| `sum-read` | `--items GROUP:OFFSET:LENGTH,...` | `items`: `adsError` and `data` of each, from one sum command |
+
+Data is hexadecimal without a prefix, numbers are decimal. `read` and `read-raw` return what the device sends, which may be less than `--length`. In `value`, a structure is an object, an array a list, and an enumeration its number.
+
+An adapter offers the operations in its [capabilities](CAPABILITIES.md). It answers another one with the error code `unsupported`, whatever the flags.
 
 ## Output
 
-- stdout carries JSON only, except for `print-fixture` and `version`. Every document has a `schemaVersion`.
-- stderr carries diagnostics for people and is not part of the contract.
-- Every wait is bounded by a timeout flag.
+stdout carries JSON only, except for `print-fixture` and `version`. stderr carries diagnostics for people and is not part of the contract. The result of a client is one line ([schema](../schemas/ads-result.schema.json)):
+
+```json
+{"schemaVersion":"1.0","adapter":"adslib","operation":"read","ok":true,"result":{"data":"c7cf"},"error":null}
+{"schemaVersion":"1.0","adapter":"adslib","operation":"read","ok":false,"result":null,"error":{"code":"ads-error","adsError":1808,"message":"..."}}
+```
+
+`message` is for people and differs between adapters.
 
 ## Exit codes
 
-| Code | Meaning |
-|---|---|
-| 0 | Success |
-| 1 | The operation failed |
-| 2 | Usage error; nothing was sent |
-| 3 | The adapter does not support the operation |
-| 4 | Timeout |
-| 5 | Protocol error |
-| 6 | Connection error |
+| Code | `error.code` | Meaning |
+|---|---|---|
+| 0 | | Success |
+| 1 | `ads-error` | The device answered with the ADS error in `adsError` |
+| 2 | | Usage error; nothing was sent, and stdout is empty |
+| 3 | `unsupported` | The adapter does not have the operation or the role |
+| 4 | `timeout` | No answer, or no notification, in time |
+| 5 | `protocol-error` | Any other failure, such as an answer the library cannot read |
+| 6 | `connect-failed` | No TCP connection |
+
+An adapter that finds the reason of a failure by connecting once more does so after the failure only.

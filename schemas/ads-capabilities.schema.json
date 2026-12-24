@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ads-interop capabilities 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "adapter", "adapterVersion", "protocol", "upstream", "roles", "clientOperations"],
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "adapter": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "adapterVersion": {"type": "string", "minLength": 1},
+    "protocol": {"const": "ads"},
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "license", "independentEngine"],
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+"},
+        "revision": {"type": "string", "minLength": 1},
+        "license": {"type": "string"},
+        "independentEngine": {"type": "boolean"}
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["server", "client"],
+      "properties": {"server": {"type": "boolean"}, "client": {"type": "boolean"}}
+    },
+    "clientOperations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read"]}
+    }
+  }
+}

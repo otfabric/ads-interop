@@ -1,0 +1,97 @@
+# Daily check of every pin against the latest upstream release and base image.
+# An adapter whose pin is behind is built at the latest release and tested with
+# the others at their pins, once for each new version. The table goes to the job
+# summary and to one issue, which is closed when every pin is current. Pins are
+# never changed here: a bump is a reviewed change.
+name: Upstream
+run-name: "Upstream check (${{ github.event_name }})"
+
+on:
+  schedule:
+    - cron: "50 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream
+  cancel-in-progress: false
+
+env:
+  BASE_REGISTRY: mirror.gcr.io/library
+
+jobs:
+  images:
+    name: Base images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: otfabric/.github/actions/upstream-images@v3.10.0
+
+  candidate:
+    name: ${{ matrix.adapter }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        adapter: [beckhoff-dotnet, adslib, ads-rs, ads-client]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Resolve the pin against upstream
+        id: resolve
+        # bash: -eo pipefail, so that a failing lookup fails this job too.
+        shell: bash
+        run: scripts/latest-upstream.py "${{ matrix.adapter }}" | tee -a "$GITHUB_OUTPUT"
+      - name: Build and test at the latest release
+        id: test
+        if: steps.resolve.outputs.update == 'yes'
+        uses: otfabric/.github/actions/upstream-candidate@v3.10.0
+        with:
+          name: ${{ matrix.adapter }}
+          pinned: ${{ steps.resolve.outputs.pin }}
+          latest: ${{ steps.resolve.outputs.latest }}
+          result-pattern: '^matrix: [0-9]+ pass'
+          command: >-
+            make images &&
+            make "candidate-${{ matrix.adapter }}"
+            CANDIDATE_VERSION="${{ steps.resolve.outputs.latest }}"
+            CANDIDATE_SHA="${{ steps.resolve.outputs.latest_sha }}"
+      - name: Table row
+        if: always()
+        uses: otfabric/.github/actions/upstream-row@v3.10.0
+        with:
+          component: ${{ matrix.adapter }}
+          source: ${{ steps.resolve.outputs.source }}
+          pinned: ${{ steps.resolve.outputs.pin }}
+          latest: ${{ steps.resolve.outputs.latest }}
+          update: ${{ steps.resolve.outputs.update }}
+          detail: ${{ steps.resolve.outcome == 'failure' && 'upstream lookup failed (see the job log)' || '' }}
+          test-outcome: ${{ steps.test.outputs.outcome }}
+          test-result: ${{ steps.test.outputs.result }}
+          test-cached: ${{ steps.test.outputs.cached }}
+
+  report:
+    name: Report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [images, candidate]
+    if: always()
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: otfabric/.github/actions/upstream-report@v3.10.0
+        with:
+          needs: ${{ toJSON(needs) }}
+          notes: |
+            ### To update
+
+            - **Library:** move `ARG UPSTREAM_VERSION` (adslib also `UPSTREAM_SHA`) in the adapter's
+              Dockerfile, its lock file and `versions.yaml`. Reproduce a candidate with
+              `make candidate-<adapter> CANDIDATE_VERSION=<version>`. A *stale waiver* is good news:
+              remove its line from `tests/known-differences.tsv`.
+            - **Base image:** replace the digest in every file that pins it.
+            - Record the change in `docs/COMPATIBILITY.md` and `RELEASE.md`.

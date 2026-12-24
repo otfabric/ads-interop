@@ -21,12 +21,14 @@ static class Program
     public static readonly string[] Operations =
         ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read"];
 
-    static readonly TextWriter Out = Console.Out;
+    // Set in Main, before anything of the package can write to the console.
+    static TextWriter Out = TextWriter.Null;
 
     public static void Print(object document) { Out.WriteLine(JsonSerializer.Serialize(document, Json)); Out.Flush(); }
 
     static async Task<int> Main(string[] args)
     {
+        Out = Console.Out;
         Console.SetOut(Console.Error); // stdout carries documents only
         try
         {

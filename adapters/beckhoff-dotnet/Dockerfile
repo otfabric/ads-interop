@@ -19,7 +19,14 @@ ARG UPSTREAM_VERSION=8.0.123
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 NUGET_XMLDOC_MODE=skip
 WORKDIR /src
 COPY adapters/beckhoff-dotnet/nuget.config adapters/beckhoff-dotnet/AdsInterop.csproj adapters/beckhoff-dotnet/packages.lock.json ./
-RUN dotnet restore -p:AdsVersion="${UPSTREAM_VERSION}" --locked-mode
+# At the pin the lock file decides. A candidate build resolves its own.
+RUN set -eu; \
+    if grep -q ">${UPSTREAM_VERSION}</AdsVersion>" AdsInterop.csproj; then \
+        dotnet restore -p:AdsVersion="${UPSTREAM_VERSION}" --locked-mode; \
+    else \
+        rm packages.lock.json; \
+        dotnet restore -p:AdsVersion="${UPSTREAM_VERSION}"; \
+    fi
 COPY adapters/beckhoff-dotnet/src ./src
 RUN dotnet publish -c Release --no-restore -p:AdsVersion="${UPSTREAM_VERSION}" -o /out
 # The licence files of every package in the image, and the list of them.

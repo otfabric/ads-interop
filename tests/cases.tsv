@@ -1,0 +1,59 @@
+# One client operation per line, run in this order by scripts/selftest.py for
+# every pair of client and server: id, operation, arguments, expectation.
+#
+# Arguments and expectations may use the baseline fixture, encoded by
+# scripts/fixture.py: size:<symbol>, data:<symbol>[=<JSON value>],
+# value:<symbol>, at:<symbol> (its address), symbols (the whole list).
+# An expectation is the "result" object, or an error code with its ADS error.
+# error.timeout runs last, against a server that is paused.
+device.info	device-info	-	{"name": "ads-interop", "version": {"major": 3, "minor": 1, "build": 4024}}
+device.state	state	-	{"adsState": 5, "deviceState": 0}
+symbols.upload	symbols	-	symbols
+read.bool1	read	--symbol Main.bool1 --length size:Main.bool1	data:Main.bool1
+read.byte1	read	--symbol Main.byte1 --length size:Main.byte1	data:Main.byte1
+read.sint1	read	--symbol Main.sint1 --length size:Main.sint1	data:Main.sint1
+read.int1	read	--symbol Main.int1 --length size:Main.int1	data:Main.int1
+read.uint1	read	--symbol Main.uint1 --length size:Main.uint1	data:Main.uint1
+read.dint1	read	--symbol Main.dint1 --length size:Main.dint1	data:Main.dint1
+read.udint1	read	--symbol Main.udint1 --length size:Main.udint1	data:Main.udint1
+read.lint1	read	--symbol Main.lint1 --length size:Main.lint1	data:Main.lint1
+read.real1	read	--symbol Main.real1 --length size:Main.real1	data:Main.real1
+read.lreal1	read	--symbol Main.lreal1 --length size:Main.lreal1	data:Main.lreal1
+read.string1	read	--symbol Main.string1 --length size:Main.string1	data:Main.string1
+read.wstring1	read	--symbol Main.wstring1 --length size:Main.wstring1	data:Main.wstring1
+read.array1	read	--symbol Main.array1 --length size:Main.array1	data:Main.array1
+read.struct1	read	--symbol Main.struct1 --length size:Main.struct1	data:Main.struct1
+read.enum1	read	--symbol Main.enum1 --length size:Main.enum1	data:Main.enum1
+read.alias1	read	--symbol Main.alias1 --length size:Main.alias1	data:Main.alias1
+read.member	read	--symbol Main.struct1.count --length 4	{"data": "4d000000"}
+read.element	read	--symbol Main.array1[1] --length 2	{"data": "feff"}
+read.other-case	read	--symbol MAIN.INT1 --length 2	data:Main.int1
+read.unknown-symbol	read	--symbol Main.nope --length 2	ads-error 1808
+write.dint	write	--symbol Main.scratchDint --data 15cd5b07	{}
+write.dint-readback	read	--symbol Main.scratchDint --length 4	{"data": "15cd5b07"}
+write.string	write	--symbol Main.scratchString --data data:Main.scratchString="written"	{}
+write.string-readback	read	--symbol Main.scratchString --length 81	data:Main.scratchString="written"
+write.unknown-symbol	write	--symbol Main.nope --data 00	ads-error 1808
+raw.read	read-raw	at:Main.lreal1 --length 8	data:Main.lreal1
+raw.write	write-raw	at:Main.scratchDint --data 01020304	{}
+raw.write-readback	read-raw	at:Main.scratchDint --length 4	{"data": "01020304"}
+value.bool1	read-value	--symbol Main.bool1	value:Main.bool1
+value.byte1	read-value	--symbol Main.byte1	value:Main.byte1
+value.sint1	read-value	--symbol Main.sint1	value:Main.sint1
+value.int1	read-value	--symbol Main.int1	value:Main.int1
+value.uint1	read-value	--symbol Main.uint1	value:Main.uint1
+value.dint1	read-value	--symbol Main.dint1	value:Main.dint1
+value.udint1	read-value	--symbol Main.udint1	value:Main.udint1
+value.lint1	read-value	--symbol Main.lint1	value:Main.lint1
+value.real1	read-value	--symbol Main.real1	value:Main.real1
+value.lreal1	read-value	--symbol Main.lreal1	value:Main.lreal1
+value.string1	read-value	--symbol Main.string1	value:Main.string1
+value.wstring1	read-value	--symbol Main.wstring1	value:Main.wstring1
+value.array1	read-value	--symbol Main.array1	value:Main.array1
+value.struct1	read-value	--symbol Main.struct1	value:Main.struct1
+value.enum1	read-value	--symbol Main.enum1	value:Main.enum1
+value.alias1	read-value	--symbol Main.alias1	value:Main.alias1
+notify.change	notify	--symbol Main.watched --data 0b00	{"samples": ["0a00", "0b00"]}
+sum.read	sum-read	--items at:Main.int1,at:Main.dint1	{"items": [{"adsError": 0, "data": "c7cf"}, {"adsError": 0, "data": "eb32a4f8"}]}
+error.refused	state	--port 4000	connect-failed
+error.timeout	state	--timeout-ms 1500	timeout

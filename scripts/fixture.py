@@ -75,6 +75,20 @@ def load(path):
     return doc, {t["name"]: t for t in doc["types"]}
 
 
+INDEX_GROUP = 0x4020
+
+
+def symbols(doc, types):
+    """The symbol list a server answers: in the order of the fixture, in index
+    group 0x4020, one after the other without gaps from offset 0."""
+    out, offset = [], 0
+    for s in doc["symbols"]:
+        size = layout(types, s["type"])[0]
+        out.append({"name": s["name"], "type": s["type"], "size": size, "indexGroup": INDEX_GROUP, "indexOffset": offset})
+        offset += size
+    return out
+
+
 def check(path):
     doc, types = load(path)
     try:

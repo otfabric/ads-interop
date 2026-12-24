@@ -15,4 +15,4 @@ Vulnerabilities in a bundled implementation belong with its own project; tell us
 
 ## These are test fixtures
 
-The images this repository will publish are unauthenticated, unencrypted ADS devices, and clients that write to whatever they are pointed at. Never attach a server to a production network, and never point a client at a real device.
+The images are unauthenticated, unencrypted ADS devices, and clients that write to whatever they are pointed at. Never attach a server to a production network, and never point a client at a real device.

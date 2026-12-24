@@ -1,40 +1,113 @@
-# A tag vX.Y.Z equal to interop_version in versions.yaml makes the GitHub
-# release from its section in RELEASE.md. Building and publishing the images
-# is added with the first adapters: until then a tag fails here.
+# Releases interop_version of versions.yaml: a manual run from main, or a push
+# of its tag. Each architecture is built and tested on a runner of its own, and
+# exactly those images are pushed. The last job joins them and makes the GitHub
+# release, which creates the tag of a manual run: a failed run leaves none.
 name: Release
-run-name: Release ${{ github.ref_name }}
+run-name: "Release from ${{ github.ref_name }}"
 
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
+env:
+  BASE_REGISTRY: mirror.gcr.io/library
+  REQUIRE_SCHEMA: "1"
+
 jobs:
-  release:
+  version:
+    name: Resolve version
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
-      - name: There is something to release
-        run: |
-          if grep -qxF 'implementations: {}' versions.yaml; then
-            echo "::error::there are no adapters to release"; exit 1
-          fi
-      - name: The tag is interop_version
+      - id: resolve
         env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          version=$(sed -nE 's/^interop_version: "([^"]+)".*/\1/p' versions.yaml)
-          [ "$TAG" = "v$version" ] || { echo "::error::tag $TAG, but interop_version is $version"; exit 1; }
-      - run: make check
-      - name: GitHub release
-        env:
-          TAG: ${{ github.ref_name }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          scripts/release-notes.sh "$TAG" > notes.md
-          gh release create "$TAG" --title "ads-interop $TAG" --notes-file notes.md --verify-tag
+          tag="v$(sed -nE 's/^interop_version: "([^"]+)".*/\1/p' versions.yaml)"
+          if [ "$EVENT" = push ]; then
+            [ "$REF_NAME" = "$tag" ] || { echo "::error::tag $REF_NAME, but interop_version is $tag"; exit 1; }
+          else
+            [ "$REF" = refs/heads/main ] || { echo "::error::releases are made from main, not $REF"; exit 1; }
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+              echo "::error::$tag exists: raise interop_version"; exit 1
+            fi
+          fi
+          scripts/release-notes.sh "$tag" > /dev/null
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build, test, push (${{ matrix.arch }})
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      VERSION: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema==4.26.0
+      - run: make check
+      - run: make images
+      - run: make selftest
+      - name: Login to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+      - run: make publish-arch ARCH=${{ matrix.arch }}
+
+  release:
+    name: Multi-arch images and GitHub release
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Login to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+      - run: make publish-manifest
+      - name: Release notes and manifest.json
+        shell: bash
+        run: |
+          make -s digests | tee digests.txt
+          scripts/release-manifest.py "$VERSION" "$GITHUB_SHA" digests.txt manifest.json images.md
+          { scripts/release-notes.sh "$VERSION"; echo; cat images.md; } > notes.md
+          sha256sum manifest.json > checksums.txt
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "ads-interop $VERSION" --notes-file notes.md manifest.json checksums.txt

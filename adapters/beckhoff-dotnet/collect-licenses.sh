@@ -13,7 +13,7 @@ for dir in "$HOME"/.nuget/packages/*/*/; do
     spec=$(ls "$dir"*.nuspec)
     mkdir -p "$out/$name"
     find "$dir" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'third*' \) -exec cp {} "$out/$name/" \;
-    if ! ls "$out/$name" | grep -iq '^licen[cs]e'; then
+    if [ -z "$(find "$out/$name" -maxdepth 1 -iname 'licen[cs]e*')" ]; then
         grep -q '<license type="expression">MIT</license>' "$spec" || { echo "$name: no licence" >&2; exit 1; }
         { echo "MIT License"; echo; sed -n 's:.*<copyright>\(.*\)</copyright>.*:\1:p' "$spec"; echo
           sed -n '/^Permission is hereby granted/,$p' /usr/share/dotnet/LICENSE.txt; } > "$out/$name/LICENSE"

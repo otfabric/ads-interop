@@ -65,7 +65,10 @@ impl Flags {
     }
 
     fn net_id(&self, name: &str) -> AmsNetId {
-        self.need(name).parse().unwrap_or_else(|_| usage(&format!("--{name} is not an AMS NetID")))
+        // The crate completes a short NetID with ".1.1"; the contract wants all six.
+        let s = self.need(name);
+        let parsed = if s.split('.').count() == 6 { s.parse().ok() } else { None };
+        parsed.unwrap_or_else(|| usage(&format!("--{name} is not an AMS NetID")))
     }
 }
 
