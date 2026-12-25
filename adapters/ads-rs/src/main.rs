@@ -283,6 +283,9 @@ fn client(args: &[String]) -> i32 {
     if op == "read-value" {
         return fail(3, "unsupported", None, "the crate decodes no value by its declared type".into());
     }
+    if op == "call" {
+        return fail(3, "unsupported", None, "the crate has no function for method calls".into());
+    }
     if !OPERATIONS.contains(&op) {
         usage(&format!("unknown operation {op}"));
     }

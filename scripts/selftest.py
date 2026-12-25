@@ -4,7 +4,9 @@
 
     scripts/selftest.py smoke  <adapter>...   the contract, one adapter at a time
     scripts/selftest.py matrix <adapter>...   tests/cases.tsv: every client against
-                                              every server among the adapters
+                                              every server among the adapters, and
+                                              tests/method-cases.tsv with the
+                                              fixture "methods"
 
 The images are ${REGISTRY}/ads-interop-<adapter>:${VERSION}. The outcome goes to
 reports/<mode>/results.json (interop-result-v1); every document is checked
@@ -254,10 +256,10 @@ def start_server(net, adapter, ip, client_ips, *args):
     return name
 
 
-def pair(net, results, caps, client, server, n, cases, known):
+def pair(net, results, caps, client, server, n, cases, known, *server_args):
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
     roles = {"client": client, "server": server}
-    name = start_server(net, server, server_ip, [ip])
+    name = start_server(net, server, server_ip, [ip], *server_args)
     not_done = set()
     for rid, operation, args, expectation in cases:
         start = time.monotonic()
@@ -303,6 +305,7 @@ def pair(net, results, caps, client, server, n, cases, known):
 def matrix(adapters):
     caps = {a: capabilities(a) for a in adapters}
     cases, known = table("cases.tsv", 4), table("known-differences.tsv", 6)
+    methods = table("method-cases.tsv", 4)
     results = Results("matrix")
     for a in adapters:
         if caps[a]["roles"]["server"] and "serverOperations" not in caps[a]:
@@ -310,6 +313,14 @@ def matrix(adapters):
     pairs = [(c, s) for s in adapters if caps[s]["roles"]["server"] for c in adapters if caps[c]["roles"]["client"]]
     with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(8, os.cpu_count() or 4)) as pool:
         jobs = {pool.submit(pair, net, results, caps, c, s, n, cases, known): (c, s) for n, (c, s) in enumerate(pairs)}
+        n = len(pairs)
+        for c, s in pairs:
+            missing = [a for a, key in ((c, "clientOperations"), (s, "serverOperations")) if "call" not in caps[a][key]]
+            if not missing:
+                jobs[pool.submit(pair, net, results, caps, c, s, n, methods, known, "--fixture", "methods")] = (c, s)
+                n += 1
+            for case in methods if missing else ():
+                results.add(case[0], {"client": c, "server": s}, "unsupported", time.monotonic(), "%s does not declare call" % missing[0])
         for job in concurrent.futures.as_completed(jobs):
             if job.exception():
                 c, s = jobs[job]
@@ -396,7 +407,7 @@ def smoke_one(net, results, adapter, n):
             p = run(*args)
             return (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200])
         case(rid, usage)
-    for operation in sorted({c[1] for c in table("cases.tsv", 4)} - set(caps["clientOperations"])):
+    for operation in sorted({c[1] for c in table("cases.tsv", 4) + table("method-cases.tsv", 4)} - set(caps["clientOperations"])):
         case("unsupported." + operation, lambda o=operation: mismatch((3, None, None), o, adapter, *(lambda p: (p.returncode, p.stdout))(run("client", o))))
     if not caps["roles"]["server"]:
         case("unsupported.server", lambda: run("server").returncode != 3 and "want exit 3")

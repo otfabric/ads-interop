@@ -19,7 +19,7 @@ static class Program
     static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public static readonly string[] Operations =
-        ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write"];
+        ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "call"];
 
     // The package's server refuses every sum command as an unknown service.
     static readonly string[] ServerOperations = Operations.Where(o => !o.StartsWith("sum-")).ToArray();
@@ -123,6 +123,12 @@ sealed class Flags
     {
         try { return Need(name) is { Length: > 0 } s ? Convert.FromHexString(s) : throw new FormatException(); }
         catch (FormatException) { throw new UsageException($"--{name} is not hex"); }
+    }
+
+    public JsonElement Object(string name)
+    {
+        try { return JsonDocument.Parse(Need(name)).RootElement is { ValueKind: JsonValueKind.Object } o ? o : throw new JsonException(); }
+        catch (JsonException) { throw new UsageException($"--{name} is not a JSON object"); }
     }
 
     public string NetId(string name) => CheckNetId(Need(name));

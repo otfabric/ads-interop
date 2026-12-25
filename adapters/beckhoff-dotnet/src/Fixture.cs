@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -22,8 +23,9 @@ sealed partial class Fixture
     public Dictionary<string, DataType> Types { get; } = [];
     readonly Dictionary<string, JsonElement> _definitions = [];
     public List<(string Name, DataType Type, byte[] Data)> Symbols { get; } = [];
+    readonly Dictionary<(string Type, string Method), JsonElement> _methods = [];
 
-    static readonly Dictionary<string, Type> Primitives = new()
+    public static readonly Dictionary<string, Type> Primitives = new()
     {
         ["BOOL"] = typeof(bool), ["BYTE"] = typeof(byte), ["SINT"] = typeof(sbyte), ["INT"] = typeof(short), ["UINT"] = typeof(ushort),
         ["DINT"] = typeof(int), ["UDINT"] = typeof(uint), ["LINT"] = typeof(long), ["REAL"] = typeof(float), ["LREAL"] = typeof(double),
@@ -81,6 +83,24 @@ sealed partial class Fixture
                 if (s.ByteSize % AlignOf(name) != 0) throw new InvalidDataException($"{name} needs padding at its end, which this adapter cannot declare");
                 Types[name] = s;
                 break;
+            case "function-block":
+                var methods = new RpcMethodCollection();
+                foreach (var m in t.GetProperty("methods").EnumerateArray())
+                {
+                    var method = new RpcMethod(m.GetProperty("name").GetString()!);
+                    foreach (var p in m.GetProperty("parameters").EnumerateArray())
+                        method.AddParameter(p.GetProperty("name").GetString()!, Resolve(p.GetProperty("type").GetString()!),
+                            p.GetProperty("direction").GetString() == "in" ? MethodParamFlags.In : MethodParamFlags.Out);
+                    if (m.GetProperty("returns").GetString() is { } returns) method.SetReturnType(Resolve(returns));
+                    methods.Add(method);
+                    _methods[(name, method.Name)] = m;
+                }
+                var members = new MemberCollection();
+                foreach (var m in t.GetProperty("members").EnumerateArray())
+                    members.Add(new Member(m.GetProperty("name").GetString()!, Resolve(m.GetProperty("type").GetString()!)));
+                if (members.Count != 1) throw new InvalidDataException($"{name}: this adapter declares one member only");
+                Types[name] = new StructType(name, null, members, methods);
+                break;
             case "enum":
                 var values = new EnumValueCollection<int>();
                 foreach (var v in t.GetProperty("values").EnumerateObject()) values.AddValue(v.Name, v.Value.GetInt32());
@@ -118,6 +138,54 @@ sealed partial class Fixture
     }
 
     /// <summary>
+    /// The recorded answer to a call: sets the outputs and gives the return
+    /// value, or false when the fixture has no call with these arguments.
+    /// The package decodes the input and encodes the result.
+    /// </summary>
+    public bool Call(string type, string method, object?[] parameters, out object? returnValue)
+    {
+        returnValue = null;
+        var m = _methods[(type, method)];
+        var declared = m.GetProperty("parameters").EnumerateArray()
+            .Select((p, i) => (Index: i, Name: p.GetProperty("name").GetString()!, Type: p.GetProperty("type").GetString()!, In: p.GetProperty("direction").GetString() == "in")).ToList();
+        foreach (var call in m.GetProperty("calls").EnumerateArray())
+        {
+            if (!declared.Where(p => p.In).All(p => Bytes(p.Type, call.GetProperty("arguments").GetProperty(p.Name)).AsSpan().SequenceEqual(Received(p.Type, parameters[p.Index])))) continue;
+            foreach (var p in declared.Where(p => !p.In)) parameters[p.Index] = Answer(p.Type, call.GetProperty("outputs").GetProperty(p.Name));
+            if (m.GetProperty("returns").GetString() is { } returns) returnValue = Answer(returns, call.GetProperty("returnValue"));
+            return true;
+        }
+        return false;
+    }
+
+    byte[] Bytes(string type, JsonElement v)
+    {
+        var data = new byte[Resolve(type).ByteSize];
+        Encode(type, v, data);
+        return data;
+    }
+
+    byte[] Received(string type, object? value) =>
+        value as byte[] ?? Bytes(type, JsonSerializer.SerializeToElement(value ?? throw new InvalidDataException($"no value of {type}")));
+
+    object Answer(string type, JsonElement v) =>
+        Primitives.TryGetValue(type, out var net) ? v.Deserialize(net)! : StringName().IsMatch(type) ? v.GetString()!
+        : Structures.TryGetValue(type, out var structure) ? v.Deserialize(structure, Fields)! : throw new InvalidDataException($"{type} has no class for a result");
+
+    // The package decodes a structure in an input to bytes, but encodes one in a
+    // result only from a class with its layout.
+    static readonly Dictionary<string, Type> Structures = new() { ["ST_Sample"] = typeof(Sample) };
+    static readonly JsonSerializerOptions Fields = new() { IncludeFields = true };
+
+    [StructLayout(LayoutKind.Sequential, Pack = 8)]
+    sealed class Sample
+    {
+        [MarshalAs(UnmanagedType.I1)] public bool flag;
+        public int count;
+        public double ratio;
+    }
+
+    /// <summary>
     /// The bytes of a value. It goes by the names in the fixture: the package
     /// binds its types to each other only when the server registers them.
     /// </summary>
@@ -142,22 +210,32 @@ sealed partial class Fixture
             if (raw.Length >= to.Length) throw new InvalidDataException($"{type}: the text is too long");
             raw.CopyTo(to);
         }
-        else
+        else EncodePrimitive(type, v, to);
+    }
+
+    public static void EncodePrimitive(string type, JsonElement v, Span<byte> to)
+    {
+        switch (type)
         {
-            switch (type)
-            {
-                case "BOOL": to[0] = v.GetBoolean() ? (byte)1 : (byte)0; break;
-                case "BYTE": to[0] = v.GetByte(); break;
-                case "SINT": to[0] = (byte)v.GetSByte(); break;
-                case "INT": BinaryPrimitives.WriteInt16LittleEndian(to, v.GetInt16()); break;
-                case "UINT": BinaryPrimitives.WriteUInt16LittleEndian(to, v.GetUInt16()); break;
-                case "DINT": BinaryPrimitives.WriteInt32LittleEndian(to, v.GetInt32()); break;
-                case "UDINT": BinaryPrimitives.WriteUInt32LittleEndian(to, v.GetUInt32()); break;
-                case "LINT": BinaryPrimitives.WriteInt64LittleEndian(to, v.GetInt64()); break;
-                case "REAL": BinaryPrimitives.WriteSingleLittleEndian(to, v.GetSingle()); break;
-                case "LREAL": BinaryPrimitives.WriteDoubleLittleEndian(to, v.GetDouble()); break;
-                default: throw new InvalidDataException($"unknown type {type}");
-            }
+            case "BOOL": to[0] = v.GetBoolean() ? (byte)1 : (byte)0; break;
+            case "BYTE": to[0] = v.GetByte(); break;
+            case "SINT": to[0] = (byte)v.GetSByte(); break;
+            case "INT": BinaryPrimitives.WriteInt16LittleEndian(to, v.GetInt16()); break;
+            case "UINT": BinaryPrimitives.WriteUInt16LittleEndian(to, v.GetUInt16()); break;
+            case "DINT": BinaryPrimitives.WriteInt32LittleEndian(to, v.GetInt32()); break;
+            case "UDINT": BinaryPrimitives.WriteUInt32LittleEndian(to, v.GetUInt32()); break;
+            case "LINT": BinaryPrimitives.WriteInt64LittleEndian(to, v.GetInt64()); break;
+            case "REAL": BinaryPrimitives.WriteSingleLittleEndian(to, v.GetSingle()); break;
+            case "LREAL": BinaryPrimitives.WriteDoubleLittleEndian(to, v.GetDouble()); break;
+            default: throw new InvalidDataException($"unknown type {type}");
         }
     }
+
+    public static object DecodePrimitive(string type, ReadOnlySpan<byte> from) => type switch
+    {
+        "BOOL" => from[0] != 0,
+        "DINT" => BinaryPrimitives.ReadInt32LittleEndian(from),
+        "LREAL" => BinaryPrimitives.ReadDoubleLittleEndian(from),
+        _ => throw new InvalidDataException($"no {type} in the structure of a call"),
+    };
 }

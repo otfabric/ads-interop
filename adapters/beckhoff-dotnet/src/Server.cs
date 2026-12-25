@@ -83,8 +83,17 @@ sealed class FixtureServer(Fixture fixture, IConfiguration configuration)
 
     protected override AdsErrorCode OnRpcInvoke(IInterfaceInstance instance, IRpcMethod method, object[] parameters, out object? returnValue)
     {
-        returnValue = null;
-        return AdsErrorCode.DeviceServiceNotSupported;
+        try
+        {
+            // The package answers 1 for every error of a call, not the one given here.
+            return fixture.Call(instance.DataType!.Name, method.Name, parameters, out returnValue) ? AdsErrorCode.NoError : AdsErrorCode.DeviceInvalidData;
+        }
+        catch (Exception e)
+        {
+            Console.Error.WriteLine($"call of {method.Name}: {e.GetType().Name}: {e.Message}");
+            returnValue = null;
+            return AdsErrorCode.DeviceError;
+        }
     }
 }
 

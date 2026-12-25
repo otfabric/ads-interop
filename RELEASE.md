@@ -2,6 +2,18 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.4.0
+
+Calls of PLC methods, with contract 1.3.
+
+- **A client operation `call`**, with beckhoff-dotnet and ads-client, and a server for it with beckhoff-dotnet.
+- **A second fixture, `methods`**: a function block with methods for mixed sizes, outputs between inputs, strings, a structure, and no parameters. `baseline` did not change.
+- **ads-client and the .NET server agree** on the layout of inputs and results: no padding, and the return value before the outputs. Beckhoff does not publish it. `docs/COMPATIBILITY.md` also lists what the .NET server does with wrong input.
+
+The other operations and the upstream versions did not change. No TwinCAT runtime was tested.
+
+---
+
 ## v0.3.0
 
 Identification and routes over UDP port 48899, with contract 1.2.

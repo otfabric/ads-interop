@@ -30,7 +30,7 @@ READY = Path("/run/ads-interop/ready")
 # no symbol list, no write by address and sends no notifications. Its answer
 # to device-info has a second result field, so no client reads it right.
 OPERATIONS = ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify",
-              "sum-read", "sum-write", "sum-read-write", "identify", "add-route"]
+              "sum-read", "sum-write", "sum-read-write", "identify", "add-route", "call"]
 CLIENT_OPERATIONS = ["identify", "add-route"]
 SERVER_OPERATIONS = ["state", "read", "write", "read-raw", "sum-read"]
 PRIMITIVES = {

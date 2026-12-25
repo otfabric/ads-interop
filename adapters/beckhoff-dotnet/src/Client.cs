@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 using System.Net;
 using System.Net.Sockets;
+using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using TwinCAT;
 using TwinCAT.Ads;
@@ -26,6 +27,7 @@ static class ClientCommand
             "read-raw" => ["index-group", "index-offset", "length"],
             "write-raw" => ["index-group", "index-offset", "data"],
             "read-value" => ["symbol"],
+            "call" => ["symbol", "method", "arguments"],
             "sum-read" or "sum-write" or "sum-read-write" => ["items"],
             _ => [],
         };
@@ -153,6 +155,11 @@ static class ClientCommand
                 var name = flags.Need("symbol");
                 return c => new { value = Value(Symbols(c)[name]) };
             }
+            case "call":
+            {
+                var (symbol, method, arguments) = (flags.Need("symbol"), flags.Need("method"), flags.Object("arguments"));
+                return c => Call(c, symbol, method, arguments);
+            }
             case "symbols":
                 return c => new
                 {
@@ -238,6 +245,49 @@ static class ClientCommand
 
     static ISymbolCollection<ISymbol> Symbols(AdsClient client) =>
         SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.Flat, ValueAccessMode.SymbolicByHandle)).Symbols;
+
+    /// <summary>
+    /// Calls a method. The package reads its declaration from the device, and
+    /// puts the arguments together and takes the result apart. It takes and
+    /// gives a structure as bytes, which are converted here.
+    /// </summary>
+    static object Call(AdsClient client, string symbol, string name, JsonElement arguments)
+    {
+        var instance = (IRpcCallableInstance)Symbols(client)[symbol];
+        var method = instance.RpcMethods[name];
+        var inputs = method.Parameters.Where(p => p.ParameterFlags.HasFlag(MethodParamFlags.In)).ToList();
+        if (arguments.EnumerateObject().Count() != inputs.Count) throw new InvalidOperationException($"{name} has {inputs.Count} inputs");
+        // InvokeRpcMethod has the ADS error only in the text of its exception.
+        var sent = inputs.Select(p => Argument(p.TypeName, client, arguments.GetProperty(p.Name))).ToArray();
+        ((AdsErrorCode)instance.TryInvokeRpcMethod(method.Name, sent, out var outputs, out var result)).ThrowOnError();
+        var names = method.Parameters.Where(p => p.ParameterFlags.HasFlag(MethodParamFlags.Out)).ToList();
+        return new
+        {
+            returnValue = method.IsVoid() ? null : Shown(method.ReturnType, client, result),
+            outputs = names.Select((p, i) => (p.Name, Value: Shown(p.TypeName, client, outputs![i]))).ToDictionary(o => o.Name, o => o.Value),
+        };
+    }
+
+    static IDataType TypeOf(string name, AdsClient client) =>
+        SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.Flat, ValueAccessMode.SymbolicByHandle)).DataTypes[name];
+
+    static object Argument(string type, AdsClient client, JsonElement v)
+    {
+        switch (TypeOf(type, client))
+        {
+            case IStructType s:
+                var data = new byte[s.ByteSize];
+                foreach (var m in s.Members) Fixture.EncodePrimitive(m.TypeName, v.GetProperty(m.InstanceName), data.AsSpan(m.Offset, m.ByteSize));
+                return data;
+            case IStringType: return v.GetString()!;
+            case var t: return v.Deserialize(Fixture.Primitives[t.Name])!;
+        }
+    }
+
+    static object? Shown(string type, AdsClient client, object? value) =>
+        value is byte[] data && TypeOf(type, client) is IStructType s
+            ? s.Members.ToDictionary(m => m.InstanceName, m => Fixture.DecodePrimitive(m.TypeName, data.AsSpan(m.Offset, m.ByteSize)))
+            : value;
 
     /// <summary>The value as the package decodes it; members and elements are read one by one.</summary>
     static object? Value(ISymbol symbol)
