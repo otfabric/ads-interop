@@ -7,7 +7,7 @@ Each release has a section here: a heading with the version, what changed for us
 Identification and routes over UDP port 48899, with contract 1.2.
 
 - **Two client operations**: `identify` and `add-route`, with adslib, ads-rs and ads-async. ads-async has a client role for them now.
-- **The server of ads-rs answers both.** It adds a route for the user `Administrator` with the password `1` and answers another one with 0x704. It keeps no route.
+- **The server of ads-rs answers both.** It adds a route for the user `Administrator` with the password `1` and answers another one with 0x704. It keeps no route, so an accepted one shows that the messages are right, not that a TwinCAT device would install it.
 - **A known difference**: ads-async reads other bytes as the refusal of a route than AdsLib and ads-rs do. `docs/COMPATIBILITY.md` has both forms.
 
 The other operations and the upstream versions did not change. No TwinCAT runtime was tested.

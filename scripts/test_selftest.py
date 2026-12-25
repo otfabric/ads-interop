@@ -55,6 +55,17 @@ class Judge(unittest.TestCase):
         ]:
             self.assertIsNotNone(selftest.mismatch(want, "read", "a", status, out), out)
 
+    def test_identify_nulls(self):
+        full = {"netId": "192.0.2.10.1.1", "name": "x", "version": {"major": 3, "minor": 1, "build": 4024}}
+        for adapter, gone, good in [
+            ("ads-rs", (), True), ("ads-rs", ("name",), False), ("ads-rs", ("version",), False),
+            ("adslib", ("name", "version"), True), ("adslib", ("name", "version", "netId"), False), ("adslib", (), False),
+            ("ads-async", ("version",), True), ("ads-async", ("name", "version"), False),
+        ]:
+            doc = json.loads(answer({**full, **dict.fromkeys(gone)}, operation="identify"))
+            bad = selftest.mismatch((0, full, None), "identify", adapter, 0, json.dumps({**doc, "adapter": adapter}))
+            self.assertEqual(bad is None, good, (adapter, gone, bad))
+
     def test_a_boolean_is_not_a_number(self):
         self.assertIsNotNone(selftest.mismatch((0, {"value": True}, None), "read-value", "a", 0, answer({"value": 1}, operation="read-value")))
 
