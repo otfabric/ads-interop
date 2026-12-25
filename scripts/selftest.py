@@ -19,6 +19,7 @@ import concurrent.futures
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -34,6 +35,9 @@ RUN = "ads-interop-%d" % os.getpid()
 DOC, TYPES = fixture.load(ROOT / "fixtures/baseline/fixture.json")
 SYMBOLS = {s["name"]: s for s in fixture.symbols(DOC, TYPES)}
 EXIT = {"ads-error": 1, "unsupported": 3, "timeout": 4, "protocol-error": 5, "connect-failed": 6}
+# What the library of a client does not give for identify (docs/CAPABILITIES.md);
+# there the adapter has to say null, and nowhere else.
+NOT_IDENTIFIED = {"adslib": ("name", "version"), "ads-async": ("version",)}
 SERVER_IP, CLIENT_IP = 10, 110  # of the first pair; the next ones count up
 
 
@@ -170,9 +174,8 @@ def mismatch(want, operation, adapter, status, stdout):
     if not doc["ok"] and EXIT[doc["error"]["code"]] != status:
         return "exit %d with error code %s" % (status, doc["error"]["code"])
     got = (status, doc["result"], doc["error"]["adsError"] if doc["error"] else None)
-    if operation == "identify" and got[1] and want[1]:  # a library may not give the name and version
-        want = (want[0], {k: v for k, v in want[1].items() if got[1][k] is not None}, want[2])
-        got = (got[0], {k: v for k, v in got[1].items() if v is not None}, got[2])
+    if operation == "identify" and want[1]:
+        want = (want[0], {**want[1], **dict.fromkeys(NOT_IDENTIFIED.get(adapter, ()))}, want[2])
     if got[1] and "symbols" in got[1]:  # the order is not part of the contract
         got[1]["symbols"].sort(key=lambda s: (s["indexGroup"], s["indexOffset"]))
     # JSON has one kind of number; a boolean is not one.
@@ -330,6 +333,35 @@ USAGE = {
 }
 
 
+def datagram(invoke, count, *tags):
+    """An identify request on UDP that says it has count tags."""
+    head = struct.pack("<III6sHI", 0x71146603, invoke, 1, bytes((192, 0, 2, 2, 1, 1)), 10000, count)
+    return head + b"".join(struct.pack("<HH", tag, size) + value for tag, size, value in tags)
+
+
+# No server may answer these, or end on them. The last number is the invoke ID.
+MALFORMED = [
+    datagram(1, 0xFFFFFFFF),  # more tags than any datagram has
+    datagram(2, 1),
+    datagram(3, 0, (5, 2, b"a\0")),
+    datagram(4, 2, (5, 2, b"a\0")),
+    datagram(5, 1, (5, 200, b"a\0")),
+    datagram(6, 1)[:20],
+]
+
+
+def malformed_datagrams(name):
+    """Sends MALFORMED and a request that is right on one socket: the first answer is to that one."""
+    sends = "".join("printf '%s' >&3; " % "".join("\\x%02x" % b for b in d) for d in [*MALFORMED, datagram(77, 0)])
+    script = "exec 3<>/dev/udp/127.0.0.1/48899; %s timeout 5 dd bs=2048 count=1 status=none <&3 | od -An -v -tx1" % sends
+    p = docker("exec", name, "bash", "-c", script, check=False)
+    answer = bytes.fromhex("".join(p.stdout.split()))
+    if len(answer) < 12:
+        return "no answer after malformed datagrams: %s" % (p.stderr.strip() or docker("logs", name).stderr.strip())[-300:]
+    invoke, service = struct.unpack_from("<II", answer, 4)
+    return (invoke, service) != (77, 0x80000001) and "answered the malformed datagram %d (service 0x%x)" % (invoke, service)
+
+
 def smoke_one(net, results, adapter, n):
     roles = {"adapter": adapter}
 
@@ -385,6 +417,8 @@ def smoke_one(net, results, adapter, n):
             return "SIGTERM: exit %s after %.0f s" % (code, time.monotonic() - start)
         return lines != ["ready", "stopped"] and "events are %s" % lines
     case("server.lifecycle", lifecycle)
+    if "identify" in caps["serverOperations"]:
+        case("server.malformed-datagrams", lambda: malformed_datagrams(start_server(net, adapter, CLIENT_IP + n, [])))
     case("server.usage", lambda: run("server", "--route", "nonsense").returncode != 2 and "want exit 2")
     case("server.unknown-fixture", lambda: run("server", "--fixture", "nonsense").returncode != 2 and "want exit 2")
 

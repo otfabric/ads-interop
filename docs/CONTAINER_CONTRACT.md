@@ -22,7 +22,7 @@ It serves the ADS device a [fixture](FIXTURES.md) describes on TCP port 48898, o
 
 - `serverOperations` in its [capabilities](CAPABILITIES.md) lists the client operations it has an answer for. What it does with another request is not part of the contract.
 
-- A server that declares `identify` or `add-route` answers them on UDP port 48899. It adds a route for the user `Administrator` with the password `1` and answers another user with the ADS error 1796 (0x704). The routes only change the answer: they let no client in.
+- A server that declares `identify` or `add-route` answers them on UDP port 48899. It adds a route for the user `Administrator` with the password `1` and answers another user with the ADS error 1796 (0x704). The routes only change the answer: they let no client in. It does not answer a datagram whose tags do not fit it or are not as many as it says.
 - `--route NETID=IP` lets a client in: its AMS NetID and its IPv4 address. A router drops the requests of a client it has no route for, so the client sees a timeout or a closed connection. A server without an AMS router checks the flag and answers every client.
 - A server is ready when `/run/ads-interop/ready` exists; the health check of the image tests for it.
 - stdout has one JSON line when it is ready, `{"event":"ready",...}`, and one when it was told to stop, `{"event":"stopped"}`.
@@ -56,7 +56,7 @@ A run does one operation and prints one result.
 | `sum-read` | `--items GROUP:OFFSET:LENGTH,...` | `items`: `adsError` and `data` of each, from one sum command: 0xF080, or 0xF083 with the client of ads-rs |
 | `sum-write` | `--items GROUP:OFFSET:DATA,...` | `items`: `adsError` of each, from one sum command (0xF081) |
 | `sum-read-write` | `--items GROUP:OFFSET:LENGTH:DATA,...` | `items`: `adsError` and `data` of each, from one sum command (0xF082) |
-| `identify` | | `netId`, `name`, `version`: who the device says it is, on UDP. `name` and `version` are null when the library does not give them |
+| `identify` | | `netId`, `name`, `version`: who the device says it is, on UDP. `name` and `version` are null when the library does not give them, which [CAPABILITIES.md](CAPABILITIES.md) then says |
 | `add-route` | `--route-name`, `--route-address`, `--username`, `--password` | `{}`: asks the device on UDP to add a route to `--local-netid` at `--route-address` |
 
 The two operations on UDP always use port 48899, whatever `--port` says, and the library's own limit where it takes none: 5 s in adslib, 3 s in ads-rs, 2 s for `add-route` in ads-async. The password goes over the network in clear: use the one above and no real one.

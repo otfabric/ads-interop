@@ -235,19 +235,23 @@ fn relay(outer: TcpStream, port: u16) -> io::Result<()> {
     Ok(())
 }
 
-/// Whether the tags of a datagram fit it: the crate panics when they do not,
-/// and on a text without its zero byte.
+/// Whether a datagram has the tags it says, and they fit it: the crate reserves
+/// memory for the number it reads, and panics on a tag that does not fit and on
+/// a text without its zero byte.
 fn complete(data: &[u8]) -> bool {
-    let mut at = 24;
+    let Some(count) = data.get(20..24) else { return false };
+    let count = u32::from_le_bytes(count.try_into().unwrap());
+    let (mut at, mut tags) = (24, 0u32);
     while at < data.len() {
         let Some(head) = data.get(at..at + 4) else { return false };
         let size = u16::from_le_bytes([head[2], head[3]]) as usize;
         at += 4 + size;
+        tags += 1;
         if size == 0 || at > data.len() {
             return false;
         }
     }
-    data.len() >= 24
+    tags == count
 }
 
 /// The answer to a datagram: who the device is, or whether it adds a route. It
