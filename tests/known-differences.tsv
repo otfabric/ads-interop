@@ -9,3 +9,4 @@ ads-client	ads-async	sum\.read-error	ads-error 1796	ads-async-one-error-for-all	
 ads-rs	ads-async	sum\.read(-error)?	ads-error 1792	ads-async-no-sum-read-ex	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py
 beckhoff-dotnet	ads-rs	sum\.read(-error)?	ads-error 1794	ads-rs-only-sum-read-ex	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/test/mod.rs
 ads-client	ads-rs	sum\.read(-error)?	ads-error 1794	ads-rs-only-sum-read-ex	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/test/mod.rs
+ads-async	ads-rs	udp\.add-route-refused	timeout	ads-async-refusal-layout	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/service.py

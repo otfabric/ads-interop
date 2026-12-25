@@ -40,7 +40,8 @@ struct Timeout : std::runtime_error {
 };
 
 static const char *const OPERATIONS[] = { "device-info", "state",     "read",    "write",
-					  "read-raw",    "write-raw", "symbols", "notify" };
+					  "read-raw",    "write-raw", "symbols", "notify",
+					  "identify",    "add-route" };
 
 static std::string quote(const std::string &s)
 {
@@ -209,6 +210,20 @@ static std::string run(const std::string &op, const Flags &f)
 	const auto timeout = f.num("timeout-ms", 5000, 1, 600000);
 	const auto address = host + ":" + std::to_string(port);
 
+	// UDP: the port and the limit of 5 s are the library's.
+	if (op == "identify") {
+		AmsNetId id{};
+		check(bhf::ads::GetRemoteAddress(host, id));
+		std::string text;
+		for (const auto b : id.b)
+			text += (text.empty() ? "" : ".") + std::to_string(b);
+		return "{\"netId\":" + quote(text) + ",\"name\":null,\"version\":null}";
+	}
+	if (op == "add-route") {
+		check(bhf::ads::AddRemoteRoute(host, local, f.need("route-address"), f.need("route-name"), f.need("username"), f.need("password")));
+		return "{}";
+	}
+
 	std::function<std::string(const AdsDevice &)> body;
 	if (op == "device-info") {
 		body = [](const AdsDevice &d) {
@@ -320,6 +335,8 @@ static int client(int argc, char **argv)
 		flags.insert("length");
 	if (op == "write" || op == "write-raw" || op == "notify")
 		flags.insert("data");
+	if (op == "add-route")
+		flags.insert({ "route-name", "route-address", "username", "password" });
 	try {
 		const auto result = run(op, Flags(argc - 1, argv + 1, flags));
 		std::cout << "{\"schemaVersion\":\"1.0\",\"adapter\":\"adslib\",\"operation\":" << quote(op) << ",\"ok\":true,\"result\":" << result
@@ -330,6 +347,8 @@ static int client(int argc, char **argv)
 	} catch (const ConnectFailed &e) {
 		return fail(op, 6, "connect-failed", 0, e.what());
 	} catch (const Timeout &e) {
+		return fail(op, 4, "timeout", 0, e.what());
+	} catch (const Socket::TimeoutEx &e) {
 		return fail(op, 4, "timeout", 0, e.what());
 	} catch (const AdsException &e) {
 		if (e.errorCode == ADSERR_CLIENT_SYNCTIMEOUT)

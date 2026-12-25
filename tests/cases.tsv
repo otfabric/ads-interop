@@ -65,5 +65,8 @@ sum.write-error-readback	read-raw	at:Main.scratchDint --length 4	{"data": "01020
 sum.write-error-readback-2	read-raw	at:Main.watched --length 2	{"data": "2b00"}
 # Handles by name (index group 0xF003). SYMBOL is the one name the server of ads-rs knows, not the fixture's.
 sum.read-write	sum-read-write	--items 61443:0:4:53594d424f4c,61443:0:4:4e4f5045,1:0:2:00	{"items": [{"adsError": 0, "data": "4d000000"}, {"adsError": 1808, "data": ""}, {"adsError": 1794, "data": ""}]}
+udp.identify	identify	-	{"netId": "192.0.2.10.1.1", "name": "ads-interop", "version": {"major": 3, "minor": 1, "build": 4024}}
+udp.add-route	add-route	--route-name me --route-address 192.0.2.99 --username Administrator --password 1	{}
+udp.add-route-refused	add-route	--route-name me --route-address 192.0.2.99 --username Administrator --password wrong	ads-error 1796
 error.refused	state	--port 4000	connect-failed
 error.timeout	state	--timeout-ms 1500	timeout

@@ -2,6 +2,18 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.3.0
+
+Identification and routes over UDP port 48899, with contract 1.2.
+
+- **Two client operations**: `identify` and `add-route`, with adslib, ads-rs and ads-async. ads-async has a client role for them now.
+- **The server of ads-rs answers both.** It adds a route for the user `Administrator` with the password `1` and answers another one with 0x704. It keeps no route.
+- **A known difference**: ads-async reads other bytes as the refusal of a route than AdsLib and ads-rs do. `docs/COMPATIBILITY.md` has both forms.
+
+The other operations and the upstream versions did not change. No TwinCAT runtime was tested.
+
+---
+
 ## v0.2.1
 
 One fix, in the client of ads-client.

@@ -12,13 +12,14 @@ use ads::notif::{Attributes, TransmissionMode};
 use ads::{AmsAddr, AmsNetId, Client, Device, Error, Handle, Source, Timeouts};
 use serde_json::{json, Value};
 
-const OPERATIONS: [&str; 11] = [
+const OPERATIONS: [&str; 13] = [
     "device-info", "state", "read", "write", "read-raw", "write-raw", "symbols", "notify", "sum-read", "sum-write",
-    "sum-read-write",
+    "sum-read-write", "identify", "add-route",
 ];
 /// What the crate's test device has an answer for. Its name and version are its
 /// own, and it knows one symbol, SYMBOL.
-const SERVER_OPERATIONS: [&str; 6] = ["state", "read-raw", "write-raw", "sum-read", "sum-write", "sum-read-write"];
+const SERVER_OPERATIONS: [&str; 8] =
+    ["state", "read-raw", "write-raw", "sum-read", "sum-write", "sum-read-write", "identify", "add-route"];
 /// ADSIGRP_SYM_VALBYHND: the value of a symbol, by its handle.
 const VALUE_BY_HANDLE: u32 = 0xF005;
 
@@ -259,6 +260,19 @@ fn parse(op: &str, f: &Flags, timeout: Duration) -> Operation {
     }
 }
 
+/// The operations on UDP, where the port and the limit of 3 s are the crate's.
+fn datagram(op: &str, f: &Flags, host: &str, local: AmsNetId) -> Result<Value, Failure> {
+    let to = (host, ads::UDP_PORT);
+    if op == "identify" {
+        let i = ads::udp::get_info(to)?;
+        let (major, minor, build) = i.twincat_version;
+        return Ok(json!({"netId": i.netid.to_string(), "name": i.hostname, "version": {"major": major, "minor": minor, "build": build}}));
+    }
+    let (address, name) = (f.need("route-address"), f.need("route-name"));
+    ads::udp::add_route(to, local, address, Some(name), Some(f.need("username")), Some(f.need("password")), false)?;
+    Ok(json!({}))
+}
+
 fn client(args: &[String]) -> i32 {
     let op = args.first().map(String::as_str).unwrap_or("");
     let fail = |status: i32, code: &str, ads_error: Option<u32>, message: String| {
@@ -279,6 +293,7 @@ fn client(args: &[String]) -> i32 {
         "read-raw" => &["index-group", "index-offset", "length"],
         "write-raw" => &["index-group", "index-offset", "data"],
         "sum-read" | "sum-write" | "sum-read-write" => &["items"],
+        "add-route" => &["route-name", "route-address", "username", "password"],
         _ => &[],
     });
     let f = Flags::parse(&args[1..], &known);
@@ -288,9 +303,11 @@ fn client(args: &[String]) -> i32 {
     // The crate does not open a port on a router: any free source port will do.
     let source = AmsAddr::new(f.net_id("local-netid"), 40000);
     let timeout = Duration::from_millis(f.number("timeout-ms", Some(5000), 1, 600_000) as u64);
-    let run = parse(op, &f, timeout);
+    let udp = matches!(op, "identify" | "add-route");
+    let run = if udp { None } else { Some(parse(op, &f, timeout)) };
 
     let result = (|| {
+        let Some(run) = &run else { return datagram(op, &f, &host, source.netid()) };
         let addr = (host.as_str(), port)
             .to_socket_addrs()
             .map_err(Failure::Connect)?

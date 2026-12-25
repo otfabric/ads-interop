@@ -8,6 +8,9 @@
 //! listens on a loopback port and serves one connection after the other, so
 //! this program connects the port of the contract to it. The fixture's bytes
 //! are written into it with an ADS write.
+//!
+//! The answers on UDP are put together here, as the crate's test of its UDP
+//! client does, from the crate's own type for these messages.
 
 #[path = "../upstream/src/client.rs"]
 #[allow(dead_code)]
@@ -58,7 +61,7 @@ pub const PORT: u16 = 0xBF02;
 pub const UDP_PORT: u16 = 0xBF03;
 
 use std::io::{self, Read, Write};
-use std::net::{Ipv4Addr, Shutdown, TcpListener, TcpStream};
+use std::net::{Ipv4Addr, Shutdown, TcpListener, TcpStream, UdpSocket};
 use std::process::exit;
 use std::thread;
 
@@ -232,6 +235,59 @@ fn relay(outer: TcpStream, port: u16) -> io::Result<()> {
     Ok(())
 }
 
+/// Whether the tags of a datagram fit it: the crate panics when they do not,
+/// and on a text without its zero byte.
+fn complete(data: &[u8]) -> bool {
+    let mut at = 24;
+    while at < data.len() {
+        let Some(head) = data.get(at..at + 4) else { return false };
+        let size = u16::from_le_bytes([head[2], head[3]]) as usize;
+        at += 4 + size;
+        if size == 0 || at > data.len() {
+            return false;
+        }
+    }
+    data.len() >= 24
+}
+
+/// The answer to a datagram: who the device is, or whether it adds a route. It
+/// has no routes; it only checks the user, who is the crate's default.
+fn answer(data: &mut [u8], id: AmsNetId, name: &str, version: &[u8]) -> Option<Vec<u8>> {
+    use udp::{Message, ServiceId, Tag};
+    if !complete(data) {
+        return None;
+    }
+    // The crate accepts and sends only 0 as the invoke ID. A device repeats it.
+    let invoke: [u8; 4] = data[4..8].try_into().unwrap();
+    data[4..8].fill(0);
+    let source = AmsAddr::new(id, ports::SYSTEM_SERVICE);
+    let reply = if Message::parse(data, ServiceId::Identify, false).is_ok() {
+        let mut reply = Message::new(ServiceId::Identify, source);
+        reply.set_service(ServiceId::Identify, true);
+        reply.add_str(Tag::ComputerName, name);
+        reply.add_bytes(Tag::TCVersion, version);
+        reply
+    } else {
+        let request = Message::parse(data, ServiceId::AddRoute, false).ok()?;
+        let user = (request.get_str(Tag::UserName), request.get_str(Tag::Password));
+        let named = [Tag::RouteName, Tag::ComputerName].iter().all(|t| request.get_str(*t).is_some());
+        let status = if !named || request.get_bytes(Tag::NetID).map(<[u8]>::len) != Some(6) {
+            0x706
+        } else if user != (Some("Administrator"), Some("1")) {
+            0x704
+        } else {
+            0
+        };
+        let mut reply = Message::new(ServiceId::AddRoute, source);
+        reply.set_service(ServiceId::AddRoute, true);
+        reply.add_u32(Tag::Status, status);
+        reply
+    };
+    let mut out = reply.as_bytes().to_vec();
+    out[4..8].copy_from_slice(&invoke);
+    Some(out)
+}
+
 /// Takes file descriptor 1 away from the device, which prints every header, and
 /// gives the documents their own copy of it.
 fn documents() -> std::fs::File {
@@ -301,6 +357,25 @@ fn main() {
                     eprintln!("connection: {e}");
                 }
             });
+        }
+    });
+
+    let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, UDP_PORT)).unwrap_or_else(|e| {
+        eprintln!("cannot listen on UDP port {UDP_PORT}: {e}");
+        exit(1)
+    });
+    let id: AmsNetId = doc["netId"].as_str().and_then(|s| s.parse().ok()).unwrap_or_else(|| usage("invalid fixture: netId"));
+    let (device_name, v) = (doc["deviceName"].as_str().unwrap_or("").to_string(), &doc["deviceVersion"]);
+    let part = |name: &str| v[name].as_u64().unwrap_or(0);
+    let build = (part("build") as u16).to_le_bytes();
+    let version = [part("major") as u8, part("minor") as u8, build[0], build[1]];
+    thread::spawn(move || {
+        let mut data = [0; 2048];
+        loop {
+            let Ok((n, from)) = socket.recv_from(&mut data) else { continue };
+            if let Some(reply) = answer(&mut data[..n], id, &device_name, &version) {
+                let _ = socket.send_to(&reply, from);
+            }
         }
     });
 

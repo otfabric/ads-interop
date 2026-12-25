@@ -16,6 +16,7 @@ static class ClientCommand
 {
     public static async Task<int> Run(string[] args)
     {
+        if (args is ["identify" or "add-route", ..]) return Fail(args[0], 3, "unsupported", null, "the adapter does not offer the operations on UDP");
         if (args.Length == 0 || !Program.Operations.Contains(args[0])) throw new UsageException("unknown operation");
         var op = args[0];
         string[] own = op switch

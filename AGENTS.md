@@ -2,7 +2,7 @@
 
 ## What this is
 
-Independent ADS implementations in containers behind one contract, used as oracles by go-ads and adsctl. Adapters: beckhoff-dotnet (server and client), ads-rs (server and client), ads-async (server), adslib and ads-client (clients). Profile: **interoperability**.
+Independent ADS implementations in containers behind one contract, used as oracles by go-ads and adsctl. Adapters: beckhoff-dotnet (server and client), ads-rs (server and client), ads-async (server, client for UDP), adslib and ads-client (clients). Profile: **interoperability**.
 
 ## Organisation standards
 

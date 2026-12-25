@@ -1,12 +1,12 @@
 # Roadmap
 
-Done: container contract 1.1, the baseline fixture, the adapters beckhoff-dotnet, adslib, ads-rs, ads-client and ads-async, and servers with sum commands.
+Done: container contract 1.2, the baseline fixture, the adapters beckhoff-dotnet, adslib, ads-rs, ads-client and ads-async, servers with sum commands, and identification and routes over UDP.
 
 ## Next
 
 - **A per-item error in a sum read with 0xF080.** No released server here gives one ([COMPATIBILITY.md](COMPATIBILITY.md)).
-- **Device discovery and routes** over UDP. No server here answers them yet.
-- **More clients**: the client of [ads-async](https://github.com/pcdshub/ads-async), [Apache PLC4X](https://github.com/apache/plc4x) and [RuneRoven/go-ads](https://github.com/RuneRoven/go-ads).
+- **The route table over ADS** (index groups 801 to 803). No server here has it.
+- **More clients**: the ADS client of [ads-async](https://github.com/pcdshub/ads-async), [Apache PLC4X](https://github.com/apache/plc4x) and [RuneRoven/go-ads](https://github.com/RuneRoven/go-ads).
 - **ADS over MQTT**, through a broker.
 
 The licences are checked when an adapter is added.
