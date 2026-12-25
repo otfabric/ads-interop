@@ -1,0 +1,10 @@
+# As cases.tsv, against a server with the fixture "methods". The arguments of a
+# call are JSON without spaces.
+method.mixed	call	--symbol Main.block --method Mixed --arguments {"a":true,"b":1.5,"c":-2}	{"returnValue": 4660, "outputs": {"o1": true, "o2": -2.5}}
+method.interleaved	call	--symbol Main.block --method Interleaved --arguments {"x":9,"y":4000000000}	{"returnValue": true, "outputs": {"total": 305419896, "part": -3}}
+method.text	call	--symbol Main.block --method Text --arguments {"s":"Grüße","n":5}	{"returnValue": "xyz", "outputs": {}}
+method.structure	call	--symbol Main.block --method Structure --arguments {"n":7,"s":{"flag":true,"count":77,"ratio":-0.25}}	{"returnValue": {"flag": false, "count": -77, "ratio": 0.5}, "outputs": {"ok": true}}
+method.nothing	call	--symbol Main.block --method Nothing --arguments {}	{"returnValue": null, "outputs": {}}
+method.other-case	call	--symbol MAIN.BLOCK --method NOTHING --arguments {}	{"returnValue": null, "outputs": {}}
+method.refused	call	--symbol Main.block --method Mixed --arguments {"a":false,"b":1.5,"c":-2}	ads-error 1
+method.member	read	--symbol Main.block.number --length 2	{"data": "0300"}

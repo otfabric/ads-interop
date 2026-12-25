@@ -30,7 +30,7 @@
     "clientOperations": {
       "type": "array",
       "uniqueItems": true,
-      "items": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route"]}
+      "items": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route", "call"]}
     },
     "serverOperations": {
       "description": "The client operations the server has an answer for; since contract 1.1, and with the server role only.",

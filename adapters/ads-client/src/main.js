@@ -9,7 +9,7 @@ const { Client } = require('ads-client');
 const build = require('../build-info.json');
 
 const ADAPTER = 'ads-client';
-const OPERATIONS = ['device-info', 'state', 'read', 'write', 'read-raw', 'write-raw', 'read-value', 'symbols', 'notify', 'sum-read', 'sum-write', 'sum-read-write'];
+const OPERATIONS = ['device-info', 'state', 'read', 'write', 'read-raw', 'write-raw', 'read-value', 'symbols', 'notify', 'sum-read', 'sum-write', 'sum-read-write', 'call'];
 const COMMON = ['host', 'port', 'target-netid', 'target-port', 'local-netid', 'timeout-ms'];
 const OWN = {
   read: ['symbol', 'length'],
@@ -21,6 +21,7 @@ const OWN = {
   'sum-read': ['items'],
   'sum-write': ['items'],
   'sum-read-write': ['items'],
+  call: ['symbol', 'method', 'arguments'],
 };
 
 class Usage extends Error {}
@@ -55,6 +56,12 @@ function parseFlags(args, known) {
     need,
     number: (name, min = 0, max = 0xffffffff, fallback) =>
       (values[name] === undefined && fallback !== undefined ? fallback : check(`--${name}`, need(name), min, max)),
+    object: (name) => {
+      let v;
+      try { v = JSON.parse(need(name)); } catch (e) { if (e instanceof Usage) throw e; }
+      if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Usage(`--${name} is not a JSON object`);
+      return v;
+    },
     data: () => hex('--data', need('data')),
     netId: (name) => {
       const parts = need(name).split('.');
@@ -134,6 +141,18 @@ function parse(op, f, timeout) {
         await c.cacheSymbols();
         await c.cacheDataTypes();
         return { value: (await c.readValue(symbol)).value };
+      };
+    }
+    case 'call': {
+      const [symbol, method, args] = [f.need('symbol'), f.need('method'), f.object('arguments')];
+      return async (c) => {
+        await c.cacheSymbols();
+        await c.cacheDataTypes();
+        // The library's own request for the handle asks for 0xFFFFFFFF bytes, see
+        // above. The input, the call and the result are the library's.
+        c.createVariableHandle = async (name) => ({ handle: await handleOf(c, name) });
+        const r = await c.invokeRpcMethod(symbol, method, args);
+        return { returnValue: r.returnValue ?? null, outputs: r.outputs };
       };
     }
     case 'symbols': return async (c) => ({

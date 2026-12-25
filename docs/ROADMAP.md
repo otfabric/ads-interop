@@ -1,6 +1,6 @@
 # Roadmap
 
-Done: container contract 1.2, the baseline fixture, the adapters beckhoff-dotnet, adslib, ads-rs, ads-client and ads-async, servers with sum commands, and identification and routes over UDP.
+Done: container contract 1.3, the fixtures `baseline` and `methods`, the adapters beckhoff-dotnet, adslib, ads-rs, ads-client and ads-async, servers with sum commands, identification and routes over UDP, and method calls.
 
 ## Next
 

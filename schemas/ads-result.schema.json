@@ -43,11 +43,12 @@
       {"if": {"properties": {"operation": {"const": "notify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/samples"}}}},
       {"if": {"properties": {"operation": {"const": "identify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/identity"}}}},
       {"if": {"properties": {"operation": {"const": "sum-write"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/written"}}}},
-      {"if": {"properties": {"operation": {"enum": ["sum-read", "sum-read-write"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/items"}}}}
+      {"if": {"properties": {"operation": {"enum": ["sum-read", "sum-read-write"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/items"}}}},
+      {"if": {"properties": {"operation": {"const": "call"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/called"}}}}
     ]
   },
   "$defs": {
-    "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route"]},
+    "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route", "call"]},
     "hex": {"type": "string", "pattern": "^([0-9a-f]{2})*$"},
     "u32": {"type": "integer", "minimum": 0, "maximum": 4294967295},
     "deviceInfo": {
@@ -76,6 +77,7 @@
         "type": "object", "additionalProperties": false, "required": ["name", "type", "size", "indexGroup", "indexOffset"],
         "properties": {"name": {"type": "string"}, "type": {"type": "string"}, "size": {"$ref": "#/$defs/u32"}, "indexGroup": {"$ref": "#/$defs/u32"}, "indexOffset": {"$ref": "#/$defs/u32"}}}}}
     },
+    "called": {"additionalProperties": false, "required": ["returnValue", "outputs"], "properties": {"returnValue": {}, "outputs": {"type": "object"}}},
     "written": {
       "additionalProperties": false, "required": ["items"],
       "properties": {"items": {"type": "array", "items": {

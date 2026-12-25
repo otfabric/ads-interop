@@ -6,6 +6,8 @@
     fixture.py data <symbol> [json]  the bytes of a baseline symbol, in hex, with
                                      its own value or the JSON value given
     fixture.py value <symbol>        its value as JSON
+    fixture.py calls                 the bytes of every call of the fixture
+                                     "methods": input and result, in hex
 
 The encoder is written from the published sizes of the IEC 61131-3 types and
 shares no code with an adapter, so it is the reference for what they return.
@@ -20,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PRIMITIVES = {"BOOL": "<?", "BYTE": "<B", "SINT": "<b", "INT": "<h", "UINT": "<H", "DINT": "<i",
               "UDINT": "<I", "LINT": "<q", "REAL": "<f", "LREAL": "<d"}
+STRUCTURES = ("struct", "function-block")
 
 
 def layout(types, name):
@@ -34,7 +37,7 @@ def layout(types, name):
         size, align = layout(types, m[3])
         return size * (int(m[2]) - int(m[1]) + 1), align
     t = types[name]
-    if t["kind"] != "struct":
+    if t["kind"] not in STRUCTURES:
         return layout(types, t["base"])
     end, align = 0, 1
     for member in t["members"]:
@@ -59,7 +62,7 @@ def encode(types, name, value):
     t = types[name]
     if t["kind"] == "enum" and value not in t["values"].values():
         raise ValueError("%s has no value %r" % (name, value))
-    if t["kind"] != "struct":
+    if t["kind"] not in STRUCTURES:
         return encode(types, t["base"], value)
     if list(value) != [m["name"] for m in t["members"]]:
         raise ValueError("%s has other members" % name)
@@ -73,6 +76,21 @@ def encode(types, name, value):
 def load(path):
     doc = json.loads(path.read_text())
     return doc, {t["name"]: t for t in doc["types"]}
+
+
+def call_data(types, method, call):
+    """(input, result) of a call: the inputs in the order of the declaration, and
+    the return value followed by the outputs, one after the other without padding.
+    Beckhoff publishes no layout; see docs/COMPATIBILITY.md for who agrees with it."""
+    inputs = [p for p in method["parameters"] if p["direction"] == "in"]
+    outputs = [p for p in method["parameters"] if p["direction"] == "out"]
+    if set(call["arguments"]) != {p["name"] for p in inputs} or set(call["outputs"]) != {p["name"] for p in outputs}:
+        raise ValueError("%s has other parameters" % method["name"])
+    if method["returns"] is None and call["returnValue"] is not None:
+        raise ValueError("%s returns nothing" % method["name"])
+    result = encode(types, method["returns"], call["returnValue"]) if method["returns"] else b""
+    return (b"".join(encode(types, p["type"], call["arguments"][p["name"]]) for p in inputs),
+            result + b"".join(encode(types, p["type"], call["outputs"][p["name"]]) for p in outputs))
 
 
 INDEX_GROUP = 0x4020
@@ -104,6 +122,10 @@ def check(path):
     for s in doc["symbols"]:
         if len(encode(types, s["type"], s["value"])) != layout(types, s["type"])[0]:
             raise ValueError("%s: wrong size" % s["name"])
+    for t in doc["types"]:
+        for method in t.get("methods", []):
+            for call in method["calls"]:
+                call_data(types, method, call)
 
 
 def main(argv):
@@ -119,6 +141,13 @@ def main(argv):
         value = json.loads(argv[2]) if len(argv) > 2 else symbol["value"]
         print(encode(types, symbol["type"], value).hex() if argv[0] == "data"
               else json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
+        return 0
+    if argv == ["calls"]:
+        doc, types = load(ROOT / "fixtures/methods/fixture.json")
+        for t in doc["types"]:
+            for method in t.get("methods", []):
+                for call in method["calls"]:
+                    print(t["name"], method["name"], *(b.hex() or "-" for b in call_data(types, method, call)))
         return 0
     print(__doc__, file=sys.stderr)
     return 2

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0",
+  "name": "methods",
+  "netId": "192.0.2.10.1.1",
+  "adsPort": 25000,
+  "deviceName": "ads-interop",
+  "deviceVersion": {"major": 3, "minor": 1, "build": 4024},
+  "adsState": 5,
+  "deviceState": 0,
+  "types": [
+    {"name": "ST_Sample", "kind": "struct", "members": [
+      {"name": "flag", "type": "BOOL"},
+      {"name": "count", "type": "DINT"},
+      {"name": "ratio", "type": "LREAL"}
+    ]},
+    {"name": "FB_Calls", "kind": "function-block",
+      "members": [{"name": "number", "type": "INT"}],
+      "methods": [
+        {"name": "Mixed", "returns": "INT", "parameters": [
+          {"name": "a", "type": "BOOL", "direction": "in"},
+          {"name": "b", "type": "LREAL", "direction": "in"},
+          {"name": "c", "type": "INT", "direction": "in"},
+          {"name": "o1", "type": "BOOL", "direction": "out"},
+          {"name": "o2", "type": "LREAL", "direction": "out"}
+        ], "calls": [
+          {"arguments": {"a": true, "b": 1.5, "c": -2}, "returnValue": 4660, "outputs": {"o1": true, "o2": -2.5}}
+        ]},
+        {"name": "Interleaved", "returns": "BOOL", "parameters": [
+          {"name": "total", "type": "DINT", "direction": "out"},
+          {"name": "x", "type": "INT", "direction": "in"},
+          {"name": "part", "type": "SINT", "direction": "out"},
+          {"name": "y", "type": "UDINT", "direction": "in"}
+        ], "calls": [
+          {"arguments": {"x": 9, "y": 4000000000}, "returnValue": true, "outputs": {"total": 305419896, "part": -3}}
+        ]},
+        {"name": "Text", "returns": "STRING(5)", "parameters": [
+          {"name": "s", "type": "STRING(7)", "direction": "in"},
+          {"name": "n", "type": "INT", "direction": "in"}
+        ], "calls": [
+          {"arguments": {"s": "Grüße", "n": 5}, "returnValue": "xyz", "outputs": {}}
+        ]},
+        {"name": "Structure", "returns": "ST_Sample", "parameters": [
+          {"name": "n", "type": "BYTE", "direction": "in"},
+          {"name": "s", "type": "ST_Sample", "direction": "in"},
+          {"name": "ok", "type": "BOOL", "direction": "out"}
+        ], "calls": [
+          {"arguments": {"n": 7, "s": {"flag": true, "count": 77, "ratio": -0.25}},
+           "returnValue": {"flag": false, "count": -77, "ratio": 0.5}, "outputs": {"ok": true}}
+        ]},
+        {"name": "Nothing", "returns": null, "parameters": [], "calls": [
+          {"arguments": {}, "returnValue": null, "outputs": {}}
+        ]}
+      ]}
+  ],
+  "symbols": [
+    {"name": "Main.block", "type": "FB_Calls", "value": {"number": 3}},
+    {"name": "Main.int1", "type": "INT", "value": -12345}
+  ]
+}

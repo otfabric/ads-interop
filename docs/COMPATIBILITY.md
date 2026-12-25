@@ -1,6 +1,6 @@
 # Compatibility
 
-What `make matrix` checks: every client against every server, with the cases of [tests/cases.tsv](../tests/cases.tsv). CI runs it on linux/amd64 and linux/arm64. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
+What `make matrix` checks: every client against every server, with the cases of [tests/cases.tsv](../tests/cases.tsv), and those of [tests/method-cases.tsv](../tests/method-cases.tsv) with the fixture `methods`. CI runs it on linux/amd64 and linux/arm64. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
 
 ## Versions
 
@@ -39,6 +39,20 @@ The client and server of beckhoff-dotnet come from the same packages, and so do 
 The server of ads-rs implements 0xF085 and 0xF086 as well, but the contract has no client operation for them.
 
 In 0xF083 and 0xF082 the answer starts with an error and a length for each item. For an item that failed, the server of ads-rs gives the length asked for and zeros in 0xF083, and the length 0 in 0xF082. A client must take the position of the next item from the lengths in the answer. Whether TwinCAT does the same is not known here.
+
+## Method calls
+
+| Case | Server | Independent clients that pass |
+|---|---|---|
+| Mixed sizes, outputs between inputs, strings, a structure, a method without parameters | beckhoff-dotnet | ads-client |
+
+So two independent implementations agree that the inputs follow one another in the order of the declaration, without padding, and that the result is the return value followed by the outputs, in the same way. Both are written for TwinCAT, but **no TwinCAT runtime was tested**, and Beckhoff publishes no layout.
+
+Seen with the server of beckhoff-dotnet, by sending bytes that no client here sends:
+
+- It calls the application when the input has the wrong layout or is longer than declared. With padding between the values, the method got wrong values and the answer was a success.
+- It calls the application before it looks at the length that the client asked for, and sends more than that.
+- When it cannot encode the result, the answer is ADS error 1, and the method did run. So an ADS error does not say that a method did not run.
 
 ## UDP
 
