@@ -2,8 +2,8 @@
 # Upstream pins and base image digests are release inputs; nothing floats.
 # scripts/check-versions.sh fails when this file disagrees with the Dockerfiles.
 
-interop_version: "0.2.1"
-contract_version: "1.1"        # docs/CONTAINER_CONTRACT.md
+interop_version: "0.3.0"
+contract_version: "1.2"        # docs/CONTAINER_CONTRACT.md
 fixture_schema: "1.0"          # fixtures/schema/ads-fixture.schema.json
 
 protocol:
@@ -43,7 +43,7 @@ implementations:
     version: "0.3.1"
     wheel_sha256: "756a1f01b63b027a43bd594f48c0243f3448f3a94eaff6145b6029da1aeb9478"
     license: "BSD-3-Clause (SLAC variant)"
-    roles: [server]
+    roles: [server, client]
 
 base_images:                    # multi-arch index digests, linux/amd64 and linux/arm64
   debian_trixie_slim: "sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4"

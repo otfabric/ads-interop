@@ -170,6 +170,9 @@ def mismatch(want, operation, adapter, status, stdout):
     if not doc["ok"] and EXIT[doc["error"]["code"]] != status:
         return "exit %d with error code %s" % (status, doc["error"]["code"])
     got = (status, doc["result"], doc["error"]["adsError"] if doc["error"] else None)
+    if operation == "identify" and got[1] and want[1]:  # a library may not give the name and version
+        want = (want[0], {k: v for k, v in want[1].items() if got[1][k] is not None}, want[2])
+        got = (got[0], {k: v for k, v in got[1].items() if v is not None}, got[2])
     if got[1] and "symbols" in got[1]:  # the order is not part of the contract
         got[1]["symbols"].sort(key=lambda s: (s["indexGroup"], s["indexOffset"]))
     # JSON has one kind of number; a boolean is not one.
@@ -353,8 +356,10 @@ def smoke_one(net, results, adapter, n):
     case("image.user", lambda: shell("id -u") != "10001" and "does not run as 10001")
     case("image.licenses", lambda: shell("test -s /licenses/ads-interop/LICENSE && ls /licenses | wc -l") in ("", "0", "1") and "no licences in /licenses")
     for rid, args in USAGE.items():
-        if not caps["roles"]["client"] and rid not in ("usage.command", "usage.operation"):
-            continue  # every operation is unsupported, whatever its flags
+        if rid not in ("usage.command", "usage.operation") and args[1] not in caps["clientOperations"]:
+            if "identify" not in caps["clientOperations"] or args[1] != "state":
+                continue  # an operation is unsupported, whatever its flags
+            args = ["client", "identify", *args[2:]]
         def usage(args=args):
             p = run(*args)
             return (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200])

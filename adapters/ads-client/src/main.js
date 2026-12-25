@@ -184,6 +184,11 @@ function parse(op, f, timeout) {
 
 async function client(args) {
   const op = args[0] ?? '';
+  const fail = (status, code, adsError, message) => {
+    print({ schemaVersion: '1.0', adapter: ADAPTER, operation: op, ok: false, result: null, error: { code, adsError, message } });
+    return status;
+  };
+  if (op === 'identify' || op === 'add-route') return fail(3, 'unsupported', null, 'the library has no function for it');
   if (!OPERATIONS.includes(op)) throw new Usage(`unknown operation ${op}`);
   const f = parseFlags(args.slice(1), [...COMMON, ...(OWN[op] ?? [])]);
   const timeout = f.number('timeout-ms', 1, 600000, 5000);
@@ -202,10 +207,6 @@ async function client(args) {
     rawClient: true,
   };
   const run = parse(op, f, timeout);
-  const fail = (status, code, adsError, message) => {
-    print({ schemaVersion: '1.0', adapter: ADAPTER, operation: op, ok: false, result: null, error: { code, adsError, message } });
-    return status;
-  };
   const c = new Client(settings);
   try {
     try {

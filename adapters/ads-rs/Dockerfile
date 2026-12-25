@@ -59,7 +59,7 @@ LABEL org.opencontainers.image.title="ads-interop-ads-rs" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${ADAPTER_VERSION}"
 USER 10001:10001
-EXPOSE 48898
+EXPOSE 48898 48899/udp
 HEALTHCHECK --interval=2s --timeout=2s --start-period=20s --retries=15 CMD test -f /run/ads-interop/ready
 ENTRYPOINT ["/usr/local/bin/ads-interop"]
 CMD ["print-capabilities"]

@@ -37,16 +37,17 @@
       {"if": {"properties": {"operation": {"const": "device-info"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/deviceInfo"}}}},
       {"if": {"properties": {"operation": {"const": "state"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/state"}}}},
       {"if": {"properties": {"operation": {"enum": ["read", "read-raw"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/data"}}}},
-      {"if": {"properties": {"operation": {"enum": ["write", "write-raw"]}}}, "then": {"properties": {"result": {"maxProperties": 0}}}},
+      {"if": {"properties": {"operation": {"enum": ["write", "write-raw", "add-route"]}}}, "then": {"properties": {"result": {"maxProperties": 0}}}},
       {"if": {"properties": {"operation": {"const": "read-value"}}}, "then": {"properties": {"result": {"required": ["value"], "additionalProperties": false, "properties": {"value": {}}}}}},
       {"if": {"properties": {"operation": {"const": "symbols"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/symbols"}}}},
       {"if": {"properties": {"operation": {"const": "notify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/samples"}}}},
+      {"if": {"properties": {"operation": {"const": "identify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/identity"}}}},
       {"if": {"properties": {"operation": {"const": "sum-write"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/written"}}}},
       {"if": {"properties": {"operation": {"enum": ["sum-read", "sum-read-write"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/items"}}}}
     ]
   },
   "$defs": {
-    "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write"]},
+    "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route"]},
     "hex": {"type": "string", "pattern": "^([0-9a-f]{2})*$"},
     "u32": {"type": "integer", "minimum": 0, "maximum": 4294967295},
     "deviceInfo": {
@@ -54,6 +55,17 @@
       "properties": {"name": {"type": "string"}, "version": {
         "type": "object", "additionalProperties": false, "required": ["major", "minor", "build"],
         "properties": {"major": {"type": "integer"}, "minor": {"type": "integer"}, "build": {"type": "integer"}}}}
+    },
+    "identity": {
+      "additionalProperties": false, "required": ["netId", "name", "version"],
+      "properties": {
+        "netId": {"type": "string", "pattern": "^\\d+(\\.\\d+){5}$"},
+        "name": {"type": ["string", "null"]},
+        "version": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/version"}]}}
+    },
+    "version": {
+      "type": "object", "additionalProperties": false, "required": ["major", "minor", "build"],
+      "properties": {"major": {"type": "integer"}, "minor": {"type": "integer"}, "build": {"type": "integer"}}
     },
     "state": {"additionalProperties": false, "required": ["adsState", "deviceState"], "properties": {"adsState": {"type": "integer"}, "deviceState": {"type": "integer"}}},
     "data": {"additionalProperties": false, "required": ["data"], "properties": {"data": {"$ref": "#/$defs/hex"}}},

@@ -8,9 +8,9 @@ Independent implementations of ADS, the protocol of Beckhoff TwinCAT devices, in
 |---|---|---|
 | `beckhoff-dotnet` | Beckhoff's .NET packages, 8.0.123 | server, client |
 | `adslib` | Beckhoff's AdsLib (C++), v113.0.33 | client |
-| `ads-rs` | the ads crate (Rust), 0.4.4 | server for sum commands, client |
+| `ads-rs` | the ads crate (Rust), 0.4.4 | server for sum commands and UDP, client |
 | `ads-client` | ads-client (Node.js), 2.2.0 | client |
-| `ads-async` | ads-async (Python, SLAC), 0.3.1 | server |
+| `ads-async` | ads-async (Python, SLAC), 0.3.1 | server, client for UDP |
 
 **Release:** [v0.2.1](https://github.com/otfabric/ads-interop/releases/tag/v0.2.1), with container contract 1.1.
 
@@ -54,24 +54,25 @@ Never point a client at a real device: see [SECURITY.md](SECURITY.md).
 
 ## Results
 
-`make matrix` runs 59 cases for every client against every server. CI runs the same matrix on both architectures for every change.
+`make matrix` runs 62 cases for every client against every server. CI runs the same matrix on both architectures for every change.
 
 | Server | Client | Pass | Not offered by one of them | Known difference |
 |---|---|---|---|---|
-| `beckhoff-dotnet` | `beckhoff-dotnet` | 50 | 9 | 0 |
-| | `adslib` | 33 | 25 | 1 |
-| | `ads-rs` | 33 | 25 | 1 |
-| | `ads-client` | 50 | 9 | 0 |
-| `ads-async` | `beckhoff-dotnet` | 5 | 28 | 26 |
-| | `adslib` | 29 | 30 | 0 |
-| | `ads-rs` | 29 | 28 | 2 |
-| | `ads-client` | 30 | 28 | 1 |
-| `ads-rs` | `beckhoff-dotnet` | 13 | 44 | 2 |
-| | `adslib` | 6 | 53 | 0 |
-| | `ads-rs` | 15 | 44 | 0 |
-| | `ads-client` | 13 | 44 | 2 |
+| `beckhoff-dotnet` | `beckhoff-dotnet` | 50 | 12 | 0 |
+| | `adslib` | 33 | 28 | 1 |
+| | `ads-rs` | 33 | 28 | 1 |
+| | `ads-client` | 50 | 12 | 0 |
+| `ads-async` | `beckhoff-dotnet` | 5 | 31 | 26 |
+| | `adslib` | 29 | 33 | 0 |
+| | `ads-rs` | 29 | 31 | 2 |
+| | `ads-client` | 30 | 31 | 1 |
+| `ads-rs` | `beckhoff-dotnet` | 13 | 47 | 2 |
+| | `adslib` | 9 | 53 | 0 |
+| | `ads-rs` | 18 | 44 | 0 |
+| | `ads-client` | 13 | 47 | 2 |
+| | `ads-async` | 2 | 59 | 1 |
 
-A known difference is between two references, and never counts as a pass. No TwinCAT runtime or Beckhoff device was tested. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) has the details, and says which sum commands are checked by independent implementations.
+A known difference is between two references, and never counts as a pass. No TwinCAT runtime or Beckhoff device was tested. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) has the details, and says which sum commands and UDP operations are checked by independent implementations.
 
 ## Test
 

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""ads-interop adapter for ads-async: the server of docs/CONTAINER_CONTRACT.md.
+"""ads-interop adapter for ads-async: the server of docs/CONTAINER_CONTRACT.md,
+and the client for the two operations on UDP.
 
 The package answers every request itself. The adapter gives it the symbols of
 the fixture, through the Database class it has for that.
@@ -19,6 +20,8 @@ from pathlib import Path
 
 from ads_async import log, protocol, symbols
 from ads_async.asyncio.server import AsyncioServer
+from ads_async.bin.info import get_plc_info
+from ads_async.bin.route import add_route_to_plc
 from ads_async.constants import AdsDataType, AdsIndexGroup
 
 ADAPTER = "ads-async"
@@ -27,7 +30,8 @@ READY = Path("/run/ads-interop/ready")
 # no symbol list, no write by address and sends no notifications. Its answer
 # to device-info has a second result field, so no client reads it right.
 OPERATIONS = ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify",
-              "sum-read", "sum-write", "sum-read-write"]
+              "sum-read", "sum-write", "sum-read-write", "identify", "add-route"]
+CLIENT_OPERATIONS = ["identify", "add-route"]
 SERVER_OPERATIONS = ["state", "read", "write", "read-raw", "sum-read"]
 PRIMITIVES = {
     "BOOL": (ctypes.c_bool, AdsDataType.BIT), "BYTE": (ctypes.c_uint8, AdsDataType.UINT8),
@@ -166,11 +170,9 @@ def server(args, emit):
             port = int(value)
         elif flag == "--route":
             # The package has no routes: it answers every client. The flag is only checked.
-            net_id, _, ip = value.partition("=")
-            parts = net_id.split(".")
+            client_id, _, ip = value.partition("=")
+            net_id("--route %s" % value, client_id)
             try:
-                if len(parts) != 6 or not all(re.fullmatch(r"[0-9]{1,3}", p) and int(p) < 256 for p in parts):
-                    raise ValueError
                 ipaddress.IPv4Address(ip)
             except ValueError:
                 raise Usage("--route %s is not NETID=IP" % value) from None
@@ -186,6 +188,56 @@ def server(args, emit):
     log.configure(file=sys.stderr)
     asyncio.run(serve(doc, port, emit))
     return 0
+
+
+def net_id(flag, value):
+    parts = value.split(".")
+    if len(parts) != 6 or not all(re.fullmatch(r"[0-9]{1,3}", p) and int(p) < 256 for p in parts):
+        raise Usage("%s is not an AMS NetID" % flag)
+    return value
+
+
+def number(flag, value, low, high):
+    if not re.fullmatch(r"[0-9]{1,10}", value) or not low <= int(value) <= high:
+        raise Usage("%s is not a number from %d to %d" % (flag, low, high))
+    return int(value)
+
+
+def client(operation, args):
+    """(result, None) or (None, (exit code, error code, ADS error, message))"""
+    if len(args) % 2:
+        raise Usage("%s needs a value" % args[-1])
+    values = dict(zip(args[::2], args[1::2]))
+    required = ["--host", "--target-netid", "--target-port", "--local-netid"]
+    if operation == "add-route":
+        required += ["--route-name", "--route-address", "--username", "--password"]
+    for flag in values:
+        if flag not in required + ["--port", "--timeout-ms"]:
+            raise Usage("unknown flag %s" % flag)
+    for flag in required:
+        if flag not in values:
+            raise Usage("%s is required" % flag)
+    net_id("--target-netid", values["--target-netid"])
+    local = net_id("--local-netid", values["--local-netid"])
+    number("--target-port", values["--target-port"], 1, 65535)
+    number("--port", values.get("--port", "48898"), 1, 65535)
+    timeout = number("--timeout-ms", values.get("--timeout-ms", "5000"), 1, 600000) / 1000
+    log.configure(file=sys.stderr)
+    try:
+        if operation == "identify":
+            answer = next(get_plc_info(values["--host"], timeout=timeout), None)
+        else:  # the limit of 2 s is the package's
+            answer = add_route_to_plc(values["--host"], source_net_id=local, source_name=values["--route-address"],
+                                      username=values["--username"], password=values["--password"], route_name=values["--route-name"])
+    except Exception as e:  # what the package raises for an answer it cannot read
+        return None, (5, "protocol-error", None, "%s: %s" % (type(e).__name__, e))
+    if answer is None:
+        return None, (4, "timeout", None, "no answer")
+    if operation == "identify":
+        return {"netId": answer["source_net_id"], "name": answer["plc_name"], "version": None}, None
+    if answer["authentication_error"]:  # what the package calls the status 0x704
+        return None, (1, "ads-error", 0x704, "authentication error")
+    return {}, None
 
 
 def fixture_path(name):
@@ -208,13 +260,16 @@ def main(args):
     if command == "client":
         if not rest or rest[0] not in OPERATIONS:
             raise Usage("unknown operation")
-        emit({"schemaVersion": "1.0", "adapter": ADAPTER, "operation": rest[0], "ok": False, "result": None,
-              "error": {"code": "unsupported", "adsError": None, "message": "this adapter has the server of ads-async only"}})
-        return 3
+        result, error = None, (3, "unsupported", None, "this adapter has the client of ads-async for UDP only")
+        if rest[0] in CLIENT_OPERATIONS:
+            result, error = client(rest[0], rest[1:])
+        emit({"schemaVersion": "1.0", "adapter": ADAPTER, "operation": rest[0], "ok": error is None, "result": result,
+              "error": error and {"code": error[1], "adsError": error[2], "message": error[3]}})
+        return error[0] if error else 0
     if command == "print-capabilities":
         emit({"schemaVersion": "1.0", "adapter": ADAPTER, "adapterVersion": version, "protocol": "ads",
               "upstream": {"name": "ads-async", "version": upstream, "license": "BSD-3-Clause (SLAC variant)", "independentEngine": True},
-              "roles": {"server": True, "client": False}, "clientOperations": [], "serverOperations": SERVER_OPERATIONS})
+              "roles": {"server": True, "client": True}, "clientOperations": CLIENT_OPERATIONS, "serverOperations": SERVER_OPERATIONS})
         return 0
     if command == "print-fixture":
         try:

@@ -40,6 +40,16 @@ The server of ads-rs implements 0xF085 and 0xF086 as well, but the contract has 
 
 In 0xF083 and 0xF082 the answer starts with an error and a length for each item. For an item that failed, the server of ads-rs gives the length asked for and zeros in 0xF083, and the length 0 in 0xF082. A client must take the position of the next item from the lengths in the answer. Whether TwinCAT does the same is not known here.
 
+## UDP
+
+| Operation | Server | Independent clients that pass |
+|---|---|---|
+| `identify` | ads-rs | adslib, ads-async |
+| `add-route`, accepted | ads-rs | adslib, ads-async |
+| `add-route`, wrong password | ads-rs | adslib |
+
+The client of ads-async has only these two operations, so the tables above leave it out.
+
 ## Known differences
 
 [tests/known-differences.tsv](../tests/known-differences.tsv) lists them with the exact answer that is expected. They never count as passes, and one that no longer reproduces fails the run.
@@ -50,5 +60,6 @@ In 0xF083 and 0xF082 the answer starts with an error and a length for each item.
 - **`ads-async-one-error-for-all`**: when an item of a sum read fails, ads-async answers the whole command with that error. The clients expect an error for each item.
 - **`ads-async-no-sum-read-ex`**: ads-async has no 0xF083, the sum read of the ads-rs client, and answers 1792 (0x700).
 - **`ads-rs-only-sum-read-ex`**: the server of ads-rs has no 0xF080, the sum read of the other clients, and answers 1794 (0x702).
+- **`ads-async-refusal-layout`**: ads-rs and AdsLib read a refused route as a status tag of 4 bytes, and that is what the server here sends. ads-async knows other bytes for a wrong password, which pyads and a recording of PLC4X have too: `0100 0004 07000000`, a tag that claims 1024 bytes. AdsLib and ads-rs would not read those as a refusal. Which form a TwinCAT version sends is not known here.
 
 Seen as well, with a client that is not an adapter: the .NET server keeps the notifications of a client whose connection closed, and sends them to the next connection from the same AMS address. A consumer should delete its notifications, and ignore handles it does not know.
