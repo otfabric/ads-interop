@@ -273,14 +273,16 @@ static class ClientCommand
 
     static object Argument(string type, AdsClient client, JsonElement v)
     {
+        // A device need not list elementary types and strings in its type table.
+        if (v.ValueKind == JsonValueKind.String) return v.GetString()!;
+        if (Fixture.Primitives.TryGetValue(type, out var net)) return v.Deserialize(net)!;
         switch (TypeOf(type, client))
         {
             case IStructType s:
                 var data = new byte[s.ByteSize];
                 foreach (var m in s.Members) Fixture.EncodePrimitive(m.TypeName, v.GetProperty(m.InstanceName), data.AsSpan(m.Offset, m.ByteSize));
                 return data;
-            case IStringType: return v.GetString()!;
-            case var t: return v.Deserialize(Fixture.Primitives[t.Name])!;
+            default: throw new InvalidDataException($"no conversion for {type}");
         }
     }
 
