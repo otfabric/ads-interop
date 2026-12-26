@@ -9,6 +9,7 @@ import unittest
 
 import fixture
 import selftest
+import transactions
 
 TYPES = {
     "S": {"name": "S", "kind": "struct", "members": [{"name": "a", "type": "BOOL"}, {"name": "b", "type": "INT"}, {"name": "c", "type": "BYTE"}]},
@@ -68,6 +69,29 @@ class Judge(unittest.TestCase):
 
     def test_a_boolean_is_not_a_number(self):
         self.assertIsNotNone(selftest.mismatch((0, {"value": True}, None), "read-value", "a", 0, answer({"value": 1}, operation="read-value")))
+
+
+class Transactions(unittest.TestCase):
+    def test_layout(self):
+        """The offsets in docs/TRANSACTIONS.md, written out by hand."""
+        for name, size in [("ST_TransactionIdentity", 92), ("ST_TransactionReply", 100), ("ST_TransactionDescription", 52), ("ST_Recipe", 32)]:
+            self.assertEqual(fixture.layout(transactions.TYPES, name)[0], size, name)
+        identity = {"version": 1, "schema": [2] * 16, "generation": [3] * 16, "id": [4] * 16, "onlineChanges": 5, "timestamp": 6, "digest": [7] * 32}
+        self.assertEqual(fixture.encode(transactions.TYPES, "ST_TransactionIdentity", identity).hex(),
+                         "01000000" + "02" * 16 + "03" * 16 + "04" * 16 + "05000000" + "06000000" + "07" * 32)
+        self.assertEqual(fixture.encode(transactions.TYPES, "ST_Recipe", {"enabled": True, "speed": 100, "ratio": 12.5, "name": "é"}).hex(),
+                         "01000000" + "64000000" + "0000000000002940" + "e9" + "00" * 15)
+
+    def test_other_layout(self):
+        _, other = fixture.load(transactions.ROOT / "fixtures/transactions-other-layout/fixture.json")
+        for name in ("ST_TransactionIdentity", "ST_TransactionReply", "ST_TransactionDescription", "ST_Recipe", "FB_Recipe"):
+            self.assertEqual(fixture.layout(other, name), fixture.layout(transactions.TYPES, name))
+        self.assertNotEqual(other["ST_TransactionIdentity"]["members"], transactions.TYPES["ST_TransactionIdentity"]["members"])
+
+    def test_every_scenario_is_documented(self):
+        text = (transactions.ROOT / "docs/TRANSACTIONS.md").read_text()
+        for scenario in transactions.SCENARIOS:
+            self.assertIn("`%s`" % transactions.name(scenario).removeprefix("transaction."), text)
 
 
 class Tables(unittest.TestCase):

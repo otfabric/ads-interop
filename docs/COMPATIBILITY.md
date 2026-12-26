@@ -1,6 +1,6 @@
 # Compatibility
 
-What `make matrix` checks: every client against every server, with the cases of [tests/cases.tsv](../tests/cases.tsv), and those of [tests/method-cases.tsv](../tests/method-cases.tsv) with the fixture `methods`. CI runs it on linux/amd64 and linux/arm64. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
+What `make matrix` checks: every client against every server, with the cases of [tests/cases.tsv](../tests/cases.tsv), those of [tests/method-cases.tsv](../tests/method-cases.tsv) with the fixture `methods`, and the scenarios of [TRANSACTIONS.md](TRANSACTIONS.md). CI runs it on linux/amd64 and linux/arm64. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
 
 ## Versions
 
@@ -53,6 +53,16 @@ Seen with the server of beckhoff-dotnet, by sending bytes that no client here se
 - It calls the application when the input has the wrong layout or is longer than declared. With padding between the values, the method got wrong values and the answer was a success.
 - It calls the application before it looks at the length that the client asked for, and sends more than that.
 - When it cannot encode the result, the answer is ADS error 1, and the method did run. So an ADS error does not say that a method did not run.
+
+## Transactions
+
+| Scenarios | Server | Independent clients that pass |
+|---|---|---|
+| All 16 of [TRANSACTIONS.md](TRANSACTIONS.md#scenarios) | beckhoff-dotnet, with a program written here | ads-client |
+
+This is a contract of go-ads and not of Beckhoff. The scenarios show that a second implementation of its rules exists and that other libraries can call it, **not that it works with TwinCAT**.
+
+The server of beckhoff-dotnet describes an array in a structure as a type with a name of its own, such as `ARRAY [0..15] OF BYTE`, and gives the member and every structure in a parameter or result the data type 0. A client that compares descriptions has to accept that.
 
 ## UDP
 

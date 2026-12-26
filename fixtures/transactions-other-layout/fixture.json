@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0",
+  "name": "transactions-other-layout",
+  "netId": "192.0.2.10.1.1",
+  "adsPort": 25000,
+  "deviceName": "ads-interop",
+  "deviceVersion": {"major": 3, "minor": 1, "build": 4024},
+  "adsState": 5,
+  "deviceState": 0,
+  "types": [
+    {
+      "name": "ST_Recipe",
+      "kind": "struct",
+      "members": [
+        {"name": "enabled", "type": "BOOL"},
+        {"name": "speed", "type": "DINT"},
+        {"name": "ratio", "type": "LREAL"},
+        {"name": "name", "type": "STRING(15)"}
+      ]
+    },
+    {
+      "name": "ST_TransactionIdentity",
+      "kind": "struct",
+      "members": [
+        {"name": "version", "type": "UDINT"},
+        {"name": "schema", "type": "ARRAY [0..15] OF BYTE"},
+        {"name": "generation", "type": "ARRAY [0..15] OF BYTE"},
+        {"name": "id", "type": "ARRAY [0..15] OF BYTE"},
+        {"name": "timestamp", "type": "UDINT"},
+        {"name": "onlineChanges", "type": "UDINT"},
+        {"name": "digest", "type": "ARRAY [0..31] OF BYTE"}
+      ]
+    },
+    {
+      "name": "ST_TransactionReply",
+      "kind": "struct",
+      "members": [
+        {"name": "answer", "type": "ARRAY [0..0] OF BYTE"},
+        {"name": "state", "type": "ARRAY [0..0] OF BYTE"},
+        {"name": "reason", "type": "ARRAY [0..0] OF BYTE"},
+        {"name": "flags", "type": "ARRAY [0..0] OF BYTE"},
+        {"name": "reserved", "type": "UDINT"},
+        {"name": "identity", "type": "ST_TransactionIdentity"}
+      ]
+    },
+    {
+      "name": "ST_TransactionDescription",
+      "kind": "struct",
+      "members": [
+        {"name": "version", "type": "UDINT"},
+        {"name": "schema", "type": "ARRAY [0..15] OF BYTE"},
+        {"name": "generation", "type": "ARRAY [0..15] OF BYTE"},
+        {"name": "flags", "type": "UDINT"},
+        {"name": "records", "type": "UDINT"},
+        {"name": "freeForSubmit", "type": "UDINT"},
+        {"name": "freeForCancel", "type": "UDINT"}
+      ]
+    },
+    {
+      "name": "FB_Recipe",
+      "kind": "function-block",
+      "members": [{"name": "number", "type": "INT"}],
+      "methods": [
+        {"name": "Describe", "returns": "ST_TransactionDescription", "parameters": [], "calls": []},
+        {
+          "name": "Submit",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}, {"name": "values", "type": "ST_Recipe", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Status",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Cancel",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        }
+      ]
+    }
+  ],
+  "symbols": [
+    {"name": "Main.recipe", "type": "FB_Recipe", "value": {"number": 0}},
+    {"name": "Main.active", "type": "ST_Recipe", "value": {"enabled": false, "speed": 0, "ratio": 0.0, "name": ""}},
+    {"name": "TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt", "type": "UDINT", "value": 3},
+    {"name": "TwinCAT_SystemInfoVarList._AppInfo.AppTimestamp", "type": "UDINT", "value": 1766707200}
+  ]
+}

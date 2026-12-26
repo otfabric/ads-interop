@@ -6,7 +6,8 @@
     scripts/selftest.py matrix <adapter>...   tests/cases.tsv: every client against
                                               every server among the adapters, and
                                               tests/method-cases.tsv with the
-                                              fixture "methods"
+                                              fixture "methods", and the scenarios
+                                              of docs/TRANSACTIONS.md
 
 The images are ${REGISTRY}/ads-interop-<adapter>:${VERSION}. The outcome goes to
 reports/<mode>/results.json (interop-result-v1); every document is checked
@@ -29,6 +30,7 @@ from pathlib import Path
 
 import fixture
 import interop_result
+import transactions
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = os.environ.get("REGISTRY", "ghcr.io/otfabric")
@@ -302,6 +304,29 @@ def pair(net, results, caps, client, server, n, cases, known, *server_args):
     docker("unpause", name, check=False)
 
 
+def scenario(net, results, client, server, n, test):
+    """One scenario of transactions.py, with a server of its own."""
+    ip, server_ip, start = CLIENT_IP + n, SERVER_IP + n, time.monotonic()
+    roles, rid = {"client": client, "server": server}, transactions.name(test)
+    name = start_server(net, server, server_ip, [ip], "--fixture", "transactions")
+
+    def run(operation, *flags):
+        p = docker(*client_command(net, "%s-client-%d" % (RUN, ip), client, ip, server_ip, operation, flags), check=False)
+        if p.returncode >= 125:
+            raise RuntimeError(p.stderr.strip()[-300:])
+        doc = json.loads(p.stdout)
+        bad = schema_error("ads-result.schema.json", doc)
+        if bad:
+            raise transactions.Failed(bad)
+        return p.returncode, doc
+    try:
+        test(transactions.Bench(run))
+        results.add(rid, roles, "pass", start)
+    except (transactions.Failed, ValueError, KeyError) as e:
+        results.add(rid, roles, "fail", start, "%s: %s" % (type(e).__name__, e))
+    docker("rm", "-f", name, check=False)
+
+
 def matrix(adapters):
     caps = {a: capabilities(a) for a in adapters}
     cases, known = table("cases.tsv", 4), table("known-differences.tsv", 6)
@@ -319,6 +344,11 @@ def matrix(adapters):
             if not missing:
                 jobs[pool.submit(pair, net, results, caps, c, s, n, methods, known, "--fixture", "methods")] = (c, s)
                 n += 1
+                for test in transactions.SCENARIOS:
+                    jobs[pool.submit(scenario, net, results, c, s, n, test)] = (c, s)
+                    n += 1
+            for test in transactions.SCENARIOS if missing else ():
+                results.add(transactions.name(test), {"client": c, "server": s}, "unsupported", time.monotonic(), "%s does not declare call" % missing[0])
             for case in methods if missing else ():
                 results.add(case[0], {"client": c, "server": s}, "unsupported", time.monotonic(), "%s does not declare call" % missing[0])
         for job in concurrent.futures.as_completed(jobs):
@@ -430,6 +460,11 @@ def smoke_one(net, results, adapter, n):
     case("server.lifecycle", lifecycle)
     if "identify" in caps["serverOperations"]:
         case("server.malformed-datagrams", lambda: malformed_datagrams(start_server(net, adapter, CLIENT_IP + n, [])))
+    if "call" in caps["serverOperations"]:
+        def fixtures():
+            for path in sorted((ROOT / "fixtures").glob("*/fixture.json")):
+                docker("rm", "-f", start_server(net, adapter, CLIENT_IP + n, [], "--fixture", path.parent.name))
+        case("server.fixtures", fixtures)
     case("server.usage", lambda: run("server", "--route", "nonsense").returncode != 2 and "want exit 2")
     case("server.unknown-fixture", lambda: run("server", "--fixture", "nonsense").returncode != 2 and "want exit 2")
 

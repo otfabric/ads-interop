@@ -1,6 +1,6 @@
 # Container contract
 
-Version: **1.3** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`.
+Version: **1.4** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`.
 
 Every adapter image has the same commands, documents and exit codes, so a consumer depends on this document and not on an adapter. `make smoke` checks it for every adapter.
 
@@ -27,6 +27,7 @@ It serves the ADS device a [fixture](FIXTURES.md) describes on TCP port 48898, o
 - A server is ready when `/run/ads-interop/ready` exists; the health check of the image tests for it.
 - stdout has one JSON line when it is ready, `{"event":"ready",...}`, and one when it was told to stop, `{"event":"stopped"}`.
 - An invalid or unknown fixture exits with 2.
+- A server that declares `call` has the program of [TRANSACTIONS.md](TRANSACTIONS.md) with the fixture `transactions`. Another server with that fixture has its symbols at most.
 
 Give every client an IP address of its own. An AMS router keeps one connection for each address, so a second one breaks the first.
 
