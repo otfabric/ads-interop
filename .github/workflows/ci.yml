@@ -55,6 +55,7 @@ jobs:
       - run: make images
       - run: make smoke
       - run: make matrix
+      - run: make matrix-check
       - name: Results
         if: always()
         uses: actions/upload-artifact@v7

@@ -1,0 +1,10 @@
+# What the library of a client does not give, where the adapter has to say null:
+# adapter, operation, field. A null anywhere else fails.
+adslib	identify	name
+adslib	identify	version
+ads-async	identify	version
+adslib	file-list	files.size
+plc4x	symbols	symbols.type
+pyads	symbols	symbols.size
+pyads	identify	name
+pyads	identify	version

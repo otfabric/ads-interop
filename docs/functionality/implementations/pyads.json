@@ -1,0 +1,2202 @@
+{
+ "$schema": "../../../schemas/functionality-implementation.schema.json",
+ "schemaVersion": "1.0",
+ "implementation": "pyads",
+ "version": "3.6.0",
+ "revision": "20ce6b14fd4d7078f8603c950ef9f1c88862c524",
+ "language": "Python",
+ "wire": "adslib",
+ "notes": "The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2c829f5 of stlehmann/ADS), so it is no independent protocol stack on Linux and macOS; on Windows it wraps TcAdsDll.dll. The library source is identical to AdsLib 113.0.33. The UDP functions for identification and routes are its own Python code. The server role is its test server (pyads.testserver) with AdvancedHandler, an own implementation in Python; BasicHandler only gives fixed answers.",
+ "features": {
+  "transport.ams-tcp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.open",
+    "evidence": "src/pyads/connection.py:191",
+    "note": "By AdsLib."
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsTestServer",
+    "evidence": "src/pyads/testserver/testserver.py:44, src/pyads/testserver/testserver.py:197",
+    "note": "Takes what one recv of 4096 bytes gives as one request: a longer request, or one split or joined by TCP, fails."
+   }
+  },
+  "transport.ams-address": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection(ams_net_id, ams_net_port, ip_address), set_local_address",
+    "evidence": "src/pyads/connection.py:113, src/pyads/ads.py:134"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsTestServer",
+    "evidence": "src/pyads/testserver/testserver.py:234",
+    "note": "Answers to the sender, but accepts every target address."
+   }
+  },
+  "transport.pipelining": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "several Connection objects",
+    "evidence": "src/pyads/connection.py:191",
+    "note": "One request at a time per connection object; objects to one target share a TCP connection in AdsLib."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Requests that arrive in one segment are lost but for the first (src/pyads/testserver/testserver.py:197)."
+   }
+  },
+  "transport.timeout": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.set_timeout",
+    "evidence": "src/pyads/connection.py:901",
+    "note": "After open; setting up the TCP connection has no limit.",
+    "deviation": "open() has no limit: it waits as long as the system does"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.reconnect": {
+   "client": {
+    "status": "unsupported",
+    "note": "close and open again."
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.local-router": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "pyads_ex: TcAdsDll.dll",
+    "evidence": "src/pyads/pyads_ex.py:71",
+    "note": "On Windows with TwinCAT, and FreeBSD. On Linux and macOS it uses the router in AdsLib."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.own-router": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "open_port, add_route, delete_route",
+    "evidence": "src/pyads/ads.py:162, src/pyads/pyads_ex.py:431",
+    "note": "On Linux and macOS, by AdsLib."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.ams-serial": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.secure-ads": {
+   "client": {
+    "status": "unsupported",
+    "note": "A text for error 29 only."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.mqtt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.unidirectional-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.mqtt-tls": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.identify": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "pyads_ex.adsGetNetIdForPLC",
+    "evidence": "src/pyads/pyads_ex.py:383",
+    "note": "Own Python code, not AdsLib. Returns the AMS NetID only."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "TCP only."
+   }
+  },
+  "discovery.broadcast": {
+   "client": {
+    "status": "unsupported",
+    "note": "The UDP socket is not opened for broadcast."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.add-route-udp": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "add_route_to_plc",
+    "evidence": "src/pyads/ads.py:178, src/pyads/pyads_ex.py:290",
+    "note": "Own Python code, not AdsLib. A refusal is recognised only in the layout of its own test, 00 04 07; see src/pyads/pyads_ex.py:377.",
+    "deviation": "A refusal in the layout that ads-rs has raises RuntimeError"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.remove-route-udp": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.temporary-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.add-route-ads": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.remove-route-ads": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.list-routes-ads": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.mqtt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.enable-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.test-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.remote-fingerprint": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.list-routes-udp": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.add-secure-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "command.device-info": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read_device_info",
+    "evidence": "src/pyads/connection.py:274"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:228",
+    "note": "A fixed name and version; 11 bytes for the name instead of 16.",
+    "deviation": "An answer 5 bytes shorter than documented"
+   }
+  },
+  "command.read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read",
+    "evidence": "src/pyads/connection.py:347"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:243",
+    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection."
+   }
+  },
+  "command.write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.write",
+    "evidence": "src/pyads/connection.py:286"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:281",
+    "note": "A write replaces the value, so it can change the size.",
+    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection."
+   }
+  },
+  "command.read-state": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read_state",
+    "evidence": "src/pyads/connection.py:236"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:411",
+    "note": "Always the same state."
+   }
+  },
+  "command.write-control": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.write_control",
+    "evidence": "src/pyads/connection.py:250"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:420",
+    "note": "Accepted, without effect.",
+    "deviation": "Gives a success, and the state stays the same"
+   }
+  },
+  "command.add-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.add_device_notification",
+    "evidence": "src/pyads/connection.py:818"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:426",
+    "note": "By index group and offset only, not by handle. Two variables can get the same notification handle."
+   }
+  },
+  "command.delete-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.del_device_notification",
+    "evidence": "src/pyads/connection.py:877"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:453",
+    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection."
+   }
+  },
+  "command.notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "callback of Connection.add_device_notification",
+    "evidence": "src/pyads/pyads_ex.py:1342"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "It calls the callbacks of a client in the same process and sends nothing (src/pyads/testserver/advanced_handler.py:130)."
+   }
+  },
+  "command.read-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read_write",
+    "evidence": "src/pyads/connection.py:306"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:312",
+    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection."
+   }
+  },
+  "command.device-state-by-index": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read with ADSIGRP_DEVICE_DATA",
+    "evidence": "src/pyads/constants.py:268, src/pyads/constants.py:269, src/pyads/constants.py:270",
+    "note": "Constants only; read_state uses command 4."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload-info": {
+   "client": {
+    "status": "unsupported",
+    "note": "It uses the second form."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload-info2": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.get_all_symbols",
+    "evidence": "src/pyads/connection.py:450",
+    "note": "Reads the number and size of the symbols, not of the types."
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:262",
+    "note": "8 bytes: the symbols only, not the types."
+   }
+  },
+  "symbol.upload": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.get_all_symbols",
+    "evidence": "src/pyads/connection.py:442"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:267",
+    "note": "Entries with index group and offset only: name, type and size are zero.",
+    "deviation": "Entries without name, type and size"
+   }
+  },
+  "symbol.info-by-name": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read_write with ADSIGRP_SYM_INFOBYNAME",
+    "evidence": "src/pyads/constants.py:245",
+    "note": "A constant only."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.info-by-name-ex": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.get_symbol, pyads_ex.adsGetSymbolInfo",
+    "evidence": "src/pyads/connection.py:386, src/pyads/pyads_ex.py:919"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:349, src/pyads/testserver/advanced_handler.py:90",
+    "note": "No flags.",
+    "deviation": "A space instead of a null between the strings, so ads-client finds neither name nor type (seen). An unknown one gets no answer instead of an ADS error, nor does a later request on that connection."
+   }
+  },
+  "symbol.handle-get": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.get_handle",
+    "evidence": "src/pyads/connection.py:496"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:338",
+    "note": "The name must match in case.",
+    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection."
+   }
+  },
+  "symbol.handle-read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read_by_name",
+    "evidence": "src/pyads/connection.py:518"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:259",
+    "deviation": "Gives the whole value, whatever the length asked for"
+   }
+  },
+  "symbol.handle-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.write_by_name",
+    "evidence": "src/pyads/connection.py:669"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:300",
+    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection."
+   }
+  },
+  "symbol.handle-release": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.release_handle",
+    "evidence": "src/pyads/connection.py:510"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:297",
+    "note": "Accepted, without effect."
+   }
+  },
+  "symbol.value-by-name": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read_write with ADSIGRP_SYM_VALBYNAME",
+    "evidence": "src/pyads/constants.py:242",
+    "note": "A constant only."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.version": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read with ADSIGRP_SYM_VERSION",
+    "evidence": "src/pyads/constants.py:246",
+    "note": "A constant only."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.version-changed": {
+   "client": {
+    "status": "unsupported",
+    "note": "Error 1809 is only given as text."
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.online-change": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.member": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read_by_name, get_symbol",
+    "evidence": "src/pyads/connection.py:518",
+    "note": "The device resolves the name."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Only as a variable of its own, not connected to the structure."
+   }
+  },
+  "symbol.element": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read_by_name, get_symbol",
+    "evidence": "src/pyads/connection.py:518",
+    "note": "The device resolves the name."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Only as a variable of its own, not connected to the array."
+   }
+  },
+  "symbol.bit": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name, get_symbol",
+    "evidence": "src/pyads/connection.py:518",
+    "note": "The name goes to the device as it is; nothing upstream shows this form."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.dereference": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name, get_symbol",
+    "evidence": "src/pyads/connection.py:518",
+    "note": "The name goes to the device as it is; nothing upstream shows this form."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.attributes": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbol.comment, SAdsSymbolEntry.comment",
+    "evidence": "src/pyads/structs.py:352",
+    "note": "The comment only."
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable.comment",
+    "evidence": "src/pyads/testserver/advanced_handler.py:90",
+    "note": "The comment only, in 0xF009."
+   }
+  },
+  "symbol.flags": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "pyads_ex.adsGetSymbolInfo: SAdsSymbolEntry.flags",
+    "evidence": "src/pyads/pyads_ex.py:919, src/pyads/structs.py:328",
+    "note": "As a number, not in AdsSymbol; no names for the flags."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Always 0."
+   }
+  },
+  "symbol.static-address": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read, Connection.write",
+    "evidence": "src/pyads/connection.py:347, src/pyads/constants.py:258",
+    "note": "The caller gives the index group and offset; %M, %I and %Q are not parsed."
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable(index_group, index_offset)",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "Only at the first byte of a variable."
+   }
+  },
+  "symbol.handle-get-ex": {
+   "client": {
+    "status": "unsupported",
+    "note": "get_handle reads 4 bytes."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Always answers with 4 bytes."
+   }
+  },
+  "symbol.address-by-handle": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.value-by-handle-masked": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.json": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-size": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read with INDEXGROUP_MEMORYSIZE, INDEXGROUP_RETAINSIZE or INDEXGROUP_DATASIZE",
+    "evidence": "src/pyads/constants.py:226, src/pyads/constants.py:230, src/pyads/constants.py:234",
+    "note": "Constants for the PLC memory only, not for the inputs and outputs."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.retain-data-area": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read, Connection.write with INDEXGROUP_RETAIN or INDEXGROUP_DATA",
+    "evidence": "src/pyads/constants.py:228, src/pyads/constants.py:232, tests/test_connection_class.py:142",
+    "note": "The caller gives the offset and the type."
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable(index_group, index_offset)",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "Only at the first byte of a variable that the caller adds there."
+   }
+  },
+  "symbol.image-clear": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.write with ADSIGRP_IOIMAGE_CLEARI or ADSIGRP_IOIMAGE_CLEARO",
+    "evidence": "src/pyads/constants.py:262, src/pyads/constants.py:263",
+    "note": "Constants only."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-exchange": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.upload": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read with ADSIGRP_SYM_DT_UPLOAD",
+    "evidence": "src/pyads/constants.py:253",
+    "note": "A constant only; the table is not decoded."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.by-name": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.members": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.enum-values": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.attributes": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.guid": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.methods": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.inheritance": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.tmc": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.string-encoding": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type.bool": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read_by_name, write_by_name, AdsSymbol.read, write",
+    "evidence": "src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The type name in 0xF009, not in the symbol upload.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.integers": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name, write_by_name, AdsSymbol.read, write",
+    "evidence": "src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307",
+    "note": "LWORD is not found by name: read_list_by_name finds it by the number of its type, or the caller gives PLCTYPE_ULINT.",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The type name in 0xF009, not in the symbol upload.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.reals": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read_by_name, write_by_name, AdsSymbol.read, write",
+    "evidence": "src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The type name in 0xF009, not in the symbol upload.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.string": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name, write_by_name, AdsSymbol.read, write",
+    "evidence": "src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307, src/pyads/pyads_ex.py:630",
+    "note": "As UTF-8, although TwinCAT has windows-1252. A longer text than the variable is not refused.",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    },
+    "deviation": "Sent and read as UTF-8, so a letter outside ASCII has two bytes and may not fit"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.wstring": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name, write_by_name, AdsSymbol.read, write",
+    "evidence": "src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307, src/pyads/pyads_ex.py:635",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "partial"
+    },
+    "deviation": "A write sends no terminator"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.time": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name, write_by_name, AdsSymbol.read, write",
+    "evidence": "src/pyads/constants.py:60",
+    "note": "TIME as a number of milliseconds. LTIME by read_list_by_name, or with PLCTYPE_ULINT from the caller.",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.date": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name, write_by_name, AdsSymbol.read, write",
+    "evidence": "src/pyads/constants.py:57",
+    "note": "As a number of seconds or milliseconds. The name TIME_OF_DAY is not known, TOD is; read_list_by_name finds both.",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.ldate": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_list_by_name, or read_by_name with PLCTYPE_ULINT",
+    "evidence": "src/pyads/connection.py:518",
+    "note": "As a number.",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.enum": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_list_by_name, or read_by_name with a type",
+    "evidence": "src/pyads/connection.py:560, src/pyads/constants.py:130",
+    "note": "As a number. Without a type, only read_list_by_name finds the base type.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.alias": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_list_by_name, or read_by_name with a type",
+    "evidence": "src/pyads/connection.py:560, src/pyads/constants.py:130",
+    "note": "Without a type, only read_list_by_name finds the base type.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.subrange": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_list_by_name, or read_by_name with a type",
+    "evidence": "src/pyads/connection.py:560, src/pyads/constants.py:130",
+    "note": "As its base type; limits are not known.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_structure_by_name, write_structure_by_name",
+    "evidence": "src/pyads/connection.py:621, src/pyads/connection.py:772, src/pyads/ads.py:281",
+    "note": "The caller describes the layout (structure_def, packed, so padding is a member); nothing comes from the device.",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.nested-struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_structure_by_name, write_structure_by_name",
+    "evidence": "src/pyads/connection.py:621, src/pyads/connection.py:772, src/pyads/ads.py:281",
+    "note": "The caller describes the layout (structure_def, packed, so padding is a member); nothing comes from the device.",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.array": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name, write_by_name, AdsSymbol.read, write",
+    "evidence": "src/pyads/symbol.py:328",
+    "note": "Limits below zero are not understood.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.multi-array": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name with an array type of the caller",
+    "evidence": "src/pyads/connection.py:518",
+    "note": "As one flat list; the name with several dimensions is not understood.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.array-of-struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_structure_by_name, write_structure_by_name with array_size",
+    "evidence": "src/pyads/connection.py:621, src/pyads/connection.py:772, src/pyads/ads.py:281",
+    "note": "The caller describes the layout (structure_def, packed, so padding is a member); nothing comes from the device.",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.nested-array": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read, Connection.write with an array of c_ubyte",
+    "evidence": "src/pyads/connection.py:347, src/pyads/connection.py:286",
+    "note": "Bytes, or one flat list with an array type of the caller.",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.bit-member": {
+   "client": {
+    "status": "unsupported",
+    "note": "structure_def has no bits.",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.union": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read, Connection.write with an array of c_ubyte",
+    "evidence": "src/pyads/connection.py:347, src/pyads/connection.py:286",
+    "note": "Bytes only.",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.pointer": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name with PLCTYPE_ULINT or PLCTYPE_UDINT",
+    "evidence": "src/pyads/connection.py:518",
+    "note": "The address as a number, with the type from the caller.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.reference": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name with a type",
+    "evidence": "src/pyads/connection.py:518",
+    "note": "By name: the device gives the value referred to. The caller gives the type.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.function-block": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_structure_by_name, write_structure_by_name",
+    "evidence": "src/pyads/connection.py:621, src/pyads/connection.py:772, src/pyads/ads.py:281",
+    "note": "The caller describes the layout (structure_def, packed, so padding is a member); nothing comes from the device. A property with monitoring by call (0xF019) is read by handle.",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.interface": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read, Connection.write with an array of c_ubyte",
+    "evidence": "src/pyads/connection.py:347, src/pyads/connection.py:286",
+    "note": "Bytes only.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "PLCVariable",
+    "evidence": "src/pyads/testserver/advanced_handler.py:33",
+    "note": "The bytes of the caller with a type name; no type table.",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "sum.read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read_list_by_name",
+    "evidence": "src/pyads/connection.py:560, src/pyads/pyads_ex.py:941"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:381",
+    "note": "Values are not cut to the length asked for."
+   }
+  },
+  "sum.write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.write_list_by_name",
+    "evidence": "src/pyads/connection.py:700, src/pyads/pyads_ex.py:1073"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdvancedHandler",
+    "evidence": "src/pyads/testserver/advanced_handler.py:357",
+    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection."
+   }
+  },
+  "sum.read-write": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant or function; only raw bytes through read_write."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.read-ex": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.read-ex2": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.add-notification": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.delete-notification": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.item-errors": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.read_list_by_name, write_list_by_name, pyads_ex.adsSumReadBytes",
+    "evidence": "src/pyads/pyads_ex.py:978, src/pyads/pyads_ex.py:1102, src/pyads/pyads_ex.py:941",
+    "note": "A read gives the text of the error in place of the value; a code that its table does not have raises KeyError. adsSumReadBytes gives the codes."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Every item gets 0; an unknown address ends the connection."
+   }
+  },
+  "sum.handle-get": {
+   "client": {
+    "status": "unsupported",
+    "note": "It needs sum read-write."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.handle-release": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "pyads_ex.adsSumWriteBytes with ADSIGRP_SYM_RELEASEHND items",
+    "evidence": "src/pyads/pyads_ex.py:1073, src/pyads/constants.py:244",
+    "note": "The caller packs the items."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.handle-read": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "pyads_ex.adsSumReadBytes with ADSIGRP_SYM_VALBYHND items",
+    "evidence": "src/pyads/pyads_ex.py:941, src/pyads/constants.py:243",
+    "note": "read_list_by_name uses addresses. The caller gives the handles and unpacks the data."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Items are looked up by index group and offset only."
+   }
+  },
+  "sum.handle-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "pyads_ex.adsSumWriteBytes with ADSIGRP_SYM_VALBYHND items",
+    "evidence": "src/pyads/pyads_ex.py:1073, src/pyads/constants.py:243",
+    "note": "write_list_by_name uses addresses. The caller packs the items."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Items are looked up by index group and offset only."
+   }
+  },
+  "sum.split": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ads_sub_commands of read_list_by_name and write_list_by_name",
+    "evidence": "src/pyads/connection.py:611, src/pyads/constants.py:31"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.plc-specific": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.without-results": {
+   "client": {
+    "status": "unsupported",
+    "note": "adsSumReadBytes always sends the number of items as offset."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "It takes the offset as the number of items."
+   }
+  },
+  "notification.cyclic": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "NotificationAttrib(trans_mode=ADSTRANS_SERVERCYCLE)",
+    "evidence": "src/pyads/structs.py:151"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing is sent on the wire."
+   }
+  },
+  "notification.on-change": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "NotificationAttrib",
+    "evidence": "src/pyads/structs.py:151",
+    "note": "The default mode."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing is sent on the wire."
+   }
+  },
+  "notification.in-context": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "NotificationAttrib(trans_mode)",
+    "evidence": "src/pyads/structs.py:166",
+    "note": "Any number is passed on; the modes have no names."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing is sent on the wire."
+   }
+  },
+  "notification.max-delay": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "NotificationAttrib(max_delay)",
+    "evidence": "src/pyads/structs.py:168",
+    "note": "The constructor takes milliseconds; the property sets units of 100 ns."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing is sent on the wire."
+   }
+  },
+  "notification.multiple": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.add_device_notification",
+    "evidence": "src/pyads/connection.py:818"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing is sent on the wire."
+   }
+  },
+  "notification.timestamp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.parse_notification, Connection.notification",
+    "evidence": "src/pyads/connection.py:971",
+    "note": "A datetime, or the FILETIME with timestamp_as_filetime."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing is sent on the wire."
+   }
+  },
+  "notification.multi-sample": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "callback, one call for each sample",
+    "evidence": "src/pyads/pyads_ex.py:1342",
+    "note": "Unpacked by AdsLib."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing is sent on the wire."
+   }
+  },
+  "notification.by-symbol": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbol.add_device_notification, Connection.notification",
+    "evidence": "src/pyads/symbol.py:251, src/pyads/connection.py:906",
+    "note": "The caller gives the type to the decorator; AdsSymbol.auto_update finds it itself."
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.cleanup": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.close, AdsSymbol.clear_device_notifications",
+    "evidence": "src/pyads/connection.py:211, src/pyads/symbol.py:282",
+    "note": "AdsLib ends the subscriptions of the port when it closes."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing is sent on the wire."
+   }
+  },
+  "notification.resubscribe": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.loss": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "log message of AdsLib",
+    "evidence": "adslib/AdsLib/standalone/AmsConnection.cpp:298",
+    "note": "A log line when the ring buffer of AdsLib is full; the program is not told."
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.invalidated": {
+   "client": {
+    "status": "unsupported",
+    "note": "AdsLib drops a sample of another size than the subscription with a log line."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing is sent on the wire."
+   }
+  },
+  "notification.device-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.add_device_notification((ADSIGRP_DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE), attr, callback)",
+    "evidence": "src/pyads/constants.py:268, src/pyads/constants.py:269, src/pyads/connection.py:818",
+    "note": "Constants only, no example."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing is sent on the wire."
+   }
+  },
+  "rpc.call": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.get_handle(\"instance#method\"), Connection.read_write with ADSIGRP_SYM_VALBYHND",
+    "evidence": "src/pyads/connection.py:496, src/pyads/connection.py:306",
+    "note": "The caller packs the inputs and unpacks the answer; no upstream example or test."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.signature": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.elementary": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read_write with ADSIGRP_SYM_VALBYHND",
+    "evidence": "src/pyads/connection.py:306",
+    "note": "One input of a PLCTYPE; more than one only as bytes of the caller."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.return": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.read_write with ADSIGRP_SYM_VALBYHND",
+    "evidence": "src/pyads/connection.py:306",
+    "note": "One value of a PLCTYPE without outputs; otherwise as bytes."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.outputs": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.struct": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.array": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.string": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.in-out": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.online-change": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-open-close": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-read-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-seek": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-delete": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-find": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.start-process": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.registry": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.target-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-state": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.write_control on port 10000",
+    "evidence": "src/pyads/connection.py:250",
+    "note": "Command 5 only; no function or example for the system service."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.license": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.rt-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.time": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.plc-control": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Connection.write_control",
+    "evidence": "src/pyads/connection.py:250"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Command 5 has no effect."
+   }
+  },
+  "service.router-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.event-logger": {
+   "client": {
+    "status": "unsupported",
+    "note": "A port constant only."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.io-devices": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-manage": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.time-set": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-state-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.net-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.shared-cores": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.persistent-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.coe": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.soe": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-master": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ipc-diagnostics": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.nc": {
+   "client": {
+    "status": "unsupported",
+    "note": "A port constant and the texts of the NC errors only."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.submit": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.status": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.cancel": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.receipt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.generation": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  }
+ }
+}

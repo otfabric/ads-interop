@@ -1,6 +1,6 @@
 # Container contract
 
-Version: **1.4** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`.
+Version: **1.5** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`; 1.5 added the operations from `write-control` to `file-list`, the fixture `types` and `fixtures` in the capabilities.
 
 Every adapter image has the same commands, documents and exit codes, so a consumer depends on this document and not on an adapter. `make smoke` checks it for every adapter.
 
@@ -20,7 +20,7 @@ The image name is `ghcr.io/otfabric/ads-interop-<adapter>`. Images run as user 1
 
 It serves the ADS device a [fixture](FIXTURES.md) describes on TCP port 48898, or `--port`, until SIGTERM or SIGINT.
 
-- `serverOperations` in its [capabilities](CAPABILITIES.md) lists the client operations it has an answer for. What it does with another request is not part of the contract.
+- `serverOperations` in its [capabilities](CAPABILITIES.md) lists the client operations it has an answer for, and `fixtures` the fixtures it can play. What it does with another request is not part of the contract.
 
 - A server that declares `identify` or `add-route` answers them on UDP port 48899. It adds a route for the user `Administrator` with the password `1` and answers another user with the ADS error 1796 (0x704). The routes only change the answer: they let no client in. It does not answer a datagram whose tags do not fit it or are not as many as it says.
 - `--route NETID=IP` lets a client in: its AMS NetID and its IPv4 address. A router drops the requests of a client it has no route for, so the client sees a timeout or a closed connection. A server without an AMS router checks the flag and answers every client.
@@ -60,10 +60,33 @@ A run does one operation and prints one result.
 | `call` | `--symbol`, `--method`, `--arguments` | `returnValue`, `outputs`: calls a method of a function block. `--arguments` is a JSON object with a value for each input. `returnValue` is null for a method without one, and `outputs` an object |
 | `identify` | | `netId`, `name`, `version`: who the device says it is, on UDP. `name` and `version` are null when the library does not give them, which [CAPABILITIES.md](CAPABILITIES.md) then says |
 | `add-route` | `--route-name`, `--route-address`, `--username`, `--password` | `{}`: asks the device on UDP to add a route to `--local-netid` at `--route-address` |
+| `write-control` | `--ads-state`, `--device-state`, `--data` (optional) | `{}`. An adapter whose library takes no data here refuses `--data` with the code `unsupported` |
+| `read-write` | `--index-group`, `--index-offset`, `--length`, `--data` | `data`: one ReadWrite request |
+| `write-value` | `--symbol`, `--value` | `{}`: `--value` is JSON, encoded by the library from the type the device declares |
+| `read-by-name` | `--symbol`, `--length` | `data`: read with the name in the request (0xF004), without a handle |
+| `symbol-info` | `--symbol` | `name`, `type`, `size`, `indexGroup`, `indexOffset`: the entry of one symbol, without the symbol list |
+| `types` | | `types`: `name`, `size` and `members` of each, in any order; a member has `name`, `type`, `size` and `offset`. `members` is empty for a type without them |
+| `symbol-version` | | `version` (0xF008) |
+| `subscribe` | `--symbol`, `--mode`, `--cycle-ms`, `--max-delay-ms`, `--count`, `--writes` (optional) | `samples`: `data` and `timestamp` of each. See below |
+| `sum-read-ex`, `sum-read-ex2` | `--items GROUP:OFFSET:LENGTH,...` | As `sum-read`, with 0xF083 and 0xF084: `data` has the length that the device gives |
+| `sum-handles` | `--symbols NAME,...` | `items`: `adsError` of each handle, asked for in one sum command. `released`: `adsError` of each handle that was given, released in one |
+| `sum-notify` | `--items GROUP:OFFSET:LENGTH,...` | `items`: `adsError` of each subscription, on change, made in one sum command (0xF085). `removed`: `adsError` of each that was made, removed in one (0xF086) |
+| `file-read` | `--path` | `data`: the whole file |
+| `file-write` | `--path`, `--data` | `{}`: makes or replaces the file |
+| `file-delete` | `--path` | `{}` |
+| `file-list` | `--path` | `files`: `name` and `size` of each entry of a directory |
+
+`subscribe` asks for `--count` samples in the mode `on-change` or `cyclic`. It waits for the first one, writes each value of `--writes`, waiting for a sample after each, and waits until it has all. Then it unsubscribes. `--cycle-ms` and `--max-delay-ms` are milliseconds, whatever the library calls its unit: the adapter gives the library the value that its documentation asks for, and changes nothing about what the library sends. `timestamp` is the time of the device in ISO 8601 and UTC, as precise as the library gives it.
+
+The file operations go to the system service, so `--target-port` is 10000 for them.
+
+A field that a library does not give is null. `tests/not-given.tsv` lists these fields for each adapter; null anywhere else fails the tests.
+
+An operation is offered when the library makes the protocol data: a high-level function, or a low-level one together with the request and answer types of the library. An adapter does not make the items of a sum command or take a table apart itself. Where an adapter must, or changes the library, [CAPABILITIES.md](CAPABILITIES.md) says so and the functionality matrix has `adapterCode`.
 
 The two operations on UDP always use port 48899, whatever `--port` says, and the library's own limit where it takes none: 5 s in adslib, 3 s in ads-rs, 2 s for `add-route` in ads-async. The password goes over the network in clear: use the one above and no real one.
 
-Data is hexadecimal without a prefix, numbers are decimal. `read` and `read-raw` return what the device sends, which may be less than `--length`. In `value`, and in the arguments and results of `call`, a structure is an object, an array a list, and an enumeration its number.
+Data is hexadecimal without a prefix, numbers are decimal. `read` and `read-raw` return what the device sends, which may be less than `--length`. In `value`, and in the arguments and results of `call`, a structure is an object, an array a list, one list in another for each dimension, and an enumeration its number. TIME and TIME_OF_DAY are milliseconds, DATE and DATE_AND_TIME seconds since 1970, and the 64-bit forms (LTIME, LTIME_OF_DAY, LDATE, LDATE_AND_TIME) nanoseconds, all as integers. Integers have all their digits, also above 2^53. A REAL is any decimal that rounds to its single.
 
 An adapter offers the operations in its [capabilities](CAPABILITIES.md). It answers another one with the error code `unsupported`, whatever the flags. An item of a sum command that failed has empty `data`.
 

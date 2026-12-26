@@ -3,7 +3,9 @@
 // docs/CONTAINER_CONTRACT.md. AdsLib has no server.
 #include <AdsDevice.h>
 #include <AdsException.h>
+#include <AdsFile.h>
 #include <AdsLib.h>
+#include <AdsNotificationOOI.h>
 #include <Log.h>
 #include <Sockets.h>
 #include <SymbolAccess.h>
@@ -14,10 +16,12 @@
 #include <cstring>
 #include <fstream>
 #include <functional>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <regex>
 #include <set>
 #include <sstream>
 #include <vector>
@@ -25,6 +29,7 @@
 #include <fcntl.h>
 #include <netdb.h>
 #include <poll.h>
+#include <time.h>
 #include <unistd.h>
 
 using Bytes = std::vector<uint8_t>;
@@ -38,10 +43,29 @@ struct ConnectFailed : std::runtime_error {
 struct Timeout : std::runtime_error {
 	using std::runtime_error::runtime_error;
 };
+/** What the contract asks for and AdsLib cannot express. */
+struct Unsupported : std::runtime_error {
+	using std::runtime_error::runtime_error;
+};
 
-static const char *const OPERATIONS[] = { "device-info", "state",     "read",    "write",
-					  "read-raw",    "write-raw", "symbols", "notify",
-					  "identify",    "add-route" };
+static const char *const OPERATIONS[] = {
+	"device-info",	"state",      "read",	     "write",	    "read-raw",	    "write-raw",      "symbols",   "notify",
+	"identify",	"add-route",  "read-value",  "write-control",  "read-write", "write-value", "read-by-name",
+	 "symbol-info", "symbol-version", "subscribe", "file-read",  "file-write",     "file-delete", "file-list"
+};
+
+/** The rest of the contract, and why it is not here. */
+static const std::map<std::string, const char *> UNSUPPORTED = {
+	{ "call", "AdsLib has no function for method calls" },
+	{ "types", "AdsLib does not upload types" },
+	{ "sum-read", "AdsLib has a structure for an item, and no function that makes the command" },
+	{ "sum-write", "AdsLib has a structure for an item, and no function that makes the command" },
+	{ "sum-read-write", "AdsLib has no function or structure for 0xF082" },
+	{ "sum-read-ex", "AdsLib does not say what the answer to 0xF083 is" },
+	{ "sum-read-ex2", "AdsLib has no function for 0xF084" },
+	{ "sum-handles", "AdsLib has no function or structure for 0xF082" },
+	{ "sum-notify", "AdsLib has no function or structure for 0xF085" },
+};
 
 static std::string quote(const std::string &s)
 {
@@ -82,6 +106,82 @@ static uint32_t number(const std::string &name, const std::string &s, uint64_t m
 	throw Usage(name + " is not a number from " + std::to_string(min) + " to " + std::to_string(max));
 }
 
+static Bytes bytes(const std::string &name, const std::string &s)
+{
+	if (s.empty() || s.size() % 2 || s.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos)
+		throw Usage(name + " is not hex");
+	Bytes out;
+	for (size_t i = 0; i < s.size(); i += 2)
+		out.push_back(static_cast<uint8_t>(std::stoul(s.substr(i, 2), nullptr, 16)));
+	return out;
+}
+
+static std::vector<std::string> split(const std::string &s, char separator)
+{
+	std::vector<std::string> out;
+	std::stringstream in(s + separator);
+	for (std::string part; std::getline(in, part, separator);)
+		out.push_back(part);
+	return out;
+}
+
+/** The text of a device, one byte for each character, in UTF-8. */
+static std::string utf8(const std::string &s)
+{
+	std::string out;
+	for (const unsigned char c : s) {
+		if (c < 0x80) {
+			out += static_cast<char>(c);
+		} else {
+			out += static_cast<char>(0xC0 | c >> 6);
+			out += static_cast<char>(0x80 | (c & 0x3F));
+		}
+	}
+	return out;
+}
+
+/** The text that SymbolAccess::Write takes, from JSON: a number as it is, a BOOL as 0 or 1, a string in Latin-1. */
+static std::string plain(const std::string &json)
+{
+	static const std::regex number("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][-+]?[0-9]+)?");
+	if (json == "true" || json == "false")
+		return json == "true" ? "1" : "0";
+	if (std::regex_match(json, number))
+		return json;
+	if (!json.empty() && (json[0] == '[' || json[0] == '{'))
+		throw Unsupported("AdsLib writes no arrays and structures by their declared type");
+	if (json.size() < 2 || json[0] != '"' || json.back() != '"')
+		throw Usage("--value is not JSON");
+	std::string out;
+	for (size_t i = 1; i + 1 < json.size(); i++) {
+		const auto c = static_cast<unsigned char>(json[i]);
+		unsigned code = c;
+		if (c == '\\') {
+			static const std::string escapes = "\"\\/bfnrt", values = "\"\\/\b\f\n\r\t";
+			const char e = json[++i];
+			const auto at = escapes.find(e);
+			if (e == 'u' && i + 5 < json.size() && json.find_first_not_of("0123456789abcdefABCDEF", i + 1) >= i + 5) {
+				code = std::stoul(json.substr(i + 1, 4), nullptr, 16);
+				i += 4;
+			} else if (at != std::string::npos && i + 1 < json.size()) {
+				code = static_cast<unsigned char>(values[at]);
+			} else {
+				throw Usage("--value is not JSON");
+			}
+		} else if (c == '"' || c < 0x20) {
+			throw Usage("--value is not JSON");
+		} else if (c == 0xC2 || c == 0xC3) {
+			code = (c & 3u) << 6 | (static_cast<unsigned char>(json[++i]) & 0x3Fu);
+		} else if (c >= 0x80) {
+			code = 0x100;
+		}
+		if (code > 0xFF)
+			throw Unsupported("AdsLib writes strings of single bytes only");
+		out += static_cast<char>(code);
+	}
+	return out;
+}
+
 struct Flags {
 	std::map<std::string, std::string> values;
 
@@ -113,13 +213,12 @@ struct Flags {
 	}
 	Bytes data() const
 	{
-		const auto s = need("data");
-		if (s.empty() || s.size() % 2 || s.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos)
-			throw Usage("--data is not hex");
-		Bytes out;
-		for (size_t i = 0; i < s.size(); i += 2)
-			out.push_back(static_cast<uint8_t>(std::stoul(s.substr(i, 2), nullptr, 16)));
-		return out;
+		return bytes("--data", need("data"));
+	}
+	/** A flag in ms, in the unit of 100 ns that AdsDef.h asks for. */
+	uint32_t ticks(const std::string &name) const
+	{
+		return num(name, 0, UINT32_MAX / 10000) * 10000;
 	}
 	AmsNetId netId(const std::string &name) const
 	{
@@ -180,15 +279,69 @@ static Bytes read(const AdsDevice &device, uint32_t group, uint32_t offset, uint
 	return data;
 }
 
+/** The entry of one symbol: asked for as AdsDef.h says, and taken apart by the library. */
+static bhf::ads::SymbolEntry symbolInfo(const AdsDevice &device, const std::string &symbol)
+{
+	Bytes data(1 << 16);
+	uint32_t n = 0;
+	check(device.ReadWriteReqEx2(ADSIGRP_SYM_INFOBYNAMEEX, 0, data.size(), data.data(), symbol.size(), symbol.c_str(), &n));
+	return bhf::ads::SymbolEntry::Parse(data.data(), n).second;
+}
+
+static std::string entryJson(const bhf::ads::SymbolEntry &s)
+{
+	return "{\"name\":" + quote(s.name) + ",\"type\":" + quote(s.typeName) + ",\"size\":" + std::to_string(s.header.size) +
+	       ",\"indexGroup\":" + std::to_string(s.header.iGroup) + ",\"indexOffset\":" + std::to_string(s.header.iOffs) + "}";
+}
+
+/** The JSON of the text that SymbolAccess::Read prints. For a type it does not know, that is the bytes. */
+static std::string valueJson(std::string text, const bhf::ads::SymbolEntry &entry)
+{
+	switch (entry.header.dataType) {
+	case 0x2:
+	case 0x3:
+	case 0x4:
+	case 0x5:
+	case 0x11:
+	case 0x12:
+	case 0x13:
+	case 0x15:
+		text.pop_back();
+		return text.find_first_of("in") == std::string::npos ? text : throw std::runtime_error("JSON has no number " + text);
+	case 0x21:
+		return text == "0\n" ? "false" : "true";
+	case 0x1E:
+		return quote(utf8(text.c_str()));
+	default:
+		throw Unsupported("AdsLib gives only the bytes of a " + entry.typeName);
+	}
+}
+
+/** A time stamp of a notification, in units of 100 ns since 1601, in ISO 8601. */
+static std::string iso(uint64_t stamp)
+{
+	const auto seconds = static_cast<time_t>(stamp / 10000000) - 11644473600;
+	tm t{};
+	char date[32], fraction[16];
+	gmtime_r(&seconds, &t);
+	strftime(date, sizeof(date), "%Y-%m-%dT%H:%M:%S", &t);
+	snprintf(fraction, sizeof(fraction), ".%07uZ", static_cast<unsigned>(stamp % 10000000));
+	return std::string(date) + fraction;
+}
+
+struct Sample {
+	uint64_t stamp;
+	Bytes data;
+};
 static std::mutex samplesMutex;
 static std::condition_variable samplesArrived;
-static std::vector<Bytes> samples;
+static std::vector<Sample> samples;
 
 static void onNotification(const AmsAddr *, const AdsNotificationHeader *header, uint32_t)
 {
 	const auto data = reinterpret_cast<const uint8_t *>(header + 1);
 	const std::lock_guard<std::mutex> lock(samplesMutex);
-	samples.emplace_back(data, data + header->cbSampleSize);
+	samples.push_back({ header->nTimeStamp, Bytes(data, data + header->cbSampleSize) });
 	samplesArrived.notify_all();
 }
 
@@ -267,14 +420,127 @@ static std::string run(const std::string &op, const Flags &f)
 		body = [=](const AdsDevice &) {
 			const bhf::ads::SymbolAccess access(address, target, targetPort);
 			std::string out;
-			for (const auto &entry : access.FetchSymbolEntries()) {
-				const auto &s = entry.second;
-				out += std::string(out.empty() ? "" : ",") + "{\"name\":" + quote(s.name) + ",\"type\":" + quote(s.typeName) +
-				       ",\"size\":" + std::to_string(s.header.size) +
-				       ",\"indexGroup\":" + std::to_string(s.header.iGroup) +
-				       ",\"indexOffset\":" + std::to_string(s.header.iOffs) + "}";
-			}
+			for (const auto &entry : access.FetchSymbolEntries())
+				out += (out.empty() ? "" : ",") + entryJson(entry.second);
 			return "{\"symbols\":[" + out + "]}";
+		};
+	} else if (op == "read-value") {
+		const auto symbol = f.need("symbol");
+		body = [=](const AdsDevice &) {
+			const bhf::ads::SymbolAccess access(address, target, targetPort);
+			std::ostringstream text;
+			// All digits of an LREAL; the library leaves them to the stream.
+			text << std::setprecision(17);
+			check(access.Read(symbol, text));
+			return "{\"value\":" + valueJson(text.str(), access.FetchSymbolEntries().at(symbol)) + "}";
+		};
+	} else if (op == "write-value") {
+		const auto symbol = f.need("symbol"), value = plain(f.need("value"));
+		body = [=](const AdsDevice &) {
+			check(bhf::ads::SymbolAccess(address, target, targetPort).Write(symbol, value));
+			return std::string("{}");
+		};
+	} else if (op == "write-control") {
+		const auto state = f.num("ads-state", 0, 65535), deviceState = f.num("device-state", 0, 65535);
+		const auto data = f.values.count("data") ? f.data() : Bytes();
+		body = [=](const AdsDevice &d) {
+			check(AdsSyncWriteControlReqEx(d.GetLocalPort(), &d.m_Addr, state, deviceState, data.size(), data.data()));
+			return std::string("{}");
+		};
+	} else if (op == "read-write" || op == "read-by-name") {
+		const bool name = op == "read-by-name";
+		const auto group = name ? ADSIGRP_SYM_VALBYNAME : f.num("index-group"), offset = name ? 0 : f.num("index-offset");
+		const auto length = f.num("length", 1, 1 << 20);
+		const auto symbol = name ? f.need("symbol") : "";
+		const auto data = name ? Bytes(symbol.begin(), symbol.end()) : f.data();
+		body = [=](const AdsDevice &d) {
+			Bytes answer(length);
+			uint32_t n = 0;
+			check(d.ReadWriteReqEx2(group, offset, length, answer.data(), data.size(), data.data(), &n));
+			answer.resize(n);
+			return "{\"data\":" + quote(hex(answer)) + "}";
+		};
+	} else if (op == "symbol-info") {
+		const auto symbol = f.need("symbol");
+		body = [=](const AdsDevice &d) { return entryJson(symbolInfo(d, symbol)); };
+	} else if (op == "symbol-version") {
+		body = [](const AdsDevice &d) {
+			return "{\"version\":" + std::to_string(read(d, ADSIGRP_SYM_VERSION, 0, 1).at(0)) + "}";
+		};
+	} else if (op == "subscribe") {
+		const auto symbol = f.need("symbol"), mode = f.need("mode");
+		if (mode != "cyclic" && mode != "on-change")
+			throw Usage("--mode is not cyclic or on-change");
+		const auto cycle = f.ticks("cycle-ms"), delay = f.ticks("max-delay-ms"), count = f.num("count", 1, 1000);
+		std::vector<Bytes> writes;
+		if (f.values.count("writes"))
+			for (const auto &w : split(f.need("writes"), ','))
+				writes.push_back(bytes("--writes", w));
+		if (writes.size() >= count)
+			throw Usage("--count must be more than the values of --writes");
+		body = [=](const AdsDevice &d) {
+			const auto handle = d.GetHandle(symbol);
+			const uint32_t transmission = mode == "cyclic" ? ADSTRANS_SERVERCYCLE : ADSTRANS_SERVERONCHA;
+			const AdsNotificationAttrib attributes{ symbolInfo(d, symbol).header.size, transmission, delay, { cycle } };
+			std::string out;
+			{
+				const AdsNotification notification(d, symbol, attributes, &onNotification, 0);
+				waitForSample(1, timeout);
+				for (const auto &data : writes) {
+					size_t next;
+					{
+						const std::lock_guard<std::mutex> lock(samplesMutex);
+						next = samples.size() + 1;
+					}
+					check(d.WriteReqEx(ADSIGRP_SYM_VALBYHND, *handle, data.size(), data.data()));
+					waitForSample(next, timeout);
+				}
+				for (size_t n = 1; n <= count; n++)
+					waitForSample(n, timeout);
+			}
+			const std::lock_guard<std::mutex> lock(samplesMutex);
+			for (size_t i = 0; i < count; i++)
+				out += std::string(i ? "," : "") + "{\"data\":" + quote(hex(samples[i].data)) +
+				       ",\"timestamp\":" + quote(iso(samples[i].stamp)) + "}";
+			return "{\"samples\":[" + out + "]}";
+		};
+	} else if (op == "file-read") {
+		// The flags of the file operations are those of the library's AdsTool.
+		const auto path = f.need("path");
+		body = [=](const AdsDevice &d) {
+			const AdsFile file(d, path, bhf::ads::READ | bhf::ads::BINARY | bhf::ads::ENSURE_DIR);
+			Bytes all, part(1 << 16);
+			for (uint32_t n = 1; n;) {
+				file.Read(part.size(), part.data(), n);
+				all.insert(all.end(), part.begin(), part.begin() + n);
+			}
+			return "{\"data\":" + quote(hex(all)) + "}";
+		};
+	} else if (op == "file-write") {
+		const auto path = f.need("path");
+		const auto data = f.data();
+		body = [=](const AdsDevice &d) {
+			const AdsFile file(d, path, bhf::ads::WRITE | bhf::ads::BINARY | bhf::ads::PLUS | bhf::ads::ENSURE_DIR);
+			file.Write(data.size(), data.data());
+			return std::string("{}");
+		};
+	} else if (op == "file-delete") {
+		const auto path = f.need("path");
+		body = [=](const AdsDevice &d) {
+			AdsFile::Delete(d, path, bhf::ads::READ | bhf::ads::ENABLE_DIR);
+			return std::string("{}");
+		};
+	} else if (op == "file-list") {
+		const auto path = f.need("path");
+		body = [=](const AdsDevice &d) {
+			// One path on each line, the directory itself first; no sizes.
+			std::stringstream lines;
+			check(AdsFile::Find(d, path, 1, lines));
+			std::string line, out;
+			std::getline(lines, line);
+			while (std::getline(lines, line))
+				out += std::string(out.empty() ? "" : ",") + "{\"name\":" + quote(utf8(line.substr(path.size() + 1))) + ",\"size\":null}";
+			return "{\"files\":[" + out + "]}";
 		};
 	} else {
 		const auto symbol = f.need("symbol");
@@ -290,7 +556,7 @@ static std::string run(const std::string &op, const Flags &f)
 			const std::lock_guard<std::mutex> lock(samplesMutex);
 			std::string out;
 			for (const auto &s : samples)
-				out += (out.empty() ? "" : ",") + quote(hex(s));
+				out += (out.empty() ? "" : ",") + quote(hex(s.data));
 			return "{\"samples\":[" + out + "]}";
 		};
 	}
@@ -321,22 +587,33 @@ static int client(int argc, char **argv)
 	bool known = false;
 	for (const auto o : OPERATIONS)
 		known = known || op == o;
-	if (op == "sum-read" || op == "sum-write" || op == "sum-read-write" || op == "read-value" || op == "call")
-		return fail(op, 3, "unsupported", 0, "AdsLib has no function for it");
+	if (const auto it = UNSUPPORTED.find(op); it != UNSUPPORTED.end())
+		return fail(op, 3, "unsupported", 0, it->second);
 	if (!known)
 		throw Usage("unknown operation " + op);
 
 	std::set<std::string> flags{ "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms" };
-	if (op == "read" || op == "write" || op == "notify")
-		flags.insert("symbol");
-	if (op == "read-raw" || op == "write-raw")
-		flags.insert({ "index-group", "index-offset" });
-	if (op == "read" || op == "read-raw")
-		flags.insert("length");
-	if (op == "write" || op == "write-raw" || op == "notify")
-		flags.insert("data");
-	if (op == "add-route")
-		flags.insert({ "route-name", "route-address", "username", "password" });
+	static const std::map<std::string, std::set<std::string>> OWN = {
+		{ "read", { "symbol", "length" } },
+		{ "write", { "symbol", "data" } },
+		{ "notify", { "symbol", "data" } },
+		{ "read-raw", { "index-group", "index-offset", "length" } },
+		{ "write-raw", { "index-group", "index-offset", "data" } },
+		{ "add-route", { "route-name", "route-address", "username", "password" } },
+		{ "read-value", { "symbol" } },
+		{ "write-value", { "symbol", "value" } },
+		{ "write-control", { "ads-state", "device-state", "data" } },
+		{ "read-write", { "index-group", "index-offset", "length", "data" } },
+		{ "read-by-name", { "symbol", "length" } },
+		{ "symbol-info", { "symbol" } },
+		{ "subscribe", { "symbol", "mode", "cycle-ms", "max-delay-ms", "count", "writes" } },
+		{ "file-read", { "path" } },
+		{ "file-write", { "path", "data" } },
+		{ "file-delete", { "path" } },
+		{ "file-list", { "path" } },
+	};
+	if (const auto it = OWN.find(op); it != OWN.end())
+		flags.insert(it->second.begin(), it->second.end());
 	try {
 		const auto result = run(op, Flags(argc - 1, argv + 1, flags));
 		std::cout << "{\"schemaVersion\":\"1.0\",\"adapter\":\"adslib\",\"operation\":" << quote(op) << ",\"ok\":true,\"result\":" << result
@@ -344,6 +621,8 @@ static int client(int argc, char **argv)
 		return 0;
 	} catch (const Usage &) {
 		throw;
+	} catch (const Unsupported &e) {
+		return fail(op, 3, "unsupported", 0, e.what());
 	} catch (const ConnectFailed &e) {
 		return fail(op, 6, "connect-failed", 0, e.what());
 	} catch (const Timeout &e) {

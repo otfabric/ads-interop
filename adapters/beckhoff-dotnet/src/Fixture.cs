@@ -31,10 +31,14 @@ sealed partial class Fixture
     {
         ["BOOL"] = typeof(bool), ["BYTE"] = typeof(byte), ["SINT"] = typeof(sbyte), ["INT"] = typeof(short), ["UINT"] = typeof(ushort),
         ["DINT"] = typeof(int), ["UDINT"] = typeof(uint), ["LINT"] = typeof(long), ["REAL"] = typeof(float), ["LREAL"] = typeof(double),
+        ["WORD"] = typeof(ushort), ["DWORD"] = typeof(uint), ["LWORD"] = typeof(ulong), ["USINT"] = typeof(byte), ["ULINT"] = typeof(ulong),
+        // The package has no data type number for TimeSpan and DateTime.
+        ["TIME"] = typeof(uint), ["TIME_OF_DAY"] = typeof(uint), ["DATE"] = typeof(uint), ["DATE_AND_TIME"] = typeof(uint),
+        ["LTIME"] = typeof(ulong), ["LTIME_OF_DAY"] = typeof(ulong), ["LDATE"] = typeof(ulong), ["LDATE_AND_TIME"] = typeof(ulong),
     };
 
     [GeneratedRegex(@"^(W?)STRING\((\d+)\)$")] private static partial Regex StringName();
-    [GeneratedRegex(@"^ARRAY \[(-?\d+)\.\.(-?\d+)\] OF (.+)$")] private static partial Regex ArrayName();
+    [GeneratedRegex(@"^ARRAY \[(-?\d+\.\.-?\d+(?:,-?\d+\.\.-?\d+)*)\] OF (.+)$")] private static partial Regex ArrayName();
 
     public static string PathOf(string name) => name.Contains('/') ? name : $"/fixtures/{name}/fixture.json";
 
@@ -64,6 +68,18 @@ sealed partial class Fixture
         return f;
     }
 
+    /// <summary>A structure whose size counts the padding: the package takes the size before an offset is set.</summary>
+    sealed class Structure(string name) : StructType(name)
+    {
+        public void Add(Member member, int align)
+        {
+            var offset = (ByteSize + align - 1) / align * align;
+            this.AddAligned(member);
+            ((IAlignmentSet)member).SetOffset(offset);
+            Size = offset + member.ByteSize;
+        }
+    }
+
     void Define(JsonElement t)
     {
         var name = t.GetProperty("name").GetString()!;
@@ -71,18 +87,15 @@ sealed partial class Fixture
         switch (t.GetProperty("kind").GetString())
         {
             case "struct":
-                var s = new StructType(name, null);
                 // Natural alignment, the default of TwinCAT 3. The package
                 // packs members, so each offset is set explicitly.
+                var s = new Structure(name);
                 foreach (var m in t.GetProperty("members").EnumerateArray())
                 {
                     var type = m.GetProperty("type").GetString()!;
-                    var member = new Member(m.GetProperty("name").GetString()!, Resolve(type));
-                    var (end, align) = (s.ByteSize, AlignOf(type));
-                    s.AddAligned(member);
-                    ((IAlignmentSet)member).SetOffset((end + align - 1) / align * align);
+                    s.Add(new Member(m.GetProperty("name").GetString()!, Resolve(type)), AlignOf(type));
                 }
-                if (s.ByteSize % AlignOf(name) != 0) throw new InvalidDataException($"{name} needs padding at its end, which this adapter cannot declare");
+                if (s.ByteSize % AlignOf(name) != 0) throw new InvalidDataException($"{name} needs padding at its end, which a fixture must not");
                 Types[name] = s;
                 break;
             case "function-block":
@@ -105,13 +118,25 @@ sealed partial class Fixture
                 if (t.TryGetProperty("program", out var program)) Programs[name] = program;
                 break;
             case "enum":
-                var values = new EnumValueCollection<int>();
-                foreach (var v in t.GetProperty("values").EnumerateObject()) values.AddValue(v.Name, v.Value.GetInt32());
-                Types[name] = new EnumType<int>(name, Resolve(t.GetProperty("base").GetString()!), values);
+                var numbers = t.GetProperty("values");
+                var under = t.GetProperty("base").GetString()!;
+                Types[name] = under switch
+                {
+                    "INT" => Enumeration<short>(name, under, numbers),
+                    "DINT" => Enumeration<int>(name, under, numbers),
+                    _ => throw new InvalidDataException($"{name}: this adapter has no enumeration on {under}"),
+                };
                 break;
             case "alias": Types[name] = new AliasType(name, Resolve(t.GetProperty("base").GetString()!)); break;
             default: throw new InvalidDataException($"unknown kind of type {name}");
         }
+    }
+
+    EnumType<T> Enumeration<T>(string name, string type, JsonElement numbers) where T : struct, IConvertible
+    {
+        var values = new EnumValueCollection<T>();
+        foreach (var v in numbers.EnumerateObject()) values.AddValue(v.Name, v.Value.Deserialize<T>()!);
+        return new EnumType<T>(name, Resolve(type), values);
     }
 
     int AlignOf(string type)
@@ -119,7 +144,7 @@ sealed partial class Fixture
         if (_definitions.TryGetValue(type, out var d))
             return d.TryGetProperty("base", out var under) ? AlignOf(under.GetString()!)
                 : d.GetProperty("members").EnumerateArray().Max(m => AlignOf(m.GetProperty("type").GetString()!));
-        if (ArrayName().Match(type) is { Success: true } a) return AlignOf(a.Groups[3].Value);
+        if (ArrayName().Match(type) is { Success: true } a) return AlignOf(a.Groups[2].Value);
         if (StringName().Match(type) is { Success: true } s) return s.Groups[1].Length > 0 ? 2 : 1;
         return Resolve(type).ByteSize;
     }
@@ -133,8 +158,9 @@ sealed partial class Fixture
             type = s.Groups[1].Length > 0 ? new WStringType(int.Parse(s.Groups[2].Value)) : new StringType(int.Parse(s.Groups[2].Value), Encoding.Latin1);
         else if (ArrayName().Match(name) is { Success: true } a)
         {
-            int low = int.Parse(a.Groups[1].Value), high = int.Parse(a.Groups[2].Value);
-            type = new ArrayType(Resolve(a.Groups[3].Value), new DimensionCollection().AddDimension(new Dimension(low, high - low + 1)));
+            var dimensions = new DimensionCollection();
+            foreach (var d in a.Groups[1].Value.Split(',').Select(d => d.Split(".."))) dimensions.AddDimension(new Dimension(int.Parse(d[0]), int.Parse(d[1]) - int.Parse(d[0]) + 1));
+            type = new ArrayType(Resolve(a.Groups[2].Value), dimensions);
         }
         else throw new InvalidDataException($"unknown type {name}");
         return Types[name] = type;
@@ -177,8 +203,8 @@ sealed partial class Fixture
 
     // The package decodes a structure in an input to bytes, but encodes one in a
     // result only from a class with its layout.
-    static readonly Dictionary<string, Type> Structures = new() { ["ST_Sample"] = typeof(Sample) };
-    static readonly JsonSerializerOptions Fields = new() { IncludeFields = true };
+    public static readonly Dictionary<string, Type> Structures = new() { ["ST_Sample"] = typeof(Sample), ["ST_Inner"] = typeof(Inner), ["ST_Outer"] = typeof(Outer) };
+    public static readonly JsonSerializerOptions Fields = new() { IncludeFields = true };
 
     [StructLayout(LayoutKind.Sequential, Pack = 8)]
     sealed class Sample
@@ -187,6 +213,10 @@ sealed partial class Fixture
         public int count;
         public double ratio;
     }
+
+    // To write a value, the client goes by the names, and not by the layout.
+    sealed record Inner(byte small, long large);
+    sealed record Outer(bool flag, Inner inner, short[] list);
 
     /// <summary>
     /// The bytes of a value. It goes by the names in the fixture: the package
@@ -203,9 +233,11 @@ sealed partial class Fixture
         }
         else if (ArrayName().Match(type) is { Success: true } a)
         {
-            int size = Resolve(a.Groups[3].Value).ByteSize, i = 0;
+            // The value of an array with more dimensions is a list of lists.
+            var element = a.Groups[1].Value.Split(',', 2) is [_, var rest] ? $"ARRAY [{rest}] OF {a.Groups[2].Value}" : a.Groups[2].Value;
+            int size = Resolve(element).ByteSize, i = 0;
             if (v.GetArrayLength() * size != to.Length) throw new InvalidDataException($"{type}: wrong number of elements");
-            foreach (var e in v.EnumerateArray()) Encode(a.Groups[3].Value, e, to.Slice(size * i++, size));
+            foreach (var e in v.EnumerateArray()) Encode(element, e, to.Slice(size * i++, size));
         }
         else if (StringName().Match(type) is { Success: true } s)
         {
@@ -221,13 +253,14 @@ sealed partial class Fixture
         switch (type)
         {
             case "BOOL": to[0] = v.GetBoolean() ? (byte)1 : (byte)0; break;
-            case "BYTE": to[0] = v.GetByte(); break;
+            case "BYTE" or "USINT": to[0] = v.GetByte(); break;
             case "SINT": to[0] = (byte)v.GetSByte(); break;
             case "INT": BinaryPrimitives.WriteInt16LittleEndian(to, v.GetInt16()); break;
-            case "UINT": BinaryPrimitives.WriteUInt16LittleEndian(to, v.GetUInt16()); break;
+            case "UINT" or "WORD": BinaryPrimitives.WriteUInt16LittleEndian(to, v.GetUInt16()); break;
             case "DINT": BinaryPrimitives.WriteInt32LittleEndian(to, v.GetInt32()); break;
-            case "UDINT": BinaryPrimitives.WriteUInt32LittleEndian(to, v.GetUInt32()); break;
+            case "UDINT" or "DWORD" or "TIME" or "TIME_OF_DAY" or "DATE" or "DATE_AND_TIME": BinaryPrimitives.WriteUInt32LittleEndian(to, v.GetUInt32()); break;
             case "LINT": BinaryPrimitives.WriteInt64LittleEndian(to, v.GetInt64()); break;
+            case "ULINT" or "LWORD" or "LTIME" or "LTIME_OF_DAY" or "LDATE" or "LDATE_AND_TIME": BinaryPrimitives.WriteUInt64LittleEndian(to, v.GetUInt64()); break;
             case "REAL": BinaryPrimitives.WriteSingleLittleEndian(to, v.GetSingle()); break;
             case "LREAL": BinaryPrimitives.WriteDoubleLittleEndian(to, v.GetDouble()); break;
             default:

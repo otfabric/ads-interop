@@ -2,8 +2,8 @@
 # Upstream pins and base image digests are release inputs; nothing floats.
 # scripts/check-versions.sh fails when this file disagrees with the Dockerfiles.
 
-interop_version: "0.5.0"
-contract_version: "1.4"        # docs/CONTAINER_CONTRACT.md
+interop_version: "0.6.0"
+contract_version: "1.5"        # docs/CONTAINER_CONTRACT.md
 fixture_schema: "1.0"          # fixtures/schema/ads-fixture.schema.json
 
 protocol:
@@ -44,6 +44,22 @@ implementations:
     wheel_sha256: "756a1f01b63b027a43bd594f48c0243f3448f3a94eaff6145b6029da1aeb9478"
     license: "BSD-3-Clause (SLAC variant)"
     roles: [server, client]
+  plc4x:
+    upstream: "Apache PLC4X, plc4j-driver-ads"
+    source: "https://central.sonatype.com/artifact/org.apache.plc4x/plc4j-driver-ads"
+    version: "1.0.0"
+    revision: "ea229918f5d07700e04d7d69ab1645da679cb700"
+    jar_sha256: "5e2276f99eb9c1209d95e86599e694492b9497be71072fe0396add6c5e771319"
+    license: "Apache-2.0"
+    roles: [client]
+  pyads:
+    upstream: "pyads"
+    source: "https://pypi.org/project/pyads/"
+    version: "3.6.0"
+    wheel_sha256: "5f92ea4821fce21a6a880e3bb0bdac4002c208bb7a00da578f1a0ba4128f635d"          # linux/amd64
+    wheel_aarch64_sha256: "92ee9a0f19f0d363a2c0f358331849e9598587b96549ac53ce730ea528ab204f"  # linux/arm64
+    license: "MIT"
+    roles: [server, client]     # the client is a binding of AdsLib, the server is Python
 
 base_images:                    # multi-arch index digests, linux/amd64 and linux/arm64
   debian_trixie_slim: "sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4"
@@ -52,3 +68,5 @@ base_images:                    # multi-arch index digests, linux/amd64 and linu
   node_26_13_0_trixie_slim: "sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072"
   dotnet_sdk_10_0_401_noble: "sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317"
   dotnet_runtime_10_0_12_alpine3_24: "sha256:c13f5945240d31ae6cdc99e2c7d48c355d3e78bc98ef1415e9482ce193eef32e"
+  maven_3_9_16_eclipse_temurin_21_alpine: "sha256:308cba8b638ed7e4658cea3f8399066219466211c805f6d5728c3c9c7614661b"
+  eclipse_temurin_21_0_13_1_2_jre_alpine_3_24: "sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70"

@@ -10,7 +10,7 @@
 # The upstream and bundled pins must be in the adapter's own entry under
 # implementations: in versions.yaml, the digests in versions.yaml. A hash the
 # entry records for the upstream artifact (wheel_sha256, crate_sha256,
-# tarball_integrity) must be in the adapter's lock file. The own
+# tarball_integrity, jar_sha256) must be in the adapter's lock file. The own
 # Dockerfiles (own/*/Dockerfile) resolve their upstream when they are built;
 # their digests are checked like the adapters'. Every FROM names a base image
 # by digest or an earlier stage of the same Dockerfile.
@@ -77,9 +77,8 @@ for dockerfile in adapters/*/Dockerfile own/*/Dockerfile; do
             need_entry "${adapter}" "${name}" "\"${value}\""
         done < <(sed -nE 's/^ARG ([A-Z0-9_]+_VERSION)=(.+)$/\1 \2/p' "${dockerfile}" | grep -vE '^(UPSTREAM|ADAPTER)_VERSION ' || true)
         # A hash the entry records for the artifact must be the one the
-        # adapter's lock file pins (jar_sha256 is information: Maven checks
-        # its own checksum files).
-        for pair in wheel_sha256:requirements.txt crate_sha256:Cargo.lock tarball_integrity:package-lock.json; do
+        # adapter's lock file pins.
+        for pair in wheel_sha256:requirements.txt crate_sha256:Cargo.lock tarball_integrity:package-lock.json jar_sha256:checksums.sha256; do
             field=${pair%%:*} lock="adapters/${adapter}/${pair#*:}"
             hash=$(sed -nE "s/^    ${field}: \"([^\"]+)\".*$/\\1/p" <<<"${block}")
             [[ -n "${hash}" ]] || continue

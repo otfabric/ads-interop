@@ -23,6 +23,7 @@ sealed class FixtureServer(Fixture fixture, IConfiguration configuration)
     readonly Dictionary<string, byte[]> _values = fixture.Symbols.ToDictionary(s => s.Name, s => s.Data, StringComparer.OrdinalIgnoreCase);
     readonly Lock _lock = new();
     TransactionProgram? _program;
+    StateInfo _state = new((AdsState)fixture.AdsState, fixture.DeviceState);
 
     /// <summary>Starts the program of the fixture, if it has one, until the end of <paramref name="stop"/>.</summary>
     public void StartProgram(CancellationToken stop)
@@ -52,7 +53,15 @@ sealed class FixtureServer(Fixture fixture, IConfiguration configuration)
     }
 
     protected override Task<ResultReadDeviceState> OnReadDeviceStateAsync(AmsAddress sender, uint invokeId, CancellationToken cancel) =>
-        Task.FromResult(ResultReadDeviceState.CreateSuccess(new StateInfo((AdsState)fixture.AdsState, fixture.DeviceState)));
+        Task.FromResult(ResultReadDeviceState.CreateSuccess(_state));
+
+    // The package reads the request and sends the answer; that a device takes the
+    // state it is told is up to the application, and this one does.
+    protected override Task<ResultAds> OnWriteControlAsync(AmsAddress sender, uint invokeId, AdsState adsState, ushort deviceState, ReadOnlyMemory<byte> data, CancellationToken cancel)
+    {
+        _state = new StateInfo(adsState, deviceState);
+        return Task.FromResult(ResultAds.CreateSuccess());
+    }
 
     // Marked obsolete upstream, with no other way to answer a version of choice.
 #pragma warning disable CS0672

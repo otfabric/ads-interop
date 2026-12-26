@@ -1,0 +1,1913 @@
+{
+ "schemaVersion": "1.0",
+ "implementation": "ads-client",
+ "version": "2.2.0",
+ "revision": "424d34b17f0c25b9c1b5b5190e3d64aca9e42c39",
+ "language": "TypeScript",
+ "wire": "own",
+ "notes": "Client only. \"low\" is used where the source has at least the constant of the index group. Upstream tests every type and command against a real TwinCAT 3 and 2 runtime.",
+ "features": {
+  "transport.ams-tcp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.connect",
+    "evidence": "dist/ads-client.js:1163; dist/ads-client.js:3039"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.ams-address": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "settings targetAmsNetId, targetAdsPort, localAmsNetId, localAdsPort; targetOpts of almost every method",
+    "evidence": "dist/ads-client.js:129; dist/ads-client.js:1120",
+    "note": "Each request may name another target"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.pipelining": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "all methods, without waiting for each other",
+    "evidence": "dist/ads-client.js:1536; dist/ads-client.js:3156",
+    "note": "By invoke ID"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.timeout": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "settings.timeoutDelay",
+    "evidence": "dist/ads-client.js:3156; dist/ads-client.js:3212",
+    "note": "One limit for all requests of a client"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.reconnect": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "settings.autoReconnect, reconnectInterval; Client.reconnect; event connectionLost",
+    "evidence": "dist/ads-client.js:597; dist/ads-client.js:1054; dist/ads-client.js:3079"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.local-router": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.connect without localAmsNetId and localAdsPort",
+    "evidence": "dist/ads-client.js:633; dist/ads-client.js:706",
+    "note": "Registers a port at the router; follows its state (event routerStateChange, dist/ads-client.js:1610)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.own-router": {
+   "client": {
+    "status": "unsupported",
+    "note": "README: a direct connection needs its own NetID and port and allows one connection from each device"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.ams-serial": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.secure-ads": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.mqtt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.unidirectional-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.mqtt-tls": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.identify": {
+   "client": {
+    "status": "unsupported",
+    "note": "No UDP socket and no route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.broadcast": {
+   "client": {
+    "status": "unsupported",
+    "note": "No UDP socket and no route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.add-route-udp": {
+   "client": {
+    "status": "unsupported",
+    "note": "No UDP socket and no route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.remove-route-udp": {
+   "client": {
+    "status": "unsupported",
+    "note": "No UDP socket and no route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.temporary-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "No UDP socket and no route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.add-route-ads": {
+   "client": {
+    "status": "unsupported",
+    "note": "No route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.remove-route-ads": {
+   "client": {
+    "status": "unsupported",
+    "note": "No route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.list-routes-ads": {
+   "client": {
+    "status": "unsupported",
+    "note": "No route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.mqtt": {
+   "client": {
+    "status": "unsupported",
+    "note": "No route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.enable-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "No route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.test-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "No route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.remote-fingerprint": {
+   "client": {
+    "status": "unsupported",
+    "note": "No route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.list-routes-udp": {
+   "client": {
+    "status": "unsupported",
+    "note": "No UDP socket and no route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.add-secure-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "No route function"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.device-info": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readDeviceInfo",
+    "evidence": "dist/ads-client.js:4334"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readRaw",
+    "evidence": "dist/ads-client.js:4772"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.writeRaw",
+    "evidence": "dist/ads-client.js:4828"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.read-state": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readState, readPlcRuntimeState, readTcSystemState",
+    "evidence": "dist/ads-client.js:3764; dist/ads-client.js:3807; dist/ads-client.js:3854"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.write-control": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.writeControl",
+    "evidence": "dist/ads-client.js:3334"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.add-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.subscribe, subscribeRaw, subscribeValue",
+    "evidence": "dist/ads-client.js:1687; dist/ads-client.js:4060; dist/ads-client.js:4130; dist/ads-client.js:4200"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.delete-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.unsubscribe, unsubscribeAll; ActiveSubscription.unsubscribe",
+    "evidence": "dist/ads-client.js:1792; dist/ads-client.js:4234; dist/ads-client.js:4299"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "settings.callback of subscribe",
+    "evidence": "dist/ads-client.js:1536; dist/ads-client.js:1640",
+    "note": "A notification with an unknown handle makes the client delete that handle (setting deleteUnknownSubscriptions)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.read-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readWriteRaw",
+    "evidence": "dist/ads-client.js:5248"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.device-state-by-index": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Client.readRaw",
+    "evidence": "dist/ads-commons.js:575; dist/ads-client.js:4772",
+    "note": "A constant for the index group; the library itself uses it for a subscription"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.upload-info": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readPlcUploadInfo",
+    "evidence": "dist/ads-client.js:4380; dist/ads-client.js:4408; dist/ads-client.js:4423",
+    "note": "Only as the fallback when 0xF00F answers 1793 or 1808"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.upload-info2": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readPlcUploadInfo",
+    "evidence": "dist/ads-client.js:4380",
+    "note": "Asks for 64 bytes; includes the encoding of the names"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.upload": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getSymbols, cacheSymbols",
+    "evidence": "dist/ads-client.js:4514; dist/ads-client.js:4600"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.info-by-name": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Client.readRaw, writeRaw, readWriteRaw",
+    "evidence": "dist/ads-commons.js:515; dist/ads-client.js:5248",
+    "note": "A constant only; the library uses 0xF009"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.info-by-name-ex": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getSymbol",
+    "evidence": "dist/ads-client.js:3653",
+    "deviation": "Asks for 0xFFFFFFFF bytes. A server that checks the length refuses it: the .NET server answers 0x705 (seen)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.handle-get": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.createVariableHandle",
+    "evidence": "dist/ads-client.js:5900",
+    "note": "Asks for 0xFFFFFFFF bytes and takes size and type from the answer: a server that answers the 4 bytes of the handle makes it fail"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.handle-read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readRawByHandle",
+    "evidence": "dist/ads-client.js:6277"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.handle-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.writeRawByHandle",
+    "evidence": "dist/ads-client.js:6322"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.handle-release": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.deleteVariableHandle",
+    "evidence": "dist/ads-client.js:6119"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.value-by-name": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Client.readRawByPath",
+    "evidence": "dist/ads-client.js:5123; dist/ads-client.js:5196",
+    "note": "Reading only: writeRawByPath gets a handle, writes and releases it",
+    "deviation": "Asks for 0xFFFFFFFF bytes. A server that checks the length refuses it: the .NET server answers 0x705 (seen)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.version": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readPlcSymbolVersion",
+    "evidence": "dist/ads-client.js:3983",
+    "note": "Ignores its targetOpts (dist/ads-client.js:3989)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.version-changed": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "event plcSymbolVersionChange",
+    "evidence": "dist/ads-client.js:792; dist/ads-client.js:978",
+    "note": "Subscribes to 0xF008, empties its caches and subscribes again; setting monitorPlcSymbolVersion"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.online-change": {
+   "client": {
+    "status": "unsupported",
+    "note": "No use of TwinCAT_SystemInfoVarList; only the symbol version"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.member": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readValue, writeValue, createVariableHandle",
+    "evidence": "dist/ads-client.js:5450; dist/ads-client.js:5573; dist/ads-client.js:5900"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.element": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readValue, writeValue, createVariableHandle",
+    "evidence": "dist/ads-client.js:5450; dist/ads-client.js:5573; dist/ads-client.js:5900"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.bit": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Client.readRawByPath, createVariableHandle",
+    "evidence": "dist/ads-client.js:5123; dist/ads-client.js:5900",
+    "note": "The device resolves the name. Upstream tests BIT members (test/TC3/ads-client.test.js:1662-1672), not a bit of an integer"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.dereference": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Client.readRawByPath, createVariableHandle",
+    "evidence": "dist/ads-client.js:5123; dist/ads-client.js:5900",
+    "note": "The name goes to the device as it is; upstream test test/TC3/ads-client.test.js:1717. readValue is not tested with ^"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.attributes": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getSymbol, getSymbols: AdsSymbol.attributes, comment",
+    "evidence": "dist/ads-client.js:1911"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.flags": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getSymbol, getSymbols: AdsSymbol.flags, flagsStr",
+    "evidence": "dist/ads-client.js:1911"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.static-address": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Client.readRaw, writeRaw, readWriteRaw",
+    "evidence": "dist/ads-commons.js:495; dist/ads-commons.js:537; dist/ads-client.js:4772",
+    "note": "Constants for the areas; the caller gives group and offset, no text form such as %MW4"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.handle-get-ex": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.createVariableHandle: size, dataType",
+    "evidence": "dist/ads-client.js:5900",
+    "note": "Always asks for it: a server that answers 4 bytes makes the function fail"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.address-by-handle": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF012"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.value-by-handle-masked": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF018"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.json": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF070"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.image-size": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constants for the sizes"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.retain-data-area": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Client.readRaw, writeRaw, readWriteRaw",
+    "evidence": "dist/ads-commons.js:497; dist/ads-commons.js:499; dist/ads-client.js:4772",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.image-clear": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Client.writeRaw",
+    "evidence": "dist/ads-commons.js:545; dist/ads-commons.js:547; dist/ads-client.js:4828",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.image-exchange": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF060"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.upload": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataTypes, cacheDataTypes",
+    "evidence": "dist/ads-client.js:4643; dist/ads-client.js:4735"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.by-name": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType",
+    "evidence": "dist/ads-client.js:2386; dist/ads-client.js:3734"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.members": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsDataType.subItems",
+    "evidence": "dist/ads-client.js:2011; dist/ads-client.js:2452"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.enum-values": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsDataType.enumInfos",
+    "evidence": "dist/ads-client.js:2011",
+    "note": "The extended form (attributes and comments of the values) is read wrongly when the type has extended flags as well: a sign error leaves those unread"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.attributes": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsDataType.attributes",
+    "evidence": "dist/ads-client.js:2011"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.guid": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsDataType.typeGuid",
+    "evidence": "dist/ads-client.js:2011"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.methods": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsDataType.rpcMethods",
+    "evidence": "dist/ads-client.js:2011"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.inheritance": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsDataType.subItems, extendsType",
+    "evidence": "dist/ads-client.js:2011; dist/ads-client.js:2452",
+    "note": "Members of the base type as the device lists them; methods of a base type are not collected"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.tmc": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.string-encoding": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readPlcUploadInfo: encodingCodePage, flags, flagsStr",
+    "evidence": "dist/ads-client.js:4380",
+    "note": "The code page decides how the client reads names; STRING values go by the attribute TcEncoding"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.bool": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.integers": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "64 bits as bigint",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.reals": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.string": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "cp1252 or UTF-8 by the attribute TcEncoding. Not passed on to the elements of an array; cut to the size at a byte, not at a character",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.wstring": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "A value longer than the type is written without its terminator",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.time": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "As a number of ms, LTIME as bigint of ns. LTIME_OF_DAY is not known: see type.ldate",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.date": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "DATE and DATE_AND_TIME as Date, or as a number of s with the setting convertDatesToJavascript false; TIME_OF_DAY as a number of ms",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.ldate": {
+   "client": {
+    "status": "partial",
+    "note": "Not among the base types: readValue and writeValue fail for LDATE, LDATE_AND_TIME and LTIME_OF_DAY (seen). The bytes can be read and written",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    },
+    "access": "high",
+    "api": "Client.getDataType, readRaw",
+    "evidence": "dist/ads-commons.js:965"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.enum": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "As {name, value}, or a number with the setting objectifyEnumerations false; writes a name or a number, no bigint",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.alias": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.subrange": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "The limits are not checked",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue with autoFill",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "autoFill reads the present value to complete the object",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.nested-struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue with autoFill",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "Any lower bound, also negative",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.multi-array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "partial"
+    },
+    "deviation": "writeValue sends too many bytes when an element has more than one: the size of the element is counted once for each dimension (dist/ads-client.js:2802). ARRAY [0..1,0..2] OF INT gives 24 bytes and not 12, the rest zeros, and the .NET server answers 0x705 (seen)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.array-of-struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.nested-array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.bit-member": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "Upstream tests a single BIT and 33 BITs around a REAL",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.union": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "Writing the whole union needs every member, and the last one wins; autoFill does not work for unions (dist/ads-client.d.ts:1775)",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.pointer": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue; readRawByPath for the target",
+    "evidence": "dist/ads-commons.js:1244; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "The address as a number; the target only as raw bytes by name with ^",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.reference": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Client.readRawByPath, convertFromRaw",
+    "evidence": "dist/ads-commons.js:1244; dist/ads-client.js:5123; dist/ads-client.js:5759",
+    "note": "readValue gives the address; the target by name, converted with a type name from the caller",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.function-block": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue with autoFill",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.interface": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Client.getDataType, readValue, writeValue",
+    "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
+    "note": "The address as a number",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readRawMulti",
+    "evidence": "dist/ads-client.js:4902"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.writeRawMulti",
+    "evidence": "dist/ads-client.js:5021"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.read-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readWriteRawMulti",
+    "evidence": "dist/ads-client.js:5334"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.read-ex": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Client.readWriteRaw",
+    "evidence": "dist/ads-commons.js:558; dist/ads-client.js:5248",
+    "note": "A constant only; the caller packs and unpacks"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.read-ex2": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Client.readWriteRaw",
+    "evidence": "dist/ads-commons.js:563; dist/ads-client.js:5248",
+    "note": "A constant only; the caller packs and unpacks"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.add-notification": {
+   "client": {
+    "status": "unsupported",
+    "note": "A constant only (dist/ads-commons.js:568). The client does not know handles made with readWriteRaw and deletes them when they notify"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.delete-notification": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Client.readWriteRaw",
+    "evidence": "dist/ads-commons.js:573; dist/ads-client.js:5248",
+    "note": "A constant only; the handles of subscriptions stay registered in the client"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.item-errors": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "result of each item: success, errorInfo",
+    "evidence": "dist/ads-client.js:4902; dist/ads-client.js:5021; dist/ads-client.js:5334"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.handle-get": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.createVariableHandleMulti",
+    "evidence": "dist/ads-client.js:5995",
+    "deviation": "Asks for 0xFFFF bytes for each name, and reads size and type after the handle: an answer of 4 bytes makes the function fail (seen with a made-up device)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.handle-release": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.deleteVariableHandleMulti",
+    "evidence": "dist/ads-client.js:6188"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.handle-read": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Client.readRawMulti with index group 0xF005",
+    "evidence": "dist/ads-client.js:4902",
+    "note": "No function that takes handles; the caller gives group and handle as an address"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.handle-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Client.writeRawMulti with index group 0xF005",
+    "evidence": "dist/ads-client.js:5021",
+    "note": "No function that takes handles; the caller gives group and handle as an address"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.split": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.plc-specific": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constants for 0x4090 and 0x4091"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.without-results": {
+   "client": {
+    "status": "unsupported",
+    "note": "Nothing about the offset 0; readRawMulti sends the number of items"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.cyclic": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.subscribe with sendOnChange false",
+    "evidence": "dist/ads-client.js:1687; dist/ads-client.js:4200"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.on-change": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.subscribe with sendOnChange true",
+    "evidence": "dist/ads-client.js:1687; dist/ads-client.js:4200"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.in-context": {
+   "client": {
+    "status": "unsupported",
+    "note": "Constants of modes 5 and 6 only; subscribe chooses between modes 3 and 4 (dist/ads-client.js:1687)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.max-delay": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "settings.maxDelay of subscribe",
+    "evidence": "dist/ads-client.js:1687"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.multiple": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.subscribe, unsubscribeAll",
+    "evidence": "dist/ads-client.js:1687; dist/ads-client.js:4299"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.timestamp": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "data.timestamp of the callback",
+    "evidence": "dist/ads-client.js:1640",
+    "deviation": "As Date: in ms, the 100 ns are lost",
+    "note": "As Date: in ms, the 100 ns are lost"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.multi-sample": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "settings.callback of subscribe",
+    "evidence": "dist/ads-client.js:1640",
+    "note": "One call for each sample"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.by-symbol": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.subscribeValue, subscribe with a path",
+    "evidence": "dist/ads-client.js:4060; dist/ads-client.js:4200"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.cleanup": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.disconnect",
+    "evidence": "dist/ads-client.js:511; dist/ads-client.js:1792",
+    "note": "Not with force"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.resubscribe": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.reconnect, setting autoReconnect",
+    "evidence": "dist/ads-client.js:597; dist/ads-client.js:1836; dist/ads-client.js:1873",
+    "note": "Also after a new symbol version"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.loss": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.invalidated": {
+   "client": {
+    "status": "unsupported",
+    "note": "A sample without data goes to the subscription like any other (dist/ads-client.js:1550)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.device-state": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "event plcRuntimeStateChange",
+    "evidence": "dist/ads-client.js:804; dist/ads-client.js:935",
+    "note": "Subscribes by itself when it connects, not with rawClient"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.call": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.invokeRpcMethod",
+    "evidence": "dist/ads-client.js:6444",
+    "note": "With another target in targetOpts it converts the result and releases the handle at the default target"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.signature": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.getDataType: rpcMethods",
+    "evidence": "dist/ads-client.js:2011; dist/ads-client.js:3734"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.elementary": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.invokeRpcMethod",
+    "evidence": "dist/ads-client.js:6444"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.return": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.invokeRpcMethod: returnValue",
+    "evidence": "dist/ads-client.js:6444"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.outputs": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.invokeRpcMethod: outputs",
+    "evidence": "dist/ads-client.js:6444"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.invokeRpcMethod",
+    "evidence": "dist/ads-client.js:6444",
+    "note": "Input, output and return value; upstream test RPC_StructParameters"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.array": {
+   "client": {
+    "status": "unsupported",
+    "note": "README, Calling function block RPC methods: arrays as parameters or return value do not work, put them in a structure"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.string": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.invokeRpcMethod",
+    "evidence": "dist/ads-client.js:6444"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.in-out": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only inputs and outputs by their flags; nothing about TcRpcLengthIs (dist/ads-client.js:6444-6580)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.online-change": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-open-close": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-read-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-seek": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-delete": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-find": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.start-process": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.registry": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.target-info": {
+   "client": {
+    "status": "unsupported",
+    "note": "Nothing for index group 700; see service.system-state-info"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.system-state": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.setTcSystemToRun, setTcSystemToConfig, restartTcSystem, readTcSystemState",
+    "evidence": "dist/ads-client.js:3537; dist/ads-client.js:3577; dist/ads-client.js:3619; dist/ads-client.js:3854"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.license": {
+   "client": {
+    "status": "unsupported",
+    "note": "A constant for the port only (dist/ads-commons.js:103)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.rt-info": {
+   "client": {
+    "status": "unsupported",
+    "note": "A constant for the port only (dist/ads-commons.js:117)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.time": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.plc-control": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.startPlc, stopPlc, resetPlc, restartPlc",
+    "evidence": "dist/ads-client.js:3393; dist/ads-client.js:3427; dist/ads-client.js:3461; dist/ads-client.js:3498"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.router-info": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "event routerStateChange",
+    "evidence": "dist/ads-client.js:1610",
+    "note": "Only the state the local router sends; no request to port 1"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.event-logger": {
+   "client": {
+    "status": "unsupported",
+    "note": "Constants for the ports only (dist/ads-commons.js:105-115)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.io-devices": {
+   "client": {
+    "status": "unsupported",
+    "note": "A constant for the port only (dist/ads-commons.js:121)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-manage": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.time-set": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.system-state-info": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client.readTcSystemExtendedState",
+    "evidence": "dist/ads-client.js:3900"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.net-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.shared-cores": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.persistent-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.coe": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.soe": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.ethercat-master": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.ipc-diagnostics": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.nc": {
+   "client": {
+    "status": "unsupported",
+    "note": "Constants for the ports only (dist/ads-commons.js)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.submit": {
+   "client": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter calls the methods one by one",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.status": {
+   "client": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter calls the methods one by one",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.cancel": {
+   "client": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter calls the methods one by one",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.receipt": {
+   "client": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter calls the methods one by one",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.generation": {
+   "client": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter calls the methods one by one",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  }
+ }
+}

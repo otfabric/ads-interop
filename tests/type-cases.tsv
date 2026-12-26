@@ -1,0 +1,186 @@
+# As cases.tsv, against a server with the fixture "types". Each symbol starts at
+# one limit of its type: it is decoded, then the library writes the other limit
+# from its value, which is read back as bytes and decoded, and the bytes of the
+# first value are written. JSON has no spaces.
+decode.bool	read-value	--symbol Types.bool	value:Types.bool
+encode.bool	write-value	--symbol Types.bool --value true	{}
+encode.bool-readback	read	--symbol Types.bool --length size:Types.bool	data:Types.bool=true
+encode.bool-readback-value	read-value	--symbol Types.bool	value:Types.bool=true
+bytes.bool	write	--symbol Types.bool --data data:Types.bool	{}
+bytes.bool-readback	read	--symbol Types.bool --length size:Types.bool	data:Types.bool
+decode.byte	read-value	--symbol Types.byte	value:Types.byte
+encode.byte	write-value	--symbol Types.byte --value 255	{}
+encode.byte-readback	read	--symbol Types.byte --length size:Types.byte	data:Types.byte=255
+encode.byte-readback-value	read-value	--symbol Types.byte	value:Types.byte=255
+bytes.byte	write	--symbol Types.byte --data data:Types.byte	{}
+bytes.byte-readback	read	--symbol Types.byte --length size:Types.byte	data:Types.byte
+decode.word	read-value	--symbol Types.word	value:Types.word
+encode.word	write-value	--symbol Types.word --value 65535	{}
+encode.word-readback	read	--symbol Types.word --length size:Types.word	data:Types.word=65535
+encode.word-readback-value	read-value	--symbol Types.word	value:Types.word=65535
+bytes.word	write	--symbol Types.word --data data:Types.word	{}
+bytes.word-readback	read	--symbol Types.word --length size:Types.word	data:Types.word
+decode.dword	read-value	--symbol Types.dword	value:Types.dword
+encode.dword	write-value	--symbol Types.dword --value 4294967295	{}
+encode.dword-readback	read	--symbol Types.dword --length size:Types.dword	data:Types.dword=4294967295
+encode.dword-readback-value	read-value	--symbol Types.dword	value:Types.dword=4294967295
+bytes.dword	write	--symbol Types.dword --data data:Types.dword	{}
+bytes.dword-readback	read	--symbol Types.dword --length size:Types.dword	data:Types.dword
+decode.lword	read-value	--symbol Types.lword	value:Types.lword
+encode.lword	write-value	--symbol Types.lword --value 18446744073709551615	{}
+encode.lword-readback	read	--symbol Types.lword --length size:Types.lword	data:Types.lword=18446744073709551615
+encode.lword-readback-value	read-value	--symbol Types.lword	value:Types.lword=18446744073709551615
+bytes.lword	write	--symbol Types.lword --data data:Types.lword	{}
+bytes.lword-readback	read	--symbol Types.lword --length size:Types.lword	data:Types.lword
+decode.sint	read-value	--symbol Types.sint	value:Types.sint
+encode.sint	write-value	--symbol Types.sint --value 127	{}
+encode.sint-readback	read	--symbol Types.sint --length size:Types.sint	data:Types.sint=127
+encode.sint-readback-value	read-value	--symbol Types.sint	value:Types.sint=127
+bytes.sint	write	--symbol Types.sint --data data:Types.sint	{}
+bytes.sint-readback	read	--symbol Types.sint --length size:Types.sint	data:Types.sint
+decode.usint	read-value	--symbol Types.usint	value:Types.usint
+encode.usint	write-value	--symbol Types.usint --value 255	{}
+encode.usint-readback	read	--symbol Types.usint --length size:Types.usint	data:Types.usint=255
+encode.usint-readback-value	read-value	--symbol Types.usint	value:Types.usint=255
+bytes.usint	write	--symbol Types.usint --data data:Types.usint	{}
+bytes.usint-readback	read	--symbol Types.usint --length size:Types.usint	data:Types.usint
+decode.int	read-value	--symbol Types.int	value:Types.int
+encode.int	write-value	--symbol Types.int --value 32767	{}
+encode.int-readback	read	--symbol Types.int --length size:Types.int	data:Types.int=32767
+encode.int-readback-value	read-value	--symbol Types.int	value:Types.int=32767
+bytes.int	write	--symbol Types.int --data data:Types.int	{}
+bytes.int-readback	read	--symbol Types.int --length size:Types.int	data:Types.int
+decode.uint	read-value	--symbol Types.uint	value:Types.uint
+encode.uint	write-value	--symbol Types.uint --value 65535	{}
+encode.uint-readback	read	--symbol Types.uint --length size:Types.uint	data:Types.uint=65535
+encode.uint-readback-value	read-value	--symbol Types.uint	value:Types.uint=65535
+bytes.uint	write	--symbol Types.uint --data data:Types.uint	{}
+bytes.uint-readback	read	--symbol Types.uint --length size:Types.uint	data:Types.uint
+decode.dint	read-value	--symbol Types.dint	value:Types.dint
+encode.dint	write-value	--symbol Types.dint --value 2147483647	{}
+encode.dint-readback	read	--symbol Types.dint --length size:Types.dint	data:Types.dint=2147483647
+encode.dint-readback-value	read-value	--symbol Types.dint	value:Types.dint=2147483647
+bytes.dint	write	--symbol Types.dint --data data:Types.dint	{}
+bytes.dint-readback	read	--symbol Types.dint --length size:Types.dint	data:Types.dint
+decode.udint	read-value	--symbol Types.udint	value:Types.udint
+encode.udint	write-value	--symbol Types.udint --value 4294967295	{}
+encode.udint-readback	read	--symbol Types.udint --length size:Types.udint	data:Types.udint=4294967295
+encode.udint-readback-value	read-value	--symbol Types.udint	value:Types.udint=4294967295
+bytes.udint	write	--symbol Types.udint --data data:Types.udint	{}
+bytes.udint-readback	read	--symbol Types.udint --length size:Types.udint	data:Types.udint
+decode.lint	read-value	--symbol Types.lint	value:Types.lint
+encode.lint	write-value	--symbol Types.lint --value 9223372036854775807	{}
+encode.lint-readback	read	--symbol Types.lint --length size:Types.lint	data:Types.lint=9223372036854775807
+encode.lint-readback-value	read-value	--symbol Types.lint	value:Types.lint=9223372036854775807
+bytes.lint	write	--symbol Types.lint --data data:Types.lint	{}
+bytes.lint-readback	read	--symbol Types.lint --length size:Types.lint	data:Types.lint
+decode.ulint	read-value	--symbol Types.ulint	value:Types.ulint
+encode.ulint	write-value	--symbol Types.ulint --value 18446744073709551615	{}
+encode.ulint-readback	read	--symbol Types.ulint --length size:Types.ulint	data:Types.ulint=18446744073709551615
+encode.ulint-readback-value	read-value	--symbol Types.ulint	value:Types.ulint=18446744073709551615
+bytes.ulint	write	--symbol Types.ulint --data data:Types.ulint	{}
+bytes.ulint-readback	read	--symbol Types.ulint --length size:Types.ulint	data:Types.ulint
+decode.real	read-value	--symbol Types.real	value:Types.real
+encode.real	write-value	--symbol Types.real --value 3.4028234663852886e+38	{}
+encode.real-readback	read	--symbol Types.real --length size:Types.real	data:Types.real=3.4028234663852886e+38
+encode.real-readback-value	read-value	--symbol Types.real	value:Types.real=3.4028234663852886e+38
+bytes.real	write	--symbol Types.real --data data:Types.real	{}
+bytes.real-readback	read	--symbol Types.real --length size:Types.real	data:Types.real
+decode.lreal	read-value	--symbol Types.lreal	value:Types.lreal
+encode.lreal	write-value	--symbol Types.lreal --value 1.7976931348623157e+308	{}
+encode.lreal-readback	read	--symbol Types.lreal --length size:Types.lreal	data:Types.lreal=1.7976931348623157e+308
+encode.lreal-readback-value	read-value	--symbol Types.lreal	value:Types.lreal=1.7976931348623157e+308
+bytes.lreal	write	--symbol Types.lreal --data data:Types.lreal	{}
+bytes.lreal-readback	read	--symbol Types.lreal --length size:Types.lreal	data:Types.lreal
+decode.string	read-value	--symbol Types.string	value:Types.string
+encode.string	write-value	--symbol Types.string --value "ABCDEFGHIé"	{}
+encode.string-readback	read	--symbol Types.string --length size:Types.string	data:Types.string="ABCDEFGHIé"
+encode.string-readback-value	read-value	--symbol Types.string	value:Types.string="ABCDEFGHIé"
+bytes.string	write	--symbol Types.string --data data:Types.string	{}
+bytes.string-readback	read	--symbol Types.string --length size:Types.string	data:Types.string
+decode.wstring	read-value	--symbol Types.wstring	value:Types.wstring
+encode.wstring	write-value	--symbol Types.wstring --value "ÄÖÜ€漢字ABCD"	{}
+encode.wstring-readback	read	--symbol Types.wstring --length size:Types.wstring	data:Types.wstring="ÄÖÜ€漢字ABCD"
+encode.wstring-readback-value	read-value	--symbol Types.wstring	value:Types.wstring="ÄÖÜ€漢字ABCD"
+bytes.wstring	write	--symbol Types.wstring --data data:Types.wstring	{}
+bytes.wstring-readback	read	--symbol Types.wstring --length size:Types.wstring	data:Types.wstring
+decode.time	read-value	--symbol Types.time	value:Types.time
+encode.time	write-value	--symbol Types.time --value 4294967295	{}
+encode.time-readback	read	--symbol Types.time --length size:Types.time	data:Types.time=4294967295
+encode.time-readback-value	read-value	--symbol Types.time	value:Types.time=4294967295
+bytes.time	write	--symbol Types.time --data data:Types.time	{}
+bytes.time-readback	read	--symbol Types.time --length size:Types.time	data:Types.time
+decode.date	read-value	--symbol Types.date	value:Types.date
+encode.date	write-value	--symbol Types.date --value 4294944000	{}
+encode.date-readback	read	--symbol Types.date --length size:Types.date	data:Types.date=4294944000
+encode.date-readback-value	read-value	--symbol Types.date	value:Types.date=4294944000
+bytes.date	write	--symbol Types.date --data data:Types.date	{}
+bytes.date-readback	read	--symbol Types.date --length size:Types.date	data:Types.date
+decode.tod	read-value	--symbol Types.tod	value:Types.tod
+encode.tod	write-value	--symbol Types.tod --value 86399999	{}
+encode.tod-readback	read	--symbol Types.tod --length size:Types.tod	data:Types.tod=86399999
+encode.tod-readback-value	read-value	--symbol Types.tod	value:Types.tod=86399999
+bytes.tod	write	--symbol Types.tod --data data:Types.tod	{}
+bytes.tod-readback	read	--symbol Types.tod --length size:Types.tod	data:Types.tod
+decode.dt	read-value	--symbol Types.dt	value:Types.dt
+encode.dt	write-value	--symbol Types.dt --value 4294967295	{}
+encode.dt-readback	read	--symbol Types.dt --length size:Types.dt	data:Types.dt=4294967295
+encode.dt-readback-value	read-value	--symbol Types.dt	value:Types.dt=4294967295
+bytes.dt	write	--symbol Types.dt --data data:Types.dt	{}
+bytes.dt-readback	read	--symbol Types.dt --length size:Types.dt	data:Types.dt
+decode.ltime	read-value	--symbol Types.ltime	value:Types.ltime
+encode.ltime	write-value	--symbol Types.ltime --value 18446744073709551615	{}
+encode.ltime-readback	read	--symbol Types.ltime --length size:Types.ltime	data:Types.ltime=18446744073709551615
+encode.ltime-readback-value	read-value	--symbol Types.ltime	value:Types.ltime=18446744073709551615
+bytes.ltime	write	--symbol Types.ltime --data data:Types.ltime	{}
+bytes.ltime-readback	read	--symbol Types.ltime --length size:Types.ltime	data:Types.ltime
+decode.ldate	read-value	--symbol Types.ldate	value:Types.ldate
+encode.ldate	write-value	--symbol Types.ldate --value 9223286400000000000	{}
+encode.ldate-readback	read	--symbol Types.ldate --length size:Types.ldate	data:Types.ldate=9223286400000000000
+encode.ldate-readback-value	read-value	--symbol Types.ldate	value:Types.ldate=9223286400000000000
+bytes.ldate	write	--symbol Types.ldate --data data:Types.ldate	{}
+bytes.ldate-readback	read	--symbol Types.ldate --length size:Types.ldate	data:Types.ldate
+decode.ltod	read-value	--symbol Types.ltod	value:Types.ltod
+encode.ltod	write-value	--symbol Types.ltod --value 86399999999999	{}
+encode.ltod-readback	read	--symbol Types.ltod --length size:Types.ltod	data:Types.ltod=86399999999999
+encode.ltod-readback-value	read-value	--symbol Types.ltod	value:Types.ltod=86399999999999
+bytes.ltod	write	--symbol Types.ltod --data data:Types.ltod	{}
+bytes.ltod-readback	read	--symbol Types.ltod --length size:Types.ltod	data:Types.ltod
+decode.ldt	read-value	--symbol Types.ldt	value:Types.ldt
+encode.ldt	write-value	--symbol Types.ldt --value 9223372036854775807	{}
+encode.ldt-readback	read	--symbol Types.ldt --length size:Types.ldt	data:Types.ldt=9223372036854775807
+encode.ldt-readback-value	read-value	--symbol Types.ldt	value:Types.ldt=9223372036854775807
+bytes.ldt	write	--symbol Types.ldt --data data:Types.ldt	{}
+bytes.ldt-readback	read	--symbol Types.ldt --length size:Types.ldt	data:Types.ldt
+decode.enum	read-value	--symbol Types.enum	value:Types.enum
+encode.enum	write-value	--symbol Types.enum --value 300	{}
+encode.enum-readback	read	--symbol Types.enum --length size:Types.enum	data:Types.enum=300
+encode.enum-readback-value	read-value	--symbol Types.enum	value:Types.enum=300
+bytes.enum	write	--symbol Types.enum --data data:Types.enum	{}
+bytes.enum-readback	read	--symbol Types.enum --length size:Types.enum	data:Types.enum
+decode.negative	read-value	--symbol Types.negative	value:Types.negative
+encode.negative	write-value	--symbol Types.negative --value [-300,32767,-32768]	{}
+encode.negative-readback	read	--symbol Types.negative --length size:Types.negative	data:Types.negative=[-300,32767,-32768]
+encode.negative-readback-value	read-value	--symbol Types.negative	value:Types.negative=[-300,32767,-32768]
+bytes.negative	write	--symbol Types.negative --data data:Types.negative	{}
+bytes.negative-readback	read	--symbol Types.negative --length size:Types.negative	data:Types.negative
+decode.grid	read-value	--symbol Types.grid	value:Types.grid
+encode.grid	write-value	--symbol Types.grid --value [[6,5,4],[3,2,-1]]	{}
+encode.grid-readback	read	--symbol Types.grid --length size:Types.grid	data:Types.grid=[[6,5,4],[3,2,-1]]
+encode.grid-readback-value	read-value	--symbol Types.grid	value:Types.grid=[[6,5,4],[3,2,-1]]
+bytes.grid	write	--symbol Types.grid --data data:Types.grid	{}
+bytes.grid-readback	read	--symbol Types.grid --length size:Types.grid	data:Types.grid
+decode.outer	read-value	--symbol Types.outer	value:Types.outer
+encode.outer	write-value	--symbol Types.outer --value {"flag":false,"inner":{"small":255,"large":-9007199254740993},"list":[-1,-2,-3,-4]}	{}
+encode.outer-readback	read	--symbol Types.outer --length size:Types.outer	data:Types.outer={"flag":false,"inner":{"small":255,"large":-9007199254740993},"list":[-1,-2,-3,-4]}
+encode.outer-readback-value	read-value	--symbol Types.outer	value:Types.outer={"flag":false,"inner":{"small":255,"large":-9007199254740993},"list":[-1,-2,-3,-4]}
+bytes.outer	write	--symbol Types.outer --data data:Types.outer	{}
+bytes.outer-readback	read	--symbol Types.outer --length size:Types.outer	data:Types.outer
+decode.inners	read-value	--symbol Types.inners	value:Types.inners
+encode.inners	write-value	--symbol Types.inners --value [{"small":3,"large":9223372036854775807},{"small":4,"large":-9223372036854775808}]	{}
+encode.inners-readback	read	--symbol Types.inners --length size:Types.inners	data:Types.inners=[{"small":3,"large":9223372036854775807},{"small":4,"large":-9223372036854775808}]
+encode.inners-readback-value	read-value	--symbol Types.inners	value:Types.inners=[{"small":3,"large":9223372036854775807},{"small":4,"large":-9223372036854775808}]
+bytes.inners	write	--symbol Types.inners --data data:Types.inners	{}
+bytes.inners-readback	read	--symbol Types.inners --length size:Types.inners	data:Types.inners
+nested.member	read	--symbol Types.outer.inner.large --length 8	{"data": "0100000000002000"}
+nested.types	types	-	types

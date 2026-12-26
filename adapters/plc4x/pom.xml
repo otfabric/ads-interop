@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- The jars of the adapter. The Dockerfile copies them with the one plugin
+     below; checksums.sha256 has the hash of everything that Maven fetches. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.otfabric.interop</groupId>
+  <artifactId>ads-interop-plc4x</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <properties>
+    <plc4x.version>1.0.0</plc4x.version>
+  </properties>
+  <dependencies>
+    <!-- The ADS driver, which brings the API and the TCP transport. -->
+    <dependency>
+      <groupId>org.apache.plc4x</groupId>
+      <artifactId>plc4j-driver-ads</artifactId>
+      <version>${plc4x.version}</version>
+    </dependency>
+    <!-- Shows on stderr why the driver fails, which it often says in its log only. -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>2.0.18</version>
+    </dependency>
+    <!-- Reads the JSON of write-value: Java has no reader of its own. -->
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
+      <version>2.14.0</version>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.9.0</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

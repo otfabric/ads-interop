@@ -30,7 +30,14 @@
     "clientOperations": {
       "type": "array",
       "uniqueItems": true,
-      "items": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route", "call"]}
+      "items": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route", "call",
+        "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-read", "file-write", "file-delete", "file-list"]}
+    },
+    "fixtures": {
+      "description": "The fixtures the server can play; since contract 1.5. Without it, baseline.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string"}
     },
     "serverOperations": {
       "description": "The client operations the server has an answer for; since contract 1.1, and with the server role only.",

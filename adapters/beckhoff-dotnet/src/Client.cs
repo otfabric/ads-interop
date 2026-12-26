@@ -8,6 +8,7 @@ using TwinCAT.Ads;
 using TwinCAT.Ads.SumCommand;
 using TwinCAT.Ads.TcpRouter;
 using TwinCAT.Ads.TypeSystem;
+using TwinCAT.PlcOpen;
 using TwinCAT.TypeSystem;
 using TwinCAT.ValueAccess;
 
@@ -18,17 +19,23 @@ static class ClientCommand
     public static async Task<int> Run(string[] args)
     {
         if (args is ["identify" or "add-route", ..]) return Fail(args[0], 3, "unsupported", null, "the adapter does not offer the operations on UDP");
+        if (args is ["file-read" or "file-write" or "file-delete" or "file-list", ..]) return Fail(args[0], 3, "unsupported", null, "the package has only the numbers of the file services");
         if (args.Length == 0 || !Program.Operations.Contains(args[0])) throw new UsageException("unknown operation");
         var op = args[0];
         string[] own = op switch
         {
-            "read" => ["symbol", "length"],
+            "read" or "read-by-name" => ["symbol", "length"],
             "write" or "notify" => ["symbol", "data"],
             "read-raw" => ["index-group", "index-offset", "length"],
             "write-raw" => ["index-group", "index-offset", "data"],
-            "read-value" => ["symbol"],
+            "read-value" or "symbol-info" => ["symbol"],
+            "write-value" => ["symbol", "value"],
+            "write-control" => ["ads-state", "device-state", "data"],
+            "read-write" => ["index-group", "index-offset", "length", "data"],
+            "subscribe" => ["symbol", "mode", "cycle-ms", "max-delay-ms", "count", "writes"],
+            "sum-handles" => ["symbols"],
             "call" => ["symbol", "method", "arguments"],
-            "sum-read" or "sum-write" or "sum-read-write" => ["items"],
+            "sum-read" or "sum-read-ex" or "sum-read-ex2" or "sum-write" or "sum-read-write" or "sum-notify" => ["items"],
             _ => [],
         };
         var flags = new Flags(args.Skip(1), [.. own, "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms"]);
@@ -71,6 +78,7 @@ static class ClientCommand
                 _ => Fail(op, 1, "ads-error", (uint)e.ErrorCode, e.Message),
             };
         }
+        catch (UnsupportedException e) { return Fail(op, 3, "unsupported", null, e.Message); }
         catch (TimeoutException e) { return Fail(op, 4, "timeout", null, e.Message); }
         catch (Exception e) { return Fail(op, 5, "protocol-error", null, $"{e.GetType().Name}: {e.Message}"); }
         finally { stop.Cancel(); }
@@ -150,6 +158,53 @@ static class ClientCommand
                 var (group, offset, data) = (flags.Number("index-group"), flags.Number("index-offset"), flags.Hex("data"));
                 return c => { c.Write(group, offset, data); return new { }; };
             }
+            case "write-control":
+            {
+                var state = new StateInfo((AdsState)flags.Number("ads-state", null, 0, ushort.MaxValue), (ushort)flags.Number("device-state", null, 0, ushort.MaxValue));
+                var data = flags.Get("data") == null ? [] : flags.Hex("data");
+                return c => { c.WriteControl(state, data); return new { }; };
+            }
+            case "read-write":
+            {
+                var (group, offset, length, data) = (flags.Number("index-group"), flags.Number("index-offset"), flags.Number("length", null, 1, 1 << 20), flags.Hex("data"));
+                return c =>
+                {
+                    var read = c.ReadWriteAsResult(group, offset, (int)length, data);
+                    read.ThrowOnError();
+                    return new { data = Hex(read.Data) };
+                };
+            }
+            case "read-by-name":
+            {
+                var (symbol, length) = (flags.Need("symbol"), flags.Number("length", null, 1, 1 << 20));
+                return c => new { data = Hex((byte[])c.ReadAny(symbol, typeof(byte[]), [(int)length])) };
+            }
+            case "symbol-info":
+            {
+                var symbol = flags.Need("symbol");
+                return c => Entry(c.ReadSymbol(symbol));
+            }
+            case "symbol-version": return c => new { version = c.ReadAny<byte>((uint)AdsReservedIndexGroup.SymbolVersion, 0) };
+            case "types":
+                return c => new
+                {
+                    types = Loader(c).DataTypes.Select(t => new
+                    {
+                        name = t.Name, size = t.ByteSize,
+                        members = t is IStructType s ? s.Members.Select(m => new { name = m.InstanceName, type = m.TypeName, size = m.ByteSize, offset = m.ByteOffset }).ToArray() : [],
+                    }).ToArray(),
+                };
+            case "write-value":
+            {
+                var (name, value) = (flags.Need("symbol"), flags.Json("value"));
+                return c =>
+                {
+                    var symbol = Symbols(c)[name];
+                    ((IValueSymbol)symbol).WriteValue(Net(symbol.DataType!, value));
+                    return new { };
+                };
+            }
+            case "subscribe": return Subscribe(flags, timeout);
             case "read-value":
             {
                 var name = flags.Need("symbol");
@@ -163,11 +218,7 @@ static class ClientCommand
             case "symbols":
                 return c => new
                 {
-                    symbols = Symbols(c).Select(s => new
-                    {
-                        name = s.InstancePath, type = s.TypeName, size = s.ByteSize,
-                        indexGroup = ((IProcessImageAddress)s).IndexGroup, indexOffset = ((IProcessImageAddress)s).IndexOffset,
-                    }).ToArray(),
+                    symbols = Symbols(c).Select(Entry).ToArray(),
                 };
             case "notify":
             {
@@ -186,14 +237,21 @@ static class ClientCommand
                     lock (samples) return new { samples = samples.ToArray() };
                 };
             }
-            case "sum-read":
+            case "sum-read" or "sum-read-ex" or "sum-read-ex2":
             {
                 var items = Items(flags, i => i is [var g, var o, var l] ? new IgIoSumReadEntry(Number(g), Number(o), Length(l)) : null);
                 return c =>
                 {
                     // No fallback to single reads: the sum command is what is tested.
-                    var sum = new SumRead(c, items, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
-                    return new { items = Blocks(sum, sum.ReadRaw()) };
+                    if (op == "sum-read")
+                    {
+                        var sum = new SumRead(c, items, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
+                        return new { items = Blocks(sum, sum.ReadRaw()) };
+                    }
+                    SumReadExBase ex = op == "sum-read-ex"
+                        ? new SumReadEx(c, items, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum)
+                        : new SumReadEx2(c, items, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
+                    return new { items = Blocks(ex, ex.ReadRaw()) };
                 };
             }
             case "sum-write":
@@ -217,6 +275,34 @@ static class ClientCommand
                     var entries = items.Select(i => (SumDataEntry)new IgIoSumEntry(i!.Value.Group, i.Value.Offset, i.Value.Length, i.Value.Data.Length)).ToList();
                     var sum = new SumReadWrite(c, entries, SumAccessMode.IndexGroupIndexOffset, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
                     return new { items = Blocks(sum, sum.ReadWriteRaw(items.SelectMany(i => i!.Value.Data).ToArray())) };
+                };
+            }
+            case "sum-handles":
+            {
+                var symbols = flags.Need("symbols").Split(',');
+                if (symbols.Contains("")) throw new UsageException("--symbols has an empty name");
+                return c =>
+                {
+                    var create = new SumCreateHandles(c, symbols, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
+                    var (items, handles) = Handles(create, create.CreateHandles());
+                    if (handles.Length == 0) return new { items, released = Array.Empty<object>() };
+                    var release = new SumReleaseHandles(c, handles, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
+                    return new { items, released = Handles(release, release.ReleaseHandles()).Items };
+                };
+            }
+            case "sum-notify":
+            {
+                var items = Items(flags, i => i is [var g, var o, var l] ? (Group: Number(g), Offset: Number(o), Length: Length(l)) : ((uint Group, uint Offset, int Length)?)null).Select(i => i!.Value).ToList();
+                return c =>
+                {
+                    // The package has the group of the handles in its request, and takes no other one.
+                    if (items.Any(i => i.Group != (uint)AdsReservedIndexGroup.SymbolValueByHandle)) throw new UnsupportedException("the package subscribes in a sum command to handles only, which are offsets in index group 61445");
+                    var add = new SumAddNotifications(c, items.Select(i => i.Offset).ToArray(), items.Select(i => i.Length).ToArray(),
+                        new NotificationSettings(AdsTransMode.OnChange, 50, 0), SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
+                    var (added, handles) = Handles(add, add.CreateHandles());
+                    if (handles.Length == 0) return new { items = added, removed = Array.Empty<object>() };
+                    var delete = new SumDeleteNotifications(c, handles, SumCommandErrorStrategy.Relaxed, SumFallbackMode.Sum);
+                    return new { items = added, removed = Handles(delete, delete.ReleaseHandles()).Items };
                 };
             }
             default: throw new UsageException("unknown operation");
@@ -243,8 +329,116 @@ static class ClientCommand
         return read.SubErrors!.Select((e, i) => (object)new { adsError = (uint)e, data = e == 0 ? Hex(read.ReadBlocks![i]) : "" }).ToArray();
     }
 
-    static ISymbolCollection<ISymbol> Symbols(AdsClient client) =>
-        SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.Flat, ValueAccessMode.SymbolicByHandle)).Symbols;
+    /// <summary>The error of each item, and the handles of those without one.</summary>
+    static (object[] Items, uint[] Handles) Handles(SumCommandBase sum, ResultSumHandles result)
+    {
+        result.ThrowOnError();
+        if (!sum.ExecutedAsSum) throw new InvalidOperationException("not executed as a sum command");
+        return (result.SubErrors!.Select(e => (object)new { adsError = (uint)e }).ToArray(),
+            result.Handles!.Where((_, i) => result.SubErrors![i] == AdsErrorCode.NoError).ToArray());
+    }
+
+    static object Entry(ISymbol s) => new
+    {
+        name = s.InstancePath, type = s.TypeName, size = s.ByteSize,
+        indexGroup = ((IProcessImageAddress)s).IndexGroup, indexOffset = ((IProcessImageAddress)s).IndexOffset,
+    };
+
+    static Func<AdsClient, object> Subscribe(Flags flags, int timeout)
+    {
+        var symbol = flags.Need("symbol");
+        var mode = flags.Need("mode") switch
+        {
+            "on-change" => AdsTransMode.OnChange,
+            "cyclic" => AdsTransMode.Cyclic,
+            var m => throw new UsageException($"--mode {m} is not on-change or cyclic"),
+        };
+        // The package takes milliseconds.
+        var settings = new NotificationSettings(mode, (int)flags.Number("cycle-ms", null, 0, 600000), (int)flags.Number("max-delay-ms", null, 0, 600000));
+        var count = (int)flags.Number("count", null, 1, 10000);
+        var writes = flags.Get("writes")?.Split(',').Select(w => Flags.ParseHex("writes", w)).ToArray() ?? [];
+        return c =>
+        {
+            var samples = new List<object>();
+            c.AdsNotification += (_, e) =>
+            {
+                lock (samples)
+                {
+                    samples.Add(new { data = Hex(e.Data), timestamp = e.TimeStamp.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'") });
+                    Monitor.PulseAll(samples);
+                }
+            };
+            void Wait(int wanted)
+            {
+                lock (samples)
+                    while (samples.Count < wanted)
+                        if (!Monitor.Wait(samples, timeout)) throw new TimeoutException($"notification {samples.Count + 1} did not arrive");
+            }
+            var handle = c.AddDeviceNotification(symbol, c.ReadSymbol(symbol).ByteSize, settings, null);
+            Wait(1);
+            var variable = writes.Length > 0 ? c.CreateVariableHandle(symbol) : 0;
+            foreach (var data in writes)
+            {
+                int before;
+                lock (samples) before = samples.Count;
+                c.Write(variable, data);
+                Wait(before + 1);
+            }
+            Wait(count);
+            if (writes.Length > 0) c.DeleteVariableHandle(variable);
+            c.DeleteDeviceNotification(handle);
+            lock (samples) return new { samples = samples.Take(count).ToArray() };
+        };
+    }
+
+    // PlcOpenTypes: with TimeSpan and DateTime a value could lose digits.
+    static ISymbolLoader Loader(AdsClient client) =>
+        SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.Flat, ValueCreationModes.Primitives | ValueCreationModes.PlcOpenTypes, ValueAccessMode.SymbolicByHandle));
+
+    static ISymbolCollection<ISymbol> Symbols(AdsClient client) => Loader(client).Symbols;
+
+    /// <summary>The .NET value of the JSON one, for the package to encode: an array, an object of a class, or a number.</summary>
+    static object Net(IDataType type, JsonElement v)
+    {
+        switch (type)
+        {
+            case IArrayType a:
+                var array = Array.CreateInstance(NetType(a.ElementType!), a.Dimensions.Select(d => d.ElementCount).ToArray());
+                Fill(array, a.ElementType!, v, []);
+                return array;
+            case IEnumType e: return Net(e.BaseType!, v);
+            case IAliasType l: return Net(l.BaseType!, v);
+        }
+        var value = v.Deserialize(NetType(type), Fixture.Fields) ?? throw new InvalidDataException($"no value of {type.Name}");
+        return type.Name switch
+        {
+            "TIME" => new TIME((uint)value),
+            "TIME_OF_DAY" or "TOD" => new TOD((uint)value),
+            "DATE" => new DATE((uint)value),
+            "DATE_AND_TIME" or "DT" => new DT((uint)value),
+            "LTIME" => new LTIME((ulong)value),
+            _ => value,
+        };
+    }
+
+    static void Fill(Array array, IDataType element, JsonElement v, int[] at)
+    {
+        if (at.Length == array.Rank) { array.SetValue(Net(element, v), at); return; }
+        if (v.GetArrayLength() != array.GetLength(at.Length)) throw new InvalidDataException("wrong number of elements");
+        foreach (var (e, i) in v.EnumerateArray().Select((e, i) => (e, i))) Fill(array, element, e, [.. at, i]);
+    }
+
+    static Type NetType(IDataType type) => type switch
+    {
+        IEnumType e => NetType(e.BaseType!),
+        IAliasType l => NetType(l.BaseType!),
+        IStringType => typeof(string),
+        IStructType when Fixture.Structures.TryGetValue(type.Name, out var structure) => structure,
+        // The names of the package, when the device does not describe the type.
+        _ when type.Name is "TOD" or "DT" => typeof(uint),
+        _ when Fixture.Primitives.TryGetValue(type.Name, out var net) => net,
+        _ => throw new InvalidDataException($"{type.Name} has no class for a value"),
+    };
 
     /// <summary>
     /// Calls a method. The package reads its declaration from the device, and
@@ -269,7 +463,7 @@ static class ClientCommand
     }
 
     static IDataType TypeOf(string name, AdsClient client) =>
-        SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.Flat, ValueAccessMode.SymbolicByHandle)).DataTypes[name];
+        Loader(client).DataTypes[name];
 
     static object Argument(string type, AdsClient client, JsonElement v)
     {
@@ -318,9 +512,22 @@ static class ClientCommand
         switch (symbol)
         {
             case IStructInstance s: return s.MemberInstances.ToDictionary(m => m.InstanceName, Value);
-            case IArrayInstance a: return a.Elements.Select(Value).ToArray();
+            case IArrayInstance a: return Nested(a.Elements.Select(Value).ToArray(), ((IArrayType)a.DataType!).Dimensions.Select(d => d.ElementCount).ToArray());
         }
-        var value = ((IValueSymbol)symbol).ReadValue();
-        return value is IEnumValue e ? e.Value : value;
+        return ((IValueSymbol)symbol).ReadValue() switch
+        {
+            IEnumValue e => e.Value,
+            TimeBase t => t.Ticks,
+            LTimeBase t => t.Ticks,
+            DateBase d => d.Ticks,
+            var value => value,
+        };
     }
+
+    /// <summary>A list in a list for each dimension.</summary>
+    static object?[] Nested(object?[] elements, int[] counts) =>
+        counts.Length < 2 ? elements : elements.Chunk(elements.Length / counts[0]).Select(e => (object?)Nested(e, counts[1..])).ToArray();
 }
+
+/// <summary>The flags ask for what the package cannot express.</summary>
+sealed class UnsupportedException(string message) : Exception(message);

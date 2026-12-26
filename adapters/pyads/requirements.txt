@@ -1,0 +1,4 @@
+# The only dependency, as the wheels for manylinux on x86_64 and aarch64. Each has AdsLib as a shared library.
+pyads==3.6.0 \
+    --hash=sha256:5f92ea4821fce21a6a880e3bb0bdac4002c208bb7a00da578f1a0ba4128f635d \
+    --hash=sha256:92ee9a0f19f0d363a2c0f358331849e9598587b96549ac53ce730ea528ab204f

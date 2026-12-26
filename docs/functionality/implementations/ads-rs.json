@@ -1,0 +1,2248 @@
+{
+ "schemaVersion": "1.0",
+ "implementation": "ads-rs",
+ "version": "0.4.4",
+ "revision": "90916ecc98ef9885a6924b06a53148d0aeb1bb08",
+ "language": "Rust",
+ "wire": "own",
+ "features": {
+  "transport.ams-tcp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client::new, Client::communicate",
+    "evidence": "src/client.rs:183,300-424",
+    "note": "Skips AMS/TCP packets 1, 0x1000, 0x1001 and 0x1002 and ends the connection on another one"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "test::Server::handle_client",
+    "evidence": "src/test/mod.rs:83-141",
+    "note": "The test device in src/test, not in the API of the crate. Takes the lengths on trust; one connection after the other"
+   }
+  },
+  "transport.ams-address": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client::device, Source::Addr",
+    "evidence": "src/client.rs:98-106,287-292"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "test::Server::handle_client",
+    "evidence": "src/test/mod.rs:125-128",
+    "note": "Answers for any target address"
+   }
+  },
+  "transport.pipelining": {
+   "client": {
+    "status": "unsupported",
+    "note": "Client::communicate sends one request and waits for its answer; Client is not Sync (src/client.rs:113-133,194-195,300-346)"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "test::Server::handle_client",
+    "evidence": "src/test/mod.rs:85-140",
+    "note": "Answers in the order of the requests"
+   }
+  },
+  "transport.timeout": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Timeouts { connect, read, write }",
+    "evidence": "src/client.rs:72-94,340-346",
+    "note": "One set of limits for the client, not for each request. An answer that arrives after its limit is taken for the answer to the next request"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.reconnect": {
+   "client": {
+    "status": "unsupported",
+    "note": "The reader thread shuts the socket down when it ends (src/client.rs:438-443)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.local-router": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Source::Request",
+    "evidence": "src/client.rs:103-105,219-231,143-148",
+    "note": "Asks the router for a port with AMS/TCP command 0x1000 and closes it with 1"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.own-router": {
+   "client": {
+    "status": "unsupported",
+    "note": "One source address for each Client"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.ams-serial": {
+   "client": {
+    "status": "unsupported",
+    "note": "The transport is a TcpStream only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.secure-ads": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has only the texts of the errors 0x1D and 0x1E (src/errors.rs:69-70)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.mqtt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.identify": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "udp::get_info, udp::get_netid",
+    "evidence": "src/udp.rs:224-228,245-296",
+    "note": "Gives NetID, name, TwinCAT version, OS version and fingerprint. Always waits up to 3 s; the invoke ID of the answer must be 0"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "test_udp::udp_replier",
+    "evidence": "src/test/test_udp.rs:13-33",
+    "note": "A loop in a test, with fixed values"
+   }
+  },
+  "discovery.broadcast": {
+   "client": {
+    "status": "unsupported",
+    "note": "Message::send_receive takes the first answer only, and does not set SO_BROADCAST (src/udp.rs:174-187)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.add-route-udp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "udp::add_route",
+    "evidence": "src/udp.rs:201-221"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "test_udp::udp_replier",
+    "evidence": "src/test/test_udp.rs:24-27",
+    "note": "A loop in a test: accepts the route name \"route\" and checks no user"
+   }
+  },
+  "discovery.remove-route-udp": {
+   "client": {
+    "status": "unsupported",
+    "note": "ServiceId has only 1 and 6, and Message::new takes no other value (src/udp.rs:27-32,53)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.temporary-route": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "udp::add_route(.., temporary: true)",
+    "evidence": "src/udp.rs:200-212"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.add-route-ads": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write with index::ROUTE_ADD",
+    "evidence": "src/index.rs:116",
+    "note": "A constant only: the caller makes the route entry"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.remove-route-ads": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write with index::ROUTE_REMOVE",
+    "evidence": "src/index.rs:117",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.list-routes-ads": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::ROUTE_LIST",
+    "evidence": "src/index.rs:118; examples/adstool.rs:378-405",
+    "note": "The constant is in the crate; reading and decoding the entries is in the example adstool only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "command.device-info": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::get_info",
+    "evidence": "src/client.rs:529-544"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "do_devinfo",
+    "evidence": "src/test/mod.rs:171-182",
+    "note": "Fixed values: Nice device, 7.1.4024"
+   }
+  },
+  "command.read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::read, read_exact, read_value",
+    "evidence": "src/client.rs:548-585"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read",
+    "evidence": "src/test/mod.rs:213-238",
+    "note": "1024 bytes in 0x4020, and the handle 77. An error is in the AMS header, without a result field"
+   }
+  },
+  "command.write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::write, write_value",
+    "evidence": "src/client.rs:640-657"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_write",
+    "evidence": "src/test/mod.rs:240-270",
+    "note": "As command.read"
+   }
+  },
+  "command.read-state": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::get_state",
+    "evidence": "src/client.rs:754-764",
+    "note": "An ADS state above 19 is an error"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "do_read_state",
+    "evidence": "src/test/mod.rs:184-192"
+   }
+  },
+  "command.write-control": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::write_control",
+    "evidence": "src/client.rs:767-776",
+    "note": "No additional data, and no ADS state above 19"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "do_write_control",
+    "evidence": "src/test/mod.rs:194-211",
+    "note": "Keeps any state from 1 to 19, also for the next connection"
+   }
+  },
+  "command.add-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::add_notification",
+    "evidence": "src/client.rs:786-802"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_add_notif",
+    "evidence": "src/test/mod.rs:415-433",
+    "note": "One at a time, always with the handle 132; 0x4020 only; ignores mode and times"
+   }
+  },
+  "command.delete-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::delete_notification",
+    "evidence": "src/client.rs:838-843"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "do_del_notif",
+    "evidence": "src/test/mod.rs:435-448"
+   }
+  },
+  "command.notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Client::get_notification_channel, Notification::samples",
+    "evidence": "src/client.rs:271-273,503-514; src/notif.rs:69-152",
+    "note": "Drops a notification without an error when its lengths do not agree"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "send_notification",
+    "evidence": "src/test/mod.rs:115-118,143-169",
+    "note": "One sample before each answer while a notification exists; nothing without a request"
+   }
+  },
+  "command.read-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::write_read, write_read_exact",
+    "evidence": "src/client.rs:692-715"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:272-413",
+    "note": "For the sum commands, files and one symbol"
+   }
+  },
+  "symbol.upload-info": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::SYM_UPLOAD_INFO",
+    "evidence": "src/index.rs:44",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload-info2": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "symbol::get_symbol_info",
+    "evidence": "src/symbol.rs:198-203",
+    "note": "The sizes are used and not returned. Asks for exactly 64 bytes; a shorter answer is an error"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "symbol::get_symbol_info, symbol::decode_symbol_info",
+    "evidence": "src/symbol.rs:198-214,301-333"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.info-by-name": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "symbol::get_size, symbol::get_location",
+    "evidence": "src/symbol.rs:74-86"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.info-by-name-ex": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write_read with index::GET_SYMINFO_BYNAME_EX, then symbol::decode_symbol_info(entry, vec![])",
+    "evidence": "src/index.rs:41; src/symbol.rs:222,301-333",
+    "note": "A constant only for the request. The public decoder of the symbol table takes the same entry"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.handle-get": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Handle::new",
+    "evidence": "src/symbol.rs:24-29"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:403-409",
+    "note": "The one name SYMBOL, with the handle 77"
+   }
+  },
+  "symbol.handle-read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Handle::read, Handle::read_value",
+    "evidence": "src/symbol.rs:37-39,54-56"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read",
+    "evidence": "src/test/mod.rs:223-228",
+    "note": "The handle 77 only, four bytes"
+   }
+  },
+  "symbol.handle-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Handle::write, Handle::write_value",
+    "evidence": "src/symbol.rs:42-44,61-63"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_write",
+    "evidence": "src/test/mod.rs:249-253",
+    "note": "The handle 77 only, four bytes"
+   }
+  },
+  "symbol.handle-release": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Drop of Handle",
+    "evidence": "src/symbol.rs:66-71",
+    "note": "Errors are ignored"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_write",
+    "evidence": "src/test/mod.rs:252-258",
+    "deviation": "Looks for the handle in the index offset, not in the data: a release by any client gets the error 0x710",
+    "note": "Takes the handle from the index offset only"
+   }
+  },
+  "symbol.value-by-name": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write_read with index::GET_SYMVAL_BYNAME",
+    "evidence": "src/index.rs:38",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.version": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::GET_SYMVERSION",
+    "evidence": "src/index.rs:40",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.version-changed": {
+   "client": {
+    "status": "unsupported",
+    "note": "The error 0x711 reaches the caller as Error::Ads with its code; nothing reacts to it (src/errors.rs:104)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.online-change": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.member": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Handle::new",
+    "evidence": "src/symbol.rs:24-29",
+    "note": "The name goes to the device as it is"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.element": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Handle::new",
+    "evidence": "src/symbol.rs:24-29",
+    "note": "The name goes to the device as it is"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.bit": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Handle::new",
+    "evidence": "src/symbol.rs:24-29",
+    "note": "The name goes to the device as it is"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.dereference": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Handle::new",
+    "evidence": "src/symbol.rs:24-29",
+    "note": "The name goes to the device as it is"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.attributes": {
+   "client": {
+    "status": "unsupported",
+    "note": "Comment, GUID and attributes are skipped (src/symbol.rs:316-326)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.flags": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "symbol::Symbol::flags",
+    "evidence": "src/symbol.rs:119-133,312",
+    "note": "Raw number with the meanings in a comment; the lower 16 bits only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.static-address": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read, write with index::PLC_RW_M, PLC_RW_MX, IO_RW_I, IO_RW_IX, IO_RW_Q, IO_RW_QX",
+    "evidence": "src/index.rs:10-23,50-62",
+    "note": "Constants for the areas and their sizes; no text form such as %MW4"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read, do_write",
+    "evidence": "src/test/mod.rs:229,259",
+    "note": "0x4020 only"
+   }
+  },
+  "type-table.upload": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "symbol::get_symbol_info",
+    "evidence": "src/symbol.rs:205-207,223-299"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.by-name": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF011"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.members": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "symbol::Type::fields",
+    "evidence": "src/symbol.rs:145,174-192,265-277"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.enum-values": {
+   "client": {
+    "status": "unsupported",
+    "note": "Skipped (src/symbol.rs:279-286)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.attributes": {
+   "client": {
+    "status": "unsupported",
+    "note": "Skipped (src/symbol.rs:279-286)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.guid": {
+   "client": {
+    "status": "unsupported",
+    "note": "Skipped (src/symbol.rs:279-286)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.methods": {
+   "client": {
+    "status": "unsupported",
+    "note": "Skipped (src/symbol.rs:279-286)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.inheritance": {
+   "client": {
+    "status": "unsupported",
+    "note": "The name of the base type is read and then dropped: Type has no field for it (src/symbol.rs:250-251,270)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.tmc": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.bool": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Handle::read_value, Handle::write_value; Device::read_value, write_value",
+    "evidence": "src/symbol.rs:54-63; src/client.rs:580-585,654-657",
+    "note": "bool can be written; zerocopy does not read one, so the caller reads a u8",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.integers": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Handle::read_value, Handle::write_value; Device::read_value, write_value",
+    "evidence": "src/symbol.rs:54-63; src/client.rs:580-585,654-657",
+    "note": "Little endian on a little-endian host only, unless the types of zerocopy::byteorder are used",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.reals": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Handle::read_value, Handle::write_value; Device::read_value, write_value",
+    "evidence": "src/symbol.rs:54-63; src/client.rs:580-585,654-657",
+    "note": "As type.integers",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.string": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "strings::String<LEN>",
+    "evidence": "src/strings.rs:14-131",
+    "note": "Bytes; the conversion to text takes them as UTF-8, not Windows-1252",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.wstring": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "strings::WString<LEN>",
+    "evidence": "src/strings.rs:144-270",
+    "note": "In the byte order of the host",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.time": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The number only: no duration type",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.date": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The number only: no date type",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.ldate": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The number only: no date type",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.enum": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The number only: names and values are skipped",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.alias": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "Size and basic data type, but not the name of the type it stands for (src/symbol.rs:250-251,270)",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.subrange": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "As type.alias; no limits",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The caller declares a Rust type with the same bytes; the crate does not choose it from the type of the device. zerocopy writes no type with padding, so gaps must be members",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.nested-struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The caller declares a Rust type with the same bytes; the crate does not choose it from the type of the device",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Handle::read_value, Handle::write_value; Device::read_value, write_value",
+    "evidence": "src/symbol.rs:54-63; src/client.rs:580-585,654-657",
+    "note": "As [T; N] with N up to 32, where Default is needed; larger ones as bytes with Handle::read",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.multi-array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "symbol::Type::array; Handle::read_value, Handle::write_value; Device::read_value, write_value",
+    "evidence": "src/symbol.rs:142-143,254-259; src/symbol.rs:54-63; src/client.rs:580-585,654-657",
+    "note": "As [[T; N]; M], each up to 32",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.array-of-struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The caller declares a Rust type with the same bytes; the crate does not choose it from the type of the device. The name of the element type is dropped from the entry of an array type, and is only in the name of the type",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.nested-array": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "As type.array-of-struct",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.bit-member": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::Field::flags, offset",
+    "evidence": "src/symbol.rs:153-155,174-192",
+    "note": "Flag 0x20 and the offset as they are; the caller has to know that it counts bits, and take the bits out of the bytes",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.union": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The caller declares a Rust type with the same bytes; the crate does not choose it from the type of the device",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.pointer": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The number only, and the target only in the name of the type",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.reference": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The number only, and the target only in the name of the type",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.function-block": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The caller declares a Rust type with the same bytes; the crate does not choose it from the type of the device. Methods and the base type are not described",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.interface": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller",
+    "evidence": "src/symbol.rs:54-63,90-192,198",
+    "note": "The number only",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The test device has bytes without types",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "sum.read": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write_read with index::SUMUP_READ",
+    "evidence": "src/index.rs:70",
+    "note": "read_multi uses 0xF083 instead (src/client.rs:621)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::write_multi",
+    "evidence": "src/client.rs:666-687"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:299-310"
+   }
+  },
+  "sum.read-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::write_read_multi",
+    "evidence": "src/client.rs:725-751,1241-1287"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:311-332"
+   }
+  },
+  "sum.read-ex": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::read_multi",
+    "evidence": "src/client.rs:613-637",
+    "note": "Takes the position of each item from the lengths asked for, not from those in the answer",
+    "deviation": "Takes the position of each item from the lengths asked for, not from those in the answer"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:284-298",
+    "note": "A failed item has the length asked for, and zeros"
+   }
+  },
+  "sum.read-ex2": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write_read with index::SUMUP_READ_EX_2",
+    "evidence": "src/index.rs:82",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.add-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::add_notification_multi",
+    "evidence": "src/client.rs:811-835"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:333-344",
+    "note": "The last item replaces the ones before it"
+   }
+  },
+  "sum.delete-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::delete_notification_multi",
+    "evidence": "src/client.rs:852-876"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:345-351"
+   }
+  },
+  "sum.item-errors": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ReadRequest::data, WriteRequest::ensure, WriteReadRequest::data, AddNotifRequest::handle, DelNotifRequest::ensure",
+    "evidence": "src/client.rs:1096-1102,1129-1135,1167-1173,1203-1209,1231-1237"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:284-351"
+   }
+  },
+  "sum.handle-get": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write_read_multi with index::GET_SYMHANDLE_BYNAME",
+    "evidence": "src/client.rs:725; src/index.rs:27",
+    "note": "The sum command is a function; the caller makes the items and reads the handles from the bytes"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:311-332,403-409",
+    "note": "The one name SYMBOL"
+   }
+  },
+  "sum.handle-release": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write_multi with index::RELEASE_SYMHANDLE",
+    "evidence": "src/client.rs:666; src/index.rs:32",
+    "note": "As sum.handle-get"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:252-258,299-310",
+    "deviation": "Looks for the handle in the index offset, not in the data: a release by any client gets the error 0x710",
+    "note": "Takes the handle from the index offset only"
+   }
+  },
+  "sum.handle-read": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read_multi with index::RW_SYMVAL_BYHANDLE",
+    "evidence": "src/client.rs:613; src/index.rs:30",
+    "note": "With 0xF083, not 0xF080. The caller makes the items"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:284-298,223-228",
+    "note": "The handle 77, with 0xF083"
+   }
+  },
+  "sum.handle-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write_multi with index::RW_SYMVAL_BYHANDLE",
+    "evidence": "src/client.rs:666; src/index.rs:30",
+    "note": "The caller makes the items"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:299-310,249-253",
+    "note": "The handle 77"
+   }
+  },
+  "sum.split": {
+   "client": {
+    "status": "unsupported",
+    "note": "One command, whatever the number of items (src/client.rs:613-637)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.cyclic": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "TransmissionMode::ServerCycle",
+    "evidence": "src/notif.rs:41-42",
+    "deviation": "Sends the cycle time in ms, where AdsDef.h and the other clients have units of 100 ns: a cycle of 500 ms becomes one of a few ms with the .NET server"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.on-change": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "TransmissionMode::ServerOnChange",
+    "evidence": "src/notif.rs:43-44"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.in-context": {
+   "client": {
+    "status": "unsupported",
+    "note": "The enumeration has 0, 3 and 4 only (src/notif.rs:38-51)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.max-delay": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Attributes::max_delay",
+    "evidence": "src/notif.rs:21-24; src/client.rs:793-794",
+    "note": "Sends milliseconds. AdsDef.h of AdsLib gives the unit 100 ns",
+    "deviation": "Sends the time in ms, where AdsDef.h and the other clients have units of 100 ns"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.multiple": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::add_notification",
+    "evidence": "src/client.rs:128-130,800",
+    "note": "One channel for all; the caller tells them apart by the handle"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.timestamp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Sample::timestamp",
+    "evidence": "src/notif.rs:115-116",
+    "note": "Raw number. Its comment says nanoseconds, the protocol has units of 100 ns",
+    "deviation": "Documented as nanoseconds; the number counts 100 ns"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "send_notification",
+    "evidence": "src/test/mod.rs:150",
+    "note": "The fixed number 0x9988776655443322, which is no date that most libraries can represent"
+   }
+  },
+  "notification.multi-sample": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Notification::samples",
+    "evidence": "src/notif.rs:80-94,129-151"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.by-symbol": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only by index: the caller gets a Handle and passes 0xF005 and its number, and decodes the bytes"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.cleanup": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Drop of Client",
+    "evidence": "src/client.rs:135-141"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.resubscribe": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.loss": {
+   "client": {
+    "status": "unsupported",
+    "note": "The channel has no limit; a notification that is not valid is dropped without a sign (src/client.rs:238,503-514)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.call": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Handle::new(\"Main.block#Method\"), then Device::write_read(index::RW_SYMVAL_BYHANDLE, handle.raw(), ..)",
+    "evidence": "src/symbol.rs:24-34; src/client.rs:692-705",
+    "note": "The caller encodes the inputs and decodes the result"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.signature": {
+   "client": {
+    "status": "unsupported",
+    "note": "Method infos are skipped (src/symbol.rs:282)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.elementary": {
+   "client": {
+    "status": "unsupported",
+    "note": "No encoder for parameters; only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.return": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.outputs": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.struct": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.array": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.string": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.in-out": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.online-change": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-open-close": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "File::open, Drop of File",
+    "evidence": "src/file.rs:20-27,90-94"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:352-373",
+    "note": "The one file /etc/passwd, which is not a real one"
+   }
+  },
+  "service.file-read-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "io::Read and io::Write of File",
+    "evidence": "src/file.rs:70-88"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:374-392",
+    "note": "Reads 888 zeros; keeps nothing that is written"
+   }
+  },
+  "service.file-seek": {
+   "client": {
+    "status": "unsupported",
+    "note": "No Seek, no constants for 124 to 130 (src/index.rs:92-103)."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-delete": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "File::delete",
+    "evidence": "src/file.rs:30-32",
+    "note": "Deletes only; no constant for a rename"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_read_write",
+    "evidence": "src/test/mod.rs:393-402",
+    "note": "Answers only; no rename"
+   }
+  },
+  "service.file-find": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "file::listdir",
+    "evidence": "src/file.rs:40-68",
+    "note": "All files of a directory; the pattern *.* is fixed"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.start-process": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write with index::EXECUTE",
+    "evidence": "src/index.rs:114; examples/adstool.rs:656-675",
+    "note": "The constant is in the crate; the request is made in the example adstool only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.registry": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write_read with index::WIN_REGISTRY",
+    "evidence": "src/index.rs:113",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.target-info": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::TARGET_DESC",
+    "evidence": "src/index.rs:106,115; examples/adstool.rs:419-446",
+    "note": "The constant is in the crate; the reading is in the example adstool only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-state": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::write_control on ports::SYSTEM_SERVICE",
+    "evidence": "src/client.rs:767-776; src/ports.rs:48; examples/adstool.rs:476-487"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_write_control",
+    "evidence": "src/test/mod.rs:194-211",
+    "note": "Any port is the same device"
+   }
+  },
+  "service.license": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::LICENSE, LICENSE_MODULES on ports::LICENSE_SERVER",
+    "evidence": "src/index.rs:109-110; src/ports.rs:15; examples/adstool.rs:488-536",
+    "note": "Constants in the crate; platform, system, volume and modules are read in the example adstool only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.rt-info": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has only the number of the port (src/ports.rs:22)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.time": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for index group 400"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.plc-control": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Device::write_control on ports::TC3_PLC_SYSTEM1",
+    "evidence": "src/client.rs:767-776; src/ports.rs:39"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "do_write_control",
+    "evidence": "src/test/mod.rs:194-211",
+    "note": "Any port is the same device"
+   }
+  },
+  "service.router-info": {
+   "client": {
+    "status": "unsupported",
+    "note": "The reader skips the router's note 0x1001 (src/client.rs:470-473)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.event-logger": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has only the numbers of the ports (src/ports.rs:16-21)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.io-devices": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has only the number of the port (src/ports.rs:24)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.submit": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the crate"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.status": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the crate"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.cancel": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the crate"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.receipt": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the crate"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.generation": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the crate"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.handle-get-ex": {
+   "client": {
+    "status": "unsupported",
+    "note": "Handle::new reads 4 bytes (src/symbol.rs:24-29)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.address-by-handle": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF012"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.value-by-handle-masked": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF018"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.json": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-size": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::PLC_SIZE_M, PLC_SIZE_RB, PLC_SIZE_DB, IO_SIZE_I, IO_SIZE_Q",
+    "evidence": "src/index.rs:15,19,23,55,62",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.retain-data-area": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read, write with index::PLC_RW_RB, PLC_RW_DB",
+    "evidence": "src/index.rs:17,21",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-clear": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write with index::IO_CLEAR_I, IO_CLEAR_O",
+    "evidence": "src/index.rs:64-65",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-exchange": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write_read with index::IO_RW_IOB",
+    "evidence": "src/index.rs:66",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.string-encoding": {
+   "client": {
+    "status": "unsupported",
+    "note": "get_symbol_info reads the 64 bytes of 0xF00F and uses the two sizes only (src/symbol.rs:198-203)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.plc-specific": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constants for 0x4090 and 0x4091"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.without-results": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has the constant for 0xF080, and nothing about the offset 0 (src/index.rs:68-70)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.invalidated": {
+   "client": {
+    "status": "unsupported",
+    "note": "A sample without data reaches the caller like any other one (src/notif.rs:82-94)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.device-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::add_notification with index::DEVICE_DATA",
+    "evidence": "src/index.rs:90; src/client.rs:786-802",
+    "note": "A constant for the index group; none for the offset"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "command.device-state-by-index": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::DEVICE_DATA",
+    "evidence": "src/index.rs:90",
+    "note": "A constant for the index group; none for the offsets"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.unidirectional-route": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::ROUTE_LIST",
+    "evidence": "examples/adstool.rs:378-405",
+    "note": "The example adstool shows the flag 0x80 of a route that exists. udp::add_route cannot set it"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.mqtt-tls": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.mqtt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.enable-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.test-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.remote-fingerprint": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "udp::get_info, SysInfo::fingerprint",
+    "evidence": "src/udp.rs:48,241,245-296",
+    "note": "From tag 18 of the UDP answer; empty when the answer has none. Nothing for the index group 807"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.list-routes-udp": {
+   "client": {
+    "status": "unsupported",
+    "note": "ServiceId has only 1 and 6 (src/udp.rs:27-32)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.add-secure-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has the constant for 801, and nothing for TLS"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-manage": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constants for 134 to 139 (src/index.rs:92-103). file::listdir gives the size and attributes of the files of a directory"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.time-set": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-state-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.net-info": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has 700 only, see service.target-info"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.shared-cores": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.persistent-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.coe": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.soe": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-master": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ipc-diagnostics": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.nc": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has only the numbers of the ports (src/ports.rs:26-29)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  }
+ }
+}

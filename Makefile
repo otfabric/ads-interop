@@ -12,18 +12,19 @@ PYTHON ?= python3
 # Repeats a registry operation that failed on a rate limit, a 5xx or a timeout.
 RETRY := scripts/retry.sh
 
-ADAPTERS ?= beckhoff-dotnet adslib ads-rs ads-client ads-async
+ADAPTERS ?= beckhoff-dotnet adslib ads-rs ads-client ads-async plc4x pyads
 image = $(REGISTRY)/ads-interop-$(1)
 export REGISTRY VERSION
 
 .PHONY: help check validate unittests consumer-check lint images smoke matrix selftest capabilities \
+        functionality functionality-check matrix-check record \
         publish-arch publish-manifest digests clean FORCE
 FORCE:
 
 help: ## This help
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z0-9_%-]+:.*?## / {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-check: validate unittests consumer-check lint ## Every check that needs no image
+check: validate unittests functionality-check consumer-check lint ## Every check that needs no image
 
 validate: ## versions.yaml agrees with the Dockerfiles, RELEASE.md has notes, the fixtures are valid
 	@scripts/check-versions.sh
@@ -31,6 +32,23 @@ validate: ## versions.yaml agrees with the Dockerfiles, RELEASE.md has notes, th
 	@$(PYTHON) scripts/fixture.py check
 	@for f in scripts/*.sh scripts/*.py; do case $$f in scripts/test_*|scripts/interop_result.py|scripts/transactions.py) continue;; esac; \
 		[ -x $$f ] || { echo "$$f is not executable, but the workflows run it"; exit 1; }; done
+
+functionality-check: ## The functionality matrix is valid and its pages are up to date
+	@$(PYTHON) scripts/functionality.py check
+
+functionality: ## Write docs/FUNCTIONALITY.md and the pages of docs/functionality
+	@$(PYTHON) scripts/functionality.py render
+
+record: ## Take over the outcomes of the last make matrix into the functionality matrix
+	@$(PYTHON) scripts/functionality.py record reports/matrix/results.json
+	@$(PYTHON) scripts/functionality.py render
+
+wire: ## Record what the clients send, and the notification intervals, in docs/functionality/wire.json
+	@$(PYTHON) scripts/wire.py $(ADAPTERS)
+	@$(PYTHON) scripts/functionality.py render
+
+matrix-check: ## The last make matrix has the recorded outcomes
+	@$(PYTHON) scripts/functionality.py compare reports/matrix/results.json
 
 unittests: ## Tests of the scripts
 	@$(PYTHON) -m unittest discover -q -s scripts -p 'test_*.py'

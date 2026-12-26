@@ -85,12 +85,26 @@ def ads_async():
     return newest(v for v, files in package["releases"].items() if files and not all(f["yanked"] for f in files)), "", "PyPI"
 
 
+def plc4x():
+    metadata = fetch("https://repo.maven.apache.org/maven2/org/apache/plc4x/plc4j-driver-ads/maven-metadata.xml")
+    latest = newest(re.findall(r"<version>([^<]+)</version>", metadata))
+    tags = git_tags("https://github.com/apache/plc4x.git")
+    return latest, tags.get(f"v{latest}", ""), "Maven Central"
+
+
+def pyads():
+    package = json.loads(fetch("https://pypi.org/pypi/pyads/json"))
+    return newest(v for v, files in package["releases"].items() if files and not all(f["yanked"] for f in files)), "", "PyPI"
+
+
 RESOLVERS = {
     "beckhoff-dotnet": beckhoff_dotnet,
     "adslib": adslib,
     "ads-rs": ads_rs,
     "ads-client": ads_client,
     "ads-async": ads_async,
+    "plc4x": plc4x,
+    "pyads": pyads,
 }
 
 
