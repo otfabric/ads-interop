@@ -36,12 +36,13 @@ An operation is declared when the adapter performs it with a function of its lib
 | `symbols`, `read-value`, `notify` | yes | no | no |
 | `sum-read` | no | 0xF080 | 0xF083 |
 | `sum-write` (0xF081), `sum-read-write` (0xF082) | no | no | yes |
-| `call`, with the fixture `methods` | yes | no | no |
+| `call`, with the fixtures `methods` and `transactions` | yes | no | no |
 | `identify`, `add-route` (UDP) | no | no | yes |
 
 Only the server of beckhoff-dotnet plays a complete device. The other two are here for the sum commands and UDP, which it does not have.
 
 - **beckhoff-dotnet** answers a call with ADS error 1 whenever the application or the package fails, also after the method ran. The code that the application gives is lost.
+- **beckhoff-dotnet** always answers a request. To lose an answer, as [TRANSACTIONS.md](TRANSACTIONS.md) has it, the adapter overrides a method that the package marks obsolete.
 - **beckhoff-dotnet** answers sum commands with ADS error 1793 (0x701, service not supported).
 - **ads-async** has one error for a whole sum read: when an item fails, no item is answered. It keeps handles for each connection. Its answer to `device-info` has a second result field, so that no client reads it right.
 - **ads-rs** is a client library. Its server is the device its own tests run against, compiled from the unmodified sources of the crate. It gives every item of a sum command an error of its own.

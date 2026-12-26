@@ -280,16 +280,37 @@ static class ClientCommand
         {
             case IStructType s:
                 var data = new byte[s.ByteSize];
-                foreach (var m in s.Members) Fixture.EncodePrimitive(m.TypeName, v.GetProperty(m.InstanceName), data.AsSpan(m.Offset, m.ByteSize));
+                Encode(s, v, data);
                 return data;
             default: throw new InvalidDataException($"no conversion for {type}");
         }
     }
 
+    static void Encode(IDataType type, JsonElement v, Span<byte> to)
+    {
+        switch (type)
+        {
+            case IStructType s:
+                foreach (var m in s.Members) Encode(m.DataType!, v.GetProperty(m.InstanceName), to.Slice(m.Offset, m.ByteSize));
+                break;
+            case IArrayType a:
+                var size = a.ElementType!.ByteSize;
+                if (v.GetArrayLength() * size != to.Length) throw new InvalidDataException($"{type.Name}: wrong number of elements");
+                foreach (var (e, i) in v.EnumerateArray().Select((e, i) => (e, i))) Encode(a.ElementType, e, to.Slice(i * size, size));
+                break;
+            default: Fixture.EncodePrimitive(type.Name, v, to); break;
+        }
+    }
+
     static object? Shown(string type, AdsClient client, object? value) =>
-        value is byte[] data && TypeOf(type, client) is IStructType s
-            ? s.Members.ToDictionary(m => m.InstanceName, m => Fixture.DecodePrimitive(m.TypeName, data.AsSpan(m.Offset, m.ByteSize)))
-            : value;
+        value is byte[] data && TypeOf(type, client) is IStructType s ? Decode(s, data) : value;
+
+    static object Decode(IDataType type, ReadOnlyMemory<byte> data) => type switch
+    {
+        IStructType s => s.Members.ToDictionary(m => m.InstanceName, m => Decode(m.DataType!, data.Slice(m.Offset, m.ByteSize))),
+        IArrayType a => Enumerable.Range(0, data.Length / a.ElementType!.ByteSize).Select(i => Decode(a.ElementType, data.Slice(i * a.ElementType.ByteSize, a.ElementType.ByteSize))).ToArray(),
+        _ => Fixture.DecodePrimitive(type.Name, data.Span),
+    };
 
     /// <summary>The value as the package decodes it; members and elements are read one by one.</summary>
     static object? Value(ISymbol symbol)

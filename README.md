@@ -47,7 +47,7 @@ A tag can move, a digest cannot: a test suite pulls by digest. These are the dig
 | `ghcr.io/otfabric/ads-interop-ads-async:v0.4.0` | `sha256:4c62d66409c10be6a9baab89562c8a0773d1720daab66d15b7bb3aac820ec7d3` |
 
 ```bash
-docker pull ghcr.io/otfabric/ads-interop-adslib@sha256:8ef2ea01b15173a35b4f92ab082aa03e09a00b12195070b3c418e154d3b5dd32
+docker pull ghcr.io/otfabric/ads-interop-adslib@sha256:1cfd76cfd9964dd9b14f667a8c8ca9ad7d6f96a743c1dc84e2b39299eed36c5b
 ```
 
 The notes of every [release](https://github.com/otfabric/ads-interop/releases) have its digests, and its `manifest.json` has them for scripts, with the upstream versions. When you move to another release, replace the digests together.
@@ -56,23 +56,25 @@ Never point a client at a real device: see [SECURITY.md](SECURITY.md).
 
 ## Results
 
-`make matrix` runs 62 cases for every client against every server. CI runs the same matrix on both architectures for every change.
+`make matrix` runs 84 cases for every client against every server. CI runs the same matrix on both architectures for every change.
 
 | Server | Client | Pass | Not offered by one of them | Known difference |
 |---|---|---|---|---|
-| `beckhoff-dotnet` | `beckhoff-dotnet` | 50 | 12 | 0 |
-| | `adslib` | 33 | 28 | 1 |
-| | `ads-rs` | 33 | 28 | 1 |
-| | `ads-client` | 50 | 12 | 0 |
-| `ads-async` | `beckhoff-dotnet` | 5 | 31 | 26 |
-| | `adslib` | 29 | 33 | 0 |
-| | `ads-rs` | 29 | 31 | 2 |
-| | `ads-client` | 30 | 31 | 1 |
-| `ads-rs` | `beckhoff-dotnet` | 13 | 47 | 2 |
-| | `adslib` | 9 | 53 | 0 |
-| | `ads-rs` | 18 | 44 | 0 |
-| | `ads-client` | 13 | 47 | 2 |
-| | `ads-async` | 2 | 59 | 1 |
+| `beckhoff-dotnet` | `beckhoff-dotnet` | 72 | 12 | 0 |
+| | `adslib` | 33 | 50 | 1 |
+| | `ads-rs` | 33 | 50 | 1 |
+| | `ads-client` | 72 | 12 | 0 |
+| `ads-async` | `beckhoff-dotnet` | 5 | 53 | 26 |
+| | `adslib` | 29 | 55 | 0 |
+| | `ads-rs` | 29 | 53 | 2 |
+| | `ads-client` | 30 | 53 | 1 |
+| `ads-rs` | `beckhoff-dotnet` | 13 | 69 | 2 |
+| | `adslib` | 9 | 75 | 0 |
+| | `ads-rs` | 18 | 66 | 0 |
+| | `ads-client` | 13 | 69 | 2 |
+| | `ads-async` | 2 | 81 | 1 |
+
+The 14 cases for transactions are about a contract of go-ads, with a program that is written here: see [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md).
 
 A known difference is between two references, and never counts as a pass. No TwinCAT runtime or Beckhoff device was tested. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) has the details, and says which sum commands and UDP operations are checked by independent implementations.
 
@@ -88,7 +90,7 @@ The results are in `reports/<suite>/results.json`. With the Python package `json
 
 ## Documentation
 
-[REQUIREMENTS.md](REQUIREMENTS.md) · [docs/CONTAINER_CONTRACT.md](docs/CONTAINER_CONTRACT.md) · [docs/CAPABILITIES.md](docs/CAPABILITIES.md) · [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) · [docs/FIXTURES.md](docs/FIXTURES.md) · [docs/ROADMAP.md](docs/ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [RELEASE.md](RELEASE.md)
+[REQUIREMENTS.md](REQUIREMENTS.md) · [docs/CONTAINER_CONTRACT.md](docs/CONTAINER_CONTRACT.md) · [docs/CAPABILITIES.md](docs/CAPABILITIES.md) · [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) · [docs/FIXTURES.md](docs/FIXTURES.md) · [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md) · [docs/ROADMAP.md](docs/ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [RELEASE.md](RELEASE.md)
 
 ## License
 

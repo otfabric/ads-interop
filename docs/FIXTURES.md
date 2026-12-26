@@ -21,6 +21,8 @@ A fixture describes the ADS device a server plays: `fixtures/<name>/fixture.json
 
 `calls` lists the arguments a method accepts and its answer to them. A server refuses any other arguments with an ADS error. A function block is described as a structure here, without the hidden bytes that TwinCAT puts in front of the members.
 
+`transactions` and `transactions-other-layout` are for transactions, which a program in the server applies: see [TRANSACTIONS.md](TRANSACTIONS.md). A function block with a `program` has no recorded calls. A method with an empty `calls` refuses every call.
+
 ## Rules
 
 - `value` is the initial value. Values are little-endian and strings end with a null; STRING is Latin-1 and WSTRING UTF-16.

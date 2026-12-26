@@ -24,6 +24,8 @@ sealed partial class Fixture
     readonly Dictionary<string, JsonElement> _definitions = [];
     public List<(string Name, DataType Type, byte[] Data)> Symbols { get; } = [];
     readonly Dictionary<(string Type, string Method), JsonElement> _methods = [];
+    /// <summary>The function blocks that a program is behind, and not recorded calls (docs/TRANSACTIONS.md).</summary>
+    public Dictionary<string, JsonElement> Programs { get; } = [];
 
     public static readonly Dictionary<string, Type> Primitives = new()
     {
@@ -100,6 +102,7 @@ sealed partial class Fixture
                     members.Add(new Member(m.GetProperty("name").GetString()!, Resolve(m.GetProperty("type").GetString()!)));
                 if (members.Count != 1) throw new InvalidDataException($"{name}: this adapter declares one member only");
                 Types[name] = new StructType(name, null, members, methods);
+                if (t.TryGetProperty("program", out var program)) Programs[name] = program;
                 break;
             case "enum":
                 var values = new EnumValueCollection<int>();
@@ -227,13 +230,20 @@ sealed partial class Fixture
             case "LINT": BinaryPrimitives.WriteInt64LittleEndian(to, v.GetInt64()); break;
             case "REAL": BinaryPrimitives.WriteSingleLittleEndian(to, v.GetSingle()); break;
             case "LREAL": BinaryPrimitives.WriteDoubleLittleEndian(to, v.GetDouble()); break;
-            default: throw new InvalidDataException($"unknown type {type}");
+            default:
+                if (StringName().Match(type) is not { Success: true } s || s.Groups[1].Length > 0) throw new InvalidDataException($"unknown type {type}");
+                var raw = Encoding.Latin1.GetBytes(v.GetString()!);
+                if (raw.Length >= to.Length) throw new InvalidDataException($"{type}: the text is too long");
+                raw.CopyTo(to);
+                break;
         }
     }
 
     public static object DecodePrimitive(string type, ReadOnlySpan<byte> from) => type switch
     {
         "BOOL" => from[0] != 0,
+        "BYTE" => from[0],
+        "UDINT" => BinaryPrimitives.ReadUInt32LittleEndian(from),
         "DINT" => BinaryPrimitives.ReadInt32LittleEndian(from),
         "LREAL" => BinaryPrimitives.ReadDoubleLittleEndian(from),
         _ => throw new InvalidDataException($"no {type} in the structure of a call"),

@@ -126,6 +126,8 @@ def check(path):
         for method in t.get("methods", []):
             for call in method["calls"]:
                 call_data(types, method, call)
+        if "program" in t and any(method["calls"] for method in t["methods"]):
+            raise ValueError("%s has a program and recorded calls" % t["name"])
 
 
 def main(argv):

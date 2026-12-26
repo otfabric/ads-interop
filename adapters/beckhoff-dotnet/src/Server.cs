@@ -22,6 +22,26 @@ sealed class FixtureServer(Fixture fixture, IConfiguration configuration)
 {
     readonly Dictionary<string, byte[]> _values = fixture.Symbols.ToDictionary(s => s.Name, s => s.Data, StringComparer.OrdinalIgnoreCase);
     readonly Lock _lock = new();
+    TransactionProgram? _program;
+
+    /// <summary>Starts the program of the fixture, if it has one, until the end of <paramref name="stop"/>.</summary>
+    public void StartProgram(CancellationToken stop)
+    {
+        foreach (var (type, definition) in fixture.Programs) _program = new TransactionProgram(type, definition, fixture, _values, _lock);
+        if (_program is { } program) _ = Task.Run(() => program.Run(stop), CancellationToken.None);
+    }
+
+    // The package answers what the application returns, always. A lost answer
+    // needs the step before that: the request is carried out, and nothing is sent.
+    // The package marks it obsolete, and has no other place for this.
+#pragma warning disable CS0672, CS0618
+    protected override async Task<AdsErrorCode> ReadWriteIndicationAsync(AmsAddress sender, uint invokeId, uint indexGroup, uint indexOffset, int readLength, ReadOnlyMemory<byte> writeData, CancellationToken cancel)
+    {
+        if (_program is not { } program || !program.LosesAnswer(indexGroup)) return await base.ReadWriteIndicationAsync(sender, invokeId, indexGroup, indexOffset, readLength, writeData, cancel);
+        await OnReadWriteAsync(sender, invokeId, indexGroup, indexOffset, readLength, writeData, cancel);
+        return AdsErrorCode.NoError;
+    }
+#pragma warning restore CS0672, CS0618
 
     protected override void OnCreateSymbols()
     {
@@ -71,6 +91,7 @@ sealed class FixtureServer(Fixture fixture, IConfiguration configuration)
             var data = Locate(symbol)[..((byte[])value).Length];
             valueChanged = !data.SequenceEqual((byte[])value);
             ((byte[])value).CopyTo(data);
+            _program?.Written(symbol.InstancePath);
             return AdsErrorCode.NoError;
         }
     }
@@ -85,6 +106,11 @@ sealed class FixtureServer(Fixture fixture, IConfiguration configuration)
     {
         try
         {
+            if (_program is { } program && program.Type == instance.DataType!.Name)
+            {
+                returnValue = program.Call(method.Name, parameters);
+                return AdsErrorCode.NoError;
+            }
             // The package answers 1 for every error of a call, not the one given here.
             return fixture.Call(instance.DataType!.Name, method.Name, parameters, out returnValue) ? AdsErrorCode.NoError : AdsErrorCode.DeviceInvalidData;
         }
@@ -130,6 +156,7 @@ static class ServerCommand
                 Console.Error.WriteLine($"cannot serve: {routing.Exception?.InnerException?.Message ?? serving.Exception?.InnerException?.Message}");
                 return 1;
             }
+            server.StartProgram(stop.Token);
             File.WriteAllText(ReadyFile, "");
             Program.Print(new { @event = "ready", adapter = Program.Adapter, fixture = fixture.Name, netId = fixture.NetId, adsPort = fixture.AdsPort, port });
             await Task.WhenAny(serving, routing);

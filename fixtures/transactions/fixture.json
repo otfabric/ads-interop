@@ -1,0 +1,265 @@
+{
+  "schemaVersion": "1.0",
+  "name": "transactions",
+  "netId": "192.0.2.10.1.1",
+  "adsPort": 25000,
+  "deviceName": "ads-interop",
+  "deviceVersion": {"major": 3, "minor": 1, "build": 4024},
+  "adsState": 5,
+  "deviceState": 0,
+  "types": [
+    {
+      "name": "ST_Recipe",
+      "kind": "struct",
+      "members": [
+        {"name": "enabled", "type": "BOOL"},
+        {"name": "speed", "type": "DINT"},
+        {"name": "ratio", "type": "LREAL"},
+        {"name": "name", "type": "STRING(15)"}
+      ]
+    },
+    {
+      "name": "ST_TransactionIdentity",
+      "kind": "struct",
+      "members": [
+        {"name": "version", "type": "UDINT"},
+        {"name": "schema", "type": "ARRAY [0..15] OF BYTE"},
+        {"name": "generation", "type": "ARRAY [0..15] OF BYTE"},
+        {"name": "id", "type": "ARRAY [0..15] OF BYTE"},
+        {"name": "onlineChanges", "type": "UDINT"},
+        {"name": "timestamp", "type": "UDINT"},
+        {"name": "digest", "type": "ARRAY [0..31] OF BYTE"}
+      ]
+    },
+    {
+      "name": "ST_TransactionReply",
+      "kind": "struct",
+      "members": [
+        {"name": "answer", "type": "ARRAY [0..0] OF BYTE"},
+        {"name": "state", "type": "ARRAY [0..0] OF BYTE"},
+        {"name": "reason", "type": "ARRAY [0..0] OF BYTE"},
+        {"name": "flags", "type": "ARRAY [0..0] OF BYTE"},
+        {"name": "reserved", "type": "UDINT"},
+        {"name": "identity", "type": "ST_TransactionIdentity"}
+      ]
+    },
+    {
+      "name": "ST_TransactionDescription",
+      "kind": "struct",
+      "members": [
+        {"name": "version", "type": "UDINT"},
+        {"name": "schema", "type": "ARRAY [0..15] OF BYTE"},
+        {"name": "generation", "type": "ARRAY [0..15] OF BYTE"},
+        {"name": "flags", "type": "UDINT"},
+        {"name": "records", "type": "UDINT"},
+        {"name": "freeForSubmit", "type": "UDINT"},
+        {"name": "freeForCancel", "type": "UDINT"}
+      ]
+    },
+    {
+      "name": "ST_Log",
+      "kind": "struct",
+      "members": [
+        {"name": "submits", "type": "UDINT"},
+        {"name": "applied", "type": "UDINT"},
+        {"name": "identity", "type": "ST_TransactionIdentity"},
+        {"name": "received", "type": "ARRAY [0..31] OF BYTE"}
+      ]
+    },
+    {
+      "name": "FB_Recipe",
+      "kind": "function-block",
+      "members": [{"name": "number", "type": "INT"}],
+      "methods": [
+        {"name": "Describe", "returns": "ST_TransactionDescription", "parameters": [], "calls": []},
+        {
+          "name": "Submit",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}, {"name": "values", "type": "ST_Recipe", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Status",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Cancel",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        }
+      ],
+      "program": {
+        "schema": "6164732d696e7465726f702d72656331",
+        "target": "Main.active",
+        "log": "Main.log",
+        "controls": "Test",
+        "records": 8,
+        "reservedForCancel": 2,
+        "accept": {"member": "speed", "minimum": 0, "maximum": 1000}
+      }
+    },
+    {
+      "name": "FB_WithoutCancel",
+      "kind": "function-block",
+      "members": [{"name": "number", "type": "INT"}],
+      "methods": [
+        {"name": "Describe", "returns": "ST_TransactionDescription", "parameters": [], "calls": []},
+        {
+          "name": "Submit",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}, {"name": "values", "type": "ST_Recipe", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Status",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        }
+      ]
+    },
+    {
+      "name": "FB_ValuesFirst",
+      "kind": "function-block",
+      "members": [{"name": "number", "type": "INT"}],
+      "methods": [
+        {"name": "Describe", "returns": "ST_TransactionDescription", "parameters": [], "calls": []},
+        {
+          "name": "Submit",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "values", "type": "ST_Recipe", "direction": "in"}, {"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Status",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Cancel",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        }
+      ]
+    },
+    {
+      "name": "FB_ExtraOutput",
+      "kind": "function-block",
+      "members": [{"name": "number", "type": "INT"}],
+      "methods": [
+        {"name": "Describe", "returns": "ST_TransactionDescription", "parameters": [], "calls": []},
+        {
+          "name": "Submit",
+          "returns": "ST_TransactionReply",
+          "parameters": [
+            {"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"},
+            {"name": "values", "type": "ST_Recipe", "direction": "in"},
+            {"name": "position", "type": "DINT", "direction": "out"}
+          ],
+          "calls": []
+        },
+        {
+          "name": "Status",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Cancel",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        }
+      ]
+    },
+    {
+      "name": "FB_ValuesNumber",
+      "kind": "function-block",
+      "members": [{"name": "number", "type": "INT"}],
+      "methods": [
+        {"name": "Describe", "returns": "ST_TransactionDescription", "parameters": [], "calls": []},
+        {
+          "name": "Submit",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}, {"name": "values", "type": "DINT", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Status",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Cancel",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        }
+      ]
+    },
+    {
+      "name": "FB_OtherResult",
+      "kind": "function-block",
+      "members": [{"name": "number", "type": "INT"}],
+      "methods": [
+        {"name": "Describe", "returns": "ST_TransactionDescription", "parameters": [], "calls": []},
+        {
+          "name": "Submit",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}, {"name": "values", "type": "ST_Recipe", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Status",
+          "returns": "ST_TransactionIdentity",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        },
+        {
+          "name": "Cancel",
+          "returns": "ST_TransactionReply",
+          "parameters": [{"name": "identity", "type": "ST_TransactionIdentity", "direction": "in"}],
+          "calls": []
+        }
+      ]
+    }
+  ],
+  "symbols": [
+    {"name": "Main.recipe", "type": "FB_Recipe", "value": {"number": 0}},
+    {"name": "Main.active", "type": "ST_Recipe", "value": {"enabled": false, "speed": 0, "ratio": 0.0, "name": ""}},
+    {
+      "name": "Main.log",
+      "type": "ST_Log",
+      "value": {
+        "submits": 0,
+        "applied": 0,
+        "identity": {
+          "version": 0,
+          "schema": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          "generation": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          "id": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          "onlineChanges": 0,
+          "timestamp": 0,
+          "digest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        "received": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    },
+    {"name": "Test.hold", "type": "BOOL", "value": false},
+    {"name": "Test.command", "type": "UDINT", "value": 0},
+    {"name": "Test.fault", "type": "UDINT", "value": 0},
+    {"name": "TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt", "type": "UDINT", "value": 3},
+    {"name": "TwinCAT_SystemInfoVarList._AppInfo.AppTimestamp", "type": "UDINT", "value": 1766707200},
+    {"name": "Broken.withoutCancel", "type": "FB_WithoutCancel", "value": {"number": 0}},
+    {"name": "Broken.valuesFirst", "type": "FB_ValuesFirst", "value": {"number": 0}},
+    {"name": "Broken.extraOutput", "type": "FB_ExtraOutput", "value": {"number": 0}},
+    {"name": "Broken.valuesNumber", "type": "FB_ValuesNumber", "value": {"number": 0}},
+    {"name": "Broken.otherResult", "type": "FB_OtherResult", "value": {"number": 0}}
+  ]
+}
