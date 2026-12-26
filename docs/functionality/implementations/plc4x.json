@@ -1418,8 +1418,8 @@
     "access": "high",
     "api": "addCyclicTagAddress",
     "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:900-907",
-    "note": "The cycle time goes out in ms, as in ads-rs; AdsLib uses units of 100 ns",
-    "deviation": "100 ms goes out as 100, which the .NET server takes for units of 100 ns: samples come some ms apart"
+    "note": "The cycle time goes out in ms (recorded), as in ads-rs; AdsLib uses units of 100 ns",
+    "deviation": "100 ms goes out as 100 (recorded), where the .NET server reads units of 100 ns"
    },
    "server": {
     "status": "not-applicable"
@@ -1431,8 +1431,8 @@
     "access": "high",
     "api": "addChangeOfStateTagAddress",
     "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:900-907",
-    "note": "The cycle time goes out in ms, as in ads-rs; AdsLib uses units of 100 ns",
-    "deviation": "100 ms goes out as 100, which the .NET server takes for units of 100 ns"
+    "note": "The cycle time goes out in ms (recorded), as in ads-rs; AdsLib uses units of 100 ns",
+    "deviation": "100 ms goes out as 100 (recorded), where the .NET server reads units of 100 ns"
    },
    "server": {
     "status": "not-applicable"

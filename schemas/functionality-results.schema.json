@@ -28,7 +28,10 @@
         "additionalProperties": {
           "enum": [
             "pass",
-            "known-difference"
+            "known-difference",
+            "unsupported",
+            "dependency",
+            "not-tested"
           ]
         }
       }

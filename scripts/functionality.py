@@ -12,6 +12,7 @@ adapter offers and what was tested is not: it follows from the cases that
 tests/features.tsv ties to a feature, and the recorded outcomes of a run.
 """
 
+import collections
 import hashlib
 import json
 import pathlib
@@ -19,6 +20,7 @@ import re
 import sys
 
 import interop_result
+import transactions
 
 try:
     import jsonschema
@@ -30,7 +32,10 @@ DATA = ROOT / "docs" / "functionality"
 STATUS = {"supported": "yes", "partial": "part", "raw": "raw", "unsupported": "no", "unverified": "?", "not-applicable": "–"}
 BASIS = ("documented", "header", "observed", "extension")
 ROLES = ("client", "server")
-VERIFICATION = ("independent", "own", "none")
+RAN = ("pass", "known-difference")
+# How far an independent implementation confirms a feature, the most first.
+LEVELS = {"behaviour": "C", "partial": "P", "deviations": "K", "exchange": "R"}
+VERIFICATION = (*LEVELS, "own", "none")
 FEATURE_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+(-[a-z0-9]+)*")
 
 
@@ -44,6 +49,25 @@ def read_table(path, columns):
         if len(row) != columns:
             raise ValueError("%s: %r has %d columns, not %d" % (path.name, row[0], len(row), columns))
     return rows
+
+
+def every_case(root):
+    """The IDs of all cases that a run of the matrix has for each pair."""
+    names = ("cases.tsv", "method-cases.tsv", "type-cases.tsv")
+    return [row[0] for name in names for row in read_table(root / "tests" / name, 4)] + [transactions.name(t) for t in transactions.SCENARIOS]
+
+
+def incomplete(rows, cases, pairs):
+    """What keeps results from having one outcome for each case and pair: missing, duplicate and unknown ones."""
+    seen = collections.Counter((r["id"].partition(".")[2], r["roles"]["client"], r["roles"]["server"]) for r in rows)
+    want = collections.Counter((case, c, s) for case in cases for c, s in pairs)
+    yield from ("%s, %s > %s: %s" % (*k, problem) for k, problem in sorted(
+        [(k, "there twice in the lists of cases") for k, n in want.items() if n > 1] + [(k, "no result") for k in want.keys() - seen.keys()]
+        + [(k, "no such case or pair") for k in seen.keys() - want.keys()] + [(k, "%d results" % n) for k, n in seen.items() if n > 1]))
+
+
+def every_pair(capabilities):
+    return [(c, s) for c, a in sorted(capabilities.items()) if "clientOperations" in a for s, b in sorted(capabilities.items()) if "serverOperations" in b]
 
 
 class Matrix:
@@ -65,9 +89,14 @@ class Matrix:
         self.lost = read_table(lost, 4) if lost.exists() else []
         self.fixtures = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((root / "fixtures").glob("*/fixture.json"))}
         self.operations = {}  # case: (operation, fixture)
+        self.acknowledged = set()  # the cases whose success shows an answer, and not that it was acted upon
+        listed = tests / "exchange-only.tsv"
+        self.exchange_only = read_table(listed, 2) if listed.exists() else []
         for name, fixture in (("cases.tsv", "baseline"), ("method-cases.tsv", "methods"), ("type-cases.tsv", "types")):
             for row in read_table(tests / name, 4) if (tests / name).exists() else ():
                 self.operations[row[0]] = (row[1], fixture)
+                if row[3] in ("{}", "any") or row[3].startswith("ads-error ") or any(re.fullmatch(p, row[0]) for p, _ in self.exchange_only):
+                    self.acknowledged.add(row[0])
 
     def cases(self, feature):
         """The recorded cases of a feature, in order."""
@@ -75,7 +104,11 @@ class Matrix:
         return [c for c in self.results["cases"] if any(re.fullmatch(p, c) for p in patterns)]
 
     def outcomes(self, feature, role=None):
-        """(client, server, outcome) of each case that shows something about a feature, in a role or for both sides."""
+        """(client, server, outcome, case) of each case that ran and shows something about a feature, in a role or for both sides."""
+        return (o for o in self.everything(feature, role) if o[2] in RAN)
+
+    def everything(self, feature, role=None):
+        """As outcomes, with the cases that did not run."""
         for f, pattern, roles, clients in self.links:
             if f != feature or roles not in ("both", role):
                 continue
@@ -83,23 +116,26 @@ class Matrix:
                 for key, outcome in pairs.items() if re.fullmatch(pattern, case) else ():
                     client, server = key.split(" > ")
                     if re.fullmatch(clients, client):
-                        yield client, server, outcome
+                        yield client, server, outcome, case
 
     def independent(self, a, b):
         """Whether two adapters have protocol stacks of their own. Only a client can use the stack of another."""
         return a != b and self.implementations[a]["wire"] != b
 
     def pairs(self, feature):
-        """The independent pairs for which every case that ran passes, and those with a known difference."""
-        seen = {}
-        for client, server, outcome in self.outcomes(feature):
+        """The independent pairs for which every case that ran passes, those of them that only show an answer, and those with a known difference."""
+        seen, shown = {}, set()
+        for client, server, outcome, case in self.outcomes(feature):
             if self.independent(client, server):
                 seen.setdefault((client, server), set()).add(outcome)
-        return ([p for p, o in sorted(seen.items()) if o == {"pass"}], [p for p, o in sorted(seen.items()) if "known-difference" in o])
+                if case not in self.acknowledged:
+                    shown.add((client, server))
+        good = [p for p, o in sorted(seen.items()) if o == {"pass"}]
+        return [p for p in good if p in shown], [p for p in good if p not in shown], [p for p, o in sorted(seen.items()) if "known-difference" in o]
 
     def same_stack(self, feature):
         """The pairs with one protocol stack on both sides that have a passing case."""
-        return sorted({(c, s) for c, s, outcome in self.outcomes(feature) if outcome == "pass" and not self.independent(c, s)})
+        return sorted({(c, s) for c, s, outcome, _ in self.outcomes(feature) if outcome == "pass" and not self.independent(c, s)})
 
     def tested(self, feature, role):
         """The adapters that a passing case of the feature exercised in a role, with a peer of another implementation or not."""
@@ -107,6 +143,11 @@ class Matrix:
         return sorted({o[at] for o in self.outcomes(feature, role) if o[2] == "pass"})
 
     # ---- checks
+
+    def gaps(self, cases):
+        """The outcomes that the record lacks, or has too many."""
+        rows = [{"id": "matrix." + case, "roles": dict(zip(ROLES, pair.split(" > ")))} for case, pairs in self.results["cases"].items() for pair in pairs]
+        return incomplete(rows, cases, every_pair(self.capabilities))
 
     def schema_problems(self):
         documents = {"features": [("features.json", {"schemaVersion": "1.0", "categories": self.categories})],
@@ -157,7 +198,7 @@ class Matrix:
         for case, pairs in self.previous["cases"].items() if self.previous else ():
             for pair, outcome in pairs.items():
                 now = self.results["cases"].get(case, {}).get(pair)
-                if outcome != "pass" and now or now == "pass":
+                if outcome not in RAN or outcome != "pass" and now in RAN or now == "pass":
                     continue
                 client, server = pair.split(" > ")
                 why = [i for i, (c, s, pattern, _) in enumerate(self.lost) if re.fullmatch(c, client) and re.fullmatch(s, server) and re.fullmatch(pattern, case)]
@@ -196,7 +237,7 @@ class Matrix:
                     yield "%s of the %s is %s without a note" % (i, role, cell["status"])
                 if cell.get("verification") not in (None, *VERIFICATION):
                     yield "%s of the %s has an unknown verification" % (i, role)
-                if cell.get("verification") == "independent" and not cell.get("testEvidence"):
+                if cell.get("verification") in LEVELS and not cell.get("testEvidence"):
                     yield "%s of the %s is verified without testEvidence" % (i, role)
                 aspects = self.features[i][0].get("aspects")
                 if aspects and offered and (cell.get("aspects", {}).keys() != set(aspects) or not set(cell["aspects"].values()) <= STATUS.keys()):
@@ -215,14 +256,14 @@ class Matrix:
         """What stands behind a cell, each letter on its own: see HEAD."""
         cell = self.implementations[name]["features"][feature][role]
         at, outcomes = ROLES.index(role), [o for o in self.outcomes(feature, role) if o[2] == "pass"]
-        ran, another = any(o[at] == name for o in outcomes), any(o[at] == name and self.independent(o[0], o[1]) for o in outcomes)
+        ran, level = any(o[at] == name for o in outcomes), self.level(name, feature, role)
         return " ".join(letter for letter, there in (
             ("D", self.features[feature][1]["basis"] in ("documented", "header")),
             ("S", bool(cell.get("evidence"))),
-            ("X", ran or cell.get("verification") in ("own", "independent")),
+            ("X", ran or cell.get("verification", "none") != "none"),
             ("W", "%s %s" % (name, role) in self.wire.get(feature, ())),
-            ("O", not another and cell.get("verification") != "independent" and (ran or cell.get("verification") == "own")),
-            ("C", another or cell.get("verification") == "independent"),
+            ("O", not level and (ran or cell.get("verification") == "own")),
+            (LEVELS.get(level), level),
             ("T", self.features[feature][1].get("twincat") == "yes")) if there)
 
     def exposes(self, name, feature, role):
@@ -240,10 +281,23 @@ class Matrix:
                 return True
         return False
 
-    def verified_with_another(self, name, feature, role):
-        at = ROLES.index(role)
-        return (any(o[at] == name and o[2] == "pass" and self.independent(o[0], o[1]) for o in self.outcomes(feature, role))
-                or self.implementations[name]["features"][feature][role].get("verification") == "independent")
+    def level(self, name, feature, role):
+        """How far independent implementations confirm a feature: a key of LEVELS, or None. A case counts as passed when it does
+        with one of them, and as different when it never passes."""
+        cell, at, cases = self.implementations[name]["features"][feature][role], ROLES.index(role), {}
+        if name not in self.adapters:
+            return cell.get("verification") if cell.get("verification") in LEVELS else None
+        for o in self.everything(feature, role):
+            if o[at] == name and self.independent(o[0], o[1]):
+                cases.setdefault(o[3], set()).add(o[2])
+        passed = {c for c, o in cases.items() if "pass" in o}
+        if not passed:
+            return None
+        if cell.get("deviation") or any("known-difference" in o for c, o in cases.items() if c not in passed):
+            return "deviations"
+        if passed <= self.acknowledged:
+            return "exchange"
+        return "behaviour" if passed == cases.keys() and cell["status"] == "supported" else "partial"
 
     def metrics(self, name, role):
         """(features with a meaning, provided whole or in part, provided whole, only raw, exposed by the adapter, verified) of a role."""
@@ -252,18 +306,19 @@ class Matrix:
         there = [i for i in meant if cells[i]["status"] in ("supported", "partial")]
         return (len(meant), len(there), sum(cells[i]["status"] == "supported" for i in there), sum(cells[i]["status"] == "raw" for i in meant),
                 sum(self.exposes(name, i, role) for i in there) if name in self.adapters else None,
-                sum(self.verified_with_another(name, i, role) for i in there))
+                collections.Counter(filter(None, (self.level(name, i, role) for i in there))))
 
     def coverage(self):
         """The section with the metrics: three questions, never one number."""
         def share(n, of):
             return "–" if n is None else "%d of %d (%d %%)" % (n, of, 100 * n // of) if of else "0 of 0"
-        out = ["", "## Coverage", "", COVERAGE.rstrip("\n"), "", "| Implementation | Role | Specification | of it whole | only raw | Adapter | Verified |", "|---|---|---|---|---|---|---|"]
+        out = ["", "## Coverage", "", COVERAGE.rstrip("\n"), "", "| Implementation | Role | Specification | of it whole | only raw | Adapter | Behaviour | Partly | With deviations | Answer only |", "|---|---|---|---|---|---|---|---|---|---|"]
         for n in self.names():
             for role in ROLES:
                 meant, there, whole, raw, exposed, verified = self.metrics(n, role)
                 if meant:
-                    out.append("| %s | %s | %s | %s | %s | %s | %s |" % (n, role, share(there, meant), whole, raw, share(exposed, there), share(verified, there)))
+                    out.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (n, role, share(there, meant), whole, raw, share(exposed, there), share(verified["behaviour"], there),
+                                                                              " | ".join(str(verified[level]) for level in list(LEVELS)[1:])))
         ids = [i for i in self.features if self.features[i][1]["basis"] != "extension"]
         here = [n for n in self.names() if n in self.adapters]
         def anyone(test):
@@ -315,12 +370,12 @@ class Matrix:
         out += ["", "## Tests", "", TESTS.rstrip("\n")]
         own = [n for n in names if n not in self.adapters]
         for c in self.categories:
-            out += ["", "### " + c["title"], "", "| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | %sTwinCAT |" % "".join("%s | " % n for n in own),
-                    "|---|---|---|---|---|%s---|" % ("---|" * len(own))]
+            out += ["", "### " + c["title"], "", "| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | %sTwinCAT |" % "".join("%s | " % n for n in own),
+                    "|---|---|---|---|---|---|%s---|" % ("---|" * len(own))]
             for f in c["features"]:
-                good, known = self.pairs(f["id"])
-                same = [] if good else self.same_stack(f["id"])
-                out.append("| %s | %s | %s | %s | %s | %s%s |" % (f["id"].partition(".")[2], len(self.cases(f["id"])) or "none", self.by_server(good), self.by_server(same), self.by_server(known),
+                good, answered, known = self.pairs(f["id"])
+                same = [] if good or answered else self.same_stack(f["id"])
+                out.append("| %s | %s | %s | %s | %s | %s | %s%s |" % (f["id"].partition(".")[2], len(self.cases(f["id"])) or "none", self.by_server(good), self.by_server(answered), self.by_server(same), self.by_server(known),
                                                           "".join("%s | " % self.verified(n, f["id"]) for n in own), f.get("twincat", "no")))
         return "\n".join(out) + "\n"
 
@@ -395,13 +450,16 @@ What stands behind a cell, on the page of each implementation. The letters are i
 | X | Executed: a test ran it and passed |
 | W | Seen on the wire, in recorded requests |
 | O | Passed only with its own protocol stack on the other side, so not independently verified |
-| C | Agreed with another implementation in a test |
+| C | **Functional behaviour** confirmed by another implementation: every case of the feature passes with at least one, and shows an effect or a value |
+| P | **Partly** confirmed: what ran passes, and other cases of the feature did not run, or the library has a subset |
+| K | Confirmed **with known deviations**: some cases pass, and others never did with any other implementation, or the page names a deviation. The fault can be on either side |
+| R | **Request and answer** only: another implementation accepts the message, and no case shows that it was acted upon |
 | T | Agreed with a TwinCAT runtime |
 
 The basis of a feature is `documented` when a page or manual of Beckhoff describes it, `header` when only published code or packages of Beckhoff do, `observed` when it is known from other implementations or recordings, and `extension` when it is not from Beckhoff.
 """
 
-TESTS = """Each line has the number of cases of this repository for the feature, and the pairs of independent implementations for which all of them that ran pass, as `server: clients`. `Same stack only` has the pairs that pass when no independent pair does: that shows that an implementation agrees with itself, and nothing more. A pair is not independent when both sides are from the same project, or one uses the protocol stack of the other. For the implementations without an adapter here, `client / server` says how their own repositories test them: `independent` against another implementation, `own` only against themselves.
+TESTS = """Each line has the number of cases of this repository for the feature, and the pairs of independent implementations for which all of them that ran pass, as `server: clients`. `Same stack only` has the pairs that pass when no independent pair does, and `Answer only` those where the other side accepts the request and no case shows an effect. Same stack only shows that an implementation agrees with itself, and nothing more. A pair is not independent when both sides are from the same project, or one uses the protocol stack of the other. For the implementations without an adapter here, `client / server` says how their own repositories test them: the four levels against another implementation, `own` only against themselves.
 """
 
 
@@ -409,19 +467,20 @@ COVERAGE = """Three questions, each with an answer of its own. OT Fabric extensi
 
 - **Specification**: how many of the known ADS features the library provides, whole or in part. What is only `raw` has a column of its own.
 - **Adapter**: how many of those its adapter here offers in an operation that a case uses.
-- **Verified**: how many of those passed a test with an independent implementation. For an implementation without an adapter, its own repository says so.
+- **Behaviour**, **partly**, **with deviations**, **answer only**: how far tests with independent implementations confirm those. A feature is in one of the four at most, and only the first says that it works. They are the letters C, P, K and R below, and are never added up. For an implementation without an adapter, its own repository says so.
 """
 
 
 def digest(results, capabilities=None, fixtures=None):
-    """The part of a results.json that is recorded: who is there, what it offers, and the outcome of each case that both sides offer."""
+    """The part of a results.json that is recorded: who is there, what it offers, and the outcome of every case for every pair. One that did not run is unsupported
+    (a side does not declare it), dependency (a case before it did not do its part) or not-tested (no such fixture)."""
     adapters, cases = {}, {}
     for i in results["implementations"]:
         adapters[i["name"]] = i["version"]
     for r in results["results"]:
         case = cases.setdefault(r["id"].partition(".")[2], {})
-        if r["outcome"] != "unsupported":
-            case["%s > %s" % (r["roles"]["client"], r["roles"]["server"])] = r["outcome"]
+        why = r.get("reason", "").partition(":")[0]
+        case["%s > %s" % (r["roles"]["client"], r["roles"]["server"])] = "dependency" if r["outcome"] == "not-tested" and why == "dependency" else r["outcome"]
     doc = {"schemaVersion": "1.0"}
     for key, field in (("interopVersion", "interopVersion"), ("contractVersion", "contractVersion")):
         if field in results:
@@ -455,15 +514,16 @@ def main(argv):
         results = read_json(path)
         fixtures = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "fixtures").glob("*/fixture.json"))}
         new = digest(results, read_json(path.with_name("capabilities.json")), fixtures)
+        bad = list(incomplete(results["results"], every_case(ROOT), every_pair(new["capabilities"])))
         if argv[0] == "record":
-            bad = interop_result.problems(results)
+            bad += interop_result.problems(results)
             if not bad:
                 (DATA / "results.json").write_text(json.dumps(new, indent=1) + "\n", encoding="utf-8")
         else:
-            bad = list(differences(read_json(DATA / "results.json"), new))
+            bad += differences(read_json(DATA / "results.json"), new)
     else:
         matrix = Matrix()
-        bad = matrix.problems()
+        bad = matrix.problems() + list(matrix.gaps(every_case(ROOT)))
         if not bad:
             for path, page in matrix.render().items():
                 if argv[0] == "render":

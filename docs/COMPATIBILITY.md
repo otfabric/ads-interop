@@ -91,8 +91,9 @@ An AddDeviceNotification request has a maximum delay and a cycle time. Beckhoff'
 |---|---|---|
 | beckhoff-dotnet, adslib, pyads, ads-client | 1000000 | 109 ms apart |
 | ads-rs, ads-async | 100 | 10 ms apart |
+| plc4x | 100 | Refused |
 
-plc4x sends milliseconds too. It cannot subscribe with the .NET server (`plc4x-needs-online-change-count`), so it has no line in the recording.
+plc4x subscribes to a name only after it loaded the symbols, which fails here (`plc4x-needs-online-change-count`). So it was recorded with an address in its own form, `16416/3:INT`. The .NET server refuses a notification for that index group. The servers of ads-rs and pyads accept it and send no samples, so the request is confirmed and its effect is not.
 
 So the .NET server takes the number for units of 100 ns, as four clients do. The adapters pass on what the documentation of each library asks for, and correct nothing. **How TwinCAT reads the number is an open question here**: a server of Beckhoff's packages is not a TwinCAT runtime.
 

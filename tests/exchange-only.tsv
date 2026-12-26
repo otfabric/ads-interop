@@ -1,0 +1,7 @@
+# The cases whose success shows that a request was answered, and not that it was
+# acted upon: case (a regular expression), why. The cases that expect {}, any or
+# an ADS error are of this kind without a line here.
+sum\.write(-error)?	The return codes; the read back shows the values
+sum\.handles	The return codes; no case uses a handle of it
+sum\.notify	The return codes; no case waits for a sample of it
+file\.read	The one server gives the same bytes whatever was written

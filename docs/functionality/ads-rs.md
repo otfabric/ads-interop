@@ -39,7 +39,7 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | command.write | supported | offered | `Device::write, write_value` | src/client.rs:640-657 | D S X W C |  |  |
 | command.read-state | supported | offered | `Device::get_state` | src/client.rs:754-764 | D S X W C |  | An ADS state above 19 is an error |
 | command.write-control | supported | offered | `Device::write_control` | src/client.rs:767-776 | D S X W C |  | No additional data, and no ADS state above 19 |
-| command.add-notification | supported | offered | `Device::add_notification` | src/client.rs:786-802 | D S X W C |  |  |
+| command.add-notification | supported | offered | `Device::add_notification` | src/client.rs:786-802 | D S X W K |  |  |
 | command.delete-notification | supported | offered | `Device::delete_notification` | src/client.rs:838-843 | D S W |  |  |
 | command.notification | supported | offered | `Client::get_notification_channel, Notification::samples` | src/client.rs:271-273,503-514; src/notif.rs:69-152 | D S W |  | Drops a notification without an error when its lengths do not agree |
 | command.read-write | supported | offered | `Device::write_read, write_read_exact` | src/client.rs:692-715 | D S X W C |  |  |
@@ -48,13 +48,13 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | symbol.upload-info2 | supported | unsupported | `symbol::get_symbol_info` | src/symbol.rs:198-203 | D S W |  | The sizes are used and not returned. Asks for exactly 64 bytes; a shorter answer is an error |
 | symbol.upload | supported | offered | `symbol::get_symbol_info, symbol::decode_symbol_info` | src/symbol.rs:198-214,301-333 | D S X W C |  |  |
 | symbol.info-by-name | supported | unsupported | `symbol::get_size, symbol::get_location` | src/symbol.rs:74-86 | D S |  |  |
-| symbol.info-by-name-ex | raw | offered | `Device::write_read with index::GET_SYMINFO_BYNAME_EX, then symbol::decode_symbol_info(entry, vec![])` | src/index.rs:41; src/symbol.rs:222,301-333 | D S X W C |  | A constant only for the request. The public decoder of the symbol table takes the same entry |
+| symbol.info-by-name-ex | raw | offered | `Device::write_read with index::GET_SYMINFO_BYNAME_EX, then symbol::decode_symbol_info(entry, vec![])` | src/index.rs:41; src/symbol.rs:222,301-333 | D S X W P |  | A constant only for the request. The public decoder of the symbol table takes the same entry |
 | symbol.handle-get | supported | offered | `Handle::new` | src/symbol.rs:24-29 | D S X W C |  |  |
 | symbol.handle-read | supported | offered | `Handle::read, Handle::read_value` | src/symbol.rs:37-39,54-56 | D S X W C |  |  |
 | symbol.handle-write | supported | offered | `Handle::write, Handle::write_value` | src/symbol.rs:42-44,61-63 | D S X W C |  |  |
 | symbol.handle-release | supported | unsupported | `Drop of Handle` | src/symbol.rs:66-71 | D S W |  | Errors are ignored |
-| symbol.value-by-name | raw | offered | `Device::write_read with index::GET_SYMVAL_BYNAME` | src/index.rs:38 | D S X W C |  | A constant only |
-| symbol.version | raw | offered | `Device::read with index::GET_SYMVERSION` | src/index.rs:40 | D S X W C |  | A constant only |
+| symbol.value-by-name | raw | offered | `Device::write_read with index::GET_SYMVAL_BYNAME` | src/index.rs:38 | D S X W P |  | A constant only |
+| symbol.version | raw | offered | `Device::read with index::GET_SYMVERSION` | src/index.rs:40 | D S X W R |  | A constant only |
 | symbol.version-changed | unsupported | unsupported |  |  | D |  | The error 0x711 reaches the caller as Error::Ads with its code; nothing reacts to it (src/errors.rs:104) |
 | symbol.online-change | unsupported | unsupported |  |  | D |  |  |
 | symbol.member | supported | offered | `Handle::new` | src/symbol.rs:24-29 | S X C |  | The name goes to the device as it is |
@@ -74,7 +74,7 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | symbol.image-exchange | raw | unsupported | `Device::write_read with index::IO_RW_IOB` | src/index.rs:66 | D S |  | A constant only |
 | type-table.upload | supported | offered | `symbol::get_symbol_info` | src/symbol.rs:205-207,223-299 | D S X W C |  |  |
 | type-table.by-name | unsupported | unsupported |  |  | D |  | No constant for 0xF011 |
-| type-table.members | supported | offered | `symbol::Type::fields` | src/symbol.rs:145,174-192,265-277 | D S X C |  |  |
+| type-table.members | supported | offered | `symbol::Type::fields` | src/symbol.rs:145,174-192,265-277 | D S X P |  |  |
 | type-table.enum-values | unsupported | unsupported |  |  | D |  | Skipped (src/symbol.rs:279-286) |
 | type-table.attributes | unsupported | unsupported |  |  | D |  | Skipped (src/symbol.rs:279-286) |
 | type-table.guid | unsupported | unsupported |  |  | D |  | Skipped (src/symbol.rs:279-286) |
@@ -106,7 +106,7 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | type.function-block | partial | unsupported | `symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller` | src/symbol.rs:54-63,90-192,198 | S |  | The caller declares a Rust type with the same bytes; the crate does not choose it from the type of the device. Methods and the base type are not described |
 | type.interface | partial | unsupported | `symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller` | src/symbol.rs:54-63,90-192,198 | S |  | The number only |
 | sum.read | raw | unsupported | `Device::write_read with index::SUMUP_READ` | src/index.rs:70 | D S |  | read_multi uses 0xF083 instead (src/client.rs:621) |
-| sum.write | supported | offered | `Device::write_multi` | src/client.rs:666-687 | D S X W C |  |  |
+| sum.write | supported | offered | `Device::write_multi` | src/client.rs:666-687 | D S X W K |  |  |
 | sum.read-write | supported | offered | `Device::write_read_multi` | src/client.rs:725-751,1241-1287 | D S X W O |  |  |
 | sum.read-ex | supported | offered | `Device::read_multi` | src/client.rs:613-637 | D S X W O | Takes the position of each item from the lengths asked for, not from those in the answer | Takes the position of each item from the lengths asked for, not from those in the answer |
 | sum.read-ex2 | raw | unsupported | `Device::write_read with index::SUMUP_READ_EX_2` | src/index.rs:82 | D S |  | A constant only |
@@ -180,8 +180,8 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 
 | Feature | Library | Adapter here | Function | Evidence | Shown by | Deviation | Note |
 |---|---|---|---|---|---|---|---|
-| transport.ams-tcp | partial | offered | `test::Server::handle_client` | src/test/mod.rs:83-141 | D S X C |  | The test device in src/test, not in the API of the crate. Takes the lengths on trust; one connection after the other |
-| transport.ams-address | supported | offered | `test::Server::handle_client` | src/test/mod.rs:125-128 | D S X C |  | Answers for any target address |
+| transport.ams-tcp | partial | offered | `test::Server::handle_client` | src/test/mod.rs:83-141 | D S X P |  | The test device in src/test, not in the API of the crate. Takes the lengths on trust; one connection after the other |
+| transport.ams-address | supported | offered | `test::Server::handle_client` | src/test/mod.rs:125-128 | D S X P |  | Answers for any target address |
 | transport.pipelining | supported | unsupported | `test::Server::handle_client` | src/test/mod.rs:85-140 | D S |  | Answers in the order of the requests |
 | transport.own-router | unsupported | unsupported |  |  |  |  |  |
 | transport.ams-serial | unsupported | unsupported |  |  | D |  |  |
@@ -189,9 +189,9 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
-| discovery.identify | partial | offered | `test_udp::udp_replier` | src/test/test_udp.rs:13-33 | D S X C |  | A loop in a test, with fixed values |
+| discovery.identify | partial | offered | `test_udp::udp_replier` | src/test/test_udp.rs:13-33 | D S X P |  | A loop in a test, with fixed values |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  |  |
-| discovery.add-route-udp | partial | offered | `test_udp::udp_replier` | src/test/test_udp.rs:24-27 | D S X C |  | A loop in a test: accepts the route name "route" and checks no user |
+| discovery.add-route-udp | partial | offered | `test_udp::udp_replier` | src/test/test_udp.rs:24-27 | D S X R |  | A loop in a test: accepts the route name "route" and checks no user |
 | discovery.remove-route-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.temporary-route | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-route-ads | unsupported | unsupported |  |  | D |  |  |
@@ -204,12 +204,12 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
 | command.device-info | supported | unsupported | `do_devinfo` | src/test/mod.rs:171-182 | D S W |  | Fixed values: Nice device, 7.1.4024 |
-| command.read | partial | offered | `do_read` | src/test/mod.rs:213-238 | D S X W C |  | 1024 bytes in 0x4020, and the handle 77. An error is in the AMS header, without a result field |
-| command.write | partial | offered | `do_write` | src/test/mod.rs:240-270 | D S X W C |  | As command.read |
+| command.read | partial | offered | `do_read` | src/test/mod.rs:213-238 | D S X W P |  | 1024 bytes in 0x4020, and the handle 77. An error is in the AMS header, without a result field |
+| command.write | partial | offered | `do_write` | src/test/mod.rs:240-270 | D S X W P |  | As command.read |
 | command.read-state | supported | offered | `do_read_state` | src/test/mod.rs:184-192 | D S X W C |  |  |
 | command.write-control | supported | offered | `do_write_control` | src/test/mod.rs:194-211 | D S X W C |  | Keeps any state from 1 to 19, also for the next connection |
-| command.add-notification | partial | unsupported | `do_add_notif` | src/test/mod.rs:415-433 | D S |  | One at a time, always with the handle 132; 0x4020 only; ignores mode and times |
-| command.delete-notification | supported | unsupported | `do_del_notif` | src/test/mod.rs:435-448 | D S |  |  |
+| command.add-notification | partial | unsupported | `do_add_notif` | src/test/mod.rs:415-433 | D S W |  | One at a time, always with the handle 132; 0x4020 only; ignores mode and times |
+| command.delete-notification | supported | unsupported | `do_del_notif` | src/test/mod.rs:435-448 | D S W |  |  |
 | command.notification | partial | unsupported | `send_notification` | src/test/mod.rs:115-118,143-169 | D S W |  | One sample before each answer while a notification exists; nothing without a request |
 | command.read-write | partial | unsupported | `do_read_write` | src/test/mod.rs:272-413 | D S W |  | For the sum commands, files and one symbol |
 | command.device-state-by-index | unsupported | unsupported |  |  | D |  |  |
@@ -278,15 +278,15 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | sum.read-ex2 | unsupported | unsupported |  |  | D |  |  |
 | sum.add-notification | partial | offered | `do_read_write` | src/test/mod.rs:333-344 | D S X W O |  | The last item replaces the ones before it |
 | sum.delete-notification | supported | offered | `do_read_write` | src/test/mod.rs:345-351 | D S X W O |  |  |
-| sum.item-errors | supported | offered | `do_read_write` | src/test/mod.rs:284-351 | D S X C |  |  |
-| sum.handle-get | partial | offered | `do_read_write` | src/test/mod.rs:311-332,403-409 | D S X C |  | The one name SYMBOL |
+| sum.item-errors | supported | offered | `do_read_write` | src/test/mod.rs:284-351 | D S X K |  |  |
+| sum.handle-get | partial | offered | `do_read_write` | src/test/mod.rs:311-332,403-409 | D S X K |  | The one name SYMBOL |
 | sum.handle-release | partial | offered | `do_read_write` | src/test/mod.rs:252-258,299-310 | D S | Looks for the handle in the index offset, not in the data: a release by any client gets the error 0x710 | Takes the handle from the index offset only |
 | sum.handle-read | partial | unsupported | `do_read_write` | src/test/mod.rs:284-298,223-228 | D S |  | The handle 77, with 0xF083 |
 | sum.handle-write | partial | unsupported | `do_read_write` | src/test/mod.rs:299-310,249-253 | D S |  | The handle 77 |
 | sum.plc-specific | unsupported | unsupported |  |  | D |  |  |
 | sum.without-results | unsupported | unsupported |  |  | D |  |  |
-| notification.cyclic | unsupported | unsupported |  |  | D |  |  |
-| notification.on-change | unsupported | unsupported |  |  | D |  |  |
+| notification.cyclic | unsupported | unsupported |  |  | D W |  |  |
+| notification.on-change | unsupported | unsupported |  |  | D W |  |  |
 | notification.in-context | unsupported | unsupported |  |  | D |  |  |
 | notification.max-delay | unsupported | unsupported |  |  | D |  |  |
 | notification.multiple | unsupported | unsupported |  |  | D |  |  |
@@ -303,10 +303,10 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | rpc.array | unsupported | unsupported |  |  |  |  |  |
 | rpc.string | unsupported | unsupported |  |  |  |  |  |
 | rpc.in-out | unsupported | unsupported |  |  | D |  |  |
-| service.file-open-close | partial | offered | `do_read_write` | src/test/mod.rs:352-373 | D S X C |  | The one file /etc/passwd, which is not a real one |
-| service.file-read-write | partial | offered | `do_read_write` | src/test/mod.rs:374-392 | D S X C |  | Reads 888 zeros; keeps nothing that is written |
+| service.file-open-close | partial | offered | `do_read_write` | src/test/mod.rs:352-373 | D S X R |  | The one file /etc/passwd, which is not a real one |
+| service.file-read-write | partial | offered | `do_read_write` | src/test/mod.rs:374-392 | D S X R |  | Reads 888 zeros; keeps nothing that is written |
 | service.file-seek | unsupported | unsupported |  |  | D |  |  |
-| service.file-delete | partial | offered | `do_read_write` | src/test/mod.rs:393-402 | D S X C |  | Answers only; no rename |
+| service.file-delete | partial | offered | `do_read_write` | src/test/mod.rs:393-402 | D S X R |  | Answers only; no rename |
 | service.file-find | unsupported | unsupported |  |  | D |  |  |
 | service.start-process | unsupported | unsupported |  |  | D |  |  |
 | service.registry | unsupported | unsupported |  |  | D |  |  |

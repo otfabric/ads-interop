@@ -31,7 +31,7 @@ An operation is declared when the library makes or reads the protocol data. Whet
 - **ads-rs** uploads the types of a device but leaves decoding to the caller. Its sum read is 0xF083, for `sum-read` too.
 - **ads-client** asks for `0xFFFFFFFF` bytes when it creates a handle or looks up one symbol or type, which the .NET server refuses. The adapter asks for a handle's four bytes itself, also that of a method for `call`. When a device refuses to give one symbol, the adapter uploads all symbols and types with the library before `read-value`, `write-value` and `subscribe`. `symbol-info` and `read-by-name` do no such thing, and show the difference.
 - **ads-async** gives no version of a device it identifies, and reads one form of a refused route only. Its client does not work on Python 3.11 and later: see [Changes to a library](#changes-to-a-library).
-- **plc4x** has all of it in one driver, which connects by uploading the symbols and types and subscribing to two of them. For `read-raw` and the other operations by number, the adapter uses the driver without that part.
+- **plc4x** has all of it in one driver, which connects by uploading the symbols and types and subscribing to two of them. For `read-raw` and the other operations by number, the adapter uses the driver without that part. `subscribe` does the same when `--symbol` is an address in the form of the driver, such as `16416/3:INT`, which `make wire` uses.
 - **pyads** uses Beckhoff's AdsLib, from a fork, for its client. Its results are no independent evidence next to those of adslib. It has no function for the type table.
 - For `call`, **beckhoff-dotnet** takes and gives a structure as bytes, which the adapter converts. The order of the values and what is between them come from the package.
 

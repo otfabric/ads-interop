@@ -137,7 +137,9 @@ public final class Main {
                 if (count <= writes.size()) {
                     throw new Flags.Usage("--count has to be more than the writes");
                 }
-                return driver(true, d -> {
+                // An address of the driver, such as 16416/24:INT, needs no tables. With
+                // them it connects to no server here, see docs/CAPABILITIES.md.
+                return driver(!symbol.matches("[0-9]+/[0-9]+:[A-Z]+"), d -> {
                     if (delay != 0) {
                         throw Failure.protocol("the driver has no maximum delay but 0");
                     }

@@ -12,8 +12,9 @@ Two more implementations, everything the seven can do, and a matrix that says so
 - **`ads-async` is a client for ADS too.** It works on current versions of Python through one replaced method, which has nothing to do with ADS: see `docs/CAPABILITIES.md`.
 - **16 more client operations**: WriteControl, ReadWrite, values by type, reads by name, single symbols, the type table, the symbol version, subscriptions with a mode and times, sum commands for lengths, handles and notifications, and files. The other adapters offer all of them that their library has.
 - **A fixture `types`** with every elementary type at its limits, and 291 cases instead of 86.
-- **`docs/FUNCTIONALITY.md`**, generated and checked by CI: what each library has, what its adapter offers, and what independent implementations agree on. The three are never added up.
+- **`docs/FUNCTIONALITY.md`**, generated and checked by CI: what each library has, what its adapter offers, and how far independent implementations confirm it: the behaviour, a part of it, with known deviations, or only that a request is answered. None of these are added up.
 - **Notification times**: recorded for each client, which do not agree on the unit. TwinCAT was not asked.
+- **Every case has an outcome for every pair**, 8148 of them. One that did not run says why: not declared, nothing to read back, or no such fixture. A missing or double outcome fails the check.
 - Every release has the results of its tests on both architectures.
 
 For consumers: `serverOperations` of the existing servers has more entries, and a server has `fixtures` in its capabilities. A null in a result means that the library does not give that field. The versions of the five earlier implementations did not change. No TwinCAT runtime was tested.

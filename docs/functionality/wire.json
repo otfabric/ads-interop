@@ -83,6 +83,20 @@
    "cycleTime": 1000000
   },
   {
+   "client": "plc4x",
+   "request": "single",
+   "mode": 3,
+   "maxDelay": 0,
+   "cycleTime": 100
+  },
+  {
+   "client": "plc4x",
+   "request": "single",
+   "mode": 4,
+   "maxDelay": 0,
+   "cycleTime": 100
+  },
+  {
    "client": "pyads",
    "request": "single",
    "mode": 3,
@@ -109,15 +123,15 @@
    "client": "ads-async",
    "server": "beckhoff-dotnet",
    "samples": 12,
-   "byTimeStampMs": 10.1,
-   "byArrivalMs": 9.3
+   "byTimeStampMs": 10.2,
+   "byArrivalMs": 9.0
   },
   {
    "client": "ads-client",
    "server": "beckhoff-dotnet",
    "samples": 12,
-   "byTimeStampMs": 109.2,
-   "byArrivalMs": 107.4
+   "byTimeStampMs": 109.3,
+   "byArrivalMs": 109.4
   },
   {
    "client": "ads-rs",
@@ -131,7 +145,7 @@
    "server": "beckhoff-dotnet",
    "samples": 301,
    "byTimeStampMs": 10.2,
-   "byArrivalMs": 10.1
+   "byArrivalMs": 10.2
   },
   {
    "client": "adslib",
@@ -144,15 +158,29 @@
    "client": "adslib",
    "server": "beckhoff-dotnet",
    "samples": 12,
-   "byTimeStampMs": 109.1,
-   "byArrivalMs": 108.6
+   "byTimeStampMs": 108.9,
+   "byArrivalMs": 105.9
   },
   {
    "client": "beckhoff-dotnet",
    "server": "beckhoff-dotnet",
    "samples": 12,
-   "byTimeStampMs": 109.4,
-   "byArrivalMs": 109.3
+   "byTimeStampMs": 109.2,
+   "byArrivalMs": 100.4
+  },
+  {
+   "client": "plc4x",
+   "server": "ads-rs",
+   "samples": 0,
+   "byTimeStampMs": null,
+   "byArrivalMs": null
+  },
+  {
+   "client": "plc4x",
+   "server": "pyads",
+   "samples": 0,
+   "byTimeStampMs": null,
+   "byArrivalMs": null
   },
   {
    "client": "pyads",
@@ -165,8 +193,8 @@
    "client": "pyads",
    "server": "beckhoff-dotnet",
    "samples": 12,
-   "byTimeStampMs": 109.4,
-   "byArrivalMs": 108.5
+   "byTimeStampMs": 109.2,
+   "byArrivalMs": 109.5
   }
  ],
  "features": {
@@ -175,20 +203,26 @@
    "ads-async server",
    "ads-client client",
    "ads-rs client",
+   "ads-rs server",
    "adslib client",
    "beckhoff-dotnet client",
    "beckhoff-dotnet server",
-   "pyads client"
+   "plc4x client",
+   "pyads client",
+   "pyads server"
   ],
   "command.delete-notification": [
    "ads-async client",
    "ads-async server",
    "ads-client client",
    "ads-rs client",
+   "ads-rs server",
    "adslib client",
    "beckhoff-dotnet client",
    "beckhoff-dotnet server",
-   "pyads client"
+   "plc4x client",
+   "pyads client",
+   "pyads server"
   ],
   "command.device-info": [
    "ads-async client",
@@ -211,6 +245,7 @@
    "adslib client",
    "beckhoff-dotnet client",
    "beckhoff-dotnet server",
+   "plc4x client",
    "pyads client"
   ],
   "command.read": [
@@ -280,20 +315,26 @@
    "ads-async server",
    "ads-client client",
    "ads-rs client",
+   "ads-rs server",
    "adslib client",
    "beckhoff-dotnet client",
    "beckhoff-dotnet server",
-   "pyads client"
+   "plc4x client",
+   "pyads client",
+   "pyads server"
   ],
   "notification.on-change": [
    "ads-async client",
    "ads-async server",
    "ads-client client",
    "ads-rs client",
+   "ads-rs server",
    "adslib client",
    "beckhoff-dotnet client",
    "beckhoff-dotnet server",
-   "pyads client"
+   "plc4x client",
+   "pyads client",
+   "pyads server"
   ],
   "sum.add-notification": [
    "ads-rs client",
@@ -399,8 +440,7 @@
    "pyads client"
   ],
   "symbol.upload-info": [
-   "adslib client",
-   "beckhoff-dotnet server"
+   "adslib client"
   ],
   "symbol.upload-info2": [
    "ads-client client",

@@ -33,6 +33,7 @@ import time
 from pathlib import Path
 
 import fixture
+import functionality
 import interop_result
 import transactions
 
@@ -369,6 +370,21 @@ def start_server(net, adapter, ip, client_ips, *args):
     return name
 
 
+def why_not(rid, operation, client, server, caps, fx, not_done):
+    """(outcome, reason) of a case that cannot run; None when it can. Unsupported is what a side does not declare. Not
+    tested is what this run cannot tell: a case before it did not do its part, or the server has no such fixture."""
+    first = rid.partition("-readback")[0]  # <case>-readback checks what <case> wrote
+    if first in not_done:
+        return "not-tested", "dependency: %s wrote nothing" % first
+    if operation not in caps[client]["clientOperations"]:
+        return "unsupported", "%s does not declare %s" % (client, operation)
+    if fx.name not in caps[server].get("fixtures", ["baseline"]):
+        return "not-tested", "fixture: the server of %s has no %s" % (server, fx.name)
+    if operation not in caps[server]["serverOperations"]:
+        return "unsupported", "the server of %s does not declare %s" % (server, operation)
+    return None
+
+
 def pair(net, results, caps, client, server, n, cases, known, fx):
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
     roles = {"client": client, "server": server}
@@ -377,17 +393,10 @@ def pair(net, results, caps, client, server, n, cases, known, fx):
     not_done = set()
     for rid, operation, args, expectation in cases:
         start = time.monotonic()
-        # <case>-readback checks what <case> wrote.
-        if rid.partition("-readback")[0] in not_done:
-            results.add(rid, roles, "unsupported", start, "nothing was written")
-            continue
-        if operation not in caps[client]["clientOperations"]:
+        cannot = why_not(rid, operation, client, server, caps, fx, not_done)
+        if cannot:
             not_done.add(rid)
-            results.add(rid, roles, "unsupported", start, "%s does not declare %s" % (client, operation))
-            continue
-        if operation not in caps[server]["serverOperations"]:
-            not_done.add(rid)
-            results.add(rid, roles, "unsupported", start, "the server of %s does not declare %s" % (server, operation))
+            results.add(rid, roles, cannot[0], start, cannot[1])
             continue
         if rid == "error.timeout":
             docker("pause", name)
@@ -413,7 +422,8 @@ def pair(net, results, caps, client, server, n, cases, known, fx):
             if expected(difference[3], fx)[0]:
                 not_done.add(rid)  # so <case>-readback has nothing to read
         else:
-            results.add(rid, roles, "fail" if bad else "pass", start, bad)
+            # Listed for this very case, so a pass is a change that somebody has to look at.
+            results.add(rid, roles, "fail", start, bad or "passes, and tests/known-differences.tsv lists it")
     peer.stop()
     docker("rm", "-f", name, check=False)
 
@@ -464,8 +474,11 @@ def matrix(adapters):
                     jobs[pool.submit(pair, net, results, caps, c, s, n, cases, known, fx)] = (c, s)
                     n += 1
                     continue
-                for case in cases:
-                    results.add(case[0], {"client": c, "server": s}, "unsupported", time.monotonic(), "no fixture %s, or no operation of its cases" % fx.name)
+                not_done = set()
+                for rid, operation, *_ in cases:
+                    outcome, reason = why_not(rid, operation, c, s, caps, fx, not_done) or ("not-tested", "dependency: nothing else of this fixture can run")
+                    not_done.add(rid)
+                    results.add(rid, {"client": c, "server": s}, outcome, time.monotonic(), reason)
         for c, s in pairs:
             missing = [a for a, key in ((c, "clientOperations"), (s, "serverOperations")) if "call" not in caps[a][key]]
             if not missing:
@@ -478,6 +491,8 @@ def matrix(adapters):
             if job.exception():
                 c, s = jobs[job]
                 results.add("harness", {"client": c, "server": s}, "infra-error", time.monotonic(), str(job.exception()))
+    for bad in () if only else functionality.incomplete(results.rows, functionality.every_case(ROOT), pairs):
+        results.add("harness", {"client": "all", "server": "all"}, "infra-error", time.monotonic(), bad)
     for row in results.rows if only else ():
         print("%-20s %-16s %-16s %-30s %s" % (row["outcome"], row["roles"]["client"], row["roles"]["server"], row["id"].partition(".")[2], row.get("reason", "")))
     out = ROOT / "reports" / results.suite

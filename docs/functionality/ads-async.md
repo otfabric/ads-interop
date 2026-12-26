@@ -8,8 +8,8 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 
 | Feature | Library | Adapter here | Function | Evidence | Shown by | Deviation | Note |
 |---|---|---|---|---|---|---|---|
-| transport.ams-tcp | partial | offered | `asyncio.client.Client` | ads_async/asyncio/client.py:831-989; ads_async/protocol.py:37-132 | D S X C |  | Loses its place in the stream after an answer that it cannot take apart, such as an AMS error without data |
-| transport.ams-address | partial | offered | `Client(their_address, our_net_id), get_circuit(net_id), port= of the requests` | ads_async/asyncio/client.py:853-909,410-443 | D S X C |  | The source port is always 851; ClientCircuit.our_port is the only way to change it |
+| transport.ams-tcp | partial | offered | `asyncio.client.Client` | ads_async/asyncio/client.py:831-989; ads_async/protocol.py:37-132 | D S X P |  | Loses its place in the stream after an answer that it cannot take apart, such as an AMS error without data |
+| transport.ams-address | partial | offered | `Client(their_address, our_net_id), get_circuit(net_id), port= of the requests` | ads_async/asyncio/client.py:853-909,410-443 | D S X P |  | The source port is always 851; ClientCircuit.our_port is the only way to change it |
 | transport.pipelining | supported | unsupported | `AsyncioClientCircuit.send, write_and_read` | ads_async/asyncio/client.py:410-460,537-566 | D S |  |  |
 | transport.timeout | partial | unsupported | `_BlockingRequest.wait` | ads_async/asyncio/client.py:223-231,557,874 | S | The parameter request_timeout has no effect | Always 2 s: the parameter request_timeout is stored and never used. No limit for the connection |
 | transport.reconnect | partial | unsupported | `Client(reconnect_rate=10)` | ads_async/asyncio/client.py:933-980 | S |  | After the end of the stream or a refused connection. An error while reading, such as a reset, ends the task. Keeps the bytes of an incomplete frame, and the old handles |
@@ -20,9 +20,9 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
-| discovery.identify | partial | offered | `bin.info.get_plc_info` | ads_async/bin/info.py:43-71; ads_async/service.py:276-300 | D S X C |  | NetID and name only. Takes the first tag for the name |
+| discovery.identify | partial | offered | `bin.info.get_plc_info` | ads_async/bin/info.py:43-71; ads_async/service.py:276-300 | D S X P |  | NetID and name only. Takes the first tag for the name |
 | discovery.broadcast | supported | unsupported | `bin.info.get_plc_info(broadcast address)` | ads_async/bin/info.py:43-71; ads_async/bin/utils.py:122-219 | D S |  | Gives each answer until none came for the timeout |
-| discovery.add-route-udp | partial | offered | `bin.route.add_route_to_plc` | ads_async/bin/route.py:60-110; ads_async/service.py:181-274 | D S X C | A refusal in the layout that ads-rs has is a timeout | The answer must have 32 bytes, else AssertionError. A status whose low byte is 0, such as 0x700, counts as success; another one is a timeout |
+| discovery.add-route-udp | partial | offered | `bin.route.add_route_to_plc` | ads_async/bin/route.py:60-110; ads_async/service.py:181-274 | D S X K | A refusal in the layout that ads-rs has is a timeout | The answer must have 32 bytes, else AssertionError. A status whose low byte is 0, such as 0x700, counts as success; another one is a timeout |
 | discovery.remove-route-udp | unsupported | unsupported |  |  | D |  | Commands 1 and 6 only (ads_async/service.py:50-52) |
 | discovery.temporary-route | unsupported | unsupported |  |  | D |  | No tag 9 (ads_async/service.py:221-249) |
 | discovery.add-route-ads | unsupported | unsupported |  |  | D |  |  |
@@ -39,9 +39,9 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | command.write | supported | offered | `AsyncioClientCircuit.write_and_read(structs.AdsWriteRequest(group, offset, data))` | ads_async/asyncio/client.py:537-566; ads_async/structs.py:785-829 | D S X W C |  | Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read |
 | command.read-state | raw | unsupported | `AsyncioClientCircuit.send with a structure of the caller` | ads_async/asyncio/client.py:410-443; ads_async/structs.py:971-982 | D S |  | No structure for the request, and the one for the answer has no result field, so the state is read from the result |
 | command.write-control | unsupported | unsupported |  |  | D |  | AdsWriteControlRequest cannot be sent: serialize asks for write_length, which it does not have (ads_async/structs.py:985-1004) |
-| command.add-notification | supported | offered | `AsyncioClientCircuit.add_notification_by_index, Notification.add_callback` | ads_async/asyncio/client.py:481-535,108-116,135-169 | D S X W C | The caller is not told of an ADS error | Sent with the first callback. An ADS error is only logged |
-| command.delete-notification | raw | offered | `AsyncioClientCircuit.write_and_read(circuit.circuit.remove_notification(handle))` | ads_async/protocol.py:1031-1040 | D S X W C |  | Notification.clear and remove_callback never send it: the handle is set to None before it is tested (ads_async/asyncio/client.py:118-133). prune_unknown_notifications sends it for handles without a callback |
-| command.notification | partial | offered | `Notification.add_callback, async for` | ads_async/asyncio/client.py:55-89,135-169; ads_async/protocol.py:967-986 | D S X W C |  | See notification.multi-sample |
+| command.add-notification | supported | offered | `AsyncioClientCircuit.add_notification_by_index, Notification.add_callback` | ads_async/asyncio/client.py:481-535,108-116,135-169 | D S X W K | The caller is not told of an ADS error | Sent with the first callback. An ADS error is only logged |
+| command.delete-notification | raw | offered | `AsyncioClientCircuit.write_and_read(circuit.circuit.remove_notification(handle))` | ads_async/protocol.py:1031-1040 | D S X W P |  | Notification.clear and remove_callback never send it: the handle is set to None before it is tested (ads_async/asyncio/client.py:118-133). prune_unknown_notifications sends it for handles without a callback |
+| command.notification | partial | offered | `Notification.add_callback, async for` | ads_async/asyncio/client.py:55-89,135-169; ads_async/protocol.py:967-986 | D S X W P |  | See notification.multi-sample |
 | command.read-write | supported | offered | `ClientCircuit.index_group_read_write_request, AsyncioClientCircuit.write_and_read` | ads_async/protocol.py:1053-1075; ads_async/asyncio/client.py:537 | D S X W C |  | Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read |
 | command.device-state-by-index | raw | unsupported | `AsyncioClientCircuit.write_and_read(AdsReadRequest(DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, 2))` | ads_async/constants.py:183,190-191 | D S |  | Constants only |
 | symbol.upload-info | raw | unsupported | `AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_UPLOADINFO, 0, n))` | ads_async/constants.py:117 | D S |  | A constant only |
@@ -51,9 +51,9 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | symbol.info-by-name-ex | supported | offered | `AsyncioClientCircuit.get_symbol_info_by_name` | ads_async/asyncio/client.py:572-587; ads_async/structs.py:879-890,1161-1182 | D S X W C |  | Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read |
 | symbol.handle-get | supported | offered | `AsyncioClientCircuit.get_symbol_handle_by_name` | ads_async/asyncio/client.py:589-604 | D S X W C |  | Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read |
 | symbol.handle-read | supported | offered | `AsyncioClientCircuit.get_value_by_handle` | ads_async/asyncio/client.py:622-640 | D S X W C |  | Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read |
-| symbol.handle-write | raw | offered | `AsyncioClientCircuit.write_and_read(structs.AdsWriteRequest(SYM_VALBYHND, handle, data))` | ads_async/structs.py:785-829 | D S X W C |  | No function: Symbol has no write |
+| symbol.handle-write | raw | offered | `AsyncioClientCircuit.write_and_read(structs.AdsWriteRequest(SYM_VALBYHND, handle, data))` | ads_async/structs.py:785-829 | D S X W P |  | No function: Symbol has no write |
 | symbol.handle-release | partial | unsupported | `AsyncioClientCircuit.release_handle` | ads_async/asyncio/client.py:606-620; ads_async/protocol.py:1234-1250 | D S W | The handle is in the index offset, where the documentation has it in the data | Sends the handle as the index offset without data, where AdsLib and ads-rs send it as data with the offset 0. Does not wait for the answer |
-| symbol.value-by-name | raw | offered | `ClientCircuit.index_group_read_write_request(SYM_VALBYNAME, 0, name, length)` | ads_async/constants.py:108 | D S X W C |  | A constant only |
+| symbol.value-by-name | raw | offered | `ClientCircuit.index_group_read_write_request(SYM_VALBYNAME, 0, name, length)` | ads_async/constants.py:108 | D S X W P |  | A constant only |
 | symbol.version | raw | unsupported | `AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_VERSION, 0, 1))` | ads_async/constants.py:112 | D S |  | A constant only |
 | symbol.version-changed | unsupported | unsupported |  |  | D |  | The error 0x711 reaches the caller in RequestFailedError.code; nothing reacts to it |
 | symbol.online-change | unsupported | unsupported |  |  | D |  | Reads other fields of TwinCAT_SystemInfoVarList only (ads_async/asyncio/client.py:655-682) |
@@ -82,13 +82,13 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | type-table.inheritance | unsupported | unsupported |  |  |  |  | No decoder for the type table |
 | type-table.tmc | unsupported | unsupported |  |  |  |  | Only as a database of the server |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  | No decoder for the type table |
-| type.bool | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X C |  | A value is always a tuple. serialize_data packs one value. Written with AdsWriteRequest by the caller |
-| type.integers | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X C | LINT, ULINT and LWORD fail with a struct.error on Linux | As type.bool. Decoding and encoding LINT and ULINT fail where a C long has 8 bytes (Linux, macOS): the format becomes '&lt;l', which has 4 |
-| type.reals | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X C |  | As type.bool |
-| type.string | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X C |  | With string_encoding, UTF-8 by default; bytes that are not valid come back as bytes. serialize_data cannot pack a string |
+| type.bool | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X P |  | A value is always a tuple. serialize_data packs one value. Written with AdsWriteRequest by the caller |
+| type.integers | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X K | LINT, ULINT and LWORD fail with a struct.error on Linux | As type.bool. Decoding and encoding LINT and ULINT fail where a C long has 8 bytes (Linux, macOS): the format becomes '&lt;l', which has 4 |
+| type.reals | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X P |  | As type.bool |
+| type.string | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X K |  | With string_encoding, UTF-8 by default; bytes that are not valid come back as bytes. serialize_data cannot pack a string |
 | type.wstring | partial | offered | `get_value_by_handle` | ads_async/asyncio/client.py:622-640 | D S |  | Decoding fails: the letter u of ctypes is not one of struct (ads_async/structs.py:1449-1451) |
-| type.time | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | S X C |  | The number only; LTIME fails as LINT |
-| type.date | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | S X C |  | The number only |
+| type.time | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | S X K |  | The number only; LTIME fails as LINT |
+| type.date | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | S X P |  | The number only |
 | type.ldate | partial | offered | `get_value_by_handle` | ads_async/asyncio/client.py:622-640 | S |  | The bytes only: 8-byte integers are not decoded, see type.integers |
 | type.enum | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | S X O |  | The number only |
 | type.alias | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | S X O |  | By the basic data type of the symbol |
@@ -180,8 +180,8 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 
 | Feature | Library | Adapter here | Function | Evidence | Shown by | Deviation | Note |
 |---|---|---|---|---|---|---|---|
-| transport.ams-tcp | partial | offered | `asyncio.server.AsyncioServer` | ads_async/asyncio/server.py:113-181; ads_async/protocol.py:364-378 | D S X C |  | Loses its place in the stream after a request that it cannot take apart, such as WriteControl or a port request to a router |
-| transport.ams-address | supported | offered | `AsyncioServer` | ads_async/asyncio/server.py:41,60; ads_async/protocol.py:165-175 | D S X C |  | Answers for any target address |
+| transport.ams-tcp | partial | offered | `asyncio.server.AsyncioServer` | ads_async/asyncio/server.py:113-181; ads_async/protocol.py:364-378 | D S X P |  | Loses its place in the stream after a request that it cannot take apart, such as WriteControl or a port request to a router |
+| transport.ams-address | supported | offered | `AsyncioServer` | ads_async/asyncio/server.py:41,60; ads_async/protocol.py:165-175 | D S X P |  | Answers for any target address |
 | transport.pipelining | supported | unsupported | `AsyncioServerConnection._receive_loop` | ads_async/asyncio/server.py:48-57 | D S |  | Answers in the order of the requests |
 | transport.own-router | unsupported | unsupported |  |  |  |  |  |
 | transport.ams-serial | unsupported | unsupported |  |  | D |  |  |
@@ -204,7 +204,7 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  | The UDP service makes requests and reads answers only (ads_async/service.py:55-300) |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
 | command.device-info | partial | unsupported | `ServerCircuit._read_device_info` | ads_async/protocol.py:1533-1538 | D S W | Two result fields in the answer, where the documentation has one | Sends the result twice, and the version one field too early: the major version is in the second result |
-| command.read | partial | offered | `ServerCircuit._read_catchall` | ads_async/protocol.py:1444-1458 | D S X W C |  | The groups of the database. Reads past the end give less data and no error; another group gives 0x704 |
+| command.read | partial | offered | `ServerCircuit._read_catchall` | ads_async/protocol.py:1444-1458 | D S X W P |  | The groups of the database. Reads past the end give less data and no error; another group gives 0x704 |
 | command.write | partial | unsupported | `ServerCircuit._write_value` | ads_async/protocol.py:1408-1432 | D S W |  | By handle only; any other group gives 0x700 |
 | command.read-state | supported | offered | `ServerCircuit._read_state` | ads_async/protocol.py:1540-1545 | D S X W C |  | Always RUN and 0 |
 | command.write-control | unsupported | unsupported |  |  | D |  | The request cannot be read, so there is no answer, and the connection is of no use after it (ads_async/structs.py:999-1001, ads_async/protocol.py:115-128,364-378) |
@@ -220,12 +220,12 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | symbol.info-by-name-ex | supported | offered | `ServerCircuit._read_write_info` | ads_async/protocol.py:1469-1485 | D S X W C |  |  |
 | symbol.handle-get | supported | offered | `ServerCircuit._read_write_handle` | ads_async/protocol.py:1460-1467 | D S X W C |  | Handles belong to a client NetID on a connection |
 | symbol.handle-read | supported | offered | `ServerCircuit._read_value` | ads_async/protocol.py:1434-1442 | D S X W C |  | Sends the whole value whatever length was asked for |
-| symbol.handle-write | partial | offered | `ServerCircuit._write_value, Symbol.write` | ads_async/protocol.py:1416-1432; ads_async/symbols.py:138-160 | D S X W C | A write of any type of 8 bytes that is an integer (LINT, ULINT, LWORD, LTIME and the other 64-bit times) or of a structure gives 0x700 and leaves the value as it was | The exact length only. Fails with 0x700 for LINT, ULINT, WSTRING and symbols of the class ComplexSymbol |
+| symbol.handle-write | partial | offered | `ServerCircuit._write_value, Symbol.write` | ads_async/protocol.py:1416-1432; ads_async/symbols.py:138-160 | D S X W K | A write of any type of 8 bytes that is an integer (LINT, ULINT, LWORD, LTIME and the other 64-bit times) or of a structure gives 0x700 and leaves the value as it was | The exact length only. Fails with 0x700 for LINT, ULINT, WSTRING and symbols of the class ComplexSymbol |
 | symbol.handle-release | partial | unsupported | `ServerCircuit._write_release_handle` | ads_async/protocol.py:1408-1414 | D S W | The documented request gets a success and releases nothing | Takes the index offset for the handle. The documented form, with the handle as data, gets a success and releases nothing |
 | symbol.value-by-name | unsupported | unsupported |  |  | D |  | A handler exists for commands 2 and 3 instead of 9: the read fails with 0x700, and the write takes its data for both the name and the value (ads_async/protocol.py:1416-1442) |
 | symbol.version | unsupported | unsupported |  |  | D |  |  |
-| symbol.member | partial | offered | `TmcDatabase, Database.get_symbol_by_name` | ads_async/symbols.py:196-278,475-482 | S X C |  | When the database has a symbol of that name: TmcDatabase makes one for each member, and is strict about case |
-| symbol.element | partial | offered | `TmcDatabase, Database.get_symbol_by_name` | ads_async/symbols.py:196-278,475-482 | S X C |  | When the database has a symbol of that name. TmcDatabase makes none for elements; a database of the caller can, as here |
+| symbol.member | partial | offered | `TmcDatabase, Database.get_symbol_by_name` | ads_async/symbols.py:196-278,475-482 | S X P |  | When the database has a symbol of that name: TmcDatabase makes one for each member, and is strict about case |
+| symbol.element | partial | offered | `TmcDatabase, Database.get_symbol_by_name` | ads_async/symbols.py:196-278,475-482 | S X P |  | When the database has a symbol of that name. TmcDatabase makes none for elements; a database of the caller can, as here |
 | symbol.bit | unsupported | unsupported |  |  |  |  |  |
 | symbol.dereference | unsupported | unsupported |  |  |  |  |  |
 | symbol.attributes | partial | unsupported | `Symbol comment` | ads_async/protocol.py:1483; ads_async/symbols.py:102 | D S |  | The comment only |
@@ -249,20 +249,20 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | type-table.inheritance | unsupported | unsupported |  |  |  |  |  |
 | type-table.tmc | partial | unsupported | `symbols.TmcDatabase` | ads_async/symbols.py:196-278,457-501 | S |  | Symbols and members of a .tmc file for the server, with the package pytmc, which is optional. No description of types |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  |  |
-| type.bool | supported | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X C |  |  |
-| type.integers | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X C | A write of LINT, ULINT or LWORD gives 0x700 on Linux | A write of LINT or ULINT by a client fails where a C long has 8 bytes: see the client |
-| type.reals | supported | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X C |  |  |
-| type.string | supported | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X C |  | As an array of c_char; a write must have the whole length |
-| type.wstring | unsupported | offered |  |  | D X C |  | The element type is c_wchar, which has 4 bytes on Linux; not in TmcTypes (ads_async/constants.py:411, ads_async/symbols.py:380-420). The adapter has it as an array of bytes |
-| type.time | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | S X C | A write of LTIME gives 0x700 on Linux | The number only. LTIME cannot be written |
-| type.date | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | S X C |  | The number only |
-| type.ldate | unsupported | offered |  |  | X C |  | Not in TmcTypes (ads_async/symbols.py:380-420). The adapter has it as a ULINT |
-| type.enum | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | S X C |  | The number only. Without a base type in the file it takes UDINT |
-| type.alias | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | S X C |  | By the base type that pytmc gives |
+| type.bool | supported | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X P |  |  |
+| type.integers | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X K | A write of LINT, ULINT or LWORD gives 0x700 on Linux | A write of LINT or ULINT by a client fails where a C long has 8 bytes: see the client |
+| type.reals | supported | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X P |  |  |
+| type.string | supported | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X P |  | As an array of c_char; a write must have the whole length |
+| type.wstring | unsupported | offered |  |  | D X P |  | The element type is c_wchar, which has 4 bytes on Linux; not in TmcTypes (ads_async/constants.py:411, ads_async/symbols.py:380-420). The adapter has it as an array of bytes |
+| type.time | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | S X K | A write of LTIME gives 0x700 on Linux | The number only. LTIME cannot be written |
+| type.date | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | S X P |  | The number only |
+| type.ldate | unsupported | offered |  |  | X P |  | Not in TmcTypes (ads_async/symbols.py:380-420). The adapter has it as a ULINT |
+| type.enum | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | S X P |  | The number only. Without a base type in the file it takes UDINT |
+| type.alias | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | S X P |  | By the base type that pytmc gives |
 | type.subrange | unverified | unsupported |  |  |  |  | Depends on pytmc |
 | type.struct | partial | offered | `symbols.ComplexSymbol, SimpleDatabase.add_complex_symbol, TmcDatabase` | ads_async/symbols.py:239-278,304-342,564-582 | S | A write gives 0x700 | Name and size only, and the members as symbols. A write by a client fails: Symbol.write has no element type for 65 |
 | type.nested-struct | partial | offered | `symbols.ComplexSymbol, SimpleDatabase.add_complex_symbol, TmcDatabase` | ads_async/symbols.py:239-278,304-342,564-582 | S |  | As type.struct |
-| type.array | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | S X C |  | The number of elements, and no elements as symbols |
+| type.array | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | S X P |  | The number of elements, and no elements as symbols |
 | type.multi-array | unverified | offered |  |  |  |  | Depends on what pytmc gives as the length |
 | type.array-of-struct | partial | offered | `symbols.ComplexSymbol, SimpleDatabase.add_complex_symbol, TmcDatabase` | ads_async/symbols.py:239-278,304-342,564-582 | S |  | As type.struct; the size from a .tmc file was not established |
 | type.nested-array | unverified | unsupported |  |  |  |  | Depends on pytmc |
@@ -272,7 +272,7 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | type.reference | unsupported | unsupported |  |  |  |  | As type.pointer |
 | type.function-block | partial | unsupported | `symbols.ComplexSymbol, SimpleDatabase.add_complex_symbol, TmcDatabase` | ads_async/symbols.py:239-278,304-342,564-582 | S |  | As type.struct |
 | type.interface | unverified | unsupported |  |  |  |  | Depends on pytmc |
-| sum.read | partial | offered | `ServerCircuit._read_write_sumup_read` | ads_async/protocol.py:1487-1525 | D S X W C | An item that fails gives one ADS error for the whole command, and no data | One error for the whole command when an item fails |
+| sum.read | partial | offered | `ServerCircuit._read_write_sumup_read` | ads_async/protocol.py:1487-1525 | D S X W K | An item that fails gives one ADS error for the whole command, and no data | One error for the whole command when an item fails |
 | sum.write | unsupported | unsupported |  |  | D |  | Answers 0x700 |
 | sum.read-write | unsupported | unsupported |  |  | D |  | Answers 0x700 |
 | sum.read-ex | unsupported | offered |  |  | D |  | Answers 0x700 |

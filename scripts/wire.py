@@ -53,6 +53,10 @@ while True:
 """
 PYTHON = "ads-async"  # an image with an interpreter
 CYCLE_MS, DELAY_MS, SAMPLES = 100, 200, 12
+# plc4x has to load the symbols of a device to know a name, which fails with
+# every server here, so it never comes to a subscription. It subscribes to its own
+# form of an address too, which shows that request. It has no maximum delay but 0.
+BY_ADDRESS = {"plc4x"}
 COMMANDS = {1: "command.device-info", 2: "command.read", 3: "command.write", 4: "command.read-state", 5: "command.write-control",
             6: "command.add-notification", 7: "command.delete-notification", 8: "command.notification", 9: "command.read-write"}
 # Index groups that are a feature of their own, by command.
@@ -151,12 +155,15 @@ def record(net, caps, client, server, n):
     selftest.docker("run", "-d", "--name", relay, "--read-only", "--network", net.name, "--ip", net.prefix + str(ip), "--entrypoint", "python3",
                     selftest.image(PYTHON), "-u", "-c", RELAY, net.prefix + str(server_ip))
     peer = selftest.Client(net, "%s-wire-%d" % (selftest.RUN, n), client, ip + 100)
-    timed = ["--cycle-ms", str(CYCLE_MS), "--max-delay-ms", str(DELAY_MS), "--count"]
+    by_address = client in BY_ADDRESS
+    int1 = selftest.BASELINE.symbols["Main.int1"]
+    symbols = ["Main.int1"] + (["%d/%d:INT" % (int1["indexGroup"], int1["indexOffset"])] if by_address else [])
+    timed = ["--cycle-ms", str(CYCLE_MS), "--max-delay-ms", str(0 if by_address else DELAY_MS), "--count"]
     runs = [(op, selftest.arguments(args)) for rid, op, args, _ in selftest.table("cases.tsv", 4)
             if op not in ("identify", "add-route", "subscribe") and not rid.startswith("error.")]
     # One value of each kind is enough: what differs in a request is the command and the group.
     runs = [r for i, r in enumerate(runs) if r[0] not in [q[0] for q in runs[:i]]]
-    runs += [("subscribe", ["--symbol", "Main.int1", "--mode", mode, *timed, count]) for mode, count in (("on-change", "1"), ("cyclic", str(SAMPLES)))]
+    runs += [("subscribe", ["--symbol", symbol, "--mode", mode, *timed, count]) for symbol in symbols for mode, count in (("on-change", "1"), ("cyclic", str(SAMPLES)))]
     for operation, args in runs:
         if operation in caps[client]["clientOperations"] and (operation in caps[server]["serverOperations"] or operation in ("subscribe", "sum-notify")):
             try:
@@ -180,7 +187,7 @@ def main(adapters):
             read(log, client, server, seen, timing, intervals)
     keys = ("client", "request", "mode", "maxDelay", "cycleTime")
     doc = {"schemaVersion": "1.0", "asked": {"cycleMs": CYCLE_MS, "maxDelayMs": DELAY_MS},
-           "timing": [dict(zip(keys, t)) for t in sorted(timing) if t[3] or t[1] == "sum"],
+           "timing": [dict(zip(keys, t)) for t in sorted(timing) if t[3] or t[1] == "sum" or t[0] in BY_ADDRESS],
            "intervals": [dict(zip(("client", "server", "samples", "byTimeStampMs", "byArrivalMs"), i)) for i in sorted(intervals, key=lambda i: i[:2])],
            "features": {f: sorted(who) for f, who in sorted(seen.items())}}
     (selftest.ROOT / "docs/functionality/wire.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")

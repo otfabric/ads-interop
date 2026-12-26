@@ -13,7 +13,7 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | transport.ams-tcp | supported | offered | `Connection.open` | src/pyads/connection.py:191 | D S X C |  | By AdsLib. |
 | transport.ams-address | supported | offered | `Connection(ams_net_id, ams_net_port, ip_address), set_local_address` | src/pyads/connection.py:113, src/pyads/ads.py:134 | D S X C |  |  |
 | transport.pipelining | partial | unsupported | `several Connection objects` | src/pyads/connection.py:191 | D S |  | One request at a time per connection object; objects to one target share a TCP connection in AdsLib. |
-| transport.timeout | supported | offered | `Connection.set_timeout` | src/pyads/connection.py:901 | S X C | open() has no limit: it waits as long as the system does | After open; setting up the TCP connection has no limit. |
+| transport.timeout | supported | offered | `Connection.set_timeout` | src/pyads/connection.py:901 | S X K | open() has no limit: it waits as long as the system does | After open; setting up the TCP connection has no limit. |
 | transport.reconnect | unsupported | unsupported |  |  |  |  | close and open again. |
 | transport.local-router | partial | unsupported | `pyads_ex: TcAdsDll.dll` | src/pyads/pyads_ex.py:71 | S |  | On Windows with TwinCAT, and FreeBSD. On Linux and macOS it uses the router in AdsLib. |
 | transport.own-router | supported | unsupported | `open_port, add_route, delete_route` | src/pyads/ads.py:162, src/pyads/pyads_ex.py:431 | S |  | On Linux and macOS, by AdsLib. |
@@ -22,9 +22,9 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
-| discovery.identify | partial | offered | `pyads_ex.adsGetNetIdForPLC` | src/pyads/pyads_ex.py:383 | D S X C |  | Own Python code, not AdsLib. Returns the AMS NetID only. |
+| discovery.identify | partial | offered | `pyads_ex.adsGetNetIdForPLC` | src/pyads/pyads_ex.py:383 | D S X P |  | Own Python code, not AdsLib. Returns the AMS NetID only. |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  | The UDP socket is not opened for broadcast. |
-| discovery.add-route-udp | partial | offered | `add_route_to_plc` | src/pyads/ads.py:178, src/pyads/pyads_ex.py:290 | D S X C | A refusal in the layout that ads-rs has raises RuntimeError | Own Python code, not AdsLib. A refusal is recognised only in the layout of its own test, 00 04 07; see src/pyads/pyads_ex.py:377. |
+| discovery.add-route-udp | partial | offered | `add_route_to_plc` | src/pyads/ads.py:178, src/pyads/pyads_ex.py:290 | D S X K | A refusal in the layout that ads-rs has raises RuntimeError | Own Python code, not AdsLib. A refusal is recognised only in the layout of its own test, 00 04 07; see src/pyads/pyads_ex.py:377. |
 | discovery.remove-route-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.temporary-route | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-route-ads | unsupported | unsupported |  |  | D |  |  |
@@ -55,8 +55,8 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | symbol.handle-read | supported | offered | `Connection.read_by_name` | src/pyads/connection.py:518 | D S X W C |  |  |
 | symbol.handle-write | supported | offered | `Connection.write_by_name` | src/pyads/connection.py:669 | D S X W C |  |  |
 | symbol.handle-release | supported | unsupported | `Connection.release_handle` | src/pyads/connection.py:510 | D S W |  |  |
-| symbol.value-by-name | raw | offered | `Connection.read_write with ADSIGRP_SYM_VALBYNAME` | src/pyads/constants.py:242 | D S X W C |  | A constant only. |
-| symbol.version | raw | offered | `Connection.read with ADSIGRP_SYM_VERSION` | src/pyads/constants.py:246 | D S X W C |  | A constant only. |
+| symbol.value-by-name | raw | offered | `Connection.read_write with ADSIGRP_SYM_VALBYNAME` | src/pyads/constants.py:242 | D S X W P |  | A constant only. |
+| symbol.version | raw | offered | `Connection.read with ADSIGRP_SYM_VERSION` | src/pyads/constants.py:246 | D S X W R |  | A constant only. |
 | symbol.version-changed | unsupported | unsupported |  |  | D |  | Error 1809 is only given as text. |
 | symbol.online-change | unsupported | unsupported |  |  | D |  |  |
 | symbol.member | supported | offered | `Connection.read_by_name, get_symbol` | src/pyads/connection.py:518 | S X C |  | The device resolves the name. |
@@ -85,19 +85,19 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | type-table.tmc | unsupported | unsupported |  |  |  |  |  |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  |  |
 | type.bool | supported | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307 | D S X C |  |  |
-| type.integers | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307 | D S X C |  | LWORD is not found by name: read_list_by_name finds it by the number of its type, or the caller gives PLCTYPE_ULINT. |
+| type.integers | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307 | D S X K |  | LWORD is not found by name: read_list_by_name finds it by the number of its type, or the caller gives PLCTYPE_ULINT. |
 | type.reals | supported | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307 | D S X C |  |  |
-| type.string | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307, src/pyads/pyads_ex.py:630 | D S X C | Sent and read as UTF-8, so a letter outside ASCII has two bytes and may not fit | As UTF-8, although TwinCAT has windows-1252. A longer text than the variable is not refused. |
-| type.wstring | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307, src/pyads/pyads_ex.py:635 | D S X C | A write sends no terminator |  |
-| type.time | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/constants.py:60 | S X C |  | TIME as a number of milliseconds. LTIME by read_list_by_name, or with PLCTYPE_ULINT from the caller. |
-| type.date | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/constants.py:57 | S X C |  | As a number of seconds or milliseconds. The name TIME_OF_DAY is not known, TOD is; read_list_by_name finds both. |
-| type.ldate | partial | offered | `Connection.read_list_by_name, or read_by_name with PLCTYPE_ULINT` | src/pyads/connection.py:518 | S X C |  | As a number. |
-| type.enum | partial | offered | `Connection.read_list_by_name, or read_by_name with a type` | src/pyads/connection.py:560, src/pyads/constants.py:130 | S X C |  | As a number. Without a type, only read_list_by_name finds the base type. |
-| type.alias | partial | offered | `Connection.read_list_by_name, or read_by_name with a type` | src/pyads/connection.py:560, src/pyads/constants.py:130 | S X C |  | Without a type, only read_list_by_name finds the base type. |
+| type.string | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307, src/pyads/pyads_ex.py:630 | D S X K | Sent and read as UTF-8, so a letter outside ASCII has two bytes and may not fit | As UTF-8, although TwinCAT has windows-1252. A longer text than the variable is not refused. |
+| type.wstring | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307, src/pyads/pyads_ex.py:635 | D S X K | A write sends no terminator |  |
+| type.time | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/constants.py:60 | S X K |  | TIME as a number of milliseconds. LTIME by read_list_by_name, or with PLCTYPE_ULINT from the caller. |
+| type.date | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/constants.py:57 | S X P |  | As a number of seconds or milliseconds. The name TIME_OF_DAY is not known, TOD is; read_list_by_name finds both. |
+| type.ldate | partial | offered | `Connection.read_list_by_name, or read_by_name with PLCTYPE_ULINT` | src/pyads/connection.py:518 | S X K |  | As a number. |
+| type.enum | partial | offered | `Connection.read_list_by_name, or read_by_name with a type` | src/pyads/connection.py:560, src/pyads/constants.py:130 | S X K |  | As a number. Without a type, only read_list_by_name finds the base type. |
+| type.alias | partial | offered | `Connection.read_list_by_name, or read_by_name with a type` | src/pyads/connection.py:560, src/pyads/constants.py:130 | S X P |  | Without a type, only read_list_by_name finds the base type. |
 | type.subrange | partial | unsupported | `Connection.read_list_by_name, or read_by_name with a type` | src/pyads/connection.py:560, src/pyads/constants.py:130 | S |  | As its base type; limits are not known. |
 | type.struct | partial | offered | `Connection.read_structure_by_name, write_structure_by_name` | src/pyads/connection.py:621, src/pyads/connection.py:772, src/pyads/ads.py:281 | S |  | The caller describes the layout (structure_def, packed, so padding is a member); nothing comes from the device. |
 | type.nested-struct | partial | offered | `Connection.read_structure_by_name, write_structure_by_name` | src/pyads/connection.py:621, src/pyads/connection.py:772, src/pyads/ads.py:281 | S |  | The caller describes the layout (structure_def, packed, so padding is a member); nothing comes from the device. |
-| type.array | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/symbol.py:328 | S X C |  | Limits below zero are not understood. |
+| type.array | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/symbol.py:328 | S X K |  | Limits below zero are not understood. |
 | type.multi-array | partial | offered | `Connection.read_by_name with an array type of the caller` | src/pyads/connection.py:518 | S |  | As one flat list; the name with several dimensions is not understood. |
 | type.array-of-struct | partial | offered | `Connection.read_structure_by_name, write_structure_by_name with array_size` | src/pyads/connection.py:621, src/pyads/connection.py:772, src/pyads/ads.py:281 | S |  | The caller describes the layout (structure_def, packed, so padding is a member); nothing comes from the device. |
 | type.nested-array | raw | unsupported | `Connection.read, Connection.write with an array of c_ubyte` | src/pyads/connection.py:347, src/pyads/connection.py:286 | S |  | Bytes, or one flat list with an array type of the caller. |
@@ -107,14 +107,14 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | type.reference | partial | unsupported | `Connection.read_by_name with a type` | src/pyads/connection.py:518 | S |  | By name: the device gives the value referred to. The caller gives the type. |
 | type.function-block | partial | unsupported | `Connection.read_structure_by_name, write_structure_by_name` | src/pyads/connection.py:621, src/pyads/connection.py:772, src/pyads/ads.py:281 | S |  | The caller describes the layout (structure_def, packed, so padding is a member); nothing comes from the device. A property with monitoring by call (0xF019) is read by handle. |
 | type.interface | raw | unsupported | `Connection.read, Connection.write with an array of c_ubyte` | src/pyads/connection.py:347, src/pyads/connection.py:286 | S |  | Bytes only. |
-| sum.read | supported | offered | `Connection.read_list_by_name` | src/pyads/connection.py:560, src/pyads/pyads_ex.py:941 | D S X W C |  |  |
+| sum.read | supported | offered | `Connection.read_list_by_name` | src/pyads/connection.py:560, src/pyads/pyads_ex.py:941 | D S X W K |  |  |
 | sum.write | supported | offered | `Connection.write_list_by_name` | src/pyads/connection.py:700, src/pyads/pyads_ex.py:1073 | D S X W C |  |  |
 | sum.read-write | unsupported | unsupported |  |  | D |  | No constant or function; only raw bytes through read_write. |
 | sum.read-ex | unsupported | unsupported |  |  | D |  |  |
 | sum.read-ex2 | unsupported | unsupported |  |  | D |  |  |
 | sum.add-notification | unsupported | unsupported |  |  | D |  |  |
 | sum.delete-notification | unsupported | unsupported |  |  | D |  |  |
-| sum.item-errors | supported | offered | `Connection.read_list_by_name, write_list_by_name, pyads_ex.adsSumReadBytes` | src/pyads/pyads_ex.py:978, src/pyads/pyads_ex.py:1102, src/pyads/pyads_ex.py:941 | D S X C |  | A read gives the text of the error in place of the value; a code that its table does not have raises KeyError. adsSumReadBytes gives the codes. |
+| sum.item-errors | supported | offered | `Connection.read_list_by_name, write_list_by_name, pyads_ex.adsSumReadBytes` | src/pyads/pyads_ex.py:978, src/pyads/pyads_ex.py:1102, src/pyads/pyads_ex.py:941 | D S X K |  | A read gives the text of the error in place of the value; a code that its table does not have raises KeyError. adsSumReadBytes gives the codes. |
 | sum.handle-get | unsupported | unsupported |  |  | D |  | It needs sum read-write. |
 | sum.handle-release | raw | unsupported | `pyads_ex.adsSumWriteBytes with ADSIGRP_SYM_RELEASEHND items` | src/pyads/pyads_ex.py:1073, src/pyads/constants.py:244 | D S |  | The caller packs the items. |
 | sum.handle-read | raw | unsupported | `pyads_ex.adsSumReadBytes with ADSIGRP_SYM_VALBYHND items` | src/pyads/pyads_ex.py:941, src/pyads/constants.py:243 | D S |  | read_list_by_name uses addresses. The caller gives the handles and unpacks the data. |
@@ -182,8 +182,8 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 
 | Feature | Library | Adapter here | Function | Evidence | Shown by | Deviation | Note |
 |---|---|---|---|---|---|---|---|
-| transport.ams-tcp | partial | offered | `AdsTestServer` | src/pyads/testserver/testserver.py:44, src/pyads/testserver/testserver.py:197 | D S X C |  | Takes what one recv of 4096 bytes gives as one request: a longer request, or one split or joined by TCP, fails. |
-| transport.ams-address | partial | offered | `AdsTestServer` | src/pyads/testserver/testserver.py:234 | D S X C |  | Answers to the sender, but accepts every target address. |
+| transport.ams-tcp | partial | offered | `AdsTestServer` | src/pyads/testserver/testserver.py:44, src/pyads/testserver/testserver.py:197 | D S X P |  | Takes what one recv of 4096 bytes gives as one request: a longer request, or one split or joined by TCP, fails. |
+| transport.ams-address | partial | offered | `AdsTestServer` | src/pyads/testserver/testserver.py:234 | D S X P |  | Answers to the sender, but accepts every target address. |
 | transport.pipelining | unsupported | unsupported |  |  | D |  | Requests that arrive in one segment are lost but for the first (src/pyads/testserver/testserver.py:197). |
 | transport.local-router | unsupported | unsupported |  |  |  |  |  |
 | transport.own-router | unsupported | unsupported |  |  |  |  |  |
@@ -207,12 +207,12 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
 | command.device-info | partial | unsupported | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:228 | D S W | An answer 5 bytes shorter than documented | A fixed name and version; 11 bytes for the name instead of 16. |
-| command.read | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:243 | D S X W C | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
-| command.write | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:281 | D S X W C | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. | A write replaces the value, so it can change the size. |
-| command.read-state | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:411 | D S X W C |  | Always the same state. |
-| command.write-control | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:420 | D S X W C | Gives a success, and the state stays the same | Accepted, without effect. |
-| command.add-notification | partial | unsupported | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:426 | D S |  | By index group and offset only, not by handle. Two variables can get the same notification handle. |
-| command.delete-notification | partial | unsupported | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:453 | D S | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
+| command.read | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:243 | D S X W K | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
+| command.write | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:281 | D S X W K | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. | A write replaces the value, so it can change the size. |
+| command.read-state | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:411 | D S X W P |  | Always the same state. |
+| command.write-control | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:420 | D S X W K | Gives a success, and the state stays the same | Accepted, without effect. |
+| command.add-notification | partial | unsupported | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:426 | D S W |  | By index group and offset only, not by handle. Two variables can get the same notification handle. |
+| command.delete-notification | partial | unsupported | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:453 | D S W | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
 | command.notification | unsupported | unsupported |  |  | D |  | It calls the callbacks of a client in the same process and sends nothing (src/pyads/testserver/advanced_handler.py:130). |
 | command.read-write | partial | unsupported | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:312 | D S W | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
 | command.device-state-by-index | unsupported | unsupported |  |  | D |  |  |
@@ -220,10 +220,10 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | symbol.upload-info2 | partial | unsupported | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:262 | D S W |  | 8 bytes: the symbols only, not the types. |
 | symbol.upload | partial | unsupported | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:267 | D S | Entries without name, type and size | Entries with index group and offset only: name, type and size are zero. |
 | symbol.info-by-name | unsupported | unsupported |  |  | D |  |  |
-| symbol.info-by-name-ex | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:349, src/pyads/testserver/advanced_handler.py:90 | D S X W C | A space instead of a null between the strings, so ads-client finds neither name nor type (seen). An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. | No flags. |
-| symbol.handle-get | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:338 | D S X W C | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. | The name must match in case. |
-| symbol.handle-read | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:259 | D S X W C | Gives the whole value, whatever the length asked for |  |
-| symbol.handle-write | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:300 | D S X W C | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
+| symbol.info-by-name-ex | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:349, src/pyads/testserver/advanced_handler.py:90 | D S X W K | A space instead of a null between the strings, so ads-client finds neither name nor type (seen). An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. | No flags. |
+| symbol.handle-get | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:338 | D S X W K | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. | The name must match in case. |
+| symbol.handle-read | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:259 | D S X W K | Gives the whole value, whatever the length asked for |  |
+| symbol.handle-write | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:300 | D S X W K | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
 | symbol.handle-release | partial | unsupported | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:297 | D S W |  | Accepted, without effect. |
 | symbol.value-by-name | unsupported | unsupported |  |  | D |  |  |
 | symbol.version | unsupported | unsupported |  |  | D |  |  |
@@ -275,8 +275,8 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | type.reference | partial | unsupported | `PLCVariable` | src/pyads/testserver/advanced_handler.py:33 | S |  | The bytes of the caller with a type name; no type table. |
 | type.function-block | partial | unsupported | `PLCVariable` | src/pyads/testserver/advanced_handler.py:33 | S |  | The bytes of the caller with a type name; no type table. |
 | type.interface | partial | unsupported | `PLCVariable` | src/pyads/testserver/advanced_handler.py:33 | S |  | The bytes of the caller with a type name; no type table. |
-| sum.read | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:381 | D S X W C |  | Values are not cut to the length asked for. |
-| sum.write | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:357 | D S X W C | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
+| sum.read | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:381 | D S X W K |  | Values are not cut to the length asked for. |
+| sum.write | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:357 | D S X W K | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
 | sum.read-write | unsupported | unsupported |  |  | D |  |  |
 | sum.read-ex | unsupported | offered |  |  | D |  |  |
 | sum.read-ex2 | unsupported | unsupported |  |  | D |  |  |
@@ -289,8 +289,8 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | sum.handle-write | unsupported | unsupported |  |  | D |  | Items are looked up by index group and offset only. |
 | sum.plc-specific | unsupported | unsupported |  |  | D |  |  |
 | sum.without-results | unsupported | unsupported |  |  | D |  | It takes the offset as the number of items. |
-| notification.cyclic | unsupported | unsupported |  |  | D |  | Nothing is sent on the wire. |
-| notification.on-change | unsupported | unsupported |  |  | D |  | Nothing is sent on the wire. |
+| notification.cyclic | unsupported | unsupported |  |  | D W |  | Nothing is sent on the wire. |
+| notification.on-change | unsupported | unsupported |  |  | D W |  | Nothing is sent on the wire. |
 | notification.in-context | unsupported | unsupported |  |  | D |  | Nothing is sent on the wire. |
 | notification.max-delay | unsupported | unsupported |  |  | D |  | Nothing is sent on the wire. |
 | notification.multiple | unsupported | unsupported |  |  | D |  | Nothing is sent on the wire. |

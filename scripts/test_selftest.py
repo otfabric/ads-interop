@@ -150,5 +150,18 @@ class Tables(unittest.TestCase):
         self.assertEqual(selftest.arguments("--items at:Main.bool1,at:Main.byte1"), ["--items", "16416:0:1,16416:1:1"])
 
 
+
+class WhyNotTest(unittest.TestCase):
+    def test_reasons(self):
+        caps = {"x": {"clientOperations": ["read", "write"]}, "y": {"serverOperations": ["read"]}, "z": {"serverOperations": ["read", "write"], "fixtures": ["types"]}}
+        def why(rid, operation, server, not_done=()):
+            return selftest.why_not(rid, operation, "x", server, caps, selftest.BASELINE, set(not_done))
+        self.assertIsNone(why("a", "read", "y"))
+        self.assertEqual(why("a", "call", "y")[0], "unsupported")
+        self.assertEqual(why("a", "write", "y"), ("unsupported", "the server of y does not declare write"))
+        self.assertEqual(why("a", "read", "z")[0], "not-tested")
+        self.assertEqual(why("a-readback-2", "read", "y", ["a"]), ("not-tested", "dependency: a wrote nothing"))
+
+
 if __name__ == "__main__":
     unittest.main()

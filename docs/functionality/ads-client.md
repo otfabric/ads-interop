@@ -50,13 +50,13 @@ Client only. "low" is used where the source has at least the constant of the ind
 | symbol.upload-info2 | supported | unsupported | `Client.readPlcUploadInfo` | dist/ads-client.js:4380 | D S W |  | Asks for 64 bytes; includes the encoding of the names |
 | symbol.upload | supported | offered | `Client.getSymbols, cacheSymbols` | dist/ads-client.js:4514; dist/ads-client.js:4600 | D S X W C |  |  |
 | symbol.info-by-name | raw | unsupported | `Client.readRaw, writeRaw, readWriteRaw` | dist/ads-commons.js:515; dist/ads-client.js:5248 | D S |  | A constant only; the library uses 0xF009 |
-| symbol.info-by-name-ex | supported | offered | `Client.getSymbol` | dist/ads-client.js:3653 | D S X W C | Asks for 0xFFFFFFFF bytes. A server that checks the length refuses it: the .NET server answers 0x705 (seen) |  |
+| symbol.info-by-name-ex | supported | offered | `Client.getSymbol` | dist/ads-client.js:3653 | D S X W K | Asks for 0xFFFFFFFF bytes. A server that checks the length refuses it: the .NET server answers 0x705 (seen) |  |
 | symbol.handle-get | supported | offered | `Client.createVariableHandle` | dist/ads-client.js:5900 | D S X W C |  | Asks for 0xFFFFFFFF bytes and takes size and type from the answer: a server that answers the 4 bytes of the handle makes it fail |
 | symbol.handle-read | supported | offered | `Client.readRawByHandle` | dist/ads-client.js:6277 | D S X W C |  |  |
 | symbol.handle-write | supported | offered | `Client.writeRawByHandle` | dist/ads-client.js:6322 | D S X W C |  |  |
 | symbol.handle-release | supported | unsupported | `Client.deleteVariableHandle` | dist/ads-client.js:6119 | D S W |  |  |
-| symbol.value-by-name | partial | offered | `Client.readRawByPath` | dist/ads-client.js:5123; dist/ads-client.js:5196 | D S X W C | Asks for 0xFFFFFFFF bytes. A server that checks the length refuses it: the .NET server answers 0x705 (seen) | Reading only: writeRawByPath gets a handle, writes and releases it |
-| symbol.version | supported | offered | `Client.readPlcSymbolVersion` | dist/ads-client.js:3983 | D S X W C |  | Ignores its targetOpts (dist/ads-client.js:3989) |
+| symbol.value-by-name | partial | offered | `Client.readRawByPath` | dist/ads-client.js:5123; dist/ads-client.js:5196 | D S X W K | Asks for 0xFFFFFFFF bytes. A server that checks the length refuses it: the .NET server answers 0x705 (seen) | Reading only: writeRawByPath gets a handle, writes and releases it |
+| symbol.version | supported | offered | `Client.readPlcSymbolVersion` | dist/ads-client.js:3983 | D S X W R |  | Ignores its targetOpts (dist/ads-client.js:3989) |
 | symbol.version-changed | supported | unsupported | `event plcSymbolVersionChange` | dist/ads-client.js:792; dist/ads-client.js:978 | D S |  | Subscribes to 0xF008, empties its caches and subscribes again; setting monitorPlcSymbolVersion |
 | symbol.online-change | unsupported | unsupported |  |  | D |  | No use of TwinCAT_SystemInfoVarList; only the symbol version |
 | symbol.member | supported | offered | `Client.readValue, writeValue, createVariableHandle` | dist/ads-client.js:5450; dist/ads-client.js:5573; dist/ads-client.js:5900 | S X C |  |  |
@@ -88,8 +88,8 @@ Client only. "low" is used where the source has at least the constant of the ind
 | type.integers | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | D S X C |  | 64 bits as bigint |
 | type.reals | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | D S X C |  |  |
 | type.string | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | D S X C |  | cp1252 or UTF-8 by the attribute TcEncoding. Not passed on to the elements of an array; cut to the size at a byte, not at a character |
-| type.wstring | partial | offered | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | D S X C |  | A value longer than the type is written without its terminator |
-| type.time | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S X C |  | As a number of ms, LTIME as bigint of ns. LTIME_OF_DAY is not known: see type.ldate |
+| type.wstring | partial | offered | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | D S X P |  | A value longer than the type is written without its terminator |
+| type.time | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S X K |  | As a number of ms, LTIME as bigint of ns. LTIME_OF_DAY is not known: see type.ldate |
 | type.date | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S X C |  | DATE and DATE_AND_TIME as Date, or as a number of s with the setting convertDatesToJavascript false; TIME_OF_DAY as a number of ms |
 | type.ldate | partial | offered | `Client.getDataType, readRaw` | dist/ads-commons.js:965 | S |  | Not among the base types: readValue and writeValue fail for LDATE, LDATE_AND_TIME and LTIME_OF_DAY (seen). The bytes can be read and written |
 | type.enum | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S X C |  | As {name, value}, or a number with the setting objectifyEnumerations false; writes a name or a number, no bigint |
@@ -98,7 +98,7 @@ Client only. "low" is used where the source has at least the constant of the ind
 | type.struct | supported | offered | `Client.getDataType, readValue, writeValue with autoFill` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S X C |  | autoFill reads the present value to complete the object |
 | type.nested-struct | supported | offered | `Client.getDataType, readValue, writeValue with autoFill` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S X C |  |  |
 | type.array | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S X C |  | Any lower bound, also negative |
-| type.multi-array | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S X C | writeValue sends too many bytes when an element has more than one: the size of the element is counted once for each dimension (dist/ads-client.js:2802). ARRAY [0..1,0..2] OF INT gives 24 bytes and not 12, the rest zeros, and the .NET server answers 0x705 (seen) |  |
+| type.multi-array | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S X K | writeValue sends too many bytes when an element has more than one: the size of the element is counted once for each dimension (dist/ads-client.js:2802). ARRAY [0..1,0..2] OF INT gives 24 bytes and not 12, the rest zeros, and the .NET server answers 0x705 (seen) |  |
 | type.array-of-struct | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S X C |  |  |
 | type.nested-array | supported | unsupported | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S |  |  |
 | type.bit-member | supported | unsupported | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | D S |  | Upstream tests a single BIT and 33 BITs around a REAL |
@@ -107,15 +107,15 @@ Client only. "low" is used where the source has at least the constant of the ind
 | type.reference | partial | unsupported | `Client.readRawByPath, convertFromRaw` | dist/ads-commons.js:1244; dist/ads-client.js:5123; dist/ads-client.js:5759 | S |  | readValue gives the address; the target by name, converted with a type name from the caller |
 | type.function-block | supported | unsupported | `Client.getDataType, readValue, writeValue with autoFill` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S |  |  |
 | type.interface | partial | unsupported | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S |  | The address as a number |
-| sum.read | supported | offered | `Client.readRawMulti` | dist/ads-client.js:4902 | D S X W C |  |  |
+| sum.read | supported | offered | `Client.readRawMulti` | dist/ads-client.js:4902 | D S X W K |  |  |
 | sum.write | supported | offered | `Client.writeRawMulti` | dist/ads-client.js:5021 | D S X W C |  |  |
 | sum.read-write | supported | offered | `Client.readWriteRawMulti` | dist/ads-client.js:5334 | D S X W C |  |  |
 | sum.read-ex | raw | unsupported | `Client.readWriteRaw` | dist/ads-commons.js:558; dist/ads-client.js:5248 | D S |  | A constant only; the caller packs and unpacks |
 | sum.read-ex2 | raw | unsupported | `Client.readWriteRaw` | dist/ads-commons.js:563; dist/ads-client.js:5248 | D S |  | A constant only; the caller packs and unpacks |
 | sum.add-notification | unsupported | unsupported |  |  | D |  | A constant only (dist/ads-commons.js:568). The client does not know handles made with readWriteRaw and deletes them when they notify |
 | sum.delete-notification | raw | unsupported | `Client.readWriteRaw` | dist/ads-commons.js:573; dist/ads-client.js:5248 | D S |  | A constant only; the handles of subscriptions stay registered in the client |
-| sum.item-errors | supported | offered | `result of each item: success, errorInfo` | dist/ads-client.js:4902; dist/ads-client.js:5021; dist/ads-client.js:5334 | D S X C |  |  |
-| sum.handle-get | supported | offered | `Client.createVariableHandleMulti` | dist/ads-client.js:5995 | D S X C | Asks for 0xFFFF bytes for each name, and reads size and type after the handle: an answer of 4 bytes makes the function fail (seen with a made-up device) |  |
+| sum.item-errors | supported | offered | `result of each item: success, errorInfo` | dist/ads-client.js:4902; dist/ads-client.js:5021; dist/ads-client.js:5334 | D S X K |  |  |
+| sum.handle-get | supported | offered | `Client.createVariableHandleMulti` | dist/ads-client.js:5995 | D S X K | Asks for 0xFFFF bytes for each name, and reads size and type after the handle: an answer of 4 bytes makes the function fail (seen with a made-up device) |  |
 | sum.handle-release | supported | offered | `Client.deleteVariableHandleMulti` | dist/ads-client.js:6188 | D S |  |  |
 | sum.handle-read | raw | unsupported | `Client.readRawMulti with index group 0xF005` | dist/ads-client.js:4902 | D S |  | No function that takes handles; the caller gives group and handle as an address |
 | sum.handle-write | raw | unsupported | `Client.writeRawMulti with index group 0xF005` | dist/ads-client.js:5021 | D S |  | No function that takes handles; the caller gives group and handle as an address |
@@ -127,7 +127,7 @@ Client only. "low" is used where the source has at least the constant of the ind
 | notification.in-context | unsupported | unsupported |  |  | D |  | Constants of modes 5 and 6 only; subscribe chooses between modes 3 and 4 (dist/ads-client.js:1687) |
 | notification.max-delay | supported | unsupported | `settings.maxDelay of subscribe` | dist/ads-client.js:1687 | D S |  |  |
 | notification.multiple | supported | unsupported | `Client.subscribe, unsubscribeAll` | dist/ads-client.js:1687; dist/ads-client.js:4299 | D S |  |  |
-| notification.timestamp | partial | offered | `data.timestamp of the callback` | dist/ads-client.js:1640 | D S X C | As Date: in ms, the 100 ns are lost | As Date: in ms, the 100 ns are lost |
+| notification.timestamp | partial | offered | `data.timestamp of the callback` | dist/ads-client.js:1640 | D S X K | As Date: in ms, the 100 ns are lost | As Date: in ms, the 100 ns are lost |
 | notification.multi-sample | supported | unsupported | `settings.callback of subscribe` | dist/ads-client.js:1640 | D S |  | One call for each sample |
 | notification.by-symbol | supported | unsupported | `Client.subscribeValue, subscribe with a path` | dist/ads-client.js:4060; dist/ads-client.js:4200 | S |  |  |
 | notification.cleanup | supported | unsupported | `Client.disconnect` | dist/ads-client.js:511; dist/ads-client.js:1792 | S |  | Not with force |
@@ -172,8 +172,8 @@ Client only. "low" is used where the source has at least the constant of the ind
 | service.ethercat-master | unsupported | unsupported |  |  | D |  |  |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  |  |
 | service.nc | unsupported | unsupported |  |  | D |  | Constants for the ports only (dist/ads-commons.js) |
-| transaction.submit | unsupported | offered |  |  | X C |  | An extension of OT Fabric: the adapter calls the methods one by one |
-| transaction.status | unsupported | offered |  |  | X C |  | An extension of OT Fabric: the adapter calls the methods one by one |
-| transaction.cancel | unsupported | unsupported |  |  | X C |  | An extension of OT Fabric: the adapter calls the methods one by one |
+| transaction.submit | unsupported | offered |  |  | X P |  | An extension of OT Fabric: the adapter calls the methods one by one |
+| transaction.status | unsupported | offered |  |  | X P |  | An extension of OT Fabric: the adapter calls the methods one by one |
+| transaction.cancel | unsupported | unsupported |  |  | X P |  | An extension of OT Fabric: the adapter calls the methods one by one |
 | transaction.receipt | unsupported | unsupported |  |  |  |  | An extension of OT Fabric: the adapter calls the methods one by one |
-| transaction.generation | unsupported | unsupported |  |  | X C |  | An extension of OT Fabric: the adapter calls the methods one by one |
+| transaction.generation | unsupported | unsupported |  |  | X P |  | An extension of OT Fabric: the adapter calls the methods one by one |

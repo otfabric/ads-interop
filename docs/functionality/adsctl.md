@@ -22,7 +22,7 @@ Read at revision `c7fddad915a9fdb60ca23c0f64af4a9a2f0f1f9d`.
 | transport.mqtt-tls | unsupported | – |  |  | D |  | No command or flag. |
 | discovery.identify | supported | – | `adsctl discover <address>` | cmd/discover.go:61 | D S X C |  |  |
 | discovery.broadcast | supported | – | `adsctl discover [--broadcast]` | cmd/discover.go:80 | D S X O |  | On loopback only. |
-| discovery.add-route-udp | supported | – | `adsctl route add-with-password` | cmd/route.go:275 | D S X C |  | ads-rs keeps no route. Password in clear only. |
+| discovery.add-route-udp | supported | – | `adsctl route add-with-password` | cmd/route.go:275 | D S X R |  | ads-rs keeps no route. Password in clear only. |
 | discovery.remove-route-udp | unsupported | – |  |  | D |  | Not in go-ads. |
 | discovery.temporary-route | supported | – | `--temporary of route add and route add-with-password` | cmd/route.go:170 | D S X O |  |  |
 | discovery.add-route-ads | supported | – | `adsctl route add` | cmd/route.go:127 | D S X O |  |  |
@@ -40,7 +40,7 @@ Read at revision `c7fddad915a9fdb60ca23c0f64af4a9a2f0f1f9d`.
 | command.read-state | supported | – | `adsctl state` | cmd/device.go:149 | D S X C |  |  |
 | command.write-control | supported | – | `adsctl control run\|stop\|reset\|config\|reconfig` | cmd/device.go:179 | D S X C |  | Those five states. No data can be sent with it. |
 | command.add-notification | supported | – | `adsctl watch` | cmd/watch.go:178 | D S X C |  | By name only. |
-| command.delete-notification | supported | – | `adsctl watch, when it ends` | cmd/watch.go:163 | D S X C |  | The request goes to the .NET server; an error is only logged, so the test would not notice one. |
+| command.delete-notification | supported | – | `adsctl watch, when it ends` | cmd/watch.go:163 | D S X R |  | The request goes to the .NET server; an error is only logged, so the test would not notice one. |
 | command.notification | supported | – | `adsctl watch` | cmd/watch.go:204 | D S X C |  |  |
 | command.read-write | unsupported | – |  |  | D |  | No command with your own index group and data (LIMITATIONS.md). Handles, sums and calls use it. |
 | command.device-state-by-index | unsupported | – |  |  | D |  | adsctl state uses the command ReadState. |
@@ -52,9 +52,9 @@ Read at revision `c7fddad915a9fdb60ca23c0f64af4a9a2f0f1f9d`.
 | symbol.handle-get | supported | – | `adsctl read, write, watch` | cmd/types.go:120 | D S X C |  |  |
 | symbol.handle-read | supported | – | `adsctl read` | cmd/device.go:436 | D S X C |  |  |
 | symbol.handle-write | supported | – | `adsctl write` | cmd/device.go:466 | D S X C |  |  |
-| symbol.handle-release | supported | – | `adsctl read, write, watch` | cmd/device.go:450 | D S X C |  | Sent in each command; an error is only logged unless it says that the program changed. |
+| symbol.handle-release | supported | – | `adsctl read, write, watch` | cmd/device.go:450 | D S X R |  | Sent in each command; an error is only logged unless it says that the program changed. |
 | symbol.value-by-name | unsupported | – |  |  | D |  | Not used. |
-| symbol.version | supported | – | `used by read, write, sum, watch, methods, call` | cmd/revision.go:65 | D S X C |  | No command shows it. |
+| symbol.version | supported | – | `used by read, write, sum, watch, methods, call` | cmd/revision.go:65 | D S X R |  | No command shows it. |
 | symbol.version-changed | partial | – | `adsctl watch, read, write: stale_types` | cmd/types.go:104 | D S X O |  | Polled around a command, and once a second at most in watch. |
 | symbol.online-change | supported | – | `--require-online-change-detection, onlineChangeDetection in the output` | cmd/revision.go:65 | D S X O |  | Only against go-ads with a counter; the .NET server used here has none. |
 | symbol.member | supported | – | `adsctl read Main.motor.speed` | cmd/device.go:389 | S X O |  | The name goes to the device as it is; go-ads read one from the .NET server. |
@@ -72,10 +72,10 @@ Read at revision `c7fddad915a9fdb60ca23c0f64af4a9a2f0f1f9d`.
 | symbol.retain-data-area | unsupported | – |  |  | D |  | No command or flag. |
 | symbol.image-clear | unsupported | – |  |  | D |  | No command or flag. |
 | symbol.image-exchange | unsupported | – |  |  | D |  | No command or flag. |
-| type-table.upload | partial | – | `used by read, write, watch, sum, methods, call` | cmd/types.go:53 | D S X C |  | No command lists the types or shows one (LIMITATIONS.md). |
+| type-table.upload | partial | – | `used by read, write, watch, sum, methods, call` | cmd/types.go:53 | D S X P |  | No command lists the types or shows one (LIMITATIONS.md). |
 | type-table.by-name | unsupported | – |  |  | D |  | Always the whole table. |
-| type-table.members | partial | – | `adsctl read (JSON of a value)` | cmd/types.go:201 | D S X C |  | Names in values only; types and offsets are not shown. |
-| type-table.enum-values | partial | – | `adsctl read, write by name of a value` | cmd/types.go:266 | D S X C |  | No list of the values. |
+| type-table.members | partial | – | `adsctl read (JSON of a value)` | cmd/types.go:201 | D S X P |  | Names in values only; types and offsets are not shown. |
+| type-table.enum-values | partial | – | `adsctl read, write by name of a value` | cmd/types.go:266 | D S X P |  | No list of the values. |
 | type-table.attributes | unsupported | – |  |  | D |  |  |
 | type-table.guid | unsupported | – |  |  | D |  |  |
 | type-table.methods | supported | – | `adsctl methods` | cmd/method.go:206 | D S X C |  |  |
@@ -87,8 +87,8 @@ Read at revision `c7fddad915a9fdb60ca23c0f64af4a9a2f0f1f9d`.
 | type.reals | supported | – | `adsctl read, write, watch, sum` | cmd/value.go:79 | D S X C |  | LREAL in a structure at the .NET server; REAL own (cmd/device_test.go:43). |
 | type.string | supported | – | `adsctl read, write, watch, sum` | cmd/value.go:79 | D S X C |  | Read and written at the .NET server. Latin-1 only. |
 | type.wstring | supported | – | `adsctl read, write, watch, sum` | cmd/value.go:79 | D S X C |  |  |
-| type.time | partial | – | `adsctl read, write` | cmd/value.go:101 | S X C |  | A number, when the type table describes it; else hex. With --type and in serve it is unknown (cmd/device.go:333). |
-| type.date | partial | – | `adsctl read, write` | cmd/value.go:101 | S X C |  | A number, when the type table describes it; else hex. |
+| type.time | partial | – | `adsctl read, write` | cmd/value.go:101 | S X P |  | A number, when the type table describes it; else hex. With --type and in serve it is unknown (cmd/device.go:333). |
+| type.date | partial | – | `adsctl read, write` | cmd/value.go:101 | S X P |  | A number, when the type table describes it; else hex. |
 | type.ldate | partial | – | `adsctl read, write` | cmd/value.go:101 | S |  | A number, when the type table describes it; else hex. |
 | type.enum | supported | – | `adsctl read, write, watch, sum` | cmd/value.go:79 | S X C |  | Read and written by name of the value at the .NET server. |
 | type.alias | supported | – | `adsctl read, write, watch, sum` | cmd/value.go:79 | S X C |  | Read independently verified; write own (cmd/types_test.go:85). |
@@ -209,10 +209,10 @@ Read at revision `c7fddad915a9fdb60ca23c0f64af4a9a2f0f1f9d`.
 | command.write | supported | – | `adsctl serve, rw` | cmd/serve.go:85 | D S X C |  |  |
 | command.read-state | supported | – | `adsctl serve` | cmd/serve.go:235 | D S X C |  |  |
 | command.write-control | supported | – | `adsctl serve --allow-control` | cmd/serve.go:292 | D S X O |  |  |
-| command.add-notification | partial | – | `adsctl serve` | cmd/serve.go:235 | D S X C |  | As go-ads: its symbols, two modes. The .NET client needs --compat dotnet-add-notification. |
-| command.delete-notification | supported | – | `adsctl serve` | cmd/serve.go:235 | D S X C |  |  |
+| command.add-notification | partial | – | `adsctl serve` | cmd/serve.go:235 | D S X P |  | As go-ads: its symbols, two modes. The .NET client needs --compat dotnet-add-notification. |
+| command.delete-notification | supported | – | `adsctl serve` | cmd/serve.go:235 | D S X R |  |  |
 | command.notification | supported | – | `adsctl serve` | cmd/serve.go:235 | D S X C |  |  |
-| command.read-write | partial | – | `adsctl serve` | cmd/serve.go:235 | D S X C |  | The services of go-ads only, no index groups of your own. |
+| command.read-write | partial | – | `adsctl serve` | cmd/serve.go:235 | D S X P |  | The services of go-ads only, no index groups of your own. |
 | command.device-state-by-index | unsupported | – |  |  | D |  | Not in serve. |
 | symbol.upload-info | supported | – | `adsctl serve` | cmd/serve.go:287 | D S |  | From go-ads; not tested here. |
 | symbol.upload-info2 | supported | – | `adsctl serve` | cmd/serve.go:287 | D S X O |  |  |
@@ -222,7 +222,7 @@ Read at revision `c7fddad915a9fdb60ca23c0f64af4a9a2f0f1f9d`.
 | symbol.handle-get | supported | – | `adsctl serve` | cmd/serve.go:287 | D S X C |  |  |
 | symbol.handle-read | supported | – | `adsctl serve` | cmd/serve.go:287 | D S X C |  |  |
 | symbol.handle-write | supported | – | `adsctl serve` | cmd/serve.go:287 | D S X C |  |  |
-| symbol.handle-release | supported | – | `adsctl serve` | cmd/serve.go:287 | D S X C |  |  |
+| symbol.handle-release | supported | – | `adsctl serve` | cmd/serve.go:287 | D S X R |  |  |
 | symbol.value-by-name | supported | – | `adsctl serve` | cmd/serve.go:287 | D S |  | From go-ads; not tested here. |
 | symbol.version | supported | – | `adsctl serve` | cmd/serve.go:287 | D S X O |  |  |
 | symbol.version-changed | unsupported | – |  |  | D |  | The symbols of serve are fixed when it starts. |
@@ -233,7 +233,7 @@ Read at revision `c7fddad915a9fdb60ca23c0f64af4a9a2f0f1f9d`.
 | symbol.dereference | unsupported | – |  |  |  |  |  |
 | symbol.attributes | unsupported | – |  |  | D |  | Only a comment. |
 | symbol.flags | partial | – | `adsctl serve` | cmd/serve.go:85 | D S X O |  | Read-only only. |
-| symbol.static-address | partial | – | `adsctl serve` | cmd/serve.go:287 | D S X C |  | 0x4020 is the memory of the symbols, in their order; no other area. |
+| symbol.static-address | partial | – | `adsctl serve` | cmd/serve.go:287 | D S X P |  | 0x4020 is the memory of the symbols, in their order; no other area. |
 | symbol.handle-get-ex | unsupported | – |  |  | D |  | go-ads answers with the 4 bytes of the handle only. |
 | symbol.address-by-handle | unsupported | – |  |  | D |  | Not in serve. |
 | symbol.value-by-handle-masked | unsupported | – |  |  | D |  | Not in serve. |

@@ -32,11 +32,38 @@
 | `api`, `evidence` | The function, and `file:line` in the pinned source. Needed for `supported`, `partial` and `raw` |
 | `aspects` | For the features of a category with `aspects`. `describe`: gives the description of the type. `read`: gets the bytes. `decode`, `encode`: converts them. `write`: writes a value of the type |
 | `deviation` | The feature is there, and what it does differs from the documentation or the other implementations: a server that lets the client wait instead of answering an ADS error, for example. That is not `unsupported` |
-| `verification`, `testEvidence` | For an implementation without an adapter here: who its own repository tested it with (`independent`, `own`, `none`), and where |
+| `verification`, `testEvidence` | For an implementation without an adapter here: how far its own repository tested it, and where. With another implementation: `behaviour`, `partial`, `deviations` or `exchange`, see [Levels](#levels). With itself: `own`. Not at all: `none` |
 | `adapterCode` | `true` when the adapter here makes the cases of the feature pass, not the library |
 
 `raw` needs something in the library for the feature: a constant, a structure or an example. Without it the feature is `unsupported`, although a request with other numbers could carry its bytes too.
 
 Example, the sum commands of AdsLib: native implementation absent, low-level `ReadWrite` available, so `raw`. The adapter packs nothing itself and reports the operation as unsupported.
 
-What an adapter offers and what was tested is not in these files: `../../tests/features.tsv` ties the cases to the features, and `results.json` has the recorded outcomes. `wire.json` lists the features whose requests were recorded.
+What an adapter offers and what was tested is not in these files: `../../tests/features.tsv` ties the cases to the features, and `results.json` has the recorded outcomes, see [Outcomes](#outcomes). `wire.json` lists the features whose requests were recorded.
+
+## Outcomes
+
+`results.json` has one outcome for each case and each pair of a client and a server: 291 cases for 28 pairs are 8148. `make check` and `make record` fail when one is missing, there twice, or not of this matrix. The expected ones come from the lists of cases and the roles of the adapters, so an outcome that disappears is noticed whatever it was.
+
+| Outcome | Meaning |
+|---|---|
+| `pass` | It ran, with the expected result |
+| `known-difference` | It ran, with exactly the result that `tests/known-differences.tsv` lists |
+| `unsupported` | It did not run: the client or the server does not declare the operation |
+| `dependency` | It did not run: the case before it wrote nothing, so there is nothing to read back |
+| `not-tested` | It did not run: the server does not have the fixture |
+
+In the results of a run, `dependency` and `not-tested` are both `not-tested`, with the reason.
+
+## Levels
+
+How far independent implementations confirm a feature in a role. A case counts as passed when it passes with at least one of them.
+
+| Level | Letter | Condition |
+|---|---|---|
+| `behaviour` | C | Every case of the feature passes, one of them shows an effect or a value, and the library has the feature whole |
+| `partial` | P | What ran passes, and a case did not run, or the library has a subset |
+| `deviations` | K | A case passes, and another never does, or the page of the library names a deviation |
+| `exchange` | R | Only cases pass whose success shows an answer: `{}`, `any`, an ADS error, or a line in `tests/exchange-only.tsv` |
+
+So WriteControl of the pyads server, which answers with a success and keeps its state, is `deviations` and not `behaviour`. The level says nothing about cases that nobody wrote.

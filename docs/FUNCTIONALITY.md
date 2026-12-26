@@ -23,7 +23,10 @@ What stands behind a cell, on the page of each implementation. The letters are i
 | X | Executed: a test ran it and passed |
 | W | Seen on the wire, in recorded requests |
 | O | Passed only with its own protocol stack on the other side, so not independently verified |
-| C | Agreed with another implementation in a test |
+| C | **Functional behaviour** confirmed by another implementation: every case of the feature passes with at least one, and shows an effect or a value |
+| P | **Partly** confirmed: what ran passes, and other cases of the feature did not run, or the library has a subset |
+| K | Confirmed **with known deviations**: some cases pass, and others never did with any other implementation, or the page names a deviation. The fault can be on either side |
+| R | **Request and answer** only: another implementation accepts the message, and no case shows that it was acted upon |
 | T | Agreed with a TwinCAT runtime |
 
 The basis of a feature is `documented` when a page or manual of Beckhoff describes it, `header` when only published code or packages of Beckhoff do, `observed` when it is known from other implementations or recordings, and `extension` when it is not from Beckhoff.
@@ -48,25 +51,25 @@ Three questions, each with an answer of its own. OT Fabric extensions are left o
 
 - **Specification**: how many of the known ADS features the library provides, whole or in part. What is only `raw` has a column of its own.
 - **Adapter**: how many of those its adapter here offers in an operation that a case uses.
-- **Verified**: how many of those passed a test with an independent implementation. For an implementation without an adapter, its own repository says so.
+- **Behaviour**, **partly**, **with deviations**, **answer only**: how far tests with independent implementations confirm those. A feature is in one of the four at most, and only the first says that it works. They are the letters C, P, K and R below, and are never added up. For an implementation without an adapter, its own repository says so.
 
-| Implementation | Role | Specification | of it whole | only raw | Adapter | Verified |
-|---|---|---|---|---|---|---|
-| ads-async | client | 57 of 162 (35 %) | 19 | 31 | 35 of 57 (61 %) | 24 of 57 (42 %) |
-| ads-async | server | 38 of 151 (25 %) | 10 | 0 | 23 of 38 (60 %) | 20 of 38 (52 %) |
-| ads-client | client | 92 of 162 (56 %) | 79 | 10 | 53 of 92 (57 %) | 51 of 92 (55 %) |
-| ads-rs | client | 73 of 162 (45 %) | 55 | 26 | 35 of 73 (47 %) | 19 of 73 (26 %) |
-| ads-rs | server | 35 of 150 (23 %) | 11 | 0 | 19 of 35 (54 %) | 16 of 35 (45 %) |
-| adslib | client | 76 of 162 (46 %) | 41 | 26 | 42 of 76 (55 %) | 25 of 76 (32 %) |
-| beckhoff-dotnet | client | 106 of 162 (65 %) | 88 | 38 | 57 of 106 (53 %) | 16 of 106 (15 %) |
-| beckhoff-dotnet | server | 68 of 154 (44 %) | 49 | 0 | 44 of 68 (64 %) | 43 of 68 (63 %) |
-| plc4x | client | 50 of 162 (30 %) | 34 | 44 | 36 of 50 (72 %) | 13 of 50 (26 %) |
-| pyads | client | 67 of 162 (41 %) | 36 | 17 | 42 of 67 (62 %) | 38 of 67 (56 %) |
-| pyads | server | 44 of 153 (28 %) | 0 | 0 | 12 of 44 (27 %) | 12 of 44 (27 %) |
-| adsctl | client | 86 of 162 (53 %) | 66 | 1 | – | 49 of 86 (56 %) |
-| adsctl | server | 63 of 156 (40 %) | 56 | 0 | – | 25 of 63 (39 %) |
-| go-ads | client | 91 of 162 (56 %) | 75 | 5 | – | 62 of 91 (68 %) |
-| go-ads | server | 84 of 156 (53 %) | 67 | 3 | – | 62 of 84 (73 %) |
+| Implementation | Role | Specification | of it whole | only raw | Adapter | Behaviour | Partly | With deviations | Answer only |
+|---|---|---|---|---|---|---|---|---|---|
+| ads-async | client | 57 of 162 (35 %) | 19 | 31 | 35 of 57 (61 %) | 12 of 57 (21 %) | 7 | 5 | 0 |
+| ads-async | server | 38 of 151 (25 %) | 10 | 0 | 23 of 38 (60 %) | 4 of 38 (10 %) | 12 | 4 | 0 |
+| ads-client | client | 92 of 162 (56 %) | 79 | 10 | 53 of 92 (57 %) | 41 of 92 (44 %) | 1 | 8 | 1 |
+| ads-rs | client | 73 of 162 (45 %) | 55 | 26 | 35 of 73 (47 %) | 16 of 73 (21 %) | 1 | 2 | 0 |
+| ads-rs | server | 35 of 150 (23 %) | 11 | 0 | 19 of 35 (54 %) | 5 of 35 (14 %) | 5 | 2 | 4 |
+| adslib | client | 76 of 162 (46 %) | 41 | 26 | 42 of 76 (55 %) | 20 of 76 (26 %) | 1 | 0 | 4 |
+| beckhoff-dotnet | client | 106 of 162 (65 %) | 88 | 38 | 57 of 106 (53 %) | 8 of 106 (7 %) | 2 | 6 | 0 |
+| beckhoff-dotnet | server | 68 of 154 (44 %) | 49 | 0 | 44 of 68 (64 %) | 33 of 68 (48 %) | 3 | 6 | 1 |
+| plc4x | client | 50 of 162 (30 %) | 34 | 44 | 36 of 50 (72 %) | 7 of 50 (14 %) | 2 | 4 | 0 |
+| pyads | client | 67 of 162 (41 %) | 36 | 17 | 42 of 67 (62 %) | 24 of 67 (35 %) | 3 | 11 | 0 |
+| pyads | server | 44 of 153 (28 %) | 0 | 0 | 12 of 44 (27 %) | 0 of 44 (0 %) | 3 | 9 | 0 |
+| adsctl | client | 86 of 162 (53 %) | 66 | 1 | – | 40 of 86 (46 %) | 5 | 0 | 4 |
+| adsctl | server | 63 of 156 (40 %) | 56 | 0 | – | 20 of 63 (31 %) | 3 | 0 | 2 |
+| go-ads | client | 91 of 162 (56 %) | 75 | 5 | – | 52 of 91 (57 %) | 6 | 0 | 4 |
+| go-ads | server | 84 of 156 (53 %) | 67 | 3 | – | 50 of 84 (59 %) | 6 | 0 | 6 |
 
 All references together, of 162 features:
 
@@ -74,7 +77,7 @@ All references together, of 162 features:
 |---|---|---|
 | At least one reference provides it | 130 of 162 (80 %) | 94 of 162 (58 %) |
 | At least one adapter offers it | 63 of 162 (38 %) | 60 of 162 (37 %) |
-| Two independent references agree on it | 53 of 162 (32 %) | 53 of 162 (32 %) |
+| Two independent references agree on it | 48 of 162 (29 %) | 48 of 162 (29 %) |
 | A TwinCAT runtime agrees | 0 of 162 (0 %) | 0 of 162 (0 %) |
 
 ## Support
@@ -333,226 +336,226 @@ What the clients do with each type: **D** describe, **R** read, **C** decode, **
 
 ## Tests
 
-Each line has the number of cases of this repository for the feature, and the pairs of independent implementations for which all of them that ran pass, as `server: clients`. `Same stack only` has the pairs that pass when no independent pair does: that shows that an implementation agrees with itself, and nothing more. A pair is not independent when both sides are from the same project, or one uses the protocol stack of the other. For the implementations without an adapter here, `client / server` says how their own repositories test them: `independent` against another implementation, `own` only against themselves.
+Each line has the number of cases of this repository for the feature, and the pairs of independent implementations for which all of them that ran pass, as `server: clients`. `Same stack only` has the pairs that pass when no independent pair does, and `Answer only` those where the other side accepts the request and no case shows an effect. Same stack only shows that an implementation agrees with itself, and nothing more. A pair is not independent when both sides are from the same project, or one uses the protocol stack of the other. For the implementations without an adapter here, `client / server` says how their own repositories test them: the four levels against another implementation, `own` only against themselves.
 
 ### Transport and infrastructure
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| ams-tcp | 7 | ads-async: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-async, ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | none | none | independent / independent | independent / independent | no |
-| ams-address | 6 | ads-async: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-async, ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | none | none | independent / independent | independent / independent | no |
-| pipelining | none | none | none | none | – / none | own / own | no |
-| timeout | 1 | none | none | none | own / – | independent / – | no |
-| reconnect | none | none | none | none | – / – | – / – | no |
-| local-router | none | none | none | none | – / – | – / – | no |
-| own-router | none | none | none | none | – / – | – / – | no |
-| ams-serial | none | none | none | none | – / – | – / – | no |
-| secure-ads | none | none | none | none | – / – | – / – | no |
-| mqtt | none | none | none | none | – / – | – / – | no |
-| unidirectional-route | none | none | none | none | – / – | – / – | no |
-| mqtt-tls | none | none | none | none | – / – | – / – | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| ams-tcp | 7 | ads-async: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-async, ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | none | none | none | behaviour / behaviour | behaviour / behaviour | no |
+| ams-address | 6 | ads-async: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-async, ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | none | none | none | behaviour / behaviour | behaviour / behaviour | no |
+| pipelining | none | none | none | none | none | – / none | own / own | no |
+| timeout | 1 | none | none | none | none | own / – | behaviour / – | no |
+| reconnect | none | none | none | none | none | – / – | – / – | no |
+| local-router | none | none | none | none | none | – / – | – / – | no |
+| own-router | none | none | none | none | none | – / – | – / – | no |
+| ams-serial | none | none | none | none | none | – / – | – / – | no |
+| secure-ads | none | none | none | none | none | – / – | – / – | no |
+| mqtt | none | none | none | none | none | – / – | – / – | no |
+| unidirectional-route | none | none | none | none | none | – / – | – / – | no |
+| mqtt-tls | none | none | none | none | none | – / – | – / – | no |
 
 ### Discovery and routes
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| identify | 1 | ads-rs: ads-async, adslib, plc4x, pyads | none | none | independent / independent | independent / independent | no |
-| broadcast | none | none | none | none | own / none | own / own | no |
-| add-route-udp | 2 | ads-rs: adslib, plc4x | none | ads-rs: ads-async, pyads | independent / – | independent / independent | no |
-| remove-route-udp | none | none | none | none | – / – | – / – | no |
-| temporary-route | none | none | none | none | own / – | own / own | no |
-| add-route-ads | none | none | none | none | own / – | own / – | no |
-| remove-route-ads | none | none | none | none | own / – | own / – | no |
-| list-routes-ads | none | none | none | none | own / – | own / – | no |
-| mqtt | none | none | none | none | – / – | – / – | no |
-| enable-route | none | none | none | none | – / – | – / – | no |
-| test-route | none | none | none | none | – / – | – / – | no |
-| remote-fingerprint | none | none | none | none | none / – | own / – | no |
-| list-routes-udp | none | none | none | none | – / – | – / – | no |
-| add-secure-route | none | none | none | none | – / – | – / – | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| identify | 1 | ads-rs: ads-async, adslib, plc4x, pyads | none | none | none | behaviour / behaviour | behaviour / behaviour | no |
+| broadcast | none | none | none | none | none | own / none | own / own | no |
+| add-route-udp | 2 | none | ads-rs: adslib, plc4x | none | ads-rs: ads-async, pyads | exchange / – | exchange / exchange | no |
+| remove-route-udp | none | none | none | none | none | – / – | – / – | no |
+| temporary-route | none | none | none | none | none | own / – | own / own | no |
+| add-route-ads | none | none | none | none | none | own / – | own / – | no |
+| remove-route-ads | none | none | none | none | none | own / – | own / – | no |
+| list-routes-ads | none | none | none | none | none | own / – | own / – | no |
+| mqtt | none | none | none | none | none | – / – | – / – | no |
+| enable-route | none | none | none | none | none | – / – | – / – | no |
+| test-route | none | none | none | none | none | – / – | – / – | no |
+| remote-fingerprint | none | none | none | none | none | none / – | own / – | no |
+| list-routes-udp | none | none | none | none | none | – / – | – / – | no |
+| add-secure-route | none | none | none | none | none | – / – | – / – | no |
 
 ### ADS commands
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| device-info | 1 | beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | independent / own | independent / independent | no |
-| read | 1 | ads-async: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-async, ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | none | none | independent / independent | independent / independent | no |
-| write | 2 | ads-rs: ads-async, ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | none | none | own / independent | independent / independent | no |
-| read-state | 1 | ads-async: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-client, ads-rs, adslib, plc4x, pyads<br>pyads: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | none | none | independent / independent | independent / independent | no |
-| write-control | 3 | ads-rs: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-client, ads-rs, adslib, plc4x, pyads | none | pyads: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | independent / own | independent / independent | no |
-| add-notification | 4 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | beckhoff-dotnet: ads-rs, plc4x | independent / independent | independent / independent | no |
-| delete-notification | 2 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | beckhoff-dotnet: ads-rs, plc4x | independent / independent | independent / independent | no |
-| notification | 3 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | beckhoff-dotnet: ads-rs, plc4x | independent / independent | independent / independent | no |
-| read-write | 1 | beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | – / independent | independent / independent | no |
-| device-state-by-index | none | none | none | none | – / – | – / – | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| device-info | 1 | beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | none | behaviour / own | behaviour / behaviour | no |
+| read | 1 | ads-async: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-async, ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | none | none | none | behaviour / behaviour | behaviour / behaviour | no |
+| write | 2 | ads-rs: ads-async, ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | none | none | none | own / behaviour | behaviour / behaviour | no |
+| read-state | 1 | ads-async: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-client, ads-rs, adslib, plc4x, pyads<br>pyads: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | none | none | none | behaviour / behaviour | behaviour / behaviour | no |
+| write-control | 3 | ads-rs: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-client, ads-rs, adslib, plc4x, pyads | none | none | pyads: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | behaviour / own | behaviour / behaviour | no |
+| add-notification | 4 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | none | beckhoff-dotnet: ads-rs, plc4x | behaviour / partial | behaviour / partial | no |
+| delete-notification | 2 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | none | beckhoff-dotnet: ads-rs, plc4x | exchange / exchange | exchange / exchange | no |
+| notification | 3 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | none | beckhoff-dotnet: ads-rs, plc4x | behaviour / behaviour | behaviour / behaviour | no |
+| read-write | 1 | beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | none | – / partial | behaviour / behaviour | no |
+| device-state-by-index | none | none | none | none | none | – / – | – / – | no |
 
 ### Access by symbol
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| upload-info | none | none | none | none | – / none | – / independent | no |
-| upload-info2 | none | none | none | none | independent / own | independent / independent | no |
-| upload | 1 | beckhoff-dotnet: ads-client, ads-rs, pyads | none | beckhoff-dotnet: adslib, plc4x | independent / own | independent / independent | no |
-| info-by-name | none | none | none | none | – / none | – / own | no |
-| info-by-name-ex | 2 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-rs, adslib, plc4x, pyads | none | ads-async: beckhoff-dotnet<br>beckhoff-dotnet: ads-client<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | independent / own | independent / independent | no |
-| handle-get | 20 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | independent / independent | independent / independent | no |
-| handle-read | 20 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | independent / independent | independent / independent | no |
-| handle-write | 65 | beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | ads-async: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x, pyads<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | independent / independent | independent / independent | no |
-| handle-release | none | none | none | none | independent / independent | independent / independent | no |
-| value-by-name | 3 | beckhoff-dotnet: ads-async, ads-rs, adslib, plc4x, pyads | none | beckhoff-dotnet: ads-client | – / none | – / independent | no |
-| version | 1 | beckhoff-dotnet: ads-client, ads-rs, adslib, plc4x, pyads | none | none | independent / own | independent / independent | no |
-| version-changed | none | none | none | none | own / – | own / own | no |
-| online-change | none | none | none | none | own / – | independent / – | no |
-| member | 2 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | own / independent | independent / independent | no |
-| element | 1 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | own / own | independent / own | no |
-| bit | none | none | none | none | none / – | none / – | no |
-| dereference | none | none | none | none | none / – | none / – | no |
-| attributes | none | none | none | none | – / – | – / – | no |
-| flags | none | none | none | none | own / own | own / own | no |
-| static-address | none | none | none | none | – / independent | – / independent | no |
-| handle-get-ex | none | none | none | none | – / – | – / – | no |
-| address-by-handle | none | none | none | none | – / – | – / – | no |
-| value-by-handle-masked | none | none | none | none | – / – | – / – | no |
-| json | none | none | none | none | – / – | – / – | no |
-| image-size | none | none | none | none | – / – | – / – | no |
-| retain-data-area | none | none | none | none | – / – | – / – | no |
-| image-clear | none | none | none | none | – / – | – / – | no |
-| image-exchange | none | none | none | none | – / – | – / – | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| upload-info | none | none | none | none | none | – / none | – / behaviour | no |
+| upload-info2 | none | none | none | none | none | behaviour / own | behaviour / behaviour | no |
+| upload | 1 | beckhoff-dotnet: ads-client, ads-rs, pyads | none | none | beckhoff-dotnet: adslib, plc4x | behaviour / own | behaviour / behaviour | no |
+| info-by-name | none | none | none | none | none | – / none | – / own | no |
+| info-by-name-ex | 2 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-rs, adslib, plc4x, pyads | none | none | ads-async: beckhoff-dotnet<br>beckhoff-dotnet: ads-client<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | behaviour / own | behaviour / behaviour | no |
+| handle-get | 20 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | behaviour / behaviour | behaviour / behaviour | no |
+| handle-read | 20 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | behaviour / behaviour | behaviour / behaviour | no |
+| handle-write | 65 | beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | ads-async: ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x, pyads<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | behaviour / behaviour | behaviour / behaviour | no |
+| handle-release | none | none | none | none | none | exchange / exchange | exchange / exchange | no |
+| value-by-name | 3 | beckhoff-dotnet: ads-async, ads-rs, adslib, plc4x, pyads | none | none | beckhoff-dotnet: ads-client | – / none | – / behaviour | no |
+| version | 1 | none | beckhoff-dotnet: ads-client, ads-rs, adslib, plc4x, pyads | none | none | exchange / own | exchange / exchange | no |
+| version-changed | none | none | none | none | none | own / – | own / own | no |
+| online-change | none | none | none | none | none | own / – | partial / – | no |
+| member | 2 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | own / behaviour | behaviour / behaviour | no |
+| element | 1 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | own / own | behaviour / own | no |
+| bit | none | none | none | none | none | none / – | none / – | no |
+| dereference | none | none | none | none | none | none / – | none / – | no |
+| attributes | none | none | none | none | none | – / – | – / – | no |
+| flags | none | none | none | none | none | own / own | own / own | no |
+| static-address | none | none | none | none | none | – / partial | – / partial | no |
+| handle-get-ex | none | none | none | none | none | – / – | – / – | no |
+| address-by-handle | none | none | none | none | none | – / – | – / – | no |
+| value-by-handle-masked | none | none | none | none | none | – / – | – / – | no |
+| json | none | none | none | none | none | – / – | – / – | no |
+| image-size | none | none | none | none | none | – / – | – / – | no |
+| retain-data-area | none | none | none | none | none | – / – | – / – | no |
+| image-clear | none | none | none | none | none | – / – | – / – | no |
+| image-exchange | none | none | none | none | none | – / – | – / – | no |
 
 ### Description of types
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| upload | 2 | beckhoff-dotnet: ads-client, ads-rs, plc4x | none | none | independent / own | independent / independent | no |
-| by-name | none | none | none | none | – / none | – / independent | no |
-| members | 3 | beckhoff-dotnet: ads-client, ads-rs | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | independent / own | independent / independent | no |
-| enum-values | none | none | none | none | independent / own | independent / own | no |
-| attributes | none | none | none | none | – / – | – / – | no |
-| guid | none | none | none | none | – / – | – / – | no |
-| methods | none | none | none | none | independent / – | independent / independent | no |
-| inheritance | none | none | none | none | – / – | own / – | no |
-| tmc | none | none | none | none | – / – | own / none | no |
-| string-encoding | none | none | none | none | – / – | – / – | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| upload | 2 | beckhoff-dotnet: ads-client, ads-rs, plc4x | none | none | none | partial / own | behaviour / behaviour | no |
+| by-name | none | none | none | none | none | – / none | – / behaviour | no |
+| members | 3 | beckhoff-dotnet: ads-client, ads-rs | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | partial / own | behaviour / behaviour | no |
+| enum-values | none | none | none | none | none | partial / own | behaviour / own | no |
+| attributes | none | none | none | none | none | – / – | – / – | no |
+| guid | none | none | none | none | none | – / – | – / – | no |
+| methods | none | none | none | none | none | behaviour / – | behaviour / behaviour | no |
+| inheritance | none | none | none | none | none | – / – | own / – | no |
+| tmc | none | none | none | none | none | – / – | own / none | no |
+| string-encoding | none | none | none | none | none | – / – | – / – | no |
 
 ### Values by data type
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| bool | 5 | ads-async: pyads<br>beckhoff-dotnet: ads-async, ads-client, pyads | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: adslib, plc4x | independent / independent | independent / independent | no |
-| integers | 55 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | independent / independent | independent / independent | no |
-| reals | 10 | ads-async: pyads<br>beckhoff-dotnet: ads-async, ads-client, pyads | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: adslib, plc4x | independent / independent | independent / independent | no |
-| string | 5 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | independent / own | independent / independent | no |
-| wstring | 5 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | independent / own | independent / independent | no |
-| time | 16 | ads-async: pyads | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, ads-client, adslib, plc4x, pyads | independent / – | independent / independent | no |
-| date | 8 | ads-async: pyads<br>beckhoff-dotnet: ads-async, ads-client, pyads | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: adslib, plc4x | independent / – | independent / independent | no |
-| ldate | 8 | ads-async: pyads | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, ads-client, adslib, plc4x, pyads | none / – | independent / independent | no |
-| enum | 5 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | independent / independent | independent / independent | no |
-| alias | 1 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | independent / own | independent / independent | no |
-| subrange | none | none | none | none | none / none | own / none | no |
-| struct | 1 | beckhoff-dotnet: ads-client | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | independent / independent | independent / independent | no |
-| nested-struct | 4 | beckhoff-dotnet: ads-client | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | independent / own | independent / independent | no |
-| array | 5 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | independent / own | independent / independent | no |
-| multi-array | 4 | none | beckhoff-dotnet: beckhoff-dotnet | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, adslib, plc4x, pyads | independent / own | independent / independent | no |
-| array-of-struct | 4 | beckhoff-dotnet: ads-client | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | own / own | independent / independent | no |
-| nested-array | none | none | none | none | independent / own | independent / independent | no |
-| bit-member | none | none | none | none | none / – | own / own | no |
-| union | none | none | none | none | none / – | own / none | no |
-| pointer | none | none | none | none | own / – | own / own | no |
-| reference | none | none | none | none | own / – | own / none | no |
-| function-block | none | none | none | none | own / own | independent / independent | no |
-| interface | none | none | none | none | none / – | own / own | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| bool | 5 | ads-async: pyads<br>beckhoff-dotnet: ads-async, ads-client, pyads | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: adslib, plc4x | behaviour / behaviour | behaviour / behaviour | no |
+| integers | 55 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | behaviour / behaviour | behaviour / behaviour | no |
+| reals | 10 | ads-async: pyads<br>beckhoff-dotnet: ads-async, ads-client, pyads | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: adslib, plc4x | behaviour / behaviour | behaviour / behaviour | no |
+| string | 5 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | behaviour / own | behaviour / behaviour | no |
+| wstring | 5 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | behaviour / own | behaviour / behaviour | no |
+| time | 16 | ads-async: pyads | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, ads-client, adslib, plc4x, pyads | partial / – | partial / partial | no |
+| date | 8 | ads-async: pyads<br>beckhoff-dotnet: ads-async, ads-client, pyads | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: adslib, plc4x | partial / – | partial / partial | no |
+| ldate | 8 | ads-async: pyads | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, ads-client, adslib, plc4x, pyads | none / – | partial / partial | no |
+| enum | 5 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | behaviour / behaviour | behaviour / behaviour | no |
+| alias | 1 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | behaviour / own | behaviour / behaviour | no |
+| subrange | none | none | none | none | none | none / none | own / none | no |
+| struct | 1 | beckhoff-dotnet: ads-client | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | behaviour / behaviour | behaviour / behaviour | no |
+| nested-struct | 4 | beckhoff-dotnet: ads-client | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | behaviour / own | behaviour / behaviour | no |
+| array | 5 | ads-async: pyads<br>beckhoff-dotnet: ads-client | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | behaviour / own | behaviour / behaviour | no |
+| multi-array | 4 | none | none | beckhoff-dotnet: beckhoff-dotnet | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, adslib, plc4x, pyads | behaviour / own | behaviour / behaviour | no |
+| array-of-struct | 4 | beckhoff-dotnet: ads-client | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | own / own | behaviour / behaviour | no |
+| nested-array | none | none | none | none | none | behaviour / own | behaviour / behaviour | no |
+| bit-member | none | none | none | none | none | none / – | own / own | no |
+| union | none | none | none | none | none | none / – | own / none | no |
+| pointer | none | none | none | none | none | own / – | own / own | no |
+| reference | none | none | none | none | none | own / – | own / none | no |
+| function-block | none | none | none | none | none | own / own | partial / partial | no |
+| interface | none | none | none | none | none | none / – | own / own | no |
 
 ### Sum commands
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| read | 2 | none | pyads: pyads | ads-async: ads-client, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-client, beckhoff-dotnet, plc4x, pyads<br>pyads: ads-client, beckhoff-dotnet, plc4x | independent / independent | independent / independent | no |
-| write | 6 | ads-rs: ads-client, beckhoff-dotnet, pyads | none | ads-rs: plc4x<br>pyads: ads-client, ads-rs, beckhoff-dotnet, plc4x | independent / independent | independent / independent | no |
-| read-write | 1 | ads-rs: ads-client, beckhoff-dotnet | none | none | – / own | independent / independent | no |
-| read-ex | 4 | ads-rs: beckhoff-dotnet | none | ads-async: ads-rs<br>pyads: ads-rs | – / – | – / – | no |
-| read-ex2 | 1 | none | none | none | – / – | – / – | no |
-| add-notification | 1 | none | ads-rs: ads-rs | ads-rs: beckhoff-dotnet | – / – | – / – | no |
-| delete-notification | 1 | none | ads-rs: ads-rs | ads-rs: beckhoff-dotnet | – / – | – / – | no |
-| item-errors | 6 | none | ads-rs: ads-rs | ads-async: ads-client, ads-rs, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-client, beckhoff-dotnet, plc4x, pyads<br>pyads: ads-client, ads-rs, beckhoff-dotnet, plc4x | independent / independent | independent / independent | no |
-| handle-get | 2 | none | ads-rs: ads-rs | ads-rs: ads-client, beckhoff-dotnet | own / own | own / independent | no |
-| handle-release | 1 | none | none | ads-rs: ads-client, beckhoff-dotnet | own / own | own / independent | no |
-| handle-read | none | none | none | none | – / none | own / own | no |
-| handle-write | none | none | none | none | own / own | own / own | no |
-| split | none | none | none | none | – / – | – / – | no |
-| plc-specific | none | none | none | none | – / – | – / – | no |
-| without-results | none | none | none | none | – / – | – / – | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| read | 2 | none | none | pyads: pyads | ads-async: ads-client, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-client, beckhoff-dotnet, plc4x, pyads<br>pyads: ads-client, beckhoff-dotnet, plc4x | behaviour / behaviour | behaviour / behaviour | no |
+| write | 6 | ads-rs: ads-client, beckhoff-dotnet, pyads | none | none | ads-rs: plc4x<br>pyads: ads-client, ads-rs, beckhoff-dotnet, plc4x | behaviour / behaviour | behaviour / behaviour | no |
+| read-write | 1 | ads-rs: ads-client, beckhoff-dotnet | none | none | none | – / own | behaviour / behaviour | no |
+| read-ex | 4 | ads-rs: beckhoff-dotnet | none | none | ads-async: ads-rs<br>pyads: ads-rs | – / – | – / – | no |
+| read-ex2 | 1 | none | none | none | none | – / – | – / – | no |
+| add-notification | 1 | none | none | ads-rs: ads-rs | ads-rs: beckhoff-dotnet | – / – | – / – | no |
+| delete-notification | 1 | none | none | ads-rs: ads-rs | ads-rs: beckhoff-dotnet | – / – | – / – | no |
+| item-errors | 6 | none | none | ads-rs: ads-rs | ads-async: ads-client, ads-rs, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-client, beckhoff-dotnet, plc4x, pyads<br>pyads: ads-client, ads-rs, beckhoff-dotnet, plc4x | behaviour / behaviour | behaviour / behaviour | no |
+| handle-get | 2 | none | none | ads-rs: ads-rs | ads-rs: ads-client, beckhoff-dotnet | own / own | own / exchange | no |
+| handle-release | 1 | none | none | none | ads-rs: ads-client, beckhoff-dotnet | own / own | own / exchange | no |
+| handle-read | none | none | none | none | none | – / none | own / own | no |
+| handle-write | none | none | none | none | none | own / own | own / own | no |
+| split | none | none | none | none | none | – / – | – / – | no |
+| plc-specific | none | none | none | none | none | – / – | – / – | no |
+| without-results | none | none | none | none | none | – / – | – / – | no |
 
 ### Notifications
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| cyclic | 1 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | beckhoff-dotnet: ads-rs, plc4x | own / own | independent / independent | no |
-| on-change | 2 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | beckhoff-dotnet: ads-rs, plc4x | independent / independent | independent / independent | no |
-| in-context | none | none | none | none | – / – | – / – | no |
-| max-delay | none | none | none | none | none / – | own / – | no |
-| multiple | none | none | none | none | own / own | own / own | no |
-| timestamp | 2 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | beckhoff-dotnet: ads-rs, plc4x | own / own | independent / independent | no |
-| multi-sample | none | none | none | none | none / – | own / – | no |
-| by-symbol | none | none | none | none | independent / – | independent / – | no |
-| cleanup | none | none | none | none | none / none | – / own | no |
-| resubscribe | none | none | none | none | – / – | – / – | no |
-| loss | none | none | none | none | own / – | own / own | no |
-| invalidated | none | none | none | none | – / – | – / – | no |
-| device-state | none | none | none | none | – / – | – / – | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| cyclic | 1 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | none | beckhoff-dotnet: ads-rs, plc4x | own / own | behaviour / behaviour | no |
+| on-change | 2 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | none | beckhoff-dotnet: ads-rs, plc4x | behaviour / behaviour | behaviour / behaviour | no |
+| in-context | none | none | none | none | none | – / – | – / – | no |
+| max-delay | none | none | none | none | none | none / – | own / – | no |
+| multiple | none | none | none | none | none | own / own | own / own | no |
+| timestamp | 2 | beckhoff-dotnet: ads-async, ads-client, adslib, pyads | none | none | beckhoff-dotnet: ads-rs, plc4x | own / own | behaviour / behaviour | no |
+| multi-sample | none | none | none | none | none | none / – | own / – | no |
+| by-symbol | none | none | none | none | none | behaviour / – | partial / – | no |
+| cleanup | none | none | none | none | none | none / none | – / own | no |
+| resubscribe | none | none | none | none | none | – / – | – / – | no |
+| loss | none | none | none | none | none | own / – | own / own | no |
+| invalidated | none | none | none | none | none | – / – | – / – | no |
+| device-state | none | none | none | none | none | – / – | – / – | no |
 
 ### Remote method calls
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| call | 8 | beckhoff-dotnet: ads-client | none | none | independent / – | independent / independent | no |
-| signature | none | none | none | none | independent / – | independent / independent | no |
-| elementary | 2 | beckhoff-dotnet: ads-client | none | none | independent / – | independent / independent | no |
-| return | 2 | beckhoff-dotnet: ads-client | none | none | independent / – | independent / independent | no |
-| outputs | 1 | beckhoff-dotnet: ads-client | none | none | independent / – | independent / independent | no |
-| struct | 1 | beckhoff-dotnet: ads-client | none | none | independent / – | independent / independent | no |
-| array | none | none | none | none | – / – | – / – | no |
-| string | 1 | beckhoff-dotnet: ads-client | none | none | independent / – | independent / independent | no |
-| in-out | none | none | none | none | – / – | – / – | no |
-| online-change | none | none | none | none | own / – | independent / – | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| call | 8 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
+| signature | none | none | none | none | none | behaviour / – | behaviour / behaviour | no |
+| elementary | 2 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
+| return | 2 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
+| outputs | 1 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
+| struct | 1 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
+| array | none | none | none | none | none | – / – | – / – | no |
+| string | 1 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
+| in-out | none | none | none | none | none | – / – | – / – | no |
+| online-change | none | none | none | none | none | own / – | behaviour / – | no |
 
 ### Other ADS services
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| file-open-close | 3 | ads-rs: adslib | none | ads-rs: ads-async | – / – | – / – | no |
-| file-read-write | 2 | ads-rs: adslib | none | ads-rs: ads-async | – / – | – / – | no |
-| file-seek | none | none | none | none | – / – | – / – | no |
-| file-delete | 1 | ads-rs: adslib | none | none | – / – | – / – | no |
-| file-find | 1 | none | none | none | – / – | – / – | no |
-| start-process | none | none | none | none | – / – | – / – | no |
-| registry | none | none | none | none | – / – | – / – | no |
-| target-info | none | none | none | none | – / – | – / – | no |
-| system-state | none | none | none | none | none / none | none / none | no |
-| license | none | none | none | none | – / – | – / – | no |
-| rt-info | none | none | none | none | – / – | – / – | no |
-| time | none | none | none | none | – / – | – / – | no |
-| plc-control | none | none | none | none | own / own | own / own | no |
-| router-info | none | none | none | none | – / – | – / – | no |
-| event-logger | none | none | none | none | – / – | – / – | no |
-| io-devices | none | none | none | none | – / – | – / – | no |
-| file-manage | none | none | none | none | – / – | – / – | no |
-| time-set | none | none | none | none | – / – | – / – | no |
-| system-state-info | none | none | none | none | – / – | – / – | no |
-| net-info | none | none | none | none | – / – | – / – | no |
-| shared-cores | none | none | none | none | – / – | – / – | no |
-| persistent-data | none | none | none | none | – / – | – / – | no |
-| coe | none | none | none | none | – / – | – / – | no |
-| soe | none | none | none | none | – / – | – / – | no |
-| ethercat-master | none | none | none | none | – / – | – / – | no |
-| ipc-diagnostics | none | none | none | none | – / – | – / – | no |
-| nc | none | none | none | none | – / – | – / – | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| file-open-close | 3 | none | ads-rs: adslib | none | ads-rs: ads-async | – / – | – / – | no |
+| file-read-write | 2 | none | ads-rs: adslib | none | ads-rs: ads-async | – / – | – / – | no |
+| file-seek | none | none | none | none | none | – / – | – / – | no |
+| file-delete | 1 | none | ads-rs: adslib | none | none | – / – | – / – | no |
+| file-find | 1 | none | none | none | none | – / – | – / – | no |
+| start-process | none | none | none | none | none | – / – | – / – | no |
+| registry | none | none | none | none | none | – / – | – / – | no |
+| target-info | none | none | none | none | none | – / – | – / – | no |
+| system-state | none | none | none | none | none | none / none | none / none | no |
+| license | none | none | none | none | none | – / – | – / – | no |
+| rt-info | none | none | none | none | none | – / – | – / – | no |
+| time | none | none | none | none | none | – / – | – / – | no |
+| plc-control | none | none | none | none | none | own / own | own / own | no |
+| router-info | none | none | none | none | none | – / – | – / – | no |
+| event-logger | none | none | none | none | none | – / – | – / – | no |
+| io-devices | none | none | none | none | none | – / – | – / – | no |
+| file-manage | none | none | none | none | none | – / – | – / – | no |
+| time-set | none | none | none | none | none | – / – | – / – | no |
+| system-state-info | none | none | none | none | none | – / – | – / – | no |
+| net-info | none | none | none | none | none | – / – | – / – | no |
+| shared-cores | none | none | none | none | none | – / – | – / – | no |
+| persistent-data | none | none | none | none | none | – / – | – / – | no |
+| coe | none | none | none | none | none | – / – | – / – | no |
+| soe | none | none | none | none | none | – / – | – / – | no |
+| ethercat-master | none | none | none | none | none | – / – | – / – | no |
+| ipc-diagnostics | none | none | none | none | none | – / – | – / – | no |
+| nc | none | none | none | none | none | – / – | – / – | no |
 
 ### Transactions of OT Fabric (contract version 0, not from Beckhoff)
 
-| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
-|---|---|---|---|---|---|---|---|
-| submit | 16 | beckhoff-dotnet: ads-client | none | none | – / – | own / – | no |
-| status | 16 | beckhoff-dotnet: ads-client | none | none | – / – | own / – | no |
-| cancel | 1 | beckhoff-dotnet: ads-client | none | none | – / – | own / – | no |
-| receipt | none | none | none | none | – / – | own / – | no |
-| generation | 6 | beckhoff-dotnet: ads-client | none | none | – / – | own / – | no |
+| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
+|---|---|---|---|---|---|---|---|---|
+| submit | 16 | beckhoff-dotnet: ads-client | none | none | none | – / – | own / – | no |
+| status | 16 | beckhoff-dotnet: ads-client | none | none | none | – / – | own / – | no |
+| cancel | 1 | beckhoff-dotnet: ads-client | none | none | none | – / – | own / – | no |
+| receipt | none | none | none | none | none | – / – | own / – | no |
+| generation | 6 | beckhoff-dotnet: ads-client | none | none | none | – / – | own / – | no |

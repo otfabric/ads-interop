@@ -44,12 +44,12 @@ class Case(unittest.TestCase):
         m = self.matrix([implementation("x"), implementation("y"), implementation("z", wire="x")], self.CASES)
         self.assertEqual(m.problems(), [])
         # z uses the stack of x, y > y is one project, y > x differs.
-        self.assertEqual(m.pairs("a.one"), ([("x", "y")], [("y", "x")]))
+        self.assertEqual(m.pairs("a.one"), ([("x", "y")], [], [("y", "x")]))
         self.assertEqual(m.tested("a.one", "client"), ["x", "y", "z"])
         page = m.render()["docs/FUNCTIONALITY.md"]
-        self.assertIn("| one | 2 | y: x | none | x: y | no |", page)
+        self.assertIn("| one | 2 | y: x | none | none | x: y | no |", page)
         self.assertIn("| Int | D R C E W |", page)
-        self.assertIn("| int | 1 | none | none | none | no |", page)
+        self.assertIn("| int | 1 | none | none | none | none | no |", page)
 
     def test_problems(self):
         good = [implementation(n) for n in "xyz"]
@@ -76,7 +76,7 @@ class Case(unittest.TestCase):
         self.assertEqual(m.problems(), [])
         self.assertEqual(m.metrics("x", "client")[:4], (2, 1, 1, 1))
         self.assertEqual([m.evidence(n, "a.one", "client") for n in "xyz"], ["S", "S X O", "S X O"])
-        self.assertIn("| one | 2 | none | y: y, z | y: x | no |".replace("y: x", "x: y"), m.render()["docs/FUNCTIONALITY.md"])
+        self.assertIn("| one | 2 | none | none | y: y, z | y: x | no |".replace("y: x", "x: y"), m.render()["docs/FUNCTIONALITY.md"])
 
     def test_adapter_code_is_no_support(self):
         cell = {"client": YES, "server": {"status": "unsupported", "adapterCode": True}}
@@ -101,9 +101,9 @@ class Case(unittest.TestCase):
         m = self.matrix([implementation("x"), implementation("y"), implementation("z", wire="x")], self.CASES)
         m.capabilities = {"x": {"clientOperations": ["op"], "serverOperations": []}}
         m.operations = {"one.a": ("op", "baseline"), "two": ("other", "baseline")}
-        self.assertEqual(m.metrics("x", "client"), (2, 2, 2, 0, 1, 1))
-        self.assertEqual(m.metrics("x", "server"), (2, 1, 1, 0, 0, 0))  # its one passing client has the same stack, the other differs
-        self.assertEqual(m.metrics("z", "client"), (2, 2, 2, 0, 0, 0))
+        self.assertEqual(m.metrics("x", "client"), (2, 2, 2, 0, 1, {"behaviour": 1}))
+        self.assertEqual(m.metrics("x", "server"), (2, 1, 1, 0, 0, {}))  # its one passing client has the same stack, the other differs
+        self.assertEqual(m.metrics("z", "client"), (2, 2, 2, 0, 0, {}))
 
     def test_lost_coverage(self):
         m = self.matrix([implementation(n) for n in "xyz"], self.CASES)
@@ -119,11 +119,54 @@ class Case(unittest.TestCase):
                "results": [{"id": "matrix.one.a", "roles": {"client": "x", "server": "x"}, "outcome": "pass"},
                            {"id": "matrix.two", "roles": {"client": "x", "server": "x"}, "outcome": "unsupported"}]}
         old = functionality.digest(run)
-        self.assertEqual(old["cases"], {"one.a": {"x > x": "pass"}, "two": {}})
+        self.assertEqual(old["cases"], {"one.a": {"x > x": "pass"}, "two": {"x > x": "unsupported"}})
         self.assertEqual(list(functionality.differences(old, old)), [])
         run["results"][0]["outcome"] = "known-difference"
         run["results"].pop()
-        self.assertEqual(len(list(functionality.differences(old, functionality.digest(run)))), 2)
+        self.assertEqual(len(list(functionality.differences(old, functionality.digest(run)))), 3)
+
+    def test_outcomes_that_did_not_run(self):
+        rows = [{"id": "matrix." + case, "roles": {"client": "x", "server": "y"}, "outcome": outcome, "reason": reason}
+                for case, outcome, reason in (("a", "unsupported", "x does not declare a"), ("a-readback", "not-tested", "dependency: a wrote nothing"), ("b", "not-tested", "fixture: none"))]
+        got = functionality.digest({"implementations": [], "results": rows})["cases"]
+        self.assertEqual([got[c]["x > y"] for c in ("a", "a-readback", "b")], ["unsupported", "dependency", "not-tested"])
+
+    def test_incomplete(self):
+        cases, pairs = ["a", "b"], [("x", "x"), ("x", "y")]
+        rows = [{"id": "matrix." + c, "roles": {"client": p[0], "server": p[1]}, "outcome": "unsupported"} for c in cases for p in pairs]
+        self.assertEqual(list(functionality.incomplete(rows, cases, pairs)), [])
+        for i in range(len(rows)):  # whatever its outcome, each one counts
+            self.assertIn("no result", "".join(functionality.incomplete(rows[:i] + rows[i + 1:], cases, pairs)))
+            self.assertIn("2 results", "".join(functionality.incomplete(rows + [rows[i]], cases, pairs)))
+            # One in place of another keeps the number of rows.
+            self.assertEqual(len(list(functionality.incomplete(rows[:i] + rows[i + 1:] + [rows[i - 1]], cases, pairs))), 2)
+        self.assertIn("no such", "".join(functionality.incomplete(rows + [{**rows[0], "id": "matrix.c"}], cases, pairs)))
+        self.assertIn("lists of cases", "".join(functionality.incomplete(rows, ["a", "a", "b"], pairs)))
+
+    def test_record_has_every_outcome(self):
+        m = functionality.Matrix()
+        cases = functionality.every_case(functionality.ROOT)
+        self.assertEqual(list(m.gaps(cases)), [])
+        del m.results["cases"]["file.list"]["ads-async > pyads"]  # unsupported
+        self.assertEqual(list(m.gaps(cases)), ["file.list, ads-async > pyads: no result"])
+
+    def test_level(self):
+        docs = [implementation("x"), implementation("y"), implementation("z", wire="x")]
+        def level(cases, acknowledged=(), **cell):
+            m = self.matrix([implementation("x", **{"a.one": {"client": {**YES, **cell}, "server": YES}}), *docs[1:]], {"two": {}, **cases})
+            m.acknowledged = set(acknowledged)
+            return m.level("x", "a.one", "client")
+        both = {"one.a": {"x > y": "pass"}, "one.b": {"x > y": "pass"}}
+        self.assertEqual(level(both), "behaviour")
+        self.assertEqual(level(both, ["one.a"]), "behaviour")
+        self.assertEqual(level(both, ["one.a", "one.b"]), "exchange")
+        self.assertEqual(level(both, status="partial", note="n"), "partial")
+        self.assertEqual(level(both, deviation="d"), "deviations")
+        for outcome, want in (("known-difference", "deviations"), ("unsupported", "partial"), ("dependency", "partial"), ("not-tested", "partial")):
+            self.assertEqual(level({"one.a": {"x > y": "pass"}, "one.b": {"x > y": outcome}}), want)
+        # Accepted, and without the effect: a server that ignores WriteControl.
+        self.assertEqual(level({"one.a": {"x > y": "pass"}, "one.b": {"x > y": "known-difference"}}, ["one.a"]), "deviations")
+        self.assertIsNone(level({"one.a": {"x > x": "pass"}, "one.b": {"x > y": "unsupported"}}))
 
 
 if __name__ == "__main__":

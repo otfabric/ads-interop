@@ -22,9 +22,9 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
-| discovery.identify | partial | offered | `bhf::ads::GetRemoteAddress` | AdsLib/AdsLib.cpp:179 | D S X C |  | Returns the AMS NetID only; the name and version in the answer are dropped. |
+| discovery.identify | partial | offered | `bhf::ads::GetRemoteAddress` | AdsLib/AdsLib.cpp:179 | D S X P |  | Returns the AMS NetID only; the name and version in the answer are dropped. |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  | The UDP socket is not opened for broadcast. |
-| discovery.add-route-udp | supported | offered | `bhf::ads::AddRemoteRoute` | AdsLib/AdsLib.cpp:111 | D S X C |  |  |
+| discovery.add-route-udp | supported | offered | `bhf::ads::AddRemoteRoute` | AdsLib/AdsLib.cpp:111 | D S X R |  |  |
 | discovery.remove-route-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.temporary-route | unsupported | unsupported |  |  | D |  | Tag 9 is not among its tags (AdsLib/AdsLib.cpp:46). |
 | discovery.add-route-ads | unsupported | unsupported |  |  | D |  |  |
@@ -50,13 +50,13 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | symbol.upload-info2 | raw | unsupported | `AdsDevice::ReadReqEx2 with ADSIGRP_SYM_UPLOADINFO2` | AdsLib/standalone/AdsDef.h:64 | D S |  | A constant only. |
 | symbol.upload | supported | offered | `SymbolAccess::FetchSymbolEntries` | AdsLib/SymbolAccess.cpp:123 | D S |  | Refuses an empty symbol table with an error. |
 | symbol.info-by-name | raw | unsupported | `AdsDevice::ReadWriteReqEx2 with ADSIGRP_SYM_INFOBYNAME` | AdsLib/standalone/AdsDef.h:55 | D S |  | A constant only. |
-| symbol.info-by-name-ex | raw | offered | `AdsDevice::ReadWriteReqEx2 with ADSIGRP_SYM_INFOBYNAMEEX, SymbolEntry::Parse` | AdsLib/standalone/AdsDef.h:453, AdsLib/SymbolAccess.cpp:17 | D S X W C |  | The caller sends the request; the public SymbolEntry::Parse decodes the answer. |
+| symbol.info-by-name-ex | raw | offered | `AdsDevice::ReadWriteReqEx2 with ADSIGRP_SYM_INFOBYNAMEEX, SymbolEntry::Parse` | AdsLib/standalone/AdsDef.h:453, AdsLib/SymbolAccess.cpp:17 | D S X W P |  | The caller sends the request; the public SymbolEntry::Parse decodes the answer. |
 | symbol.handle-get | supported | offered | `AdsDevice::GetHandle(name)` | AdsLib/AdsDevice.cpp:69 | D S X W C |  |  |
 | symbol.handle-read | supported | offered | `AdsVariable<T>::Read` | AdsLib/AdsVariable.h:51 | D S X W C |  |  |
 | symbol.handle-write | supported | offered | `AdsVariable<T>::Write` | AdsLib/AdsVariable.h:62 | D S X W C |  |  |
 | symbol.handle-release | supported | unsupported | `AdsHandle, AdsDevice::DeleteSymbolHandle` | AdsLib/AdsDevice.cpp:45 | D S W |  |  |
-| symbol.value-by-name | raw | offered | `AdsDevice::ReadWriteReqEx2 or WriteReqEx with ADSIGRP_SYM_VALBYNAME` | AdsLib/standalone/AdsDef.h:52 | D S X W C |  | A constant only. |
-| symbol.version | raw | offered | `AdsDevice::ReadReqEx2 with ADSIGRP_SYM_VERSION` | AdsLib/standalone/AdsDef.h:56 | D S X W C |  | A constant only. |
+| symbol.value-by-name | raw | offered | `AdsDevice::ReadWriteReqEx2 or WriteReqEx with ADSIGRP_SYM_VALBYNAME` | AdsLib/standalone/AdsDef.h:52 | D S X W P |  | A constant only. |
+| symbol.version | raw | offered | `AdsDevice::ReadReqEx2 with ADSIGRP_SYM_VERSION` | AdsLib/standalone/AdsDef.h:56 | D S X W R |  | A constant only. |
 | symbol.version-changed | unsupported | unsupported |  |  | D |  | Error 0x711 is only returned as a number. |
 | symbol.online-change | unsupported | unsupported |  |  | D |  |  |
 | symbol.member | supported | offered | `AdsVariable<T>(route, name), AdsDevice::GetHandle(name)` | AdsLib/AdsDevice.cpp:69 | S X C |  | The device resolves the name. SymbolAccess finds only names of the uploaded table. |
@@ -145,10 +145,10 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | rpc.string | unsupported | unsupported |  |  |  |  |  |
 | rpc.in-out | unsupported | unsupported |  |  | D |  |  |
 | rpc.online-change | unsupported | unsupported |  |  |  |  |  |
-| service.file-open-close | supported | offered | `AdsFile, AdsDevice::OpenFile` | AdsLib/AdsFile.cpp:67, AdsLib/AdsDevice.cpp:161 | D S X C |  |  |
-| service.file-read-write | supported | offered | `AdsFile::Read, AdsFile::Write` | AdsLib/AdsFile.cpp:128, AdsLib/AdsFile.cpp:139 | D S X C |  |  |
+| service.file-open-close | supported | offered | `AdsFile, AdsDevice::OpenFile` | AdsLib/AdsFile.cpp:67, AdsLib/AdsDevice.cpp:161 | D S X R |  |  |
+| service.file-read-write | supported | offered | `AdsFile::Read, AdsFile::Write` | AdsLib/AdsFile.cpp:128, AdsLib/AdsFile.cpp:139 | D S X R |  |  |
 | service.file-seek | unsupported | unsupported |  |  | D |  |  |
-| service.file-delete | partial | offered | `AdsFile::Delete` | AdsLib/AdsFile.cpp:74 | D S X C |  | No rename. |
+| service.file-delete | partial | offered | `AdsFile::Delete` | AdsLib/AdsFile.cpp:74 | D S X R |  | No rename. |
 | service.file-find | supported | offered | `AdsFile::Find` | AdsLib/AdsFile.cpp:86 | D S |  | Writes names to a stream, to a maximum depth. |
 | service.start-process | partial | unsupported | `adstool startprocess` | AdsTool/main.cpp:613 | D S |  | In the command line tool; the library has only the constant. |
 | service.registry | supported | unsupported | `RegistryAccess::Enumerate, Export, Import` | AdsLib/RegistryAccess.cpp:513, AdsLib/RegistryAccess.cpp:537, AdsLib/RegistryAccess.cpp:569 | D S |  |  |
