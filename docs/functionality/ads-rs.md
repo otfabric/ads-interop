@@ -143,11 +143,11 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | rpc.string | unsupported | unsupported |  |  |  |  | Only bytes, see rpc.call |
 | rpc.in-out | unsupported | unsupported |  |  | D |  | Only bytes, see rpc.call |
 | rpc.online-change | unsupported | unsupported |  |  |  |  |  |
-| service.file-open-close | supported | offered | `File::open, Drop of File` | src/file.rs:20-27,90-94 | D S X O |  |  |
-| service.file-read-write | supported | offered | `io::Read and io::Write of File` | src/file.rs:70-88 | D S X O |  |  |
+| service.file-open-close | supported | offered | `File::open, Drop of File` | src/file.rs:20-27,90-94 | D S X C |  |  |
+| service.file-read-write | supported | offered | `io::Read and io::Write of File` | src/file.rs:70-88 | D S X C |  |  |
 | service.file-seek | unsupported | unsupported |  |  | D |  | No Seek, no constants for 124 to 130 (src/index.rs:92-103). |
-| service.file-delete | partial | offered | `File::delete` | src/file.rs:30-32 | D S X O |  | Deletes only; no constant for a rename |
-| service.file-find | supported | offered | `file::listdir` | src/file.rs:40-68 | D S |  | All files of a directory; the pattern *.* is fixed |
+| service.file-delete | partial | offered | `File::delete` | src/file.rs:30-32 | D S X R |  | Deletes only; no constant for a rename |
+| service.file-find | supported | offered | `file::listdir` | src/file.rs:40-68 | D S X K |  | All files of a directory; the pattern *.* is fixed |
 | service.start-process | raw | unsupported | `Device::write with index::EXECUTE` | src/index.rs:114; examples/adstool.rs:656-675 | D S |  | The constant is in the crate; the request is made in the example adstool only |
 | service.registry | raw | unsupported | `Device::write_read with index::WIN_REGISTRY` | src/index.rs:113 | D S |  | A constant only |
 | service.target-info | raw | unsupported | `Device::read with index::TARGET_DESC` | src/index.rs:106,115; examples/adstool.rs:419-446 | D S |  | The constant is in the crate; the reading is in the example adstool only |

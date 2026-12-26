@@ -53,7 +53,7 @@ def read_table(path, columns):
 
 def every_case(root):
     """The IDs of all cases that a run of the matrix has for each pair."""
-    names = ("cases.tsv", "method-cases.tsv", "type-cases.tsv")
+    names = ("cases.tsv", "method-cases.tsv", "type-cases.tsv", "file-cases.tsv")
     return [row[0] for name in names for row in read_table(root / "tests" / name, 4)] + [transactions.name(t) for t in transactions.SCENARIOS]
 
 
@@ -92,7 +92,7 @@ class Matrix:
         self.acknowledged = set()  # the cases whose success shows an answer, and not that it was acted upon
         listed = tests / "exchange-only.tsv"
         self.exchange_only = read_table(listed, 2) if listed.exists() else []
-        for name, fixture in (("cases.tsv", "baseline"), ("method-cases.tsv", "methods"), ("type-cases.tsv", "types")):
+        for name, fixture in (("cases.tsv", "baseline"), ("method-cases.tsv", "methods"), ("type-cases.tsv", "types"), ("file-cases.tsv", "files")):
             for row in read_table(tests / name, 4) if (tests / name).exists() else ():
                 self.operations[row[0]] = (row[1], fixture)
                 if row[3] in ("{}", "any") or row[3].startswith("ads-error ") or any(re.fullmatch(p, row[0]) for p, _ in self.exchange_only):

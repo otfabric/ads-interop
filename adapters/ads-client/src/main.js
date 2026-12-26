@@ -12,7 +12,7 @@ const ADAPTER = 'ads-client';
 const OPERATIONS = ['device-info', 'state', 'read', 'write', 'read-raw', 'write-raw', 'read-value', 'symbols', 'notify', 'sum-read', 'sum-write', 'sum-read-write', 'call',
   'write-control', 'read-write', 'write-value', 'read-by-name', 'symbol-info', 'types', 'symbol-version', 'subscribe', 'sum-handles'];
 // Of the contract, and not of the library: it has nothing for them, or numbers only.
-const UNSUPPORTED = ['identify', 'add-route', 'sum-read-ex', 'sum-read-ex2', 'sum-notify', 'file-read', 'file-write', 'file-delete', 'file-list'];
+const UNSUPPORTED = ['identify', 'add-route', 'sum-read-ex', 'sum-read-ex2', 'sum-notify', 'file-read', 'file-write', 'file-delete', 'file-list', 'file-append', 'file-rename', 'system-state'];
 const COMMON = ['host', 'port', 'target-netid', 'target-port', 'local-netid', 'timeout-ms'];
 const OWN = {
   read: ['symbol', 'length'],

@@ -1,7 +1,7 @@
 # Differences between two references that are not a defect of this harness:
 # client, server, case (a regular expression), what happens instead, id, evidence.
 # A line that no longer reproduces fails the run: remove it then.
-adslib	beckhoff-dotnet	symbols\.upload	ads-error 1793	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/SymbolAccess.cpp
+adslib	beckhoff-dotnet	symbols\.upload	ads-error 1793	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SymbolAccess.cpp
 ads-rs	beckhoff-dotnet	notify\.change	timeout	dotnet-server-notification-length	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/client.rs
 beckhoff-dotnet	ads-async	(read|write)\..+	ads-error 1796	dotnet-client-needs-symbol-list	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py
 beckhoff-dotnet	ads-async	sum\.read-error	ads-error 1796	ads-async-one-error-for-all	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py
@@ -12,10 +12,10 @@ ads-client	ads-rs	sum\.read(-error)?	ads-error 1794	ads-rs-only-sum-read-ex	http
 ads-async	ads-rs	udp\.add-route-refused	timeout	ads-async-refusal-layout	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/service.py
 ads-rs	beckhoff-dotnet	subscribe\.(on-change|cyclic)	timeout	dotnet-server-notification-length	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/client.rs
 ads-rs	ads-rs	sum\.handles	{"items": [{"adsError": 0}, {"adsError": 1808}], "released": [{"adsError": 1808}]}	ads-rs-release-by-offset	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/test/mod.rs
-adslib	ads-async	(value|decode)\..+	ads-error 1796	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/SymbolAccess.cpp
-adslib	beckhoff-dotnet	(value|decode)\..+	ads-error 1793	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/SymbolAccess.cpp
-adslib	beckhoff-dotnet	encode\.(wstring|negative|grid|outer|inners)	unsupported	adslib-few-types	https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/SymbolAccess.cpp
-adslib	beckhoff-dotnet	encode\.[a-z]+	ads-error 1793	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/SymbolAccess.cpp
+adslib	ads-async	(value|decode)\..+	ads-error 1796	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SymbolAccess.cpp
+adslib	beckhoff-dotnet	(value|decode)\..+	ads-error 1793	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SymbolAccess.cpp
+adslib	beckhoff-dotnet	encode\.(wstring|negative|grid|outer|inners)	unsupported	adslib-few-types	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SymbolAccess.cpp
+adslib	beckhoff-dotnet	encode\.[a-z]+	ads-error 1793	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SymbolAccess.cpp
 plc4x	beckhoff-dotnet	(value\..+|symbols\.upload|notify\.change|subscribe\..+)	protocol-error	plc4x-needs-online-change-count	https://github.com/apache/plc4x/blob/ea229918f5d07700e04d7d69ab1645da679cb700/plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java
 plc4x	ads-async	(value|decode)\..+	protocol-error	plc4x-needs-online-change-count	https://github.com/apache/plc4x/blob/ea229918f5d07700e04d7d69ab1645da679cb700/plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java
 plc4x	beckhoff-dotnet	(decode|encode)\.[a-z]+	protocol-error	plc4x-short-upload-info	https://github.com/apache/plc4x/blob/ea229918f5d07700e04d7d69ab1645da679cb700/plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java
@@ -25,6 +25,7 @@ plc4x	ads-rs	sum\.read(-error)?	protocol-error	ads-rs-only-sum-read-ex	https://g
 ads-async	beckhoff-dotnet	value\.lint1|(decode|encode)\.(lword|lint|ulint|ltime|ldate|ltod|ldt)	protocol-error	ads-async-64-bit-as-4-bytes	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/constants.py
 ads-async	beckhoff-dotnet	value\.(wstring1|array1|struct1|enum1|alias1)|(decode|encode)\.(wstring|enum|negative|grid|outer|inners)|encode\.string	protocol-error	ads-async-few-types	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/structs.py
 ads-async	ads-rs	file\.read(-unknown)?	protocol-error	ads-async-file-names	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/asyncio/client.py
+ads-async	beckhoff-dotnet	file\.read(-unknown)?	protocol-error	ads-async-file-names	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/asyncio/client.py
 ads-async	ads-async	value\.lint1|decode\.(lword|lint|ulint|ltime|ldate|ltod|ldt)	protocol-error	ads-async-64-bit-as-4-bytes	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/constants.py
 ads-async	ads-async	value\.struct1|decode\.(outer|inners)	protocol-error	ads-async-few-types	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/structs.py
 ads-async	ads-async	decode\.grid	{"value": [1, 2, 3, 4, 5, 6]}	ads-async-flat-arrays	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/structs.py
@@ -69,3 +70,6 @@ plc4x	ads-async	bytes\.(lword|lint|ulint|ltime|ldate|ltod|ldt|outer|inners)	ads-
 plc4x	pyads	symbols\.info-unknown|read\.(member|element|other-case|unknown-symbol)|write\.unknown-symbol|nested\.member|sum\.(read|write)-error	timeout	pyads-server-no-ads-errors	https://github.com/stlehmann/pyads/blob/20ce6b14fd4d7078f8603c950ef9f1c88862c524/src/pyads/testserver/advanced_handler.py
 plc4x	pyads	control\.write-readback	{"adsState": 5, "deviceState": 0}	pyads-server-state-is-fixed	https://github.com/stlehmann/pyads/blob/20ce6b14fd4d7078f8603c950ef9f1c88862c524/src/pyads/testserver/advanced_handler.py
 plc4x	pyads	symbols\.info	protocol-error	pyads-server-symbol-strings	https://github.com/stlehmann/pyads/blob/20ce6b14fd4d7078f8603c950ef9f1c88862c524/src/pyads/testserver/advanced_handler.py
+ads-rs	beckhoff-dotnet	store\.list-nothing	{"files": []}	ads-rs-empty-list	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/file.rs
+adslib	beckhoff-dotnet	notify\.change|subscribe\.(on-change|cyclic)	timeout	dotnet-server-notification-length	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/NotificationDispatcher.cpp
+adslib	pyads	symbols\.info	ads-error 1798	pyads-server-symbol-strings	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SymbolAccess.cpp

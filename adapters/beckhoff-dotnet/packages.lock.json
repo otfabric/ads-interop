@@ -38,6 +38,21 @@
           "System.Reactive": "7.0.0"
         }
       },
+      "Beckhoff.TwinCAT.Ads.SystemServer": {
+        "type": "Direct",
+        "requested": "[8.0.123, 8.0.123]",
+        "resolved": "8.0.123",
+        "contentHash": "JcgHSxBYkwdzqPGiqn7hTDm9rt/a5MOEIEh0BMenzLMvz/EOQNf5f97hBHAwMdKVr0+KZwOZYbb7Oa76r705hQ==",
+        "dependencies": {
+          "Beckhoff.TwinCAT.Ads": "8.0.123",
+          "Beckhoff.TwinCAT.Ads.Abstractions": "8.0.123",
+          "Beckhoff.TwinCAT.Ads.ConfigurationProviders": "8.0.123",
+          "Beckhoff.TwinCAT.Ads.Server": "8.0.123",
+          "Beckhoff.TwinCAT.Ads.SymbolicServer": "8.0.123",
+          "Beckhoff.TwinCAT.Ads.TcpRouter": "8.0.123",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16"
+        }
+      },
       "Beckhoff.TwinCAT.Ads.TcpRouter": {
         "type": "Direct",
         "requested": "[8.0.123, 8.0.123]",

@@ -83,13 +83,12 @@ sum.write-error-readback-2	read-raw	at:Main.watched --length 2	{"data": "2b00"}
 sum.read-write	sum-read-write	--items 61443:0:4:53594d424f4c,61443:0:4:4e4f5045,1:0:2:00	{"items": [{"adsError": 0, "data": "4d000000"}, {"adsError": 1808, "data": ""}, {"adsError": 1794, "data": ""}]}
 sum.handles	sum-handles	--symbols SYMBOL,NOPE	{"items": [{"adsError": 0}, {"adsError": 1808}], "released": [{"adsError": 0}]}
 sum.notify	sum-notify	--items at:Main.dint1,1:0:2	{"items": [{"adsError": 0}, {"adsError": 1794}], "removed": [{"adsError": 0}]}
-# The one server with files is the test device of ads-rs: it has one file, of 888 zeros whatever is written.
-file.write	file-write	--target-port 10000 --path /etc/passwd --data 61736466	{}
+# The server of ads-rs has one file, of 888 zeros whatever is written, and beckhoff-dotnet starts with the same one.
 file.read	file-read	--target-port 10000 --path /etc/passwd	zeros:888
+file.write	file-write	--target-port 10000 --path /etc/passwd --data 61736466	{}
 file.read-unknown	file-read	--target-port 10000 --path /nope	ads-error 1804
 file.delete	file-delete	--target-port 10000 --path /etc/passwd	{}
-# No server here lists a directory.
-file.list	file-list	--target-port 10000 --path /etc/*	any
+system.state	system-state	--target-port 10000	{"adsState": 5, "deviceState": 0, "restartIndex": 7, "version": {"major": 3, "minor": 1, "build": 4024}}
 udp.identify	identify	-	{"netId": "192.0.2.10.1.1", "name": "ads-interop", "version": {"major": 3, "minor": 1, "build": 4024}}
 udp.add-route	add-route	--route-name me --route-address 192.0.2.99 --username Administrator --password 1	{}
 udp.add-route-refused	add-route	--route-name me --route-address 192.0.2.99 --username Administrator --password wrong	ads-error 1796

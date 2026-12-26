@@ -2,18 +2,18 @@
  "$schema": "../../../schemas/functionality-implementation.schema.json",
  "schemaVersion": "1.0",
  "implementation": "adslib",
- "version": "v113.0.33",
- "revision": "77953d58f2690436e82db9954e2e55878c5edaa4",
+ "version": "v113.0.33-125-g86429369",
+ "revision": "86429369ae9ab01c51ab12c551fb72a7a7caa398",
  "language": "C++",
  "wire": "own",
- "notes": "Client only: the source has no function that answers a request. Beckhoff's own library for systems without TwinCAT. \"low\" is used where the source has at least the constant or an example.",
+ "notes": "Client only: the source has no function that answers a request. Beckhoff's own library for systems without TwinCAT. \"low\" is used where the source has at least the constant or an example. A commit after the last release: version is as git describes it, 125 commits after that tag.",
  "features": {
   "transport.ams-tcp": {
    "client": {
     "status": "supported",
     "access": "high",
     "api": "AdsDevice",
-    "evidence": "AdsLib/standalone/AmsConnection.cpp:115"
+    "evidence": "AdsLib/standalone/AmsConnection.cpp:184"
    },
    "server": {
     "status": "not-applicable"
@@ -24,7 +24,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice(ip, netId, port), bhf::ads::SetLocalAddress",
-    "evidence": "AdsLib/AdsDevice.cpp:20, AdsLib/AdsLib.h:171"
+    "evidence": "AdsLib/AdsDevice.cpp:20, AdsLib/AdsLib.h:221"
    },
    "server": {
     "status": "not-applicable"
@@ -35,7 +35,7 @@
     "status": "supported",
     "access": "high",
     "api": "one AMS port for each request in flight (AdsPortOpenEx)",
-    "evidence": "AdsLib/standalone/AmsConnection.cpp:188",
+    "evidence": "AdsLib/standalone/AmsConnection.cpp:265",
     "note": "One request at a time per AMS port; up to 128 local ports share the TCP connection to a target."
    },
    "server": {
@@ -47,7 +47,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::SetTimeout",
-    "evidence": "AdsLib/AdsDevice.cpp:143",
+    "evidence": "AdsLib/AdsDevice.cpp:144",
     "note": "Applies to the answer (default 5000 ms). Setting up the TCP connection has no limit of its own."
    },
    "server": {
@@ -57,7 +57,7 @@
   "transport.reconnect": {
    "client": {
     "status": "unsupported",
-    "note": "The receiving thread ends (AdsLib/standalone/AmsConnection.cpp:323). The caller deletes the route and adds it again."
+    "note": "The receiving thread ends (AdsLib/standalone/AmsConnection.cpp:394). The caller deletes the route and adds it again."
    },
    "server": {
     "status": "not-applicable"
@@ -80,7 +80,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsLib standalone: AmsRouter, bhf::ads::AddLocalRoute",
-    "evidence": "AdsLib/standalone/AmsRouter.cpp:29",
+    "evidence": "AdsLib/standalone/AmsRouter.cpp:32",
     "note": "128 local ports, from 30000."
    },
    "server": {
@@ -97,7 +97,11 @@
   },
   "transport.secure-ads": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "GatewayConfig, TlsConfig; AdsAddRouteSharedCa, AdsAddRouteSelfSigned",
+    "evidence": "AdsLib/TlsConfig.h:20, AdsLib/AdsLib.cpp:285",
+    "note": "With a build that has OpenSSL. A shared CA, or a self-signed certificate with a fingerprint. No pre-shared key. Not run here"
    },
    "server": {
     "status": "not-applicable"
@@ -132,7 +136,7 @@
     "status": "partial",
     "access": "high",
     "api": "bhf::ads::GetRemoteAddress",
-    "evidence": "AdsLib/AdsLib.cpp:179",
+    "evidence": "AdsLib/AdsLib.cpp:186",
     "note": "Returns the AMS NetID only; the name and version in the answer are dropped."
    },
    "server": {
@@ -153,7 +157,7 @@
     "status": "supported",
     "access": "high",
     "api": "bhf::ads::AddRemoteRoute",
-    "evidence": "AdsLib/AdsLib.cpp:111"
+    "evidence": "AdsLib/AdsLib.cpp:112"
    },
    "server": {
     "status": "not-applicable"
@@ -226,7 +230,11 @@
   },
   "discovery.remote-fingerprint": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "bhf::ads::GetRemoteFingerprint",
+    "evidence": "AdsLib/AdsLib.cpp:212",
+    "note": "From tag 18 of the discovery. Not run here"
    },
    "server": {
     "status": "not-applicable"
@@ -253,7 +261,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::GetDeviceInfo",
-    "evidence": "AdsLib/AdsDevice.cpp:50"
+    "evidence": "AdsLib/AdsDevice.cpp:51"
    },
    "server": {
     "status": "not-applicable"
@@ -264,7 +272,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::ReadReqEx2",
-    "evidence": "AdsLib/AdsDevice.cpp:180"
+    "evidence": "AdsLib/AdsDevice.cpp:184"
    },
    "server": {
     "status": "not-applicable"
@@ -275,7 +283,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::WriteReqEx",
-    "evidence": "AdsLib/AdsDevice.cpp:208"
+    "evidence": "AdsLib/AdsDevice.cpp:212"
    },
    "server": {
     "status": "not-applicable"
@@ -286,7 +294,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::GetState",
-    "evidence": "AdsLib/AdsDevice.cpp:112",
+    "evidence": "AdsLib/AdsDevice.cpp:113",
     "note": "Throws std::out_of_range when the ADS state or the device state is 20 or more; AdsSyncReadStateReqEx does not."
    },
    "server": {
@@ -298,7 +306,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::SetState, AdsSyncWriteControlReqEx",
-    "evidence": "AdsLib/AdsDevice.cpp:132, AdsLib/standalone/AdsLib.cpp:211",
+    "evidence": "AdsLib/AdsDevice.cpp:133, AdsLib/standalone/AdsLib.cpp:227",
     "note": "SetState sends no data; AdsSyncWriteControlReqEx does."
    },
    "server": {
@@ -310,7 +318,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::GetHandle(group, offset, attrib, callback, hUser)",
-    "evidence": "AdsLib/AdsDevice.cpp:88"
+    "evidence": "AdsLib/AdsDevice.cpp:89"
    },
    "server": {
     "status": "not-applicable"
@@ -321,7 +329,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::DeleteNotificationHandle",
-    "evidence": "AdsLib/AdsDevice.cpp:30"
+    "evidence": "AdsLib/AdsDevice.cpp:31"
    },
    "server": {
     "status": "not-applicable"
@@ -343,7 +351,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::ReadWriteReqEx2",
-    "evidence": "AdsLib/AdsDevice.cpp:191"
+    "evidence": "AdsLib/AdsDevice.cpp:195"
    },
    "server": {
     "status": "not-applicable"
@@ -366,7 +374,7 @@
     "status": "supported",
     "access": "high",
     "api": "SymbolAccess::FetchSymbolEntries",
-    "evidence": "AdsLib/SymbolAccess.cpp:111",
+    "evidence": "AdsLib/SymbolAccess.cpp:112",
     "note": "The first form is the only one its functions use."
    },
    "server": {
@@ -390,7 +398,7 @@
     "status": "supported",
     "access": "high",
     "api": "SymbolAccess::FetchSymbolEntries",
-    "evidence": "AdsLib/SymbolAccess.cpp:123",
+    "evidence": "AdsLib/SymbolAccess.cpp:131",
     "note": "Refuses an empty symbol table with an error."
    },
    "server": {
@@ -414,7 +422,7 @@
     "status": "raw",
     "access": "low",
     "api": "AdsDevice::ReadWriteReqEx2 with ADSIGRP_SYM_INFOBYNAMEEX, SymbolEntry::Parse",
-    "evidence": "AdsLib/standalone/AdsDef.h:453, AdsLib/SymbolAccess.cpp:17",
+    "evidence": "AdsLib/standalone/AdsDef.h:456, AdsLib/SymbolAccess.cpp:17",
     "note": "The caller sends the request; the public SymbolEntry::Parse decodes the answer."
    },
    "server": {
@@ -426,7 +434,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::GetHandle(name)",
-    "evidence": "AdsLib/AdsDevice.cpp:69"
+    "evidence": "AdsLib/AdsDevice.cpp:70"
    },
    "server": {
     "status": "not-applicable"
@@ -459,7 +467,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsHandle, AdsDevice::DeleteSymbolHandle",
-    "evidence": "AdsLib/AdsDevice.cpp:45"
+    "evidence": "AdsLib/AdsDevice.cpp:46"
    },
    "server": {
     "status": "not-applicable"
@@ -511,7 +519,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsVariable<T>(route, name), AdsDevice::GetHandle(name)",
-    "evidence": "AdsLib/AdsDevice.cpp:69",
+    "evidence": "AdsLib/AdsDevice.cpp:70",
     "note": "The device resolves the name. SymbolAccess finds only names of the uploaded table."
    },
    "server": {
@@ -523,7 +531,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsVariable<T>(route, name)",
-    "evidence": "example/example.cpp:68, AdsLib/AdsDevice.cpp:69",
+    "evidence": "example/example.cpp:68, AdsLib/AdsDevice.cpp:70",
     "note": "The device resolves the name."
    },
    "server": {
@@ -535,7 +543,7 @@
     "status": "partial",
     "access": "high",
     "api": "AdsVariable<T>(route, name)",
-    "evidence": "AdsLib/AdsDevice.cpp:69",
+    "evidence": "AdsLib/AdsDevice.cpp:70",
     "note": "The name goes to the device as it is; nothing upstream shows this form."
    },
    "server": {
@@ -547,7 +555,7 @@
     "status": "partial",
     "access": "high",
     "api": "AdsVariable<T>(route, name)",
-    "evidence": "AdsLib/AdsDevice.cpp:69",
+    "evidence": "AdsLib/AdsDevice.cpp:70",
     "note": "The name goes to the device as it is; nothing upstream shows this form."
    },
    "server": {
@@ -559,7 +567,7 @@
     "status": "partial",
     "access": "high",
     "api": "SymbolEntry::comment",
-    "evidence": "AdsLib/SymbolAccess.cpp:73",
+    "evidence": "AdsLib/SymbolAccess.cpp:74",
     "note": "The comment only; attributes are not decoded."
    },
    "server": {
@@ -639,7 +647,7 @@
     "status": "partial",
     "access": "high",
     "api": "AdsVariable<T>(route, group, offset), adstool raw",
-    "evidence": "AdsLib/AdsVariable.h:18, AdsTool/main.cpp:202",
+    "evidence": "AdsLib/AdsVariable.h:18, AdsTool/main.cpp:241",
     "note": "The help of adstool shows the data area (0x4040); nothing names the retain area."
    },
    "server": {
@@ -759,7 +767,7 @@
     "status": "supported",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:149, AdsLib/SymbolAccess.cpp:300, AdsLib/AdsVariable.h:26",
+    "evidence": "AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -777,7 +785,7 @@
     "status": "partial",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:149, AdsLib/SymbolAccess.cpp:300, AdsLib/AdsVariable.h:26",
+    "evidence": "AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26",
     "note": "SymbolAccess does not know SINT and LINT: it gives their raw bytes and writes the text as bytes. AdsVariable<T> handles every size.",
     "aspects": {
      "describe": "supported",
@@ -797,7 +805,7 @@
     "status": "supported",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:149, AdsLib/SymbolAccess.cpp:300, AdsLib/AdsVariable.h:26",
+    "evidence": "AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26",
     "note": "SymbolAccess prints with the precision of the stream, 6 digits by default.",
     "aspects": {
      "describe": "supported",
@@ -816,7 +824,7 @@
     "status": "partial",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:220, AdsLib/SymbolAccess.cpp:287",
+    "evidence": "AdsLib/SymbolAccess.cpp:232, AdsLib/SymbolAccess.cpp:299",
     "note": "SymbolAccess gives all bytes, also those after the terminator. No character set.",
     "aspects": {
      "describe": "supported",
@@ -836,7 +844,7 @@
     "status": "partial",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:220, AdsLib/SymbolAccess.cpp:287",
+    "evidence": "AdsLib/SymbolAccess.cpp:232, AdsLib/SymbolAccess.cpp:299",
     "note": "Raw bytes only.",
     "aspects": {
      "describe": "supported",
@@ -856,7 +864,7 @@
     "status": "partial",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:149, AdsLib/SymbolAccess.cpp:300, AdsLib/AdsVariable.h:26",
+    "evidence": "AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26",
     "note": "As a number.",
     "aspects": {
      "describe": "supported",
@@ -875,7 +883,7 @@
     "status": "partial",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:149, AdsLib/SymbolAccess.cpp:300, AdsLib/AdsVariable.h:26",
+    "evidence": "AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26",
     "note": "As a number.",
     "aspects": {
      "describe": "supported",
@@ -894,7 +902,7 @@
     "status": "partial",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:149, AdsLib/SymbolAccess.cpp:300, AdsLib/AdsVariable.h:26",
+    "evidence": "AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26",
     "note": "As a number.",
     "aspects": {
      "describe": "supported",
@@ -913,7 +921,7 @@
     "status": "partial",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:149, AdsLib/SymbolAccess.cpp:300, AdsLib/AdsVariable.h:26",
+    "evidence": "AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26",
     "note": "As a number; the names of the values are not read.",
     "aspects": {
      "describe": "partial",
@@ -933,7 +941,7 @@
     "status": "partial",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:149, AdsLib/SymbolAccess.cpp:300, AdsLib/AdsVariable.h:26",
+    "evidence": "AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26",
     "note": "By the base type; the alias is only a name.",
     "aspects": {
      "describe": "partial",
@@ -952,7 +960,7 @@
     "status": "partial",
     "access": "high",
     "api": "SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>",
-    "evidence": "AdsLib/SymbolAccess.cpp:149, AdsLib/SymbolAccess.cpp:300, AdsLib/AdsVariable.h:26",
+    "evidence": "AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26",
     "note": "As its base type; limits are not known.",
     "aspects": {
      "describe": "partial",
@@ -1139,7 +1147,7 @@
     "status": "partial",
     "access": "high",
     "api": "AdsVariable<T>",
-    "evidence": "AdsLib/AdsDevice.cpp:69",
+    "evidence": "AdsLib/AdsDevice.cpp:70",
     "note": "By name: the device gives the value referred to. The caller chooses the C++ type; nothing is checked against the type of the device.",
     "aspects": {
      "describe": "partial",
@@ -1402,7 +1410,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsNotificationAttrib::nMaxDelay",
-    "evidence": "AdsLib/standalone/AdsDef.h:397"
+    "evidence": "AdsLib/standalone/AdsDef.h:400"
    },
    "server": {
     "status": "not-applicable"
@@ -1413,7 +1421,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsNotification",
-    "evidence": "AdsLibTest/main.cpp:851",
+    "evidence": "AdsLibTest/main.cpp:740",
     "note": "Upstream tests 1024 at once."
    },
    "server": {
@@ -1425,7 +1433,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsNotificationHeader::nTimeStamp",
-    "evidence": "AdsLib/standalone/AdsDef.h:420"
+    "evidence": "AdsLib/standalone/AdsDef.h:423"
    },
    "server": {
     "status": "not-applicable"
@@ -1478,7 +1486,7 @@
     "status": "partial",
     "access": "high",
     "api": "log message",
-    "evidence": "AdsLib/standalone/AmsConnection.cpp:298",
+    "evidence": "AdsLib/standalone/AmsConnection.cpp:369",
     "note": "A log line when its ring buffer is full; the program is not told."
    },
    "server": {
@@ -1488,7 +1496,7 @@
   "notification.invalidated": {
    "client": {
     "status": "unsupported",
-    "note": "A sample of another size than the subscription is dropped with a log line (AdsLib/standalone/NotificationDispatcher.cpp:83)."
+    "note": "A sample without data reaches the callback like any other one, with cbSampleSize 0 (AdsLib/standalone/NotificationDispatcher.cpp). One with more data than the subscription is dropped with a log line"
    },
    "server": {
     "status": "not-applicable"
@@ -1511,7 +1519,7 @@
     "status": "raw",
     "access": "low",
     "api": "AdsDevice::GetHandle(\"instance#method\"), AdsDevice::ReadWriteReqEx2 with ADSIGRP_SYM_VALBYHND",
-    "evidence": "AdsLib/AdsDevice.cpp:69, AdsLib/AdsDevice.cpp:191",
+    "evidence": "AdsLib/AdsDevice.cpp:70, AdsLib/AdsDevice.cpp:195",
     "note": "The caller packs the inputs and unpacks the answer; no upstream example or test."
    },
    "server": {
@@ -1596,7 +1604,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsFile, AdsDevice::OpenFile",
-    "evidence": "AdsLib/AdsFile.cpp:67, AdsLib/AdsDevice.cpp:161"
+    "evidence": "AdsLib/AdsFile.cpp:82, AdsLib/AdsDevice.cpp:162"
    },
    "server": {
     "status": "not-applicable"
@@ -1607,7 +1615,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsFile::Read, AdsFile::Write",
-    "evidence": "AdsLib/AdsFile.cpp:128, AdsLib/AdsFile.cpp:139"
+    "evidence": "AdsLib/AdsFile.cpp:143, AdsLib/AdsFile.cpp:175"
    },
    "server": {
     "status": "not-applicable"
@@ -1623,11 +1631,10 @@
   },
   "service.file-delete": {
    "client": {
-    "status": "partial",
+    "status": "supported",
     "access": "high",
-    "api": "AdsFile::Delete",
-    "evidence": "AdsLib/AdsFile.cpp:74",
-    "note": "No rename."
+    "api": "AdsFile::Delete, AdsFile::Rename",
+    "evidence": "AdsLib/AdsFile.cpp:89, AdsLib/AdsFile.cpp:154"
    },
    "server": {
     "status": "not-applicable"
@@ -1638,7 +1645,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsFile::Find",
-    "evidence": "AdsLib/AdsFile.cpp:86",
+    "evidence": "AdsLib/AdsFile.cpp:101",
     "note": "Writes names to a stream, to a maximum depth."
    },
    "server": {
@@ -1650,7 +1657,7 @@
     "status": "partial",
     "access": "high",
     "api": "adstool startprocess",
-    "evidence": "AdsTool/main.cpp:613",
+    "evidence": "AdsTool/main.cpp:717",
     "note": "In the command line tool; the library has only the constant."
    },
    "server": {
@@ -1662,7 +1669,7 @@
     "status": "supported",
     "access": "high",
     "api": "RegistryAccess::Enumerate, Export, Import",
-    "evidence": "AdsLib/RegistryAccess.cpp:513, AdsLib/RegistryAccess.cpp:537, AdsLib/RegistryAccess.cpp:569"
+    "evidence": "AdsLib/RegistryAccess.cpp:515, AdsLib/RegistryAccess.cpp:539, AdsLib/RegistryAccess.cpp:571"
    },
    "server": {
     "status": "not-applicable"
@@ -1680,8 +1687,8 @@
    "client": {
     "status": "supported",
     "access": "high",
-    "api": "AdsDevice::SetState on port 10000",
-    "evidence": "AdsTool/main.cpp:685, AdsLib/AdsDevice.cpp:132"
+    "api": "AdsDevice::SetState on port 10000, SysServAccess::Reconfig",
+    "evidence": "AdsTool/main.cpp:789, AdsLib/AdsDevice.cpp:133, AdsLib/SysServAccess.cpp:95"
    },
    "server": {
     "status": "not-applicable"
@@ -1692,7 +1699,7 @@
     "status": "partial",
     "access": "high",
     "api": "LicenseAccess",
-    "evidence": "AdsLib/LicenseAccess.cpp:106",
+    "evidence": "AdsLib/LicenseAccess.cpp:104",
     "note": "Reads: online information, platform, system and volume identity. Does not handle licence files."
    },
    "server": {
@@ -1723,7 +1730,7 @@
     "status": "supported",
     "access": "high",
     "api": "AdsDevice::SetState",
-    "evidence": "AdsLib/AdsDevice.cpp:132, AdsLibTest/main.cpp:778"
+    "evidence": "AdsLib/AdsDevice.cpp:133, AdsLibTest/main.cpp:667"
    },
    "server": {
     "status": "not-applicable"
@@ -1752,7 +1759,7 @@
     "status": "partial",
     "access": "high",
     "api": "ECatAccess::ListECatMasters, MasterDcStatAccess",
-    "evidence": "AdsLib/ECatAccess.cpp:47",
+    "evidence": "AdsLib/ECatAccess.cpp:72",
     "note": "EtherCAT masters and their distributed clock statistics only."
    },
    "server": {
@@ -1778,7 +1785,11 @@
   },
   "service.system-state-info": {
    "client": {
-    "status": "unsupported"
+    "status": "partial",
+    "access": "high",
+    "api": "SysServAccess::Reconfig",
+    "evidence": "AdsLib/SysServAccess.cpp:72",
+    "note": "Reads it to wait for the restart, and does not give it to the caller."
    },
    "server": {
     "status": "not-applicable"
@@ -1797,7 +1808,7 @@
     "status": "supported",
     "access": "high",
     "api": "RTimeAccess::SetSharedCores",
-    "evidence": "AdsLib/RTimeAccess.cpp:58"
+    "evidence": "AdsLib/RTimeAccess.cpp:63"
    },
    "server": {
     "status": "not-applicable"
@@ -1835,9 +1846,9 @@
    "client": {
     "status": "partial",
     "access": "high",
-    "api": "ECatAccess::CountECatSlaves, MasterDcStatAccess",
-    "evidence": "AdsLib/ECatAccess.cpp:130, AdsLib/MasterDcStatAccess.cpp:36",
-    "note": "The number of slaves (index group 0x2C) and the statistics of the distributed clocks (0x2F); no state, errors or frame counters."
+    "api": "ECatAccess::CountECatSlaves, MasterDcStatAccess, ECatMasterAccess::ReadSlaves",
+    "evidence": "AdsLib/ECatAccess.cpp:171, AdsLib/MasterDcStatAccess.cpp:36, AdsLib/ECatAccess.cpp:283",
+    "note": "The number of slaves (index group 0x2C), the statistics of the distributed clocks (0x2F) and the state of the slaves; no frame counters."
    },
    "server": {
     "status": "not-applicable"

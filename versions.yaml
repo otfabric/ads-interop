@@ -2,8 +2,8 @@
 # Upstream pins and base image digests are release inputs; nothing floats.
 # scripts/check-versions.sh fails when this file disagrees with the Dockerfiles.
 
-interop_version: "0.6.0"
-contract_version: "1.5"        # docs/CONTAINER_CONTRACT.md
+interop_version: "0.7.0"
+contract_version: "1.6"        # docs/CONTAINER_CONTRACT.md
 fixture_schema: "1.0"          # fixtures/schema/ads-fixture.schema.json
 
 protocol:
@@ -11,7 +11,7 @@ protocol:
 
 implementations:
   beckhoff-dotnet:
-    upstream: "Beckhoff.TwinCAT.Ads, .SymbolicServer, .TcpRouter, .ConfigurationProviders"
+    upstream: "Beckhoff.TwinCAT.Ads, .SymbolicServer, .SystemServer, .TcpRouter, .ConfigurationProviders"
     source: "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads"
     version: "8.0.123"          # packages.lock.json has the content hashes
     license: "MIT"
@@ -19,8 +19,8 @@ implementations:
   adslib:
     upstream: "Beckhoff AdsLib"
     source: "https://github.com/Beckhoff/ADS"
-    version: "v113.0.33"
-    revision: "77953d58f2690436e82db9954e2e55878c5edaa4"
+    version: "v113.0.33-125-g86429369"   # 125 commits after that tag: it has no function to rename a file
+    revision: "86429369ae9ab01c51ab12c551fb72a7a7caa398"
     license: "MIT"
     roles: [client]
   ads-rs:

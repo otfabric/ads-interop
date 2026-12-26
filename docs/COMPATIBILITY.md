@@ -9,7 +9,7 @@ What `make matrix` checks: every client against every server, with the 291 cases
 | Adapter | Upstream | Version |
 |---|---|---|
 | beckhoff-dotnet | Beckhoff.TwinCAT.Ads packages | 8.0.123 |
-| adslib | Beckhoff/ADS | v113.0.33 |
+| adslib | Beckhoff/ADS | 86429369, 125 commits after v113.0.33 |
 | ads-rs | ads crate | 0.4.4 |
 | ads-client | ads-client | 2.2.0 |
 | ads-async | ads-async | 0.3.1 |
@@ -18,15 +18,15 @@ What `make matrix` checks: every client against every server, with the 291 cases
 
 ## Results
 
-Passes and known differences, by server. The rest of the 291 cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)).
+Passes and known differences, by server. The rest of the 310 cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)).
 
 | Client | beckhoff-dotnet | ads-async | pyads | ads-rs |
 |---|---|---|---|---|
-| beckhoff-dotnet | 269, 0 | 5, 103 | 92, 11 | 18, 4 |
-| adslib | 106, 77 | 74, 55 | 89, 8 | 16, 0 |
-| ads-rs | 106, 3 | 74, 11 | 92, 11 | 28, 1 |
+| beckhoff-dotnet | 270, 0 | 5, 103 | 92, 11 | 18, 4 |
+| adslib | 126, 80 | 74, 55 | 88, 9 | 16, 0 |
+| ads-rs | 122, 4 | 74, 11 | 92, 11 | 28, 1 |
 | ads-client | 252, 9 | 75, 56 | 92, 11 | 16, 3 |
-| ads-async | 172, 33 | 103, 23 | 84, 7 | 5, 3 |
+| ads-async | 172, 35 | 103, 23 | 84, 7 | 5, 3 |
 | plc4x | 104, 81 | 75, 56 | 92, 11 | 15, 3 |
 | pyads | 188, 27 | 117, 14 | 93, 10 | 17, 3 |
 
@@ -81,7 +81,18 @@ The server of beckhoff-dotnet describes an array in a structure as a type with a
 
 ## Files
 
-The file services go to the system service, on port 10000. The clients of ads-rs and adslib agree with the server of ads-rs on open, read, write, close and delete. That server is written for the tests of its own client, simulates one file, and gives the same bytes whatever was written. So the pair of adslib and ads-rs shows that both use the same requests, and **not that a file arrives**. No server here lists a directory.
+The file services go to the system service, on port 10000. The clients of ads-rs and adslib agree with the server of ads-rs on open, read, write, close and delete. That server is written for the tests of its own client, simulates one file, and gives the same bytes whatever was written. So the pair of adslib and ads-rs shows that both use the same requests, and **not that a file arrives**.
+
+The server of beckhoff-dotnet keeps files ([FILES.md](FILES.md)), and every write of the cases `store.*` is read back:
+
+| What | Clients |
+|---|---|
+| Write, read back, write something shorter, append, append to a new file, delete | adslib, ads-rs |
+| List a directory | adslib (names only), ads-rs |
+| Rename, refused when the new name exists, or replacing it | adslib |
+| State of the system service (index group 240) | beckhoff-dotnet |
+
+The files of that server are written in this repository, from Beckhoff's documentation and the source of AdsLib. They show that two libraries agree with that reading, and nothing about TwinCAT.
 
 ## Notification times
 
@@ -101,7 +112,7 @@ So the .NET server takes the number for units of 100 ns, as four clients do. The
 
 These need no unusual input, and the caller sees no error:
 
-- **AdsLib** writes a value as text when its type is not in a list: `SymbolAccess::Write` in [SymbolAccess.cpp](https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/SymbolAccess.cpp) has no case for SINT and LINT. It writes the characters of the number, cut or filled to the size of the variable, logs a warning and returns success. A SINT that is set to 127 becomes 49 (0x31). A program that calls the library, the unmodified `adstool` and the adapter send the same bytes, so the cause is in the library. A WSTRING gets one byte for each character, and a STRING that is too long loses its null. `AdsVariable<T>` is not affected. No case here shows it: the function needs index group 0xF00C, which no server here has. Reported as [Beckhoff/ADS#316](https://github.com/Beckhoff/ADS/issues/316).
+- **AdsLib** writes a value as text when its type is not in a list: `SymbolAccess::Write` in [SymbolAccess.cpp](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SymbolAccess.cpp) has no case for SINT and LINT. It writes the characters of the number, cut or filled to the size of the variable, logs a warning and returns success. A SINT that is set to 127 becomes 49 (0x31). A program that calls the library, the unmodified `adstool` and the adapter send the same bytes, so the cause is in the library. A WSTRING gets one byte for each character, and a STRING that is too long loses its null. `AdsVariable<T>` is not affected. No case here shows it: the function needs index group 0xF00C, which no server here has. Reported as [Beckhoff/ADS#316](https://github.com/Beckhoff/ADS/issues/316).
 - **ads-client** counts the size of an element once for each dimension of an array, so `writeValue` sends 24 bytes for an `ARRAY [0..1,0..2] OF INT`, which has 12. It writes to the index group and offset of the symbol, not to a handle. The .NET server refuses the write. A server that takes a write over several variables overwrites what is behind the array. Reported as [jisotalo/ads-client#203](https://github.com/jisotalo/ads-client/issues/203).
 - **plc4x** drops blanks at the end of a string.
 - **pyads** sends a STRING as UTF-8 and a WSTRING without its null.
@@ -112,7 +123,7 @@ These need no unusual input, and the caller sees no error:
 
 Differences between two readings of the protocol:
 
-- **`dotnet-server-notification-length`**: in a notification, the .NET server's stream length is 4 less than the bytes that follow it: 22 for one sample of 2 bytes, where 26 bytes follow. It leaves out the stamp count. ads-rs compares the length with the frame and drops the notification without an error; the other clients do not mind.
+- **`dotnet-server-notification-length`**: in a notification, the .NET server's stream length is 4 less than the bytes that follow it: 22 for one sample of 2 bytes, where 26 bytes follow. It leaves out the stamp count. ads-rs and AdsLib compare the length with the frame and drop the notification, ads-rs without a word and AdsLib with a line in its log. Its release v113.0.33 did not compare it. The other clients do not mind.
 - **`ads-async-refusal-layout`**, **`pyads-refusal-layout`**: ads-rs and AdsLib read a refused route as a status tag of 4 bytes, and that is what the server here sends. ads-async and pyads know other bytes for a wrong password, which a recording of PLC4X has too: `0100 0004 07000000`, a tag that claims 1024 bytes. AdsLib and ads-rs would not read those as a refusal.
 - **`ads-client-asks-for-any-length`**: ads-client asks for 0xFFFFFFFF bytes when it does not know the length. The .NET server answers 1797 (0x705).
 - **`plc4x-short-upload-info`**: plc4x reads 24 of the 64 bytes of 0xF00F. The .NET server answers 1797.
@@ -143,6 +154,7 @@ Defects and limits of a client:
 - **`ads-async-few-types`**, **`ads-async-no-wstring`**, **`pyads-few-types`**, **`adslib-few-types`**, **`ads-client-no-64-bit-dates`**, **`pyads-no-structures-from-the-device`**: the library does not convert these types.
 - **`ads-async-flat-arrays`**, **`pyads-flat-arrays`**: an array with two dimensions comes as one list.
 - **`ads-async-file-names`**: the client cannot send the name of a file.
+- **`ads-rs-empty-list`**: a list of a directory that does not exist is empty, and no error: the client takes 1804 (0x70C) for the end of the list.
 - **`ads-client-multi-array-size`**, **`pyads-string-is-utf-8`**, **`pyads-wstring-without-terminator`**: see [above](#values-that-arrive-wrong).
 - **`plc4x-no-error-number`**: when one item of a sum command fails, the driver gives no ADS error for any of them.
 

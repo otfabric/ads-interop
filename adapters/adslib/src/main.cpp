@@ -51,7 +51,8 @@ struct Unsupported : std::runtime_error {
 static const char *const OPERATIONS[] = {
 	"device-info",	"state",      "read",	     "write",	    "read-raw",	    "write-raw",      "symbols",   "notify",
 	"identify",	"add-route",  "read-value",  "write-control",  "read-write", "write-value", "read-by-name",
-	 "symbol-info", "symbol-version", "subscribe", "file-read",  "file-write",     "file-delete", "file-list"
+	 "symbol-info", "symbol-version", "subscribe", "file-read",  "file-write",     "file-delete", "file-list",
+	"file-append",	"file-rename"
 };
 
 /** The rest of the contract, and why it is not here. */
@@ -65,6 +66,7 @@ static const std::map<std::string, const char *> UNSUPPORTED = {
 	{ "sum-read-ex2", "AdsLib has no function for 0xF084" },
 	{ "sum-handles", "AdsLib has no function or structure for 0xF082" },
 	{ "sum-notify", "AdsLib has no function or structure for 0xF085" },
+	{ "system-state", "AdsLib reads it when it restarts a device, and does not give it to the caller" },
 };
 
 static std::string quote(const std::string &s)
@@ -516,12 +518,20 @@ static std::string run(const std::string &op, const Flags &f)
 			}
 			return "{\"data\":" + quote(hex(all)) + "}";
 		};
-	} else if (op == "file-write") {
+	} else if (op == "file-write" || op == "file-append") {
+		const uint32_t mode = op == "file-write" ? bhf::ads::WRITE : bhf::ads::APPEND;
 		const auto path = f.need("path");
 		const auto data = f.data();
 		body = [=](const AdsDevice &d) {
-			const AdsFile file(d, path, bhf::ads::WRITE | bhf::ads::BINARY | bhf::ads::PLUS | bhf::ads::ENSURE_DIR);
+			const AdsFile file(d, path, mode | bhf::ads::BINARY | bhf::ads::PLUS | bhf::ads::ENSURE_DIR);
 			file.Write(data.size(), data.data());
+			return std::string("{}");
+		};
+	} else if (op == "file-rename") {
+		const auto path = f.need("path"), to = f.need("to");
+		const uint32_t replace = f.values.count("overwrite") && f.num("overwrite", 0, 1) ? uint32_t(bhf::ads::OVERWRITE) : 0;
+		body = [=](const AdsDevice &d) {
+			AdsFile::Rename(d, path, to, 1U << 16 | bhf::ads::ENABLE_DIR | replace);
 			return std::string("{}");
 		};
 	} else if (op == "file-delete") {
@@ -609,6 +619,8 @@ static int client(int argc, char **argv)
 		{ "subscribe", { "symbol", "mode", "cycle-ms", "max-delay-ms", "count", "writes" } },
 		{ "file-read", { "path" } },
 		{ "file-write", { "path", "data" } },
+		{ "file-append", { "path", "data" } },
+		{ "file-rename", { "path", "to", "overwrite" } },
 		{ "file-delete", { "path" } },
 		{ "file-list", { "path" } },
 	};

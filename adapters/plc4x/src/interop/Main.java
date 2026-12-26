@@ -32,7 +32,7 @@ public final class Main {
     private static final Map<String, List<String>> OPERATIONS = new LinkedHashMap<>();
     /** What the contract has and this adapter has not. */
     private static final List<String> UNSUPPORTED = List.of("call", "sum-read-write", "sum-handles", "sum-read-ex", "sum-read-ex2", "sum-notify",
-        "file-read", "file-write", "file-delete", "file-list");
+        "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state");
 
     static {
         // The driver.

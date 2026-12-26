@@ -147,8 +147,8 @@ class Case(unittest.TestCase):
         m = functionality.Matrix()
         cases = functionality.every_case(functionality.ROOT)
         self.assertEqual(list(m.gaps(cases)), [])
-        del m.results["cases"]["file.list"]["ads-async > pyads"]  # unsupported
-        self.assertEqual(list(m.gaps(cases)), ["file.list, ads-async > pyads: no result"])
+        del m.results["cases"]["store.list"]["ads-async > pyads"]  # unsupported
+        self.assertEqual(list(m.gaps(cases)), ["store.list, ads-async > pyads: no result"])
 
     def test_level(self):
         docs = [implementation("x"), implementation("y"), implementation("z", wire="x")]

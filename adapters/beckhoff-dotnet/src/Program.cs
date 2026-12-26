@@ -20,14 +20,15 @@ static class Program
 
     public static readonly string[] Operations =
         ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "call",
-         "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify"];
+         "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "system-state"];
 
     // The package's server refuses every sum command as an unknown service.
     static readonly string[] ServerOperations =
         ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "call",
-         "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe"];
+         "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe",
+         "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state"];
 
-    static readonly string[] Fixtures = ["baseline", "methods", "transactions", "transactions-other-layout", "types"];
+    static readonly string[] Fixtures = ["baseline", "files", "methods", "transactions", "transactions-other-layout", "types"];
 
     // Set in Main, before anything of the package can write to the console.
     static TextWriter Out = TextWriter.Null;

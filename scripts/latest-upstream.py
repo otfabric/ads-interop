@@ -121,7 +121,9 @@ def main():
     print(f"pin={pin}")
     print(f"latest={latest}")
     print(f"latest_sha={latest_sha}")
-    print(f"update={'yes' if key(latest) != key(pin) else 'no'}")
+    # A commit after a release, as git describes it, is replaced by the next release.
+    base = re.sub(r"-\d+-g[0-9a-f]+$", "", pin)
+    print(f"update={'yes' if key(latest) != key(base) else 'no'}")
     print(f"source={source}")
 
 
