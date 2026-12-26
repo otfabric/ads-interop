@@ -4,8 +4,6 @@ Each release has a section here: a heading with the version, what changed for us
 
 ## v0.7.0
 
-**Status:** draft
-
 A server that keeps files, with contract 1.6.
 
 - **`beckhoff-dotnet` has a system service on port 10000**, from Beckhoff's package SystemServer. It answers with a target description and the routes. Files and the state of index group 240 are added by the adapter, in memory: open, read, write, append, close, delete, rename and list. `docs/FILES.md` says what comes from where. A client that agrees with these files agrees with our reading of the sources, and not with TwinCAT.
