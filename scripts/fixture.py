@@ -21,8 +21,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PRIMITIVES = {"BOOL": "<?", "BYTE": "<B", "SINT": "<b", "INT": "<h", "UINT": "<H", "DINT": "<i",
-              "UDINT": "<I", "LINT": "<q", "REAL": "<f", "LREAL": "<d"}
+              "UDINT": "<I", "LINT": "<q", "REAL": "<f", "LREAL": "<d",
+              "WORD": "<H", "DWORD": "<I", "LWORD": "<Q", "USINT": "<B", "ULINT": "<Q",
+              # Milliseconds, and seconds since 1970; those with an L are nanoseconds.
+              "TIME": "<I", "TIME_OF_DAY": "<I", "DATE": "<I", "DATE_AND_TIME": "<I",
+              "LTIME": "<Q", "LTIME_OF_DAY": "<Q", "LDATE": "<Q", "LDATE_AND_TIME": "<Q"}
 STRUCTURES = ("struct", "function-block")
+
+
+def array(name):
+    """([(low, high) of each dimension], element type) of an array type, or None."""
+    m = re.fullmatch(r"ARRAY \[([-0-9.,]+)\] OF (.+)", name)
+    return m and ([tuple(map(int, d.split(".."))) for d in m[1].split(",")], m[2])
+
+
+def element(bounds, inner):
+    """The type of value[i] of an array: the element, or the array of the other dimensions."""
+    return "ARRAY [%s] OF %s" % (",".join("%d..%d" % b for b in bounds[1:]), inner) if bounds[1:] else inner
 
 
 def layout(types, name):
@@ -33,9 +48,10 @@ def layout(types, name):
     if m := re.fullmatch(r"(W?)STRING\((\d+)\)", name):
         unit = 2 if m[1] else 1
         return unit * (int(m[2]) + 1), unit
-    if m := re.fullmatch(r"ARRAY \[(-?\d+)\.\.(-?\d+)\] OF (.+)", name):
-        size, align = layout(types, m[3])
-        return size * (int(m[2]) - int(m[1]) + 1), align
+    if found := array(name):
+        bounds, inner = found
+        size, align = layout(types, element(bounds, inner))
+        return size * (bounds[0][1] - bounds[0][0] + 1), align
     t = types[name]
     if t["kind"] not in STRUCTURES:
         return layout(types, t["base"])
@@ -55,10 +71,11 @@ def encode(types, name, value):
         if len(raw) >= size:
             raise ValueError("%r does not fit %s" % (value, name))
         return raw.ljust(size, b"\0")
-    if m := re.fullmatch(r"ARRAY \[(-?\d+)\.\.(-?\d+)\] OF (.+)", name):
-        if len(value) != int(m[2]) - int(m[1]) + 1:
+    if found := array(name):
+        bounds, inner = found
+        if len(value) != bounds[0][1] - bounds[0][0] + 1:
             raise ValueError("%s has %d elements" % (name, len(value)))
-        return b"".join(encode(types, m[3], v) for v in value)
+        return b"".join(encode(types, element(bounds, inner), v) for v in value)
     t = types[name]
     if t["kind"] == "enum" and value not in t["values"].values():
         raise ValueError("%s has no value %r" % (name, value))
@@ -104,6 +121,21 @@ def symbols(doc, types):
         size = layout(types, s["type"])[0]
         out.append({"name": s["name"], "type": s["type"], "size": size, "indexGroup": INDEX_GROUP, "indexOffset": offset})
         offset += size
+    return out
+
+
+def declared(doc, types):
+    """The declared structures as the operation "types" gives them: size, members and their offsets."""
+    out = []
+    for t in doc["types"]:
+        if t["kind"] == "struct":
+            members, end = [], 0
+            for m in t["members"]:
+                size, align = layout(types, m["type"])
+                end = -(-end // align) * align
+                members.append({"name": m["name"], "type": m["type"], "size": size, "offset": end})
+                end += size
+            out.append({"name": t["name"], "size": layout(types, t["name"])[0], "members": members})
     return out
 
 

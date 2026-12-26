@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Tests of scripts/functionality.py with a small matrix of its own."""
+
+import json
+import pathlib
+import tempfile
+import unittest
+
+import functionality
+
+YES = {"status": "supported", "access": "high", "api": "f", "evidence": "a:1"}
+NO = {"status": "unsupported"}
+ASPECTS = ["describe", "read", "decode", "encode", "write"]
+
+
+def implementation(name, wire="own", **cells):
+    features = {"a.one": {"client": YES, "server": YES}, "b.int": {"client": {**YES, "aspects": dict.fromkeys(ASPECTS, "supported")}, "server": NO}}
+    features.update(cells)
+    return {"schemaVersion": "1.0", "implementation": name, "version": "1.0", "revision": None, "language": "C", "wire": wire, "features": features}
+
+
+class Case(unittest.TestCase):
+    def matrix(self, implementations, cases, links="a.one\tone\\..*\tboth\t.*\nb.int\ttwo\tboth\t.*\n", adapters=("x", "y", "z")):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            data = root / "docs" / "functionality"
+            (data / "implementations").mkdir(parents=True)
+            (root / "tests").mkdir()
+            categories = [{"id": "a", "title": "A", "features": [{"id": "a.one", "title": "One", "mechanism": "m", "basis": "observed"}]},
+                          {"id": "b", "title": "B", "aspects": ASPECTS, "features": [{"id": "b.int", "title": "Int", "mechanism": "m", "basis": "documented", "source": "https://example.com"}]}]
+            (data / "features.json").write_text(json.dumps({"schemaVersion": "1.0", "categories": categories}))
+            for doc in implementations:
+                (data / "implementations" / (doc["implementation"] + ".json")).write_text(json.dumps(doc))
+            (data / "results.json").write_text(json.dumps({"schemaVersion": "1.0", "adapters": dict.fromkeys(adapters, "1.0"), "cases": cases}))
+            (root / "tests" / "features.tsv").write_text("# a comment\n" + links)
+            (root / "tests" / "known-differences.tsv").write_text("")
+            (root / "versions.yaml").write_text("implementations:\n" + "".join('  %s:\n    version: "1.0"\n' % a for a in adapters))
+            return functionality.Matrix(root)
+
+    CASES = {"one.a": {"x > y": "pass", "z > x": "pass", "y > y": "pass"}, "one.b": {"x > y": "pass", "y > x": "known-difference"}, "two": {}}
+
+    def test_good(self):
+        m = self.matrix([implementation("x"), implementation("y"), implementation("z", wire="x")], self.CASES)
+        self.assertEqual(m.problems(), [])
+        # z uses the stack of x, y > y is one project, y > x differs.
+        self.assertEqual(m.pairs("a.one"), ([("x", "y")], [("y", "x")]))
+        self.assertEqual(m.tested("a.one", "client"), ["x", "y", "z"])
+        page = m.render()["docs/FUNCTIONALITY.md"]
+        self.assertIn("| one | 2 | y: x | none | x: y | no |", page)
+        self.assertIn("| Int | D R C E W |", page)
+        self.assertIn("| int | 1 | none | none | none | no |", page)
+
+    def test_problems(self):
+        good = [implementation(n) for n in "xyz"]
+        partial = {"client": {**YES, "status": "partial"}, "server": NO}
+        for want, docs, cases, links in [
+            ("is unsupported", [implementation("x", **{"a.one": {"client": NO, "server": YES}}), *good[1:]], self.CASES, None),
+            ("belongs to no feature", good, {**self.CASES, "three": {}}, None),
+            ("no recorded case", good, self.CASES, "a.one\tone\\..*\tboth\t.*\nb.int\ttwo\tboth\t.*\nb.int\tfour\tboth\t.*\n"),
+            ("is no feature", good, self.CASES, "a.one\tone\\..*\tboth\t.*\nb.int\ttwo\tboth\t.*\nb.no\ttwo\tboth\t.*\n"),
+            ("partial without a note", [implementation("x", **{"a.one": partial}), *good[1:]], self.CASES, None),
+            ("raw is what", [implementation("x", **{"a.one": {"client": {**YES, "status": "partial", "access": "low", "note": "n"}, "server": NO}}), *good[1:]], self.CASES, None),
+            ("needs the aspects", [implementation("x", **{"b.int": {"client": YES, "server": NO}}), *good[1:]], self.CASES, None),
+            ("no implementations/z.json", good[:2], self.CASES, None),
+            ("not the pin", [{**good[0], "version": "2.0"}, *good[1:]], self.CASES, None),
+            ("is no implementation", [{**good[0], "wire": "nobody"}, *good[1:]], self.CASES, None),
+            ("missing", [{**good[0], "features": {}}, *good[1:]], self.CASES, None),
+        ]:
+            m = self.matrix(docs, cases, *([links] if links else []))
+            self.assertTrue(any(want in p for p in m.problems()), (want, m.problems()))
+
+    def test_raw_and_same_stack(self):
+        raw = {"client": {**YES, "status": "raw", "access": "low", "note": "n"}, "server": NO}
+        m = self.matrix([implementation("x", **{"a.one": raw}), implementation("y"), implementation("z", wire="y")], {"one.a": {"y > y": "pass", "z > y": "pass"}, "one.b": {"y > x": "known-difference"}, "two": {}})
+        self.assertEqual(m.problems(), [])
+        self.assertEqual(m.metrics("x", "client")[:4], (2, 1, 1, 1))
+        self.assertEqual([m.evidence(n, "a.one", "client") for n in "xyz"], ["S", "S X O", "S X O"])
+        self.assertIn("| one | 2 | none | y: y, z | y: x | no |".replace("y: x", "x: y"), m.render()["docs/FUNCTIONALITY.md"])
+
+    def test_adapter_code_is_no_support(self):
+        cell = {"client": YES, "server": {"status": "unsupported", "adapterCode": True}}
+        m = self.matrix([implementation("x"), implementation("y", **{"a.one": cell}), implementation("z")], self.CASES)
+        self.assertEqual(m.problems(), [])
+
+    def test_links_of_one_role_and_some_clients(self):
+        cell = {"client": YES, "server": NO}
+        docs = [implementation("x"), implementation("y", **{"a.one": cell}), implementation("z")]
+        cases = {"one.a": {"x > y": "pass"}, "two": {}}
+        self.assertTrue(self.matrix(docs, cases).problems())  # y passes as a server
+        for links in ("a.one\tone\\..*\tclient\t.*\nb.int\ttwo\tboth\t.*\n", "a.one\tone\\..*\tboth\t(?!x$).*\nb.int\ttwo\tboth\t.*\n"):
+            self.assertEqual(self.matrix(docs, cases, links).problems(), [])
+
+    def test_evidence(self):
+        m = self.matrix([implementation("x"), implementation("y"), implementation("z", wire="x")], self.CASES)
+        self.assertEqual(m.evidence("x", "a.one", "client"), "S X C")
+        self.assertEqual(m.evidence("z", "a.one", "client"), "S X O")  # its peer has the same stack
+        self.assertEqual(m.evidence("x", "b.int", "server"), "D")
+
+    def test_metrics(self):
+        m = self.matrix([implementation("x"), implementation("y"), implementation("z", wire="x")], self.CASES)
+        m.capabilities = {"x": {"clientOperations": ["op"], "serverOperations": []}}
+        m.operations = {"one.a": ("op", "baseline"), "two": ("other", "baseline")}
+        self.assertEqual(m.metrics("x", "client"), (2, 2, 2, 0, 1, 1))
+        self.assertEqual(m.metrics("x", "server"), (2, 1, 1, 0, 0, 0))  # its one passing client has the same stack, the other differs
+        self.assertEqual(m.metrics("z", "client"), (2, 2, 2, 0, 0, 0))
+
+    def test_lost_coverage(self):
+        m = self.matrix([implementation(n) for n in "xyz"], self.CASES)
+        m.previous = {"interopVersion": "0", "cases": {"one.a": {"x > y": "pass", "y > z": "pass"}, "one.b": {"y > x": "known-difference"}, "gone": {"x > y": "pass"}}}
+        self.assertEqual(len(list(m.regressions())), 2)
+        m.lost = [["y", "z", "one.*", "why"], ["x", ".*", "gone", "why"]]
+        self.assertEqual(list(m.regressions()), [])
+        m.lost.append(["x", "y", "one.a", "why"])
+        self.assertEqual(len(list(m.regressions())), 1)
+
+    def test_compare(self):
+        run = {"implementations": [{"name": "x", "version": "1.0"}],
+               "results": [{"id": "matrix.one.a", "roles": {"client": "x", "server": "x"}, "outcome": "pass"},
+                           {"id": "matrix.two", "roles": {"client": "x", "server": "x"}, "outcome": "unsupported"}]}
+        old = functionality.digest(run)
+        self.assertEqual(old["cases"], {"one.a": {"x > x": "pass"}, "two": {}})
+        self.assertEqual(list(functionality.differences(old, old)), [])
+        run["results"][0]["outcome"] = "known-difference"
+        run["results"].pop()
+        self.assertEqual(len(list(functionality.differences(old, functionality.digest(run)))), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

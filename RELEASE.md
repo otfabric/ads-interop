@@ -2,6 +2,24 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.6.0
+
+**Status:** draft
+
+Two more implementations, everything the seven can do, and a matrix that says so. With contract 1.5.
+
+- **New adapters `plc4x`** (Apache PLC4X 1.0.0, client) **and `pyads`** (3.6.0, server and client). The client of pyads uses AdsLib and is not counted as an independent one; its server is.
+- **`ads-async` is a client for ADS too.** It works on current versions of Python through one replaced method, which has nothing to do with ADS: see `docs/CAPABILITIES.md`.
+- **16 more client operations**: WriteControl, ReadWrite, values by type, reads by name, single symbols, the type table, the symbol version, subscriptions with a mode and times, sum commands for lengths, handles and notifications, and files. The other adapters offer all of them that their library has.
+- **A fixture `types`** with every elementary type at its limits, and 291 cases instead of 86.
+- **`docs/FUNCTIONALITY.md`**, generated and checked by CI: what each library has, what its adapter offers, and what independent implementations agree on. The three are never added up.
+- **Notification times**: recorded for each client, which do not agree on the unit. TwinCAT was not asked.
+- Every release has the results of its tests on both architectures.
+
+For consumers: `serverOperations` of the existing servers has more entries, and a server has `fixtures` in its capabilities. A null in a result means that the library does not give that field. The versions of the five earlier implementations did not change. No TwinCAT runtime was tested.
+
+---
+
 ## v0.5.0
 
 Transactions that a program in the server applies, with contract 1.4.

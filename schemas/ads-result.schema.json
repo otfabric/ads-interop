@@ -36,19 +36,27 @@
     "allOf": [
       {"if": {"properties": {"operation": {"const": "device-info"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/deviceInfo"}}}},
       {"if": {"properties": {"operation": {"const": "state"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/state"}}}},
-      {"if": {"properties": {"operation": {"enum": ["read", "read-raw"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/data"}}}},
-      {"if": {"properties": {"operation": {"enum": ["write", "write-raw", "add-route"]}}}, "then": {"properties": {"result": {"maxProperties": 0}}}},
+      {"if": {"properties": {"operation": {"enum": ["read", "read-raw", "read-write", "read-by-name", "file-read"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/data"}}}},
+      {"if": {"properties": {"operation": {"enum": ["write", "write-raw", "add-route", "write-control", "write-value", "file-write", "file-delete"]}}}, "then": {"properties": {"result": {"maxProperties": 0}}}},
       {"if": {"properties": {"operation": {"const": "read-value"}}}, "then": {"properties": {"result": {"required": ["value"], "additionalProperties": false, "properties": {"value": {}}}}}},
       {"if": {"properties": {"operation": {"const": "symbols"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/symbols"}}}},
       {"if": {"properties": {"operation": {"const": "notify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/samples"}}}},
       {"if": {"properties": {"operation": {"const": "identify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/identity"}}}},
       {"if": {"properties": {"operation": {"const": "sum-write"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/written"}}}},
-      {"if": {"properties": {"operation": {"enum": ["sum-read", "sum-read-write"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/items"}}}},
-      {"if": {"properties": {"operation": {"const": "call"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/called"}}}}
+      {"if": {"properties": {"operation": {"enum": ["sum-read", "sum-read-write", "sum-read-ex", "sum-read-ex2"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/items"}}}},
+      {"if": {"properties": {"operation": {"const": "call"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/called"}}}},
+      {"if": {"properties": {"operation": {"const": "symbol-info"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/symbol"}}}},
+      {"if": {"properties": {"operation": {"const": "types"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/types"}}}},
+      {"if": {"properties": {"operation": {"const": "symbol-version"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/symbolVersion"}}}},
+      {"if": {"properties": {"operation": {"const": "subscribe"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/stampedSamples"}}}},
+      {"if": {"properties": {"operation": {"const": "sum-handles"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/handles"}}}},
+      {"if": {"properties": {"operation": {"const": "sum-notify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/subscriptions"}}}},
+      {"if": {"properties": {"operation": {"const": "file-list"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/files"}}}}
     ]
   },
   "$defs": {
-    "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route", "call"]},
+    "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route", "call",
+      "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-read", "file-write", "file-delete", "file-list"]},
     "hex": {"type": "string", "pattern": "^([0-9a-f]{2})*$"},
     "u32": {"type": "integer", "minimum": 0, "maximum": 4294967295},
     "deviceInfo": {
@@ -73,9 +81,37 @@
     "samples": {"additionalProperties": false, "required": ["samples"], "properties": {"samples": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/hex"}}}},
     "symbols": {
       "additionalProperties": false, "required": ["symbols"],
-      "properties": {"symbols": {"type": "array", "items": {
-        "type": "object", "additionalProperties": false, "required": ["name", "type", "size", "indexGroup", "indexOffset"],
-        "properties": {"name": {"type": "string"}, "type": {"type": "string"}, "size": {"$ref": "#/$defs/u32"}, "indexGroup": {"$ref": "#/$defs/u32"}, "indexOffset": {"$ref": "#/$defs/u32"}}}}}
+      "properties": {"symbols": {"type": "array", "items": {"$ref": "#/$defs/symbol"}}}
+    },
+    "u32OrNull": {"type": ["integer", "null"], "minimum": 0, "maximum": 4294967295},
+    "symbol": {
+      "type": "object", "additionalProperties": false, "required": ["name", "type", "size", "indexGroup", "indexOffset"],
+      "properties": {"name": {"type": ["string", "null"]}, "type": {"type": ["string", "null"]}, "size": {"$ref": "#/$defs/u32OrNull"}, "indexGroup": {"$ref": "#/$defs/u32OrNull"}, "indexOffset": {"$ref": "#/$defs/u32OrNull"}}
+    },
+    "types": {
+      "additionalProperties": false, "required": ["types"],
+      "properties": {"types": {"type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "size", "members"],
+        "properties": {"name": {"type": "string"}, "size": {"$ref": "#/$defs/u32OrNull"}, "members": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["name", "type", "size", "offset"],
+          "properties": {"name": {"type": "string"}, "type": {"type": ["string", "null"]}, "size": {"$ref": "#/$defs/u32OrNull"}, "offset": {"$ref": "#/$defs/u32OrNull"}}}}}}}}
+    },
+    "symbolVersion": {"additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "minimum": 0, "maximum": 255}}},
+    "stampedSamples": {
+      "additionalProperties": false, "required": ["samples"],
+      "properties": {"samples": {"type": "array", "minItems": 1, "items": {
+        "type": "object", "additionalProperties": false, "required": ["data", "timestamp"],
+        "properties": {"data": {"$ref": "#/$defs/hex"}, "timestamp": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,7})?Z$"}}}}}
+    },
+    "outcomes": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["adsError"], "properties": {"adsError": {"$ref": "#/$defs/u32"}}}},
+    "handles": {"additionalProperties": false, "required": ["items", "released"], "properties": {"items": {"$ref": "#/$defs/outcomes"}, "released": {"$ref": "#/$defs/outcomes"}}},
+    "subscriptions": {"additionalProperties": false, "required": ["items", "removed"], "properties": {"items": {"$ref": "#/$defs/outcomes"}, "removed": {"$ref": "#/$defs/outcomes"}}},
+    "files": {
+      "additionalProperties": false, "required": ["files"],
+      "properties": {"files": {"type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "size"],
+        "properties": {"name": {"type": "string"}, "size": {"type": ["integer", "null"], "minimum": 0}}}}}
     },
     "called": {"additionalProperties": false, "required": ["returnValue", "outputs"], "properties": {"returnValue": {}, "outputs": {"type": "object"}}},
     "written": {

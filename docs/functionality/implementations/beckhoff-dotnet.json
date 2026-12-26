@@ -1,0 +1,2532 @@
+{
+ "schemaVersion": "1.0",
+ "implementation": "beckhoff-dotnet",
+ "version": "8.0.123",
+ "revision": null,
+ "language": "C#",
+ "wire": "own",
+ "notes": "Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .TcpRouter, .Reactive and .ConfigurationProviders. Evidence is the member name of the XML documentation; notes come from the instructions in the assemblies, or from a run against the adapter where they say seen. The server is AdsSymbolicServer with the router of TcpRouter; a function that the application has to override counts as unsupported there. \"low\" for the client: the packages have at least the constant.",
+ "features": {
+  "transport.ams-tcp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.Connect through AmsTcpIpRouter or a TwinCAT router",
+    "evidence": "M:TwinCAT.Ads.AdsClient.Connect; T:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter",
+    "note": "The client speaks to a router; the one of the package TcpRouter makes the connection to the device"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsServer.ConnectServer with AmsTcpIpRouter",
+    "evidence": "T:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter; M:TwinCAT.Ads.Server.AdsServer.ConnectServer"
+   }
+  },
+  "transport.ams-address": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.Connect(AmsAddress)",
+    "evidence": "M:TwinCAT.Ads.AdsClient.Connect(TwinCAT.Ads.AmsAddress)"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsServer(ushort port, string portName, ..)",
+    "evidence": "M:TwinCAT.Ads.Server.AdsServer.#ctor"
+   }
+  },
+  "transport.pipelining": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.ReadAsync and the other asynchronous functions",
+    "evidence": "M:TwinCAT.Ads.AdsClient.ReadAsync",
+    "note": "Requests are matched by invoke ID"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsServer.OnReceivedAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsServer.OnReceivedAsync",
+    "note": "Seen: five requests at once are all answered, not always in their order"
+   }
+  },
+  "transport.timeout": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.Timeout; CancellationToken; overloads with a timeout",
+    "evidence": "P:TwinCAT.Ads.AdsClient.Timeout; M:TwinCAT.Ads.IAdsReadWriteTimeoutAccess.Read"
+   },
+   "server": {
+    "status": "not-applicable",
+    "adapterCode": true,
+    "note": "The harness pauses the container for this case"
+   }
+  },
+  "transport.reconnect": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSession; AdsClient.TryResurrect",
+    "evidence": "T:TwinCAT.Ads.AdsSession; T:TwinCAT.Ads.FailFastHandlerInterceptor; M:TwinCAT.Ads.AdsClient.TryResurrect",
+    "note": "Fails fast after a loss and tries again at intervals with the next request, or when asked; no attempt without either"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.local-router": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.Connect",
+    "evidence": "F:TwinCAT.Ads.TransportProtocols.Router; M:TwinCAT.Ads.AdsClient.Connect"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsServer.ConnectServer",
+    "evidence": "M:TwinCAT.Ads.Server.AdsServer.ConnectServer"
+   }
+  },
+  "transport.own-router": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AmsTcpIpRouter.AddRoute, StartAsync",
+    "evidence": "M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.AddRoute(TwinCAT.Ads.Configuration.Route); M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.StartAsync",
+    "note": "Package TcpRouter"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AmsTcpIpRouter.AddRoute, StartAsync",
+    "evidence": "M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.AddRoute(TwinCAT.Ads.Configuration.Route); M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.StartAsync",
+    "note": "Package TcpRouter"
+   }
+  },
+  "transport.ams-serial": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.secure-ads": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Route with TlsConfig in AmsTcpIpRouter",
+    "evidence": "T:TwinCAT.Ads.TcpRouter.AdsSecureClient; T:TwinCAT.Ads.Configuration.TlsConfig",
+    "note": "Shared CA and self-signed certificates; no shared key (PSK). Not run; the package readme still says there is no Secure ADS"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AmsTcpIpRouter.ServerTls",
+    "evidence": "T:TwinCAT.Ads.TcpRouter.AdsSecureServer; P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls",
+    "note": "Shared CA only. Not run; the package readme still says there is no Secure ADS"
+   }
+  },
+  "transport.mqtt": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only the configuration class MqttConfig; the router of these packages does not use it"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Only the configuration class MqttConfig; the router of these packages does not use it"
+   }
+  },
+  "transport.unidirectional-route": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsSysAddRemoteMarshaller.Marshal, AdsClient.Write",
+    "evidence": "F:TwinCAT.Ads.Native.AdsSysAddRemoteFlag.Unidirectional; M:TwinCAT.Ads.Native.AdsSysAddRemoteMarshaller.Marshal",
+    "note": "A flag for a route added over ADS. RouteConfig has the setting as well, and the router of TcpRouter does not use it"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "A setting of RouteConfig that the router of TcpRouter does not use"
+   }
+  },
+  "transport.mqtt-tls": {
+   "client": {
+    "status": "unsupported",
+    "note": "Settings in MqttConfig only, and nothing speaks MQTT"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Settings in MqttConfig only, and nothing speaks MQTT"
+   }
+  },
+  "discovery.identify": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "UdpDiscoveryRequest, UdpDiscoveryRequestMarshaler, UdpDiscoveryInfo",
+    "evidence": "M:TwinCAT.Ads.Native.UdpDiscoveryRequestMarshaler.Marshal; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal; F:TwinCAT.Ads.Native.UdpDiscoveryServiceID.ServerInfo",
+    "note": "Only classes for the message; the caller opens the UDP socket"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router has a setting UdpDiscoveryPort, and opens no UDP socket"
+   }
+  },
+  "discovery.broadcast": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "UdpDiscoveryRequest, UdpDiscoveryRequestMarshaler, UdpDiscoveryInfo",
+    "evidence": "M:TwinCAT.Ads.Native.UdpDiscoveryRequestMarshaler.Marshal; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal; F:TwinCAT.Ads.Native.UdpDiscoveryServiceID.ServerInfo",
+    "note": "Only classes for the message; the caller opens the UDP socket"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router has a setting UdpDiscoveryPort, and opens no UDP socket"
+   }
+  },
+  "discovery.add-route-udp": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "UdpDiscoveryRequest, UdpDiscoveryRequestMarshaler, UdpDiscoveryInfo",
+    "evidence": "M:TwinCAT.Ads.Native.UdpDiscoveryRequestMarshaler.Marshal; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal; F:TwinCAT.Ads.Native.UdpDiscoveryServiceID.AddRoute",
+    "note": "Only classes for the message; the caller opens the UDP socket"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router has a setting UdpDiscoveryPort, and opens no UDP socket"
+   }
+  },
+  "discovery.remove-route-udp": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "UdpDiscoveryRequest, UdpDiscoveryRequestMarshaler, UdpDiscoveryInfo",
+    "evidence": "M:TwinCAT.Ads.Native.UdpDiscoveryRequestMarshaler.Marshal; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal; F:TwinCAT.Ads.Native.UdpDiscoveryServiceID.DeleteRoute",
+    "note": "Only classes for the message; the caller opens the UDP socket"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router has a setting UdpDiscoveryPort, and opens no UDP socket"
+   }
+  },
+  "discovery.temporary-route": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "UdpDiscoveryRequest, UdpDiscoveryRequestMarshaler, UdpDiscoveryInfo",
+    "evidence": "M:TwinCAT.Ads.Native.UdpDiscoveryRequestMarshaler.Marshal; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal; F:TwinCAT.Ads.Native.UdpDiscoveryTagID.Temporary",
+    "note": "Only classes for the message; the caller opens the UDP socket"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router has a setting UdpDiscoveryPort, and opens no UDP socket"
+   }
+  },
+  "discovery.add-route-ads": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsSysAddRemoteMarshaller.Marshal, AdsClient.Write",
+    "evidence": "M:TwinCAT.Ads.Native.AdsSysAddRemoteMarshaller.Marshal; F:TwinCAT.SystemService.SystemServiceIndexGroup.ADDREMOTE",
+    "note": "A public class makes the data; the caller sends it to port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "discovery.remove-route-ads": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Write",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.DELREMOTE; M:TwinCAT.Ads.AdsClient.Write",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "discovery.list-routes-ads": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.ENUMREMOTE; M:TwinCAT.Ads.AdsClient.Read",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "discovery.mqtt": {
+   "client": {
+    "status": "unsupported",
+    "note": "Settings in MqttConfig only, and nothing speaks MQTT"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.enable-route": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Write",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.DISABLE_ENABLE_REMOTE; M:TwinCAT.Ads.AdsClient.Write",
+    "note": "A constant only; its documentation gives the offsets 1 and 2"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "discovery.test-route": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.TEST_CONNECTION; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "discovery.remote-fingerprint": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "UdpDiscoveryInfo; AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.REMOTE_FINGERPRINT; F:TwinCAT.Ads.Native.UdpDiscoveryTagID.Fingerprint; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal",
+    "note": "Constants for the index group and the tag; the caller opens the UDP socket"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "discovery.list-routes-udp": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "UdpDiscoveryRequest, UdpDiscoveryRequestMarshaler",
+    "evidence": "F:TwinCAT.Ads.Native.UdpDiscoveryServiceID.ReadRoutes; M:TwinCAT.Ads.Native.UdpDiscoveryRequestMarshaler.Marshal; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal",
+    "note": "Only classes for the message; the caller opens the UDP socket"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.add-secure-route": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsSysAddRemoteTlsFactory.CreatePSK, CreateSCA, CreateSSC; AdsSysAddRemoteMarshaller.Marshal; AdsClient.Write",
+    "evidence": "M:TwinCAT.Ads.Native.AdsSysAddRemoteTlsFactory.CreatePSK; M:TwinCAT.Ads.Native.AdsSysAddRemoteTlsFactory.CreateSCA; M:TwinCAT.Ads.Native.AdsSysAddRemoteTlsFactory.CreateSSC; F:TwinCAT.SystemService.SystemServiceIndexGroup.ADDREMOTE",
+    "note": "Public classes make the data; the caller sends it to port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "command.device-info": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.ReadDeviceInfo",
+    "evidence": "M:TwinCAT.Ads.AdsClient.ReadDeviceInfo"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsServer.ServerName, ServerVersion",
+    "evidence": "P:TwinCAT.Ads.Server.AdsServer.ServerVersion; M:TwinCAT.Ads.Server.AdsServer.ReadDeviceInfoIndicationAsync",
+    "note": "Answered by the package from its name and version; other values need an obsolete function overridden"
+   }
+  },
+  "command.read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.Read, ReadAny",
+    "evidence": "M:TwinCAT.Ads.AdsClient.Read"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadAsync",
+    "note": "By address only at the start of a symbol, member or element, with at least its length"
+   }
+  },
+  "command.write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.Write, WriteAny",
+    "evidence": "M:TwinCAT.Ads.AdsClient.Write"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnWriteAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnWriteAsync",
+    "note": "By address only at the start of a symbol, member or element, with exactly its length"
+   }
+  },
+  "command.read-state": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.ReadState",
+    "evidence": "M:TwinCAT.Ads.AdsClient.ReadState"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701 from the package. The application overrides AdsServer.OnReadDeviceStateAsync and returns the state; the package makes the answer",
+    "adapterCode": true
+   }
+  },
+  "command.write-control": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.WriteControl",
+    "evidence": "M:TwinCAT.Ads.AdsClient.WriteControl"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701 from the package (seen). The adapter overrides AdsServer.OnWriteControlAsync and keeps the state for ReadState; the package reads the request and makes the answer",
+    "adapterCode": true
+   }
+  },
+  "command.add-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.AddDeviceNotification",
+    "evidence": "M:TwinCAT.Ads.AdsClient.AddDeviceNotification"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnAddDeviceNotificationAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnAddDeviceNotificationAsync",
+    "note": "By handle (0xF005) only; index group and offset, and the symbol version, get 0x701"
+   }
+  },
+  "command.delete-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.DeleteDeviceNotification",
+    "evidence": "M:TwinCAT.Ads.AdsClient.DeleteDeviceNotification"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnDeleteDeviceNotificationAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnDeleteDeviceNotificationAsync"
+   }
+  },
+  "command.notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "events AdsNotification, AdsNotificationEx, AdsSumNotification",
+    "evidence": "E:TwinCAT.Ads.AdsClient.AdsNotification; E:TwinCAT.Ads.AdsClient.AdsSumNotification"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbolicServer.SetValue, FireNotifications",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.SetValue; M:TwinCAT.Ads.Server.AdsSymbolicServer.FireNotifications",
+    "deviation": "The length field of the stream is 4 too small: it leaves out the stamp count (seen)",
+    "note": "By handle only, as they are added"
+   }
+  },
+  "command.read-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "M:TwinCAT.Ads.AdsClient.ReadWrite"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadWriteAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadWriteAsync",
+    "note": "For the index groups of symbols, types and methods; others need OnReadWriteIgIoAsync overridden"
+   }
+  },
+  "command.device-state-by-index": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.DeviceData; F:TwinCAT.Ads.AdsReservedIndexOffset.DeviceDataAdsState; F:TwinCAT.Ads.AdsReservedIndexOffset.DeviceDataDeviceState; M:TwinCAT.Ads.AdsClient.Read",
+    "note": "Constants for the index group and both offsets"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload-info": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.AdsSymbolProvider.loadUploadInfoSync",
+    "note": "Only as the fallback of 0xF00F"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "symbol.upload-info2": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.AdsSymbolProvider.loadUploadInfoSync"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadUploadInfo2Async",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadUploadInfo2Async",
+    "deviation": "Only for a length of 64 bytes or more; 24 and 48 get 0x705 (seen)"
+   }
+  },
+  "symbol.upload": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ISymbolLoader.Symbols, GetSymbolsAsync",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.Ads.TypeSystem.AdsSymbolLoader.GetSymbolsAsync"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadUploadSymbolsAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadUploadSymbolsAsync"
+   }
+  },
+  "symbol.info-by-name": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.SymbolInfoByName; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant only; the library uses 0xF009"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "symbol.info-by-name-ex": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.ReadSymbol(string)",
+    "evidence": "M:TwinCAT.Ads.AdsClient.ReadSymbol(System.String); M:TwinCAT.Ads.Internal.SymbolCache.TryReadSymbol"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadWriteSymbolByNameExAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadWriteSymbolByNameExAsync",
+    "deviation": "A read length of 0xFFFFFFFF gets 0x705 (seen); a client has to ask for a real length"
+   }
+  },
+  "symbol.handle-get": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.CreateVariableHandle",
+    "evidence": "M:TwinCAT.Ads.AdsClient.CreateVariableHandle",
+    "note": "Reads 0xF00F first, for the encoding of the names; without it no handle. Handles are counted and shared"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadWriteHandleByNameAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadWriteHandleByNameAsync",
+    "deviation": "Only for a length of exactly 4; otherwise 0x705 (seen with 14)"
+   }
+  },
+  "symbol.handle-read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.Read(uint handle, ..), ReadAny(uint handle, ..)",
+    "evidence": "M:TwinCAT.Ads.AdsClient.Read(System.UInt32,System.Memory{System.Byte})"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadValueByHandleAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadValueByHandleAsync"
+   }
+  },
+  "symbol.handle-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.Write(uint handle, ..), WriteAny(uint handle, ..)",
+    "evidence": "M:TwinCAT.Ads.AdsClient.Write(System.UInt32,System.ReadOnlyMemory{System.Byte})"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnWriteAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnWriteAsync"
+   }
+  },
+  "symbol.handle-release": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.DeleteVariableHandle",
+    "evidence": "M:TwinCAT.Ads.AdsClient.DeleteVariableHandle"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnWriteReleaseHandleAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnWriteReleaseHandleAsync"
+   }
+  },
+  "symbol.value-by-name": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsClient.ReadAny(string, ..), ReadAnyString(string, ..); ValueAccessMode.InstancePath",
+    "evidence": "M:TwinCAT.Ads.AdsClient.ReadAny(System.String,System.Type); F:TwinCAT.ValueAccess.ValueAccessMode.InstancePath",
+    "note": "Reading only: a write by name uses a handle, as upstream notes at SumWriteBySymbolPath"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadWriteValueByNameAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadWriteValueByNameAsync",
+    "note": "Reading and methods only",
+    "deviation": "A read length of 0xFFFFFFFF gets 0x705 (seen); a client has to ask for a real length"
+   }
+  },
+  "symbol.version": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "event AdsSymbolVersionChanged",
+    "evidence": "E:TwinCAT.Ads.AdsClient.AdsSymbolVersionChanged; F:TwinCAT.Ads.AdsReservedIndexGroup.SymbolVersion",
+    "note": "The version comes with the event; asking for it takes ReadAny with the index group"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadSymbolVersionAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadSymbolVersionAsync",
+    "note": "Always the same version: a private field that only the constructor sets"
+   }
+  },
+  "symbol.version-changed": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.RegisterSymbolVersionChangedAsync; WhenSymbolVersionChanges",
+    "evidence": "M:TwinCAT.Ads.AdsClient.RegisterSymbolVersionChangedAsync; M:TwinCAT.Ads.Reactive.AdsClientExtensions.WhenSymbolVersionChanges"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "A notification on 0xF008 gets 0x701 (seen), and the version never changes; the application would have to do both"
+   }
+  },
+  "symbol.online-change": {
+   "client": {
+    "status": "unsupported",
+    "note": "Nothing about TwinCAT_SystemInfoVarList in the assemblies; only the symbol version"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.member": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.ReadValue(string), CreateVariableHandle; ISymbol.SubSymbols",
+    "evidence": "M:TwinCAT.Ads.AdsClient.ReadValue(System.String); M:TwinCAT.Ads.AdsClient.CreateVariableHandle"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadWriteHandleByNameAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadWriteHandleByNameAsync"
+   }
+  },
+  "symbol.element": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.ReadValue(string), CreateVariableHandle; IArrayInstance.Elements",
+    "evidence": "M:TwinCAT.Ads.AdsClient.CreateVariableHandle; P:TwinCAT.TypeSystem.IArrayInstance.Elements"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadWriteHandleByNameAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadWriteHandleByNameAsync"
+   }
+  },
+  "symbol.bit": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsClient.CreateVariableHandle",
+    "evidence": "M:TwinCAT.Ads.AdsClient.CreateVariableHandle",
+    "note": "The name goes to the device as it is; nothing upstream shows this form"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "A handle for Main.byte1.3 gets 0x710 (seen)"
+   }
+  },
+  "symbol.dereference": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "IPointerInstance.Reference; AdsClient.CreateVariableHandle",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.PointerInstance.Reference; M:TwinCAT.Ads.AdsClient.CreateVariableHandle"
+   },
+   "server": {
+    "status": "unverified",
+    "note": "PointerInstance has a Reference below it; whether the server finds a name with ^ was not run"
+   }
+  },
+  "symbol.attributes": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ISymbol.Attributes, Comment",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.Instance.Attributes; P:TwinCAT.Ads.TypeSystem.Instance.Comment"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "They would be encoded, but no public function gives a symbol of the factory attributes or a comment"
+   }
+  },
+  "symbol.flags": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Instance.IsReadOnly, IsPersistent, IsStatic; ISymbolFlagProvider",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.ISymbolFlagProvider.IsReadOnly; P:TwinCAT.Ads.TypeSystem.ISymbolFlagProvider.IsPersistent",
+    "note": "The usual ones as properties; the enumeration of all flags is in the namespace Internal"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The flags of a symbol have a protected setter, and the factory makes the symbols; seen: 0 for all"
+   }
+  },
+  "symbol.static-address": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read, Write; IndexGroupMemoryAreaExtension.GetArea",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.PlcRWMB; M:TwinCAT.Ads.Plc.IndexGroupMemoryAreaExtension.GetArea",
+    "note": "Constants, and a function that names the area of a symbol; no text form such as %MW4"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "DataArea(name, indexGroup, indexOffset, size)",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.DataArea.#ctor",
+    "note": "An area may have any index group; only at the start of a declared symbol, no bits (0x4021: 0x701, seen)"
+   }
+  },
+  "symbol.handle-get-ex": {
+   "client": {
+    "status": "unsupported",
+    "note": "Reads 4 bytes; ReadSymbol gives size and type"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Only a read length of exactly 4; 14 gets 0x705 (seen)"
+   }
+  },
+  "symbol.address-by-handle": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF012"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.value-by-handle-masked": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF018"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.json": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.JsonCommand; F:TwinCAT.Ads.AdsReservedIndexGroup.JsonDomAccessGet; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "Constants only: 0xF070, and 0xF071 to 0xF074 for a JSON document, with the format in the documentation of the constants"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-size": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageRISIZE; F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageROSIZE; M:TwinCAT.Ads.AdsClient.Read",
+    "note": "Constants for inputs and outputs only; none for the PLC memory"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.retain-data-area": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read, Write; IndexGroupMemoryAreaExtension.GetArea",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.PlcRWRB; F:TwinCAT.Ads.AdsReservedIndexGroup.PlcRWDB; M:TwinCAT.Ads.Plc.IndexGroupMemoryAreaExtension.GetArea",
+    "note": "Constants, and a function that names the area of a symbol"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "DataArea(name, indexGroup, indexOffset, size)",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.DataArea.#ctor",
+    "note": "An area may have any index group; only at the start of a declared symbol. Not run with these two"
+   }
+  },
+  "symbol.image-clear": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Write",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageClearI; F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageClearO; M:TwinCAT.Ads.AdsClient.Write",
+    "note": "A constant of the index group only; the caller makes the data"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-exchange": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageRWIOb; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.upload": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ISymbolLoader.DataTypes, GetDataTypesAsync",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.AdsSymbolLoader.GetDataTypesAsync"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadUploadTypesAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadUploadTypesAsync"
+   }
+  },
+  "type-table.by-name": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.ReadDataType(string)",
+    "evidence": "M:TwinCAT.Ads.AdsClient.ReadDataType(System.String)"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadWriteDataTypeByNameAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadWriteDataTypeByNameAsync"
+   }
+  },
+  "type-table.members": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "IStructType.Members, AllMembers",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.StructType.AllMembers"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "StructType, Member, FluentStructTypeExtension.AddAligned",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.FluentStructTypeExtension.AddAligned",
+    "note": "Packs to 1 unless each offset is set, and takes the size before that: the adapter sets both, through IAlignmentSet and the protected setter of DataType.Size. Known: data type 0 for members that are structures"
+   }
+  },
+  "type-table.enum-values": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "IEnumType.EnumValues",
+    "evidence": "P:TwinCAT.TypeSystem.IEnumType.EnumValues; P:TwinCAT.TypeSystem.IEnumValue.Attributes",
+    "note": "With attributes and comments of the values"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "EnumType<T>, EnumValueCollection<T>.AddValue",
+    "evidence": "M:TwinCAT.TypeSystem.EnumValueCollection`1.AddValue",
+    "note": "Any of the eight integer types; also attributes and comments"
+   }
+  },
+  "type-table.attributes": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "IDataType.Attributes, IMember.Attributes",
+    "evidence": "P:TwinCAT.TypeSystem.IDataType.Attributes; P:TwinCAT.TypeSystem.IAttributedInstance.Attributes"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "EnumValueCollection<T>.AddValue, RpcMethod(.., attributes)",
+    "evidence": "M:TwinCAT.TypeSystem.EnumValueCollection`1.AddValue; M:TwinCAT.Ads.TypeSystem.RpcMethod.#ctor",
+    "note": "Only for values of enumerations and for methods; no public way for types and members"
+   }
+  },
+  "type-table.guid": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "DataType.TypeGuid",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.DataType.TypeGuid"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Encoded only for a type that came with one; no public way to set it"
+   }
+  },
+  "type-table.methods": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "IInterfaceType.RpcMethods, IRpcMethod.Parameters",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.StructType.RpcMethods; P:TwinCAT.TypeSystem.IRpcMethod.Parameters"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "RpcMethod, RpcMethodParameter, FluentStructTypeExtension.AddMethod",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.RpcMethod.#ctor; M:TwinCAT.Ads.TypeSystem.FluentStructTypeExtension.AddMethod",
+    "note": "Known: data type 0 for parameters that are structures"
+   }
+  },
+  "type-table.inheritance": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "IInterfaceType.BaseType, AllMembers, InterfaceImplementations",
+    "evidence": "P:TwinCAT.TypeSystem.IInterfaceType.BaseType; P:TwinCAT.TypeSystem.IInterfaceType.AllMembers"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "StructType(name, baseType, fields)",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.StructType.#ctor",
+    "note": "The name of the base type is encoded. From the assembly; no fixture has it and it was not run"
+   }
+  },
+  "type-table.tmc": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.string-encoding": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.DefaultValueEncoding, PlatformPointerSize",
+    "evidence": "P:TwinCAT.Ads.AdsClient.DefaultValueEncoding; P:TwinCAT.Ads.AdsClient.PlatformPointerSize; P:TwinCAT.Ads.Internal.SymbolUploadInfo.IsStringDataUtf8Encoded",
+    "note": "Reads the flags from 0xF00F before the first handle or symbol"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnReadUploadInfo2Async",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadUploadInfo2Async; P:TwinCAT.Ads.Server.AdsSymbolicServer.InstancePathEncoding",
+    "note": "Sends the code page of the names and the flag for 64 bits, the latter from its own process; never the flag for UTF-8 STRING data"
+   }
+  },
+  "type.bool": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with PrimitiveType",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.PrimitiveType.#ctor",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.integers": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with PrimitiveType",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.PrimitiveType.#ctor",
+    "note": "WORD, DWORD, LWORD, USINT and ULINT as well, by name and .NET type. Run with the fixture types",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.reals": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with PrimitiveType",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.PrimitiveType.#ctor",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.string": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
+    "note": "The attribute TcEncoding decides the encoding; or ReadAnyString with one",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with StringType(length, encoding)",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.StringType.#ctor",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.wstring": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with WStringType(length)",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.WStringType.#ctor",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.time": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue; T:TwinCAT.PlcOpen.TIME; T:TwinCAT.PlcOpen.LTIME",
+    "note": "As TimeSpan, or as TIME and LTIME of TwinCAT.PlcOpen with ValueCreationModes.PlcOpenTypes; TimeSpan has steps of 100 ns, LTIME of 1 ns",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with PrimitiveType(\"TIME\", typeof(uint)), (\"LTIME\", typeof(ulong))",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.PrimitiveType.#ctor",
+    "note": "The .NET type gives the data type 19 or 21; TimeSpan has none. Run with the fixture types",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.date": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue; T:TwinCAT.PlcOpen.DATE; T:TwinCAT.PlcOpen.TOD; T:TwinCAT.PlcOpen.DT",
+    "note": "As DateTime and TimeSpan, or as DATE, TOD and DT of TwinCAT.PlcOpen",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with PrimitiveType(\"DATE\", typeof(uint)) and so on",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.PrimitiveType.#ctor",
+    "note": "Run with the fixture types",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.ldate": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
+    "note": "The names are not in the assemblies: a number, from the data type 21. Run with the fixture types",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with PrimitiveType(\"LDATE\", typeof(ulong)) and so on",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.PrimitiveType.#ctor",
+    "note": "Run with the fixture types",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.enum": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue; T:TwinCAT.TypeSystem.IEnumType",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with EnumType<T>",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.EnumType`1.#ctor",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.alias": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue; P:TwinCAT.Ads.TypeSystem.AliasType.BaseType",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with AliasType",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.AliasType.#ctor",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.subrange": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue; T:TwinCAT.TypeSystem.ISubRangeType",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "No public constructor, and AddSymbol throws NotSupportedException for the category",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
+    "note": "As a dynamic object, or from and into a .NET class with members of the same names. A write from a class works with SymbolsLoadMode.Flat too (seen)",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with StructType",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.StructType.#ctor",
+    "note": "The adapter sets the offsets and the size",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.nested-struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
+    "note": "As type.struct",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with StructType in a Member",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.Member.#ctor",
+    "note": "Known: data type 0 for such members",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue; P:TwinCAT.Ads.TypeSystem.ArrayInstance.Dimensions",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with ArrayType, DimensionCollection",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.ArrayType.#ctor",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.multi-array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue; P:TwinCAT.Ads.TypeSystem.ArrayInstance.Dimensions",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with ArrayType with several Dimension",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.ArrayType.#ctor; M:TwinCAT.TypeSystem.DimensionCollection.#ctor(System.Int32[])",
+    "note": "Run with the fixture types",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.array-of-struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
+    "note": "As type.struct",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with ArrayType of a StructType",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.ArrayType.#ctor",
+    "note": "Run with the fixture types",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.nested-array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue; P:TwinCAT.Ads.TypeSystem.ArrayInstance.JaggedLevel",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with ArrayType of an ArrayType",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.ArrayType.#ctor",
+    "note": "From the assembly; no fixture has it and it was not run",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.bit-member": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue; T:TwinCAT.Ads.TypeSystem.BitMappingType; P:TwinCAT.TypeSystem.IMember.BitOffset",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with BitMappingType(name, bitSize, type) in a Member",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.BitMappingType.#ctor",
+    "note": "Can be declared in a structure; whether a single bit can be read or written was not run",
+    "aspects": {
+     "describe": "partial",
+     "read": "unverified",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "unverified"
+    }
+   }
+  },
+  "type.union": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "IUnionInstance.FieldInstances",
+    "evidence": "P:TwinCAT.TypeSystem.IUnionInstance.FieldInstances; T:TwinCAT.Ads.TypeSystem.UnionType",
+    "note": "Each field is a symbol with its value; the whole union as bytes",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "No public constructor, and AddSymbol throws NotSupportedException for the category",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.pointer": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "IPointerInstance.Reference; SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.PointerInstance.Reference; T:TwinCAT.Ads.TypeSystem.PVoidType",
+    "note": "The target as a symbol of its own; the pointer itself as a number of the size of the platform. Writing a pointer was not checked",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with PointerType(referenced, platformPointerSize)",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.PointerType.#ctor",
+    "note": "An address without a target behind it. From the assembly; no fixture has it and it was not run",
+    "aspects": {
+     "describe": "supported",
+     "read": "partial",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "partial"
+    }
+   }
+  },
+  "type.reference": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "IReferenceInstance.ReferencedType, ReadValue",
+    "evidence": "P:TwinCAT.TypeSystem.IReferenceInstance.ReferencedType; P:TwinCAT.TypeSystem.IReferenceInstance.ResolvedType",
+    "note": "Reads the target. Not run",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with ReferenceType(referenced, platformPointerSize)",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.ReferenceType.#ctor",
+    "note": "What a read of it gives was not run",
+    "aspects": {
+     "describe": "supported",
+     "read": "unverified",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "unverified"
+    }
+   }
+  },
+  "type.function-block": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
+    "note": "As type.struct",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "IAddSymbolicInformation.AddType, AddSymbol with StructType(.., methods)",
+    "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.TypeSystem.StructType.#ctor",
+    "note": "Declared as a structure with methods",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "not-applicable",
+     "encode": "not-applicable",
+     "write": "supported"
+    }
+   }
+  },
+  "type.interface": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "IInterfaceInstance.MemberInstances",
+    "evidence": "T:TwinCAT.Ads.TypeSystem.InterfaceInstance; P:TwinCAT.TypeSystem.IInterfaceInstance.MemberInstances",
+    "note": "Describes the type; the value is an address",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "No public constructor, and AddSymbol throws NotSupportedException for the category",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "sum.read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumRead.ReadRaw; SumSymbolRead; SumInstancePathAnyTypeRead; SumFallbackMode",
+    "evidence": "M:TwinCAT.Ads.SumCommand.SumRead.ReadRaw; T:TwinCAT.Ads.SumCommand.SumFallbackMode",
+    "note": "SumRead sends 0xF080. SumSymbolRead and the reads by path use 0xF082. Without SumFallbackMode.Sum it reads one by one when the device refuses the sum"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumWrite.WriteRaw; SumSymbolWrite; SumWriteBySymbolPath",
+    "evidence": "M:TwinCAT.Ads.SumCommand.SumWrite.WriteRaw; T:TwinCAT.Ads.SumCommand.SumWriteBySymbolPath",
+    "note": "By path it takes temporary handles"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.read-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumReadWrite.ReadWriteRaw",
+    "evidence": "M:TwinCAT.Ads.SumCommand.SumReadWrite.ReadWriteRaw"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.read-ex": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumReadEx.ReadRaw",
+    "evidence": "T:TwinCAT.Ads.SumCommand.SumReadEx; M:TwinCAT.Ads.SumCommand.SumReadExBase.ReadRaw"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.read-ex2": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumReadEx2.ReadRaw",
+    "evidence": "T:TwinCAT.Ads.SumCommand.SumReadEx2; M:TwinCAT.Ads.SumCommand.SumReadExBase.ReadRaw"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.add-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumAddNotifications.CreateHandles",
+    "evidence": "M:TwinCAT.Ads.SumCommand.SumAddNotifications.CreateHandles",
+    "deviation": "Takes handles of variables only, as index group 0xF005; an address is not possible. The notifications come with the event AdsNotification"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.delete-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumDeleteNotifications.ReleaseHandles",
+    "evidence": "M:TwinCAT.Ads.SumCommand.SumDeleteNotifications.ReleaseHandles"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.item-errors": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ResultSumCommand.SubErrors; SumCommandErrorStrategy",
+    "evidence": "P:TwinCAT.Ads.SumCommand.ResultSumCommand.SubErrors; T:TwinCAT.Ads.SumCommand.SumCommandErrorStrategy"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.handle-get": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumCreateHandles.CreateHandles",
+    "evidence": "M:TwinCAT.Ads.SumCommand.SumCreateHandles.CreateHandles"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.handle-release": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumReleaseHandles.ReleaseHandles, TryReleaseHandles",
+    "evidence": "M:TwinCAT.Ads.SumCommand.SumReleaseHandles.ReleaseHandles"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.handle-read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumHandleRead, SumHandleReadAnyType.Read; SumRead with SumAccessMode.ValueByHandle",
+    "evidence": "M:TwinCAT.Ads.SumCommand.SumHandleReadAnyType.Read; F:TwinCAT.Ads.SumCommand.SumAccessMode.ValueByHandle"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.handle-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumHandleWriteRaw.Write, SumHandleWriteAnyType.Write",
+    "evidence": "M:TwinCAT.Ads.SumCommand.SumHandleWriteRaw.Write; M:TwinCAT.Ads.SumCommand.SumHandleWriteAnyType.Write"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself"
+   }
+  },
+  "sum.split": {
+   "client": {
+    "status": "unsupported",
+    "note": "One request, whatever the number of items (T:TwinCAT.Ads.SumCommand.SumHandleReadAnyType)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.plc-specific": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumPlcRead, SumPlcWrite",
+    "evidence": "T:TwinCAT.Ads.SumCommand.SumPlcRead; T:TwinCAT.Ads.SumCommand.SumPlcWrite",
+    "note": "Upstream marks both as experimental, not verified with a PLC"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.without-results": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.SumCommandRead; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "The documentation of the constant gives the format; SumRead sends the number of items"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.cyclic": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "NotificationSettings(AdsTransMode.Cyclic, ..)",
+    "evidence": "M:TwinCAT.Ads.NotificationSettings.#ctor; F:TwinCAT.Ads.AdsTransMode.Cyclic"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.BaseTick, FireNotificationsAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.FireNotificationsAsync; P:TwinCAT.Ads.Server.AdsSymbolicServer.BaseTick",
+    "note": "Seen"
+   }
+  },
+  "notification.on-change": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "NotificationSettings(AdsTransMode.OnChange, ..)",
+    "evidence": "M:TwinCAT.Ads.NotificationSettings.#ctor; F:TwinCAT.Ads.AdsTransMode.OnChange"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.SetValue",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.SetValue"
+   }
+  },
+  "notification.in-context": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "NotificationSettings(AdsTransMode.CyclicInContext or OnChangeInContext, ..)",
+    "evidence": "M:TwinCAT.Ads.NotificationSettings.#ctor; F:TwinCAT.Ads.AdsTransMode.CyclicInContext; F:TwinCAT.Ads.AdsTransMode.OnChangeInContext",
+    "note": "Modes 5 and 6; none for 7 and 8, but 16 to 31 for a given context. Not run"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Accepts any mode and gives a handle, then sends nothing for modes other than 3 and 4 (seen with 5, 6 and 16)"
+   }
+  },
+  "notification.max-delay": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "NotificationSettings.MaxDelay",
+    "evidence": "P:TwinCAT.Ads.NotificationSettings.MaxDelay"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbolicServer.FireNotificationsAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.FireNotificationsAsync",
+    "note": "Nothing is collected",
+    "deviation": "Not a delay: with one, mode 4 repeats the value at that interval, changed or not (seen)"
+   }
+  },
+  "notification.multiple": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.AddDeviceNotification; WhenNotification with several symbols",
+    "evidence": "M:TwinCAT.Ads.AdsClient.AddDeviceNotification; M:TwinCAT.Ads.Reactive.AdsClientExtensions.WhenNotification"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnAddDeviceNotificationAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnAddDeviceNotificationAsync",
+    "note": "Seen"
+   }
+  },
+  "notification.timestamp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsNotificationEventArgs.TimeStamp",
+    "evidence": "P:TwinCAT.Ads.AdsNotificationEventArgs.TimeStamp",
+    "note": "DateTimeOffset, in steps of 100 ns"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "NotificationSamplesStamp",
+    "evidence": "M:TwinCAT.Ads.Server.NotificationSamplesStamp.#ctor",
+    "note": "Time of sending"
+   }
+  },
+  "notification.multi-sample": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "event AdsSumNotification",
+    "evidence": "E:TwinCAT.Ads.AdsClient.AdsSumNotification"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnFireNotificationsAsync; AdsServer.DeviceNotificationRequestAsync",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnFireNotificationsAsync; M:TwinCAT.Ads.Server.AdsServer.DeviceNotificationRequestAsync",
+    "note": "One stamp with the samples of several handles (seen); several stamps only when the application calls DeviceNotificationRequestAsync"
+   }
+  },
+  "notification.by-symbol": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "IValueSymbol.ValueChanged; AdsClient.AddDeviceNotificationEx(string, ..); WhenValueChanged",
+    "evidence": "E:TwinCAT.TypeSystem.IValueSymbol.ValueChanged; M:TwinCAT.Ads.AdsClient.AddDeviceNotificationEx; M:TwinCAT.Ads.Reactive.ValueSymbolExtensions.WhenValueChanged"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.cleanup": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.Disconnect, Dispose",
+    "evidence": "M:TwinCAT.Ads.AdsClient.Disconnect; M:TwinCAT.Ads.AdsClient.Dispose",
+    "note": "From the assembly: NotificationReceiver.RemoveAllNotifications"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Keeps the notifications of a closed connection and sends them to the next one from that address (docs/COMPATIBILITY.md)"
+   }
+  },
+  "notification.resubscribe": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.TryResurrect; AdsSession",
+    "evidence": "M:TwinCAT.Ads.AdsClient.TryResurrect; M:TwinCAT.Ads.IAdsResurrectHandles.Resurrect",
+    "note": "Not run"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.loss": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "event AdsNotificationsInvalidated",
+    "evidence": "E:TwinCAT.Ads.AdsClient.AdsNotificationsInvalidated",
+    "note": "Reports handles the device ended (samples of size 0); the sampling classes of Reactive count samples dropped from their own buffer. Nothing for samples lost before"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.invalidated": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "event AdsNotificationsInvalidated",
+    "evidence": "E:TwinCAT.Ads.AdsClient.AdsNotificationsInvalidated",
+    "note": "Not run"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample without data"
+   }
+  },
+  "notification.device-state": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "event AdsStateChanged",
+    "evidence": "E:TwinCAT.Ads.AdsClient.AdsStateChanged",
+    "note": "4 bytes at 0xF100, offset 0. Not run"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Notifications by handle only"
+   }
+  },
+  "rpc.call": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.TryInvokeRpcMethod, InvokeRpcMethodAsync",
+    "evidence": "M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnRpcInvoke",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnRpcInvoke",
+    "note": "Answers 1 for every error of the application (docs/COMPATIBILITY.md)"
+   }
+  },
+  "rpc.signature": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "IRpcCallableInstance.RpcMethods",
+    "evidence": "P:TwinCAT.TypeSystem.IRpcMethod.Parameters; P:TwinCAT.TypeSystem.IRpcMethod.ReturnType"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "RpcMethod, RpcMethodParameter",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.RpcMethod.#ctor; M:TwinCAT.Ads.TypeSystem.RpcMethodParameter.#ctor"
+   }
+  },
+  "rpc.elementary": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.TryInvokeRpcMethod",
+    "evidence": "M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnRpcInvoke",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnRpcInvoke"
+   }
+  },
+  "rpc.return": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.TryInvokeRpcMethod",
+    "evidence": "M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnRpcInvoke",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnRpcInvoke"
+   }
+  },
+  "rpc.outputs": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.TryInvokeRpcMethod(.., out outParameters, out returnValue)",
+    "evidence": "M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnRpcInvoke",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnRpcInvoke"
+   }
+  },
+  "rpc.struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsClient.TryInvokeRpcMethod with AnyTypeSpecifier",
+    "evidence": "M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync",
+    "note": "Decoded only into a .NET class with that layout; otherwise bytes"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnRpcInvoke",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnRpcInvoke",
+    "note": "A result needs a .NET class with that layout"
+   }
+  },
+  "rpc.array": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsClient.TryInvokeRpcMethod with AnyTypeSpecifier",
+    "evidence": "M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync",
+    "note": "With the type and lengths from the caller; otherwise bytes. Not run"
+   },
+   "server": {
+    "status": "unverified",
+    "note": "No fixture has one; not run"
+   }
+  },
+  "rpc.string": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.TryInvokeRpcMethod",
+    "evidence": "M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnRpcInvoke",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnRpcInvoke"
+   }
+  },
+  "rpc.in-out": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "RpcMethodParameter.HasLengthIsParameter; AdsClient.TryInvokeRpcMethod",
+    "evidence": "P:TwinCAT.TypeSystem.IRpcMethodParameter.HasLengthIsParameter; F:TwinCAT.TypeSystem.MethodParamFlags.ByReference; M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync",
+    "note": "Pointers with TcRpcLengthIs, also PCCH; a parameter by reference is sent as an input. Not run"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "RpcMethodParameter(name, type, flags, lengthIsIndex)",
+    "evidence": "M:TwinCAT.Ads.TypeSystem.RpcMethodParameter.#ctor",
+    "note": "Can be declared. Not run"
+   }
+  },
+  "rpc.online-change": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-open-close": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite, Write",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.FOPEN; F:TwinCAT.SystemService.SystemServiceIndexGroup.FCLOSE; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.file-read-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.FREAD; F:TwinCAT.SystemService.SystemServiceIndexGroup.FWRITE; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.file-seek": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite, Write",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.FSEEK; F:TwinCAT.SystemService.SystemServiceIndexGroup.FTELL; F:TwinCAT.SystemService.SystemServiceIndexGroup.FEOF; F:TwinCAT.SystemService.SystemServiceIndexGroup.FGETSTATUS; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.file-delete": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite, Write",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.FDELETE; F:TwinCAT.SystemService.SystemServiceIndexGroup.FRENAME; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.file-find": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.FFILEFIND; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.start-process": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Write",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.STARTPROCESS; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.registry": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite, Write",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.REG_HKEYLOCALMACHINE; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.target-info": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.TARGETINFO; F:TwinCAT.SystemService.TargetInfoOffset.Platform; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.system-state": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SystemServiceExtension.RestartTwinCATAsync, WaitUntilRestartedAsync",
+    "evidence": "M:TwinCAT.SystemService.SystemServiceExtension.RestartTwinCATAsync",
+    "note": "Also AdsClient.WriteControl at port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.license": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read, ReadWrite",
+    "evidence": "F:TwinCAT.Ads.AmsPort.R0_LicenseServer; F:TwinCAT.SystemService.SystemServiceIndexGroup.LICENSE",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.rt-info": {
+   "client": {
+    "status": "unsupported",
+    "note": "A constant for the port only (F:TwinCAT.Ads.AmsPort.R0_Realtime)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.time": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.TIMESERVICES; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.plc-control": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsClient.WriteControl(StateInfo)",
+    "evidence": "M:TwinCAT.Ads.AdsClient.WriteControl(TwinCAT.Ads.StateInfo)"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "As command.write-control"
+   }
+  },
+  "service.router-info": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "event RouterStateChanged",
+    "evidence": "E:TwinCAT.Ads.AdsClient.RouterStateChanged",
+    "note": "Only the state the local router sends; no request to port 1"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.event-logger": {
+   "client": {
+    "status": "unsupported",
+    "note": "Constants for the ports only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.io-devices": {
+   "client": {
+    "status": "unsupported",
+    "note": "A constant for the port only (F:TwinCAT.Ads.AmsPort.R0_IO)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-manage": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.FGETSTATUS; F:TwinCAT.SystemService.SystemServiceIndexGroup.FGETSIZE_BY_HANDLE; F:TwinCAT.SystemService.SystemServiceIndexGroup.FCOPY; F:TwinCAT.SystemService.SystemServiceIndexGroup.FGETMD5HASH; F:TwinCAT.SystemService.SystemServiceIndexGroup.MKDIR; F:TwinCAT.SystemService.SystemServiceIndexGroup.RMDIR; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.time-set": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Write",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.TIMESERVICES; M:TwinCAT.Ads.AdsClient.Write",
+    "note": "A constant of the index group only, none for the offset"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.system-state-info": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SystemServiceExtension.ReadSysServState",
+    "evidence": "M:TwinCAT.SystemService.SystemServiceExtension.ReadSysServState; F:TwinCAT.SystemService.AdsSysServState.RestartIndex"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.net-info": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read, ReadWrite",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.IPHELPERAPI; F:TwinCAT.SystemService.SystemServiceIndexGroup.IPHOSTNAME; F:TwinCAT.SystemService.SystemServiceIndexGroup.IPADDRINFO; M:TwinCAT.Ads.AdsClient.ReadWrite",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.shared-cores": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Write",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.SETNUMPROC; M:TwinCAT.Ads.AdsClient.Write",
+    "note": "A constant of the index group only; the caller makes the data and addresses port 10000"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.persistent-data": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only the flag of a persistent symbol"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.coe": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "CanOpenExtensions.ToCanOpenIndexOffset; AdsClient.Read, Write",
+    "evidence": "M:TwinCAT.Ads.CanOpen.CanOpenExtensions.ToCanOpenIndexOffset; F:TwinCAT.Ads.AdsReservedIndexGroup.CanOpenSdo; M:TwinCAT.Ads.AdsClient.Read",
+    "note": "A function for the index offset and a constant for 0xF302; none for the lists"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.soe": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF420"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-master": {
+   "client": {
+    "status": "unsupported",
+    "note": "Nothing for the index groups of the master"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ipc-diagnostics": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "SumCoERead.ReadRaw, SumCoEWrite.WriteRaw",
+    "evidence": "T:TwinCAT.Ads.SumCommand.SumCoERead; T:TwinCAT.Ads.SumCommand.SumCoEWrite; M:TwinCAT.Ads.CanOpen.CanOpenExtensions.ToCanOpenIndexOffset",
+    "note": "Reads and writes MDP objects by index; no names or types of the hardware data. Not run"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The router answers neither port 1 nor port 10000; upstream has the package SystemServer for that, which is not pinned here"
+   }
+  },
+  "service.nc": {
+   "client": {
+    "status": "unsupported",
+    "note": "Constants for the ports only (F:TwinCAT.Ads.AmsPort.R0_NC)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.submit": {
+   "client": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter has it, with the methods of the package",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter has it, with the methods of the package",
+    "adapterCode": true
+   }
+  },
+  "transaction.status": {
+   "client": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter has it, with the methods of the package",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter has it, with the methods of the package",
+    "adapterCode": true
+   }
+  },
+  "transaction.cancel": {
+   "client": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter has it, with the methods of the package",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter has it, with the methods of the package",
+    "adapterCode": true
+   }
+  },
+  "transaction.receipt": {
+   "client": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter has it, with the methods of the package",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.generation": {
+   "client": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter has it, with the methods of the package",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "An extension of OT Fabric: the adapter has it, with the methods of the package",
+    "adapterCode": true
+   }
+  }
+ }
+}

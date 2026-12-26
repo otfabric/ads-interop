@@ -1,53 +1,73 @@
 # Capabilities
 
-`print-capabilities` says what an adapter image can do, so that a test suite skips what an implementation does not have. The document is one JSON line ([schema](../schemas/ads-capabilities.schema.json)) with the upstream name, version, revision and licence, the roles, the operations of the client, and those the server has an answer for.
+`print-capabilities` says what an adapter image can do, so that a test suite skips what an implementation does not have. The document is one JSON line ([schema](../schemas/ads-capabilities.schema.json)) with the upstream name, version, revision and licence, the roles, the operations of the client, those the server has an answer for, and the fixtures it can play.
 
-An operation is declared when the adapter performs it with a function of its library. Whether it works against a given peer is a result, not a capability: see [COMPATIBILITY.md](COMPATIBILITY.md).
+An operation is declared when the library makes or reads the protocol data. Whether it works against a given peer is a result, not a capability: see [COMPATIBILITY.md](COMPATIBILITY.md). What each library has beyond these operations is in [FUNCTIONALITY.md](FUNCTIONALITY.md).
 
 ## Clients
 
-| Operation | beckhoff-dotnet | adslib | ads-rs | ads-client | ads-async |
-|---|---|---|---|---|---|
-| `device-info`, `state` | yes | yes | yes | yes | no |
-| `read`, `write`, `read-raw`, `write-raw` | yes | yes | yes | yes | no |
-| `symbols`, `notify` | yes | yes | yes | yes | no |
-| `read-value` | yes | no | no | yes | no |
-| `sum-read`, `sum-write`, `sum-read-write` | yes | no | yes | yes | no |
-| `call` | yes | no | no | yes | no |
-| `identify`, `add-route` (UDP) | no | yes | yes | no | yes |
+| Operation | beckhoff-dotnet | adslib | ads-rs | ads-client | ads-async | plc4x | pyads |
+|---|---|---|---|---|---|---|---|
+| `device-info`, `read`, `write`, `read-raw`, `write-raw`, `read-write` | yes | yes | yes | yes | yes | yes | yes |
+| `state`, `write-control` | yes | yes | yes | yes | no | yes | yes |
+| `read-by-name` | yes | yes | yes | yes | no | yes | no |
+| `symbol-info`, `notify`, `subscribe` | yes | yes | yes | yes | yes | yes | yes |
+| `symbols`, `symbol-version` | yes | yes | yes | yes | no | yes | yes |
+| `types` | yes | no | yes | yes | no | yes | no |
+| `read-value`, `write-value` | yes | yes | no | yes | yes | yes | yes |
+| `sum-read`, `sum-write` | yes | no | yes | yes | no | yes | yes |
+| `sum-read-write` | yes | no | yes | yes | no | no | no |
+| `sum-read-ex` | yes | no | yes | no | no | no | no |
+| `sum-read-ex2` | yes | no | no | no | no | no | no |
+| `sum-handles` | yes | no | yes | yes | no | no | no |
+| `sum-notify` | yes | no | yes | no | no | no | no |
+| `call` | yes | no | no | yes | no | no | no |
+| `identify`, `add-route` | no | yes | yes | no | yes | yes | yes |
+| `file-read` | no | yes | yes | no | yes | no | no |
+| `file-write`, `file-delete`, `file-list` | no | yes | yes | no | no | no | no |
 
-- **adslib** has no function for sum commands. It decodes a few primitive types to text only, so `read-value` is not declared.
-- **ads-rs** uploads the types of a device but leaves decoding to the caller. Its sum read is 0xF083, the others use 0xF080.
-- **ads-client** asks for `0xFFFFFFFF` bytes when it creates a handle or looks up one symbol or type. The .NET server refuses that length, so the adapter asks for a handle's four bytes itself and uploads all symbols and types before `read-value`.
-- For `call`, the adapter of **ads-client** also gets the handle of the method itself, for the same reason. The library puts the input together, calls, and takes the result apart.
+- **beckhoff-dotnet** subscribes in a sum command to handles only: `sum-notify` with another index group is `unsupported`. It has numbers for the file services and no functions.
+- **adslib** has no function for sum commands: a caller would have to pack the items itself, which is not done here. `read-value` and `write-value` take the elementary types. It gives only the NetID of a device it identifies.
+- **ads-rs** uploads the types of a device but leaves decoding to the caller. Its sum read is 0xF083, for `sum-read` too.
+- **ads-client** asks for `0xFFFFFFFF` bytes when it creates a handle or looks up one symbol or type, which the .NET server refuses. The adapter asks for a handle's four bytes itself, also that of a method for `call`. When a device refuses to give one symbol, the adapter uploads all symbols and types with the library before `read-value`, `write-value` and `subscribe`. `symbol-info` and `read-by-name` do no such thing, and show the difference.
+- **ads-async** gives no version of a device it identifies, and reads one form of a refused route only. Its client does not work on Python 3.11 and later: see [Changes to a library](#changes-to-a-library).
+- **plc4x** has all of it in one driver, which connects by uploading the symbols and types and subscribing to two of them. For `read-raw` and the other operations by number, the adapter uses the driver without that part.
+- **pyads** uses Beckhoff's AdsLib, from a fork, for its client. Its results are no independent evidence next to those of adslib. It has no function for the type table.
 - For `call`, **beckhoff-dotnet** takes and gives a structure as bytes, which the adapter converts. The order of the values and what is between them come from the package.
-- **adslib** gives only the NetID of a device it identifies.
-- **ads-async** has a client for ADS too, which is not used here yet. Its `identify` gives no version. It reads one form of a refused route only: see [COMPATIBILITY.md](COMPATIBILITY.md#known-differences).
-- **beckhoff-dotnet** and **ads-client** have no adapter code for the operations on UDP.
 
 ## Servers
 
-| Operation | beckhoff-dotnet | ads-async | ads-rs |
-|---|---|---|---|
-| `device-info` | yes | no | no |
-| `state`, `read-raw` | yes | yes | yes |
-| `read`, `write` (by name) | yes | yes | no |
-| `write-raw` | yes | no | yes |
-| `symbols`, `read-value`, `notify` | yes | no | no |
-| `sum-read` | no | 0xF080 | 0xF083 |
-| `sum-write` (0xF081), `sum-read-write` (0xF082) | no | no | yes |
-| `call`, with the fixtures `methods` and `transactions` | yes | no | no |
-| `identify`, `add-route` (UDP) | no | no | yes |
+| Operation | beckhoff-dotnet | ads-rs | ads-async | pyads |
+|---|---|---|---|---|
+| `device-info` | yes | no | no | no |
+| `state`, `read-raw` | yes | yes | yes | yes |
+| `read`, `write`, `symbol-info` | yes | no | yes | yes |
+| `write-raw`, `write-control` | yes | yes | no | yes |
+| `read-value` | yes | no | yes | no |
+| `symbols`, `types`, `symbol-version`, `read-by-name`, `read-write`, `write-value`, `notify`, `subscribe` | yes | no | no | no |
+| `sum-read` | no | yes | yes | yes |
+| `sum-write` | no | yes | no | yes |
+| `sum-read-write`, `sum-read-ex`, `sum-handles`, `sum-notify` | no | yes | no | no |
+| `call` | yes | no | no | no |
+| `identify`, `add-route` | no | yes | no | no |
+| `file-read`, `file-write`, `file-delete` | no | yes | no | no |
+| Fixtures | `baseline`, `methods`, `transactions`, `transactions-other-layout`, `types` | `baseline` | `baseline`, `types` | `baseline`, `types` |
 
-Only the server of beckhoff-dotnet plays a complete device. The other two are here for the sum commands and UDP, which it does not have.
+The sum read is 0xF080, and 0xF083 in ads-rs. Only the server of beckhoff-dotnet plays a complete device. The others are here for what it does not have: sum commands, UDP, files.
 
-- **beckhoff-dotnet** answers a call with ADS error 1 whenever the application or the package fails, also after the method ran. The code that the application gives is lost.
+- **beckhoff-dotnet** answers a call with ADS error 1 whenever the application or the package fails, also after the method ran. The code that the application gives is lost. It answers sum commands with ADS error 1793 (0x701, service not supported).
 - **beckhoff-dotnet** always answers a request. To lose an answer, as [TRANSACTIONS.md](TRANSACTIONS.md) has it, the adapter overrides a method that the package marks obsolete.
-- **beckhoff-dotnet** answers sum commands with ADS error 1793 (0x701, service not supported).
-- **ads-async** has one error for a whole sum read: when an item fails, no item is answered. It keeps handles for each connection. Its answer to `device-info` has a second result field, so that no client reads it right.
+- **beckhoff-dotnet** leaves a WriteControl to the application: the adapter keeps the state and gives it back.
+- **ads-async** has one error for a whole sum read: when an item fails, no item is answered. It keeps handles for each connection. Its answer to `device-info` has a second result field, so that no client reads it right. It accepts a notification and never sends a sample.
+- **pyads** has a server for tests of its own, written in Python and independent of AdsLib. It does not answer a request for something it does not have, nor any later request on that connection.
 - **ads-rs** is a client library. Its server is the device its own tests run against, compiled from the unmodified sources of the crate. It gives every item of a sum command an error of its own.
+  - It has one file. A read gives the same bytes whatever was written, so a write is accepted and proves no more than that.
   - Its answers on UDP are put together in the adapter from the message type of the crate, as the crate's own test does. That type takes only 0 as the invoke ID, so the adapter puts the ID of the request aside and back into the answer.
   - It has one name for a handle, `SYMBOL`, with the handle 77. That name is not in the fixture.
   - It serves one connection after the other: a second one waits until the first is closed.
   - It ends with exit code 1 on a sum command whose items do not fit its data.
   - Its device name and version are its own, so `device-info` is not declared.
+
+## Changes to a library
+
+One, and it is outside ADS. `_BlockingRequest.wait` of ads-async 0.3.1 gives coroutines to `asyncio.wait`, which Python 3.11 and later refuse, so that no function of the client that waits for an answer works. [compat.py](../adapters/ads-async/src/compat.py) replaces that method while the adapter runs. It refuses any other version of the package, and has a test that also shows that the original still fails. The change is proposed upstream in [pcdshub/ads-async#47](https://github.com/pcdshub/ads-async/pull/47): this file goes away with a release that has it.

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ads-interop functionality of an implementation 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "implementation",
+    "version",
+    "revision",
+    "language",
+    "wire",
+    "features"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "implementation": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1
+    },
+    "wire": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "string"
+    },
+    "features": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "client",
+          "server"
+        ],
+        "properties": {
+          "client": {
+            "$ref": "#/$defs/cell"
+          },
+          "server": {
+            "$ref": "#/$defs/cell"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "supported",
+            "partial",
+            "raw",
+            "unsupported",
+            "unverified",
+            "not-applicable"
+          ]
+        },
+        "access": {
+          "enum": [
+            "high",
+            "low"
+          ]
+        },
+        "api": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "deviation": {
+          "description": "It is there, but not as documented or not as the others do it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "aspects": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "supported",
+              "partial",
+              "raw",
+              "unsupported",
+              "unverified",
+              "not-applicable"
+            ]
+          }
+        },
+        "verification": {
+          "enum": [
+            "independent",
+            "own",
+            "none"
+          ]
+        },
+        "testEvidence": {
+          "type": "string"
+        },
+        "adapterCode": {
+          "description": "True when the adapter here, and not the library, makes the cases of the feature pass.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# What passed in the previous release (docs/functionality/previous.json) and does
+# not run or pass any more: client, server, case (regular expressions), why.
+# Without a line here, make check fails. A line that is not needed fails too.
+beckhoff-dotnet	ads-async	write\.(dint|string)-readback	The write before it is a known difference, so there is nothing to read back. It was recorded as a known difference of its own before, and never passed
