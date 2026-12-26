@@ -1,0 +1,2271 @@
+{
+ "schemaVersion": "1.0",
+ "implementation": "ads-async",
+ "version": "0.3.1",
+ "revision": "7aa39244e9657904f97a21d7754230d5bb7ff8c7",
+ "language": "Python",
+ "wire": "own",
+ "features": {
+  "transport.ams-tcp": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "asyncio.client.Client",
+    "evidence": "ads_async/asyncio/client.py:831-989; ads_async/protocol.py:37-132",
+    "note": "Loses its place in the stream after an answer that it cannot take apart, such as an AMS error without data"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "asyncio.server.AsyncioServer",
+    "evidence": "ads_async/asyncio/server.py:113-181; ads_async/protocol.py:364-378",
+    "note": "Loses its place in the stream after a request that it cannot take apart, such as WriteControl or a port request to a router"
+   }
+  },
+  "transport.ams-address": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Client(their_address, our_net_id), get_circuit(net_id), port= of the requests",
+    "evidence": "ads_async/asyncio/client.py:853-909,410-443",
+    "note": "The source port is always 851; ClientCircuit.our_port is the only way to change it"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AsyncioServer",
+    "evidence": "ads_async/asyncio/server.py:41,60; ads_async/protocol.py:165-175",
+    "note": "Answers for any target address"
+   }
+  },
+  "transport.pipelining": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AsyncioClientCircuit.send, write_and_read",
+    "evidence": "ads_async/asyncio/client.py:410-460,537-566"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AsyncioServerConnection._receive_loop",
+    "evidence": "ads_async/asyncio/server.py:48-57",
+    "note": "Answers in the order of the requests"
+   }
+  },
+  "transport.timeout": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "_BlockingRequest.wait",
+    "evidence": "ads_async/asyncio/client.py:223-231,557,874",
+    "note": "Always 2 s: the parameter request_timeout is stored and never used. No limit for the connection",
+    "deviation": "The parameter request_timeout has no effect"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.reconnect": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Client(reconnect_rate=10)",
+    "evidence": "ads_async/asyncio/client.py:933-980",
+    "note": "After the end of the stream or a refused connection. An error while reading, such as a reset, ends the task. Keeps the bytes of an incomplete frame, and the old handles"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.local-router": {
+   "client": {
+    "status": "unsupported",
+    "note": "Asks no router for a port"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.own-router": {
+   "client": {
+    "status": "unsupported",
+    "note": "Circuits are several target NetIDs on one connection"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.ams-serial": {
+   "client": {
+    "status": "unsupported",
+    "note": "A comment only (ads_async/protocol.py:28)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.secure-ads": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.mqtt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.identify": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "bin.info.get_plc_info",
+    "evidence": "ads_async/bin/info.py:43-71; ads_async/service.py:276-300",
+    "note": "NetID and name only. Takes the first tag for the name"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The UDP service makes requests and reads answers only (ads_async/service.py:55-300)"
+   }
+  },
+  "discovery.broadcast": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "bin.info.get_plc_info(broadcast address)",
+    "evidence": "ads_async/bin/info.py:43-71; ads_async/bin/utils.py:122-219",
+    "note": "Gives each answer until none came for the timeout"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The UDP service makes requests and reads answers only (ads_async/service.py:55-300)"
+   }
+  },
+  "discovery.add-route-udp": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "bin.route.add_route_to_plc",
+    "evidence": "ads_async/bin/route.py:60-110; ads_async/service.py:181-274",
+    "note": "The answer must have 32 bytes, else AssertionError. A status whose low byte is 0, such as 0x700, counts as success; another one is a timeout",
+    "deviation": "A refusal in the layout that ads-rs has is a timeout"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The UDP service makes requests and reads answers only (ads_async/service.py:55-300)"
+   }
+  },
+  "discovery.remove-route-udp": {
+   "client": {
+    "status": "unsupported",
+    "note": "Commands 1 and 6 only (ads_async/service.py:50-52)"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The UDP service makes requests and reads answers only (ads_async/service.py:55-300)"
+   }
+  },
+  "discovery.temporary-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "No tag 9 (ads_async/service.py:221-249)"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The UDP service makes requests and reads answers only (ads_async/service.py:55-300)"
+   }
+  },
+  "discovery.add-route-ads": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.remove-route-ads": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.list-routes-ads": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "command.device-info": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AsyncioClientCircuit.get_device_information",
+    "evidence": "ads_async/asyncio/client.py:568-570; ads_async/structs.py:1229-1274",
+    "note": "Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read. An answer without data counts as a device without a name"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit._read_device_info",
+    "evidence": "ads_async/protocol.py:1533-1538",
+    "note": "Sends the result twice, and the version one field too early: the major version is in the second result",
+    "deviation": "Two result fields in the answer, where the documentation has one"
+   }
+  },
+  "command.read": {
+   "client": {
+    "status": "supported",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(structs.AdsReadRequest(group, offset, length))",
+    "evidence": "ads_async/asyncio/client.py:537-566; ads_async/structs.py:893-911",
+    "note": "write_and_read passes a coroutine to asyncio.wait, which Python 3.11 and later refuse with a TypeError (ads_async/asyncio/client.py:223-234). send() with a response_handler works with any version. The adapter here replaces that method: adapters/ads-async/src/compat.py"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit._read_catchall",
+    "evidence": "ads_async/protocol.py:1444-1458",
+    "note": "The groups of the database. Reads past the end give less data and no error; another group gives 0x704"
+   }
+  },
+  "command.write": {
+   "client": {
+    "status": "supported",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(structs.AdsWriteRequest(group, offset, data))",
+    "evidence": "ads_async/asyncio/client.py:537-566; ads_async/structs.py:785-829",
+    "note": "Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit._write_value",
+    "evidence": "ads_async/protocol.py:1408-1432",
+    "note": "By handle only; any other group gives 0x700"
+   }
+  },
+  "command.read-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.send with a structure of the caller",
+    "evidence": "ads_async/asyncio/client.py:410-443; ads_async/structs.py:971-982",
+    "note": "No structure for the request, and the one for the answer has no result field, so the state is read from the result"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "ServerCircuit._read_state",
+    "evidence": "ads_async/protocol.py:1540-1545",
+    "note": "Always RUN and 0"
+   }
+  },
+  "command.write-control": {
+   "client": {
+    "status": "unsupported",
+    "note": "AdsWriteControlRequest cannot be sent: serialize asks for write_length, which it does not have (ads_async/structs.py:985-1004)"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The request cannot be read, so there is no answer, and the connection is of no use after it (ads_async/structs.py:999-1001, ads_async/protocol.py:115-128,364-378)"
+   }
+  },
+  "command.add-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AsyncioClientCircuit.add_notification_by_index, Notification.add_callback",
+    "evidence": "ads_async/asyncio/client.py:481-535,108-116,135-169",
+    "note": "Sent with the first callback. An ADS error is only logged",
+    "deviation": "The caller is not told of an ADS error"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit._add_notification",
+    "evidence": "ads_async/protocol.py:1378-1391",
+    "note": "By handle only; gives a handle, and never sends a sample",
+    "deviation": "Accepts a notification and never sends a sample"
+   }
+  },
+  "command.delete-notification": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(circuit.circuit.remove_notification(handle))",
+    "evidence": "ads_async/protocol.py:1031-1040",
+    "note": "Notification.clear and remove_callback never send it: the handle is set to None before it is tested (ads_async/asyncio/client.py:118-133). prune_unknown_notifications sends it for handles without a callback"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "ServerCircuit._delete_notification",
+    "evidence": "ads_async/protocol.py:1393-1400",
+    "note": "An unknown handle gives 0x700"
+   }
+  },
+  "command.notification": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Notification.add_callback, async for",
+    "evidence": "ads_async/asyncio/client.py:55-89,135-169; ads_async/protocol.py:967-986",
+    "note": "See notification.multi-sample"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends one"
+   }
+  },
+  "command.read-write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ClientCircuit.index_group_read_write_request, AsyncioClientCircuit.write_and_read",
+    "evidence": "ads_async/protocol.py:1053-1075; ads_async/asyncio/client.py:537",
+    "note": "Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit",
+    "evidence": "ads_async/protocol.py:1460-1531",
+    "note": "For 0xF003, 0xF009 and 0xF080; any other group gives 0x700"
+   }
+  },
+  "symbol.upload-info": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_UPLOADINFO, 0, n))",
+    "evidence": "ads_async/constants.py:117",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload-info2": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_UPLOADINFO2, 0, 24))",
+    "evidence": "ads_async/constants.py:120",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_UPLOAD, 0, size)), then structs.AdsSymbolEntry.deserialize for each entry",
+    "evidence": "ads_async/constants.py:116; ads_async/structs.py:626-782",
+    "note": "The caller walks the table with entry_length. The names must be valid in ADS_ASYNC_STRING_ENCODING, which is UTF-8 by default"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.info-by-name": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SYM_INFOBYNAME, 0, name, 12)",
+    "evidence": "ads_async/constants.py:111",
+    "note": "A constant only; the library uses 0xF009"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.info-by-name-ex": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AsyncioClientCircuit.get_symbol_info_by_name",
+    "evidence": "ads_async/asyncio/client.py:572-587; ads_async/structs.py:879-890,1161-1182",
+    "note": "Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "ServerCircuit._read_write_info",
+    "evidence": "ads_async/protocol.py:1469-1485"
+   }
+  },
+  "symbol.handle-get": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AsyncioClientCircuit.get_symbol_handle_by_name",
+    "evidence": "ads_async/asyncio/client.py:589-604",
+    "note": "Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "ServerCircuit._read_write_handle",
+    "evidence": "ads_async/protocol.py:1460-1467",
+    "note": "Handles belong to a client NetID on a connection"
+   }
+  },
+  "symbol.handle-read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AsyncioClientCircuit.get_value_by_handle",
+    "evidence": "ads_async/asyncio/client.py:622-640",
+    "note": "Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "ServerCircuit._read_value",
+    "evidence": "ads_async/protocol.py:1434-1442",
+    "note": "Sends the whole value whatever length was asked for"
+   }
+  },
+  "symbol.handle-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(structs.AdsWriteRequest(SYM_VALBYHND, handle, data))",
+    "evidence": "ads_async/structs.py:785-829",
+    "note": "No function: Symbol has no write"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit._write_value, Symbol.write",
+    "evidence": "ads_async/protocol.py:1416-1432; ads_async/symbols.py:138-160",
+    "note": "The exact length only. Fails with 0x700 for LINT, ULINT, WSTRING and symbols of the class ComplexSymbol",
+    "deviation": "A write of any type of 8 bytes that is an integer (LINT, ULINT, LWORD, LTIME and the other 64-bit times) or of a structure gives 0x700 and leaves the value as it was"
+   }
+  },
+  "symbol.handle-release": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AsyncioClientCircuit.release_handle",
+    "evidence": "ads_async/asyncio/client.py:606-620; ads_async/protocol.py:1234-1250",
+    "note": "Sends the handle as the index offset without data, where AdsLib and ads-rs send it as data with the offset 0. Does not wait for the answer",
+    "deviation": "The handle is in the index offset, where the documentation has it in the data"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit._write_release_handle",
+    "evidence": "ads_async/protocol.py:1408-1414",
+    "note": "Takes the index offset for the handle. The documented form, with the handle as data, gets a success and releases nothing",
+    "deviation": "The documented request gets a success and releases nothing"
+   }
+  },
+  "symbol.value-by-name": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SYM_VALBYNAME, 0, name, length)",
+    "evidence": "ads_async/constants.py:108",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "A handler exists for commands 2 and 3 instead of 9: the read fails with 0x700, and the write takes its data for both the name and the value (ads_async/protocol.py:1416-1442)"
+   }
+  },
+  "symbol.version": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_VERSION, 0, 1))",
+    "evidence": "ads_async/constants.py:112",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.version-changed": {
+   "client": {
+    "status": "unsupported",
+    "note": "The error 0x711 reaches the caller in RequestFailedError.code; nothing reacts to it"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.online-change": {
+   "client": {
+    "status": "unsupported",
+    "note": "Reads other fields of TwinCAT_SystemInfoVarList only (ads_async/asyncio/client.py:655-682)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.member": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "get_symbol_by_name",
+    "evidence": "ads_async/asyncio/client.py:642-650",
+    "note": "The name goes to the device as it is"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "TmcDatabase, Database.get_symbol_by_name",
+    "evidence": "ads_async/symbols.py:196-278,475-482",
+    "note": "When the database has a symbol of that name: TmcDatabase makes one for each member, and is strict about case"
+   }
+  },
+  "symbol.element": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "get_symbol_by_name",
+    "evidence": "ads_async/asyncio/client.py:642-650,674-682",
+    "note": "The name goes to the device as it is"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "TmcDatabase, Database.get_symbol_by_name",
+    "evidence": "ads_async/symbols.py:196-278,475-482",
+    "note": "When the database has a symbol of that name. TmcDatabase makes none for elements; a database of the caller can, as here"
+   }
+  },
+  "symbol.bit": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "get_symbol_by_name",
+    "evidence": "ads_async/asyncio/client.py:642-650",
+    "note": "The name goes to the device as it is. A size of 0, which the header gives for a bit, would be read as no data (ads_async/structs.py:657)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.dereference": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "get_symbol_by_name",
+    "evidence": "ads_async/asyncio/client.py:642-650",
+    "note": "The name goes to the device as it is"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.attributes": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSymbolEntry.comment",
+    "evidence": "ads_async/structs.py:687-693,755-762",
+    "note": "The comment only"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol comment",
+    "evidence": "ads_async/protocol.py:1483; ads_async/symbols.py:102",
+    "note": "The comment only"
+   }
+  },
+  "symbol.flags": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolEntry.flags",
+    "evidence": "ads_async/structs.py:696; ads_async/constants.py:453-460"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Always 0 (ads_async/protocol.py:1480)"
+   }
+  },
+  "symbol.static-address": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(PLC_MEMORY_AREA, IOIMAGE_RWIB, .., offset, length))",
+    "evidence": "ads_async/constants.py:162-187",
+    "note": "Constants for the areas; none for 0x4021"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "Database.index_groups",
+    "evidence": "ads_async/protocol.py:1444-1458; ads_async/symbols.py:423-446,510-517",
+    "note": "Reads the bytes of %M, %I and %Q of a TmcDatabase; no bits, no sizes, no writing"
+   }
+  },
+  "type-table.upload": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_DT_UPLOAD, 0, size))",
+    "evidence": "ads_async/constants.py:119",
+    "note": "A constant only; no decoder for its entries"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.by-name": {
+   "client": {
+    "status": "unsupported",
+    "note": "No decoder for the type table"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.members": {
+   "client": {
+    "status": "unsupported",
+    "note": "No decoder for the type table"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.enum-values": {
+   "client": {
+    "status": "unsupported",
+    "note": "No decoder for the type table"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.attributes": {
+   "client": {
+    "status": "unsupported",
+    "note": "No decoder for the type table"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.guid": {
+   "client": {
+    "status": "unsupported",
+    "note": "No decoder for the type table"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.methods": {
+   "client": {
+    "status": "unsupported",
+    "note": "No decoder for the type table"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.inheritance": {
+   "client": {
+    "status": "unsupported",
+    "note": "No decoder for the type table"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.tmc": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only as a database of the server"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.TmcDatabase",
+    "evidence": "ads_async/symbols.py:196-278,457-501",
+    "note": "Symbols and members of a .tmc file for the server, with the package pytmc, which is optional. No description of types"
+   }
+  },
+  "type.bool": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "A value is always a tuple. serialize_data packs one value. Written with AdsWriteRequest by the caller",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:127-160,281-301,380-420,545-562",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   }
+  },
+  "type.integers": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "As type.bool. Decoding and encoding LINT and ULINT fail where a C long has 8 bytes (Linux, macOS): the format becomes '<l', which has 4",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    },
+    "deviation": "LINT, ULINT and LWORD fail with a struct.error on Linux"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:127-160,281-301,380-420,545-562",
+    "note": "A write of LINT or ULINT by a client fails where a C long has 8 bytes: see the client",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "partial"
+    },
+    "deviation": "A write of LINT, ULINT or LWORD gives 0x700 on Linux"
+   }
+  },
+  "type.reals": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "As type.bool",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:127-160,281-301,380-420,545-562",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   }
+  },
+  "type.string": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "With string_encoding, UTF-8 by default; bytes that are not valid come back as bytes. serialize_data cannot pack a string",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:127-160,281-301,380-420,545-562",
+    "note": "As an array of c_char; a write must have the whole length",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   }
+  },
+  "type.wstring": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "get_value_by_handle",
+    "evidence": "ads_async/asyncio/client.py:622-640",
+    "note": "Decoding fails: the letter u of ctypes is not one of struct (ads_async/structs.py:1449-1451)",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The element type is c_wchar, which has 4 bytes on Linux; not in TmcTypes (ads_async/constants.py:411, ads_async/symbols.py:380-420). The adapter has it as an array of bytes",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    },
+    "adapterCode": true
+   }
+  },
+  "type.time": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "The number only; LTIME fails as LINT",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:127-160,281-301,380-420,545-562",
+    "note": "The number only. LTIME cannot be written",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    },
+    "deviation": "A write of LTIME gives 0x700 on Linux"
+   }
+  },
+  "type.date": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "The number only",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:127-160,281-301,380-420,545-562",
+    "note": "The number only",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   }
+  },
+  "type.ldate": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "get_value_by_handle",
+    "evidence": "ads_async/asyncio/client.py:622-640",
+    "note": "The bytes only: 8-byte integers are not decoded, see type.integers",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Not in TmcTypes (ads_async/symbols.py:380-420). The adapter has it as a ULINT",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    },
+    "adapterCode": true
+   }
+  },
+  "type.enum": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "The number only",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:127-160,281-301,380-420,545-562",
+    "note": "The number only. Without a base type in the file it takes UDINT",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   }
+  },
+  "type.alias": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "By the basic data type of the symbol",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:127-160,281-301,380-420,545-562",
+    "note": "By the base type that pytmc gives",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "supported"
+    }
+   }
+  },
+  "type.subrange": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "By the basic data type of the symbol; no limits",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "unverified",
+    "note": "Depends on pytmc",
+    "aspects": {
+     "describe": "unverified",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   }
+  },
+  "type.struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "get_value_by_handle",
+    "evidence": "ads_async/asyncio/client.py:622-640",
+    "note": "The bytes only: Symbol.read ends with a KeyError for the data type 65, after it read them",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.ComplexSymbol, SimpleDatabase.add_complex_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:239-278,304-342,564-582",
+    "note": "Name and size only, and the members as symbols. A write by a client fails: Symbol.write has no element type for 65",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "supported",
+     "write": "unsupported"
+    },
+    "deviation": "A write gives 0x700"
+   }
+  },
+  "type.nested-struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "get_value_by_handle",
+    "evidence": "ads_async/asyncio/client.py:622-640",
+    "note": "As type.struct",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.ComplexSymbol, SimpleDatabase.add_complex_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:239-278,304-342,564-582",
+    "note": "As type.struct",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "supported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.array": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "A flat tuple, by the basic data type of the symbol. An array of strings gives the first one only",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:127-160,281-301,380-420,545-562",
+    "note": "The number of elements, and no elements as symbols",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "supported"
+    }
+   }
+  },
+  "type.multi-array": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "A flat tuple without the dimensions",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "unverified",
+    "note": "Depends on what pytmc gives as the length",
+    "aspects": {
+     "describe": "unverified",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   }
+  },
+  "type.array-of-struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "get_value_by_handle",
+    "evidence": "ads_async/asyncio/client.py:622-640",
+    "note": "As type.struct",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.ComplexSymbol, SimpleDatabase.add_complex_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:239-278,304-342,564-582",
+    "note": "As type.struct; the size from a .tmc file was not established",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.nested-array": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.read; structs.serialize_data for encoding",
+    "evidence": "ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499",
+    "note": "A flat tuple, when the device gives a basic data type",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "unverified",
+    "note": "Depends on pytmc",
+    "aspects": {
+     "describe": "unverified",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   }
+  },
+  "type.bit-member": {
+   "client": {
+    "status": "unverified",
+    "note": "See symbol.bit",
+    "aspects": {
+     "describe": "unverified",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.bit_offset, PlcMemory.read_bits",
+    "evidence": "ads_async/symbols.py:45-61,128-132,154-157,203-209",
+    "note": "Can be read. write_bits applies & to a bytearray, which fails",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.union": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "get_value_by_handle",
+    "evidence": "ads_async/asyncio/client.py:622-640",
+    "note": "As type.struct",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "unverified",
+    "note": "Depends on pytmc",
+    "aspects": {
+     "describe": "unverified",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   }
+  },
+  "type.pointer": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "get_value_by_handle",
+    "evidence": "ads_async/asyncio/client.py:622-640",
+    "note": "The bytes only: 8-byte integers are not decoded",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Reading a pointer that is not null fails: _dereference_pointer gives a c_uint64, which cannot be added to a number. A null pointer raises too (ads_async/symbols.py:134-136,162-169)",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.reference": {
+   "client": {
+    "status": "unverified",
+    "note": "Depends on what the device gives as the data type",
+    "aspects": {
+     "describe": "unverified",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "As type.pointer",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.function-block": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "get_value_by_handle",
+    "evidence": "ads_async/asyncio/client.py:622-640",
+    "note": "As type.struct",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "symbols.ComplexSymbol, SimpleDatabase.add_complex_symbol, TmcDatabase",
+    "evidence": "ads_async/symbols.py:239-278,304-342,564-582",
+    "note": "As type.struct",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "supported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.interface": {
+   "client": {
+    "status": "unverified",
+    "note": "Depends on what the device gives as the data type",
+    "aspects": {
+     "describe": "unverified",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "unverified",
+    "note": "Depends on pytmc",
+    "aspects": {
+     "describe": "unverified",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   }
+  },
+  "sum.read": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_READ, count, items, length)",
+    "evidence": "ads_async/constants.py:125-129; ads_async/protocol.py:1053",
+    "note": "A constant, with the layout in a comment"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit._read_write_sumup_read",
+    "evidence": "ads_async/protocol.py:1487-1525",
+    "note": "One error for the whole command when an item fails",
+    "deviation": "An item that fails gives one ADS error for the whole command, and no data"
+   }
+  },
+  "sum.write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_WRITE, ..)",
+    "evidence": "ads_async/constants.py:131-134",
+    "note": "As sum.read"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.read-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_READWRITE, ..)",
+    "evidence": "ads_async/constants.py:136-140",
+    "note": "As sum.read"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.read-ex": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_READEX, ..)",
+    "evidence": "ads_async/constants.py:142-144",
+    "note": "As sum.read"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.read-ex2": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_READEX2, ..)",
+    "evidence": "ads_async/constants.py:146-150",
+    "note": "As sum.read"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.add-notification": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_ADDDEVNOTE, ..)",
+    "evidence": "ads_async/constants.py:152-155",
+    "note": "As sum.read. The caller must register the handles itself"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.delete-notification": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_DELDEVNOTE, ..)",
+    "evidence": "ads_async/constants.py:157-160",
+    "note": "As sum.read"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.item-errors": {
+   "client": {
+    "status": "unsupported",
+    "note": "Nothing takes the answer to a sum command apart"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "See sum.read"
+   }
+  },
+  "sum.handle-get": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_READWRITE, ..)",
+    "evidence": "ads_async/constants.py:107,136-140",
+    "note": "As sum.read"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.handle-release": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_WRITE, ..)",
+    "evidence": "ads_async/constants.py:110,131-134",
+    "note": "As sum.read"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.handle-read": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_READ, ..)",
+    "evidence": "ads_async/constants.py:109,125-129",
+    "note": "As sum.read"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit._read_write_sumup_read",
+    "evidence": "ads_async/protocol.py:1487-1525,1434",
+    "note": "As sum.read"
+   }
+  },
+  "sum.handle-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_WRITE, ..)",
+    "evidence": "ads_async/constants.py:109,131-134",
+    "note": "As sum.read"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.split": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.cyclic": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "mode=AdsTransmissionMode.SERVERCYCLE",
+    "evidence": "ads_async/asyncio/client.py:316,486; ads_async/constants.py:421"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "notification.on-change": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "mode=AdsTransmissionMode.SERVERONCHA",
+    "evidence": "ads_async/asyncio/client.py:316,486; ads_async/constants.py:422"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "notification.in-context": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "mode=AdsTransmissionMode.SERVERCYCLE2, SERVERONCHA2",
+    "evidence": "ads_async/constants.py:423-424",
+    "note": "The modes 5 and 6"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "notification.max-delay": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "max_delay=, cycle_time=",
+    "evidence": "ads_async/asyncio/client.py:481-535; ads_async/protocol.py:1015-1029",
+    "note": "Sent as given. The comments say milliseconds here and 100 ns at the structure of AdsLib (ads_async/structs.py:442-448)",
+    "deviation": "The docstrings have milliseconds, and the numbers go out as they are, in units of 100 ns: 1000 gave a sample every 10 ms, not every second"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "notification.multiple": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "add_notification_by_index",
+    "evidence": "ads_async/asyncio/client.py:53,481-535"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "notification.timestamp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "callback(sub, header, timestamp, sample)",
+    "evidence": "ads_async/asyncio/client.py:55-59; ads_async/structs.py:573-575; ads_async/utils.py:39-41",
+    "note": "A datetime without time zone, through a float; fails for a date after the year 9999"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "notification.multi-sample": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsNotificationStream.stamps",
+    "evidence": "ads_async/structs.py:577-623",
+    "note": "Several samples of one stamp. With several stamps the second one is read 12 bytes too early, as byte_size leaves out the header of the stamp"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "notification.by-symbol": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Symbol.add_notification",
+    "evidence": "ads_async/asyncio/client.py:313-353",
+    "note": "By name, but the sample is bytes: decode with structs.deserialize_data_by_symbol_entry, as bin/monitor.py:94-96 does. Asks for 1000 bytes unless length is given"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.cleanup": {
+   "client": {
+    "status": "unsupported",
+    "note": "Never sends the delete, see command.delete-notification"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.resubscribe": {
+   "client": {
+    "status": "unsupported",
+    "note": "A TODO only (ads_async/asyncio/client.py:83-86)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.loss": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.call": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "get_symbol_handle_by_name(\"Main.block#Method\"), then ClientCircuit.index_group_read_write_request(SYM_VALBYHND, handle, inputs, length)",
+    "evidence": "ads_async/asyncio/client.py:589; ads_async/protocol.py:1053-1075",
+    "note": "The caller encodes the inputs and decodes the result"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "0xF005 with command 9 gives 0x700 (ads_async/protocol.py:1527-1531)"
+   }
+  },
+  "rpc.signature": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.elementary": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.return": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.outputs": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.struct": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.array": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.string": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.in-out": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "rpc.online-change": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only bytes, see rpc.call"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-open-close": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AsyncioClientCircuit.get_file",
+    "evidence": "ads_async/asyncio/client.py:720-788; ads_async/protocol.py:1077-1131",
+    "note": "Opens for reading below boot/ and target/ only. Closes with index group 123, which is the one for writing; AdsDef.h has 121",
+    "deviation": "Closes with index group 123, not 121"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-read-write": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AsyncioClientCircuit.get_file",
+    "evidence": "ads_async/asyncio/client.py:720-788; ads_async/protocol.py:1133-1151",
+    "note": "Reads a whole file; no writing"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-seek": {
+   "client": {
+    "status": "unsupported",
+    "note": "Nothing for the index groups 124 to 130"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-delete": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-find": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AsyncioClientCircuit.get_matching_file_info",
+    "evidence": "ads_async/asyncio/client.py:810-828; ads_async/protocol.py:1179-1204; ads_async/structs.py:1325-1370",
+    "note": "The first match below boot/ only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.start-process": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.registry": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.target-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-state": {
+   "client": {
+    "status": "unsupported",
+    "note": "WriteControl cannot be sent"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.license": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.rt-info": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has only the number of the port (ads_async/constants.py:40)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.time": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.plc-control": {
+   "client": {
+    "status": "unsupported",
+    "note": "WriteControl cannot be sent"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.router-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.event-logger": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AsyncioClientCircuit.enable_log_system, AdsNotificationSample.as_log_message",
+    "evidence": "ads_async/asyncio/client.py:462-479; ads_async/structs.py:460-496,553-555",
+    "note": "The messages of port 100; nothing for port 110"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.io-devices": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has only the number of the port (ads_async/constants.py:42)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.submit": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the package"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.status": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the package"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.cancel": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the package"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.receipt": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the package"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.generation": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the package"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.handle-get-ex": {
+   "client": {
+    "status": "unsupported",
+    "note": "The request asks for 4 bytes (ads_async/structs.py:868-877)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.address-by-handle": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF012"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.value-by-handle-masked": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF018"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.json": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-size": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(IOIMAGE_RISIZE, IOIMAGE_ROSIZE, 0, 4))",
+    "evidence": "ads_async/constants.py:166-167,173-174",
+    "note": "Constants for the inputs and the outputs; none for 0x4025, 0x4035 and 0x4045"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.retain-data-area": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(PLC_DATA_AREA, offset, length))",
+    "evidence": "ads_async/constants.py:187",
+    "note": "A constant for the data area; none for the retain area"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "Database.index_groups",
+    "evidence": "ads_async/protocol.py:1444-1458; ads_async/symbols.py:423-446,528-535",
+    "note": "Reads the bytes of the data area; no writing and no retain area"
+   }
+  },
+  "symbol.image-clear": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(structs.AdsWriteRequest(IOIMAGE_CLEARI, IOIMAGE_CLEARO, ..))",
+    "evidence": "ads_async/constants.py:175-178",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-exchange": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(IOIMAGE_RWIOB, ..)",
+    "evidence": "ads_async/constants.py:179-180",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.string-encoding": {
+   "client": {
+    "status": "unsupported",
+    "note": "No decoder for the type table"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.plc-specific": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constants for 0x4090 and 0x4091"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.without-results": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_READ, 0, items, length)",
+    "evidence": "ads_async/constants.py:125-129; ads_async/protocol.py:1053",
+    "note": "A constant, with this form in a comment"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit._read_write_sumup_read",
+    "evidence": "ads_async/protocol.py:1487-1525",
+    "note": "The data only when the offset is 0. As sum.read for an item that fails"
+   }
+  },
+  "notification.invalidated": {
+   "client": {
+    "status": "unsupported",
+    "note": "A sample without data reaches the callback like any other one (ads_async/protocol.py:967-986)"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "notification.device-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.add_notification_by_index(DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, 2)",
+    "evidence": "ads_async/asyncio/client.py:481-535; ads_async/constants.py:183,190",
+    "note": "Constants only; the sample is bytes"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "command.device-state-by-index": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, 2))",
+    "evidence": "ads_async/constants.py:183,190-191",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.unidirectional-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.mqtt-tls": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.mqtt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.enable-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.test-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.remote-fingerprint": {
+   "client": {
+    "status": "unsupported",
+    "note": "No tag 18"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.list-routes-udp": {
+   "client": {
+    "status": "unsupported",
+    "note": "Commands 1 and 6 only (ads_async/service.py:50-52)"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The UDP service makes requests and reads answers only (ads_async/service.py:55-300)"
+   }
+  },
+  "discovery.add-secure-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-manage": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AsyncioClientCircuit.get_file_stat",
+    "evidence": "ads_async/asyncio/client.py:790-808; ads_async/protocol.py:1153-1177; ads_async/structs.py:1277-1300",
+    "note": "Times and attributes of a file below boot/, with index group 134. No size, copy, MD5 or directories"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.time-set": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-state-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.net-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.shared-cores": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.persistent-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.coe": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(SDO_UPLOAD, index << 16 | sub-index, length))",
+    "evidence": "ads_async/constants.py:463; ads_async/structs.py:942-959",
+    "note": "A constant and the structure AoERequestHeader.from_sdo, which nothing uses. It has no command, so its values go into an AdsReadRequest"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.soe": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-master": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ipc-diagnostics": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.nc": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has only the number of the port (ads_async/constants.py:44)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  }
+ }
+}

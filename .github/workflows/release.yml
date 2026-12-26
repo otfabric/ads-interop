@@ -46,7 +46,9 @@ jobs:
               echo "::error::$tag exists: raise interop_version"; exit 1
             fi
           fi
-          scripts/release-notes.sh "$tag" > /dev/null
+          if scripts/release-notes.sh "$tag" | grep -i '^\*\*Status:\*\* draft'; then
+            echo "::error::the notes of $tag are a draft"; exit 1
+          fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   build:
@@ -75,6 +77,14 @@ jobs:
       - run: make check
       - run: make images
       - run: make selftest
+      - run: make matrix-check
+      # Before anything is published, and whatever the outcome: the evidence of the release.
+      - name: Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-${{ matrix.arch }}
+          path: reports/*/results.json
       - name: Login to GHCR
         env:
           TOKEN: ${{ github.token }}
@@ -100,14 +110,21 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
       - run: make publish-manifest
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: results-*
+          path: results
       - name: Release notes and manifest.json
         shell: bash
         run: |
           make -s digests | tee digests.txt
           scripts/release-manifest.py "$VERSION" "$GITHUB_SHA" digests.txt manifest.json images.md
           { scripts/release-notes.sh "$VERSION"; echo; cat images.md; } > notes.md
-          sha256sum manifest.json > checksums.txt
+          for arch in amd64 arm64; do
+            for suite in smoke matrix; do cp "results/results-$arch/$suite/results.json" "$suite-$arch.json"; done
+          done
+          sha256sum manifest.json smoke-*.json matrix-*.json > checksums.txt
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "ads-interop $VERSION" --notes-file notes.md manifest.json checksums.txt
+        run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "ads-interop $VERSION" --notes-file notes.md manifest.json smoke-*.json matrix-*.json checksums.txt

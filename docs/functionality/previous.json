@@ -1,0 +1,583 @@
+{
+ "schemaVersion": "1.0",
+ "interopVersion": "0.5.0",
+ "adapters": {
+  "ads-async": "0.3.1",
+  "ads-client": "2.2.0",
+  "ads-rs": "0.4.4",
+  "adslib": "113.0.33",
+  "beckhoff-dotnet": "8.0.123"
+ },
+ "cases": {
+  "device.info": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "device.state": {
+   "ads-client > ads-async": "pass",
+   "ads-client > ads-rs": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > ads-rs": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > ads-rs": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "pass",
+   "beckhoff-dotnet > ads-rs": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "error.refused": {
+   "ads-client > ads-async": "pass",
+   "ads-client > ads-rs": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > ads-rs": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > ads-rs": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "pass",
+   "beckhoff-dotnet > ads-rs": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "error.timeout": {
+   "ads-client > ads-async": "pass",
+   "ads-client > ads-rs": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > ads-rs": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > ads-rs": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "pass",
+   "beckhoff-dotnet > ads-rs": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "method.interleaved": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "method.member": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "method.mixed": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "method.nothing": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "method.other-case": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "method.refused": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "method.structure": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "method.text": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "notify.change": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > beckhoff-dotnet": "known-difference",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "raw.read": {
+   "ads-client > ads-async": "pass",
+   "ads-client > ads-rs": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > ads-rs": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > ads-rs": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "pass",
+   "beckhoff-dotnet > ads-rs": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "raw.write": {
+   "ads-client > ads-rs": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-rs": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-rs": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-rs": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "raw.write-readback": {
+   "ads-client > ads-rs": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-rs": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-rs": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-rs": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.alias1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.array1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.bool1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.byte1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.dint1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.element": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.enum1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.int1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.lint1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.lreal1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.member": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.other-case": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.real1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.sint1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.string1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.struct1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.udint1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.uint1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.unknown-symbol": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "read.wstring1": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "sum.read": {
+   "ads-client > ads-async": "pass",
+   "ads-client > ads-rs": "known-difference",
+   "ads-rs > ads-async": "known-difference",
+   "ads-rs > ads-rs": "pass",
+   "beckhoff-dotnet > ads-async": "pass",
+   "beckhoff-dotnet > ads-rs": "known-difference"
+  },
+  "sum.read-error": {
+   "ads-client > ads-async": "known-difference",
+   "ads-client > ads-rs": "known-difference",
+   "ads-rs > ads-async": "known-difference",
+   "ads-rs > ads-rs": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > ads-rs": "known-difference"
+  },
+  "sum.read-write": {
+   "ads-client > ads-rs": "pass",
+   "ads-rs > ads-rs": "pass",
+   "beckhoff-dotnet > ads-rs": "pass"
+  },
+  "sum.write": {
+   "ads-client > ads-rs": "pass",
+   "ads-rs > ads-rs": "pass",
+   "beckhoff-dotnet > ads-rs": "pass"
+  },
+  "sum.write-error": {
+   "ads-client > ads-rs": "pass",
+   "ads-rs > ads-rs": "pass",
+   "beckhoff-dotnet > ads-rs": "pass"
+  },
+  "sum.write-error-readback": {
+   "ads-client > ads-rs": "pass",
+   "ads-rs > ads-rs": "pass",
+   "beckhoff-dotnet > ads-rs": "pass"
+  },
+  "sum.write-error-readback-2": {
+   "ads-client > ads-rs": "pass",
+   "ads-rs > ads-rs": "pass",
+   "beckhoff-dotnet > ads-rs": "pass"
+  },
+  "sum.write-readback": {
+   "ads-client > ads-rs": "pass",
+   "ads-rs > ads-rs": "pass",
+   "beckhoff-dotnet > ads-rs": "pass"
+  },
+  "sum.write-readback-2": {
+   "ads-client > ads-rs": "pass",
+   "ads-rs > ads-rs": "pass",
+   "beckhoff-dotnet > ads-rs": "pass"
+  },
+  "symbols.upload": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > beckhoff-dotnet": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.answers-without-a-record": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.applied": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.cancel": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.capacity": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.contradictions": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.digest-of-sent-bytes": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.duplicate": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.lost-answer": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.online-change": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.protected": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.refused": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.rejected": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.restart-with-records": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.restart-without-generation": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.restart-without-records": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "transaction.rollover": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "udp.add-route": {
+   "ads-async > ads-rs": "pass",
+   "ads-rs > ads-rs": "pass",
+   "adslib > ads-rs": "pass"
+  },
+  "udp.add-route-refused": {
+   "ads-async > ads-rs": "known-difference",
+   "ads-rs > ads-rs": "pass",
+   "adslib > ads-rs": "pass"
+  },
+  "udp.identify": {
+   "ads-async > ads-rs": "pass",
+   "ads-rs > ads-rs": "pass",
+   "adslib > ads-rs": "pass"
+  },
+  "value.alias1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.array1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.bool1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.byte1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.dint1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.enum1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.int1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.lint1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.lreal1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.real1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.sint1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.string1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.struct1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.udint1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.uint1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "value.wstring1": {
+   "ads-client > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "write.dint": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "write.dint-readback": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "write.string": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "write.string-readback": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  },
+  "write.unknown-symbol": {
+   "ads-client > ads-async": "pass",
+   "ads-client > beckhoff-dotnet": "pass",
+   "ads-rs > ads-async": "pass",
+   "ads-rs > beckhoff-dotnet": "pass",
+   "adslib > ads-async": "pass",
+   "adslib > beckhoff-dotnet": "pass",
+   "beckhoff-dotnet > ads-async": "known-difference",
+   "beckhoff-dotnet > beckhoff-dotnet": "pass"
+  }
+ }
+}

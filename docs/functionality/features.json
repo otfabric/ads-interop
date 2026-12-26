@@ -1,0 +1,1209 @@
+{
+ "$schema": "../../schemas/functionality-features.schema.json",
+ "schemaVersion": "1.0",
+ "categories": [
+  {
+   "id": "transport",
+   "title": "Transport and infrastructure",
+   "features": [
+    {
+     "id": "transport.ams-tcp",
+     "title": "AMS/TCP framing",
+     "mechanism": "TCP 48898, 6-byte header",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440282379.html"
+    },
+    {
+     "id": "transport.ams-address",
+     "title": "AMS NetID and port of source and target",
+     "mechanism": "AMS header, 32 bytes",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440283915.html"
+    },
+    {
+     "id": "transport.pipelining",
+     "title": "Several requests in flight on one connection",
+     "mechanism": "invoke ID",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440283915.html"
+    },
+    {
+     "id": "transport.timeout",
+     "title": "A time limit for each request",
+     "mechanism": "library",
+     "basis": "observed"
+    },
+    {
+     "id": "transport.reconnect",
+     "title": "Connects again after a lost connection",
+     "mechanism": "library",
+     "basis": "observed"
+    },
+    {
+     "id": "transport.local-router",
+     "title": "Uses the AMS router of the local machine",
+     "mechanism": "TwinCAT router, TCP 48898 on the local host",
+     "basis": "observed"
+    },
+    {
+     "id": "transport.own-router",
+     "title": "Has an AMS router of its own: several local ports or routes",
+     "mechanism": "library",
+     "basis": "observed"
+    },
+    {
+     "id": "transport.ams-serial",
+     "title": "AMS over a serial line",
+     "mechanism": "AMS serial frame",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12441287435.html"
+    },
+    {
+     "id": "transport.secure-ads",
+     "title": "Secure ADS: TLS 1.2 with self-signed certificates, certificates of a common CA, or a pre-shared key",
+     "mechanism": "TCP 8016",
+     "basis": "documented",
+     "source": "https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf"
+    },
+    {
+     "id": "transport.mqtt",
+     "title": "ADS over MQTT",
+     "mechanism": "MQTT topics <network>/<NetID>/info, /ams and /ams/res",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_grundlagen/17768315019.html"
+    },
+    {
+     "id": "transport.unidirectional-route",
+     "title": "A route that takes no requests from the other side",
+     "mechanism": "attribute Unidirectional of the route",
+     "basis": "documented",
+     "source": "https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf"
+    },
+    {
+     "id": "transport.mqtt-tls",
+     "title": "ADS over MQTT with TLS: certificates or a pre-shared key",
+     "mechanism": "TLS to the broker",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_grundlagen/17769091979.html"
+    }
+   ]
+  },
+  {
+   "id": "discovery",
+   "title": "Discovery and routes",
+   "features": [
+    {
+     "id": "discovery.identify",
+     "title": "Asks one device who it is",
+     "mechanism": "UDP 48899, service 1",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/AdsLib.cpp"
+    },
+    {
+     "id": "discovery.broadcast",
+     "title": "Finds devices with a broadcast",
+     "mechanism": "UDP 48899, service 1",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_grundlagen/6917981195.html"
+    },
+    {
+     "id": "discovery.add-route-udp",
+     "title": "Adds a route with a user and password",
+     "mechanism": "UDP 48899, service 6",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/AdsLib.cpp"
+    },
+    {
+     "id": "discovery.remove-route-udp",
+     "title": "Removes a route over UDP",
+     "mechanism": "UDP 48899, service 7",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.temporary-route",
+     "title": "A route that does not outlive a restart",
+     "mechanism": "tag 9 of service 6, or a flag of index group 801",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.add-route-ads",
+     "title": "Adds a route over ADS",
+     "mechanism": "port 10000, index group 801",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.remove-route-ads",
+     "title": "Removes a route over ADS",
+     "mechanism": "port 10000, index group 802",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.list-routes-ads",
+     "title": "Lists the routes over ADS",
+     "mechanism": "port 10000, index group 803",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.mqtt",
+     "title": "Finds devices through the MQTT broker",
+     "mechanism": "retained message on <network>/<NetID>/info; without retained messages a handshake",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_grundlagen/17768315019.html"
+    },
+    {
+     "id": "discovery.enable-route",
+     "title": "Switches an MQTT route on or off, for good or until the restart",
+     "mechanism": "port 10000, index group 808, offsets 1 to 4",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_grundlagen/18943811979.html"
+    },
+    {
+     "id": "discovery.test-route",
+     "title": "Tests the connection of a route",
+     "mechanism": "port 10000, index group 804",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.remote-fingerprint",
+     "title": "Fingerprint of the certificate of a remote system",
+     "mechanism": "port 10000, index group 807; tag 18 in the discovery",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.list-routes-udp",
+     "title": "Reads the routes over UDP",
+     "mechanism": "UDP 48899, service ReadRoutes; its number was not found",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.add-secure-route",
+     "title": "Adds a route with TLS settings",
+     "mechanism": "port 10000, index group 801 with the TLS flag",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    }
+   ]
+  },
+  {
+   "id": "command",
+   "title": "ADS commands",
+   "features": [
+    {
+     "id": "command.device-info",
+     "title": "ReadDeviceInfo",
+     "mechanism": "command 1",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440288395.html"
+    },
+    {
+     "id": "command.read",
+     "title": "Read by index group and offset",
+     "mechanism": "command 2",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440289931.html"
+    },
+    {
+     "id": "command.write",
+     "title": "Write by index group and offset",
+     "mechanism": "command 3",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440291467.html"
+    },
+    {
+     "id": "command.read-state",
+     "title": "ReadState",
+     "mechanism": "command 4",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440293003.html"
+    },
+    {
+     "id": "command.write-control",
+     "title": "WriteControl: changes the state",
+     "mechanism": "command 5",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440294539.html"
+    },
+    {
+     "id": "command.add-notification",
+     "title": "AddDeviceNotification",
+     "mechanism": "command 6",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440296075.html"
+    },
+    {
+     "id": "command.delete-notification",
+     "title": "DeleteDeviceNotification",
+     "mechanism": "command 7",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440297611.html"
+    },
+    {
+     "id": "command.notification",
+     "title": "DeviceNotification",
+     "mechanism": "command 8",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440299147.html"
+    },
+    {
+     "id": "command.read-write",
+     "title": "ReadWrite in one request",
+     "mechanism": "command 9",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440300683.html"
+    },
+    {
+     "id": "command.device-state-by-index",
+     "title": "Reads the ADS state and the device state by index group",
+     "mechanism": "0xF100, offsets 0 and 2",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    }
+   ]
+  },
+  {
+   "id": "symbol",
+   "title": "Access by symbol",
+   "features": [
+    {
+     "id": "symbol.upload-info",
+     "title": "Size of the symbol table, first form",
+     "mechanism": "0xF00C",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "symbol.upload-info2",
+     "title": "Sizes of the symbol and type tables",
+     "mechanism": "0xF00F",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "symbol.upload",
+     "title": "Uploads the symbol table",
+     "mechanism": "0xF00B",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "symbol.info-by-name",
+     "title": "Address and size of one symbol",
+     "mechanism": "0xF007",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "symbol.info-by-name-ex",
+     "title": "Entry of one symbol, with its type",
+     "mechanism": "0xF009",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "symbol.handle-get",
+     "title": "Gets a handle for a name",
+     "mechanism": "0xF003",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "symbol.handle-read",
+     "title": "Reads by handle",
+     "mechanism": "0xF005",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "symbol.handle-write",
+     "title": "Writes by handle",
+     "mechanism": "0xF005",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "symbol.handle-release",
+     "title": "Releases a handle",
+     "mechanism": "0xF006",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "symbol.value-by-name",
+     "title": "Reads a value by name, without a handle",
+     "mechanism": "ReadWrite to 0xF004; Beckhoff says that writing by name is not supported",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "symbol.version",
+     "title": "Symbol version",
+     "mechanism": "0xF008",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "symbol.version-changed",
+     "title": "Notices a new symbol version",
+     "mechanism": "notification on 0xF008, or error 0x711",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_adsdll2/124830987.html"
+    },
+    {
+     "id": "symbol.online-change",
+     "title": "Notices an online change of the PLC program",
+     "mechanism": "TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_plc_intro/714818699.html"
+    },
+    {
+     "id": "symbol.member",
+     "title": "A member by name: Main.motor.speed",
+     "mechanism": "name",
+     "basis": "observed"
+    },
+    {
+     "id": "symbol.element",
+     "title": "An array element by name: Main.list[3]",
+     "mechanism": "name",
+     "basis": "observed"
+    },
+    {
+     "id": "symbol.bit",
+     "title": "A bit of a value by name: Main.word.3",
+     "mechanism": "name",
+     "basis": "observed"
+    },
+    {
+     "id": "symbol.dereference",
+     "title": "The target of a pointer by name: Main.p^",
+     "mechanism": "name",
+     "basis": "observed"
+    },
+    {
+     "id": "symbol.attributes",
+     "title": "Attributes and comment of a symbol",
+     "mechanism": "entry of 0xF00B or 0xF009",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "symbol.flags",
+     "title": "Flags of a symbol, such as read-only and persistent",
+     "mechanism": "entry of 0xF00B or 0xF009",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/standalone/AdsDef.h"
+    },
+    {
+     "id": "symbol.static-address",
+     "title": "PLC memory by address: %M, %I, %Q",
+     "mechanism": "0x4020 and 0x4021 for %M; 0xF020, 0xF021, 0xF030 and 0xF031 for %I and %Q",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html"
+    },
+    {
+     "id": "symbol.handle-get-ex",
+     "title": "Gets a handle with the size and type of the variable",
+     "mechanism": "0xF003 with a read length above 4",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "symbol.address-by-handle",
+     "title": "Address of a variable from its handle",
+     "mechanism": "0xF012",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "symbol.value-by-handle-masked",
+     "title": "Accesses a value by handle with a mask",
+     "mechanism": "0xF018",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "symbol.json",
+     "title": "Reads and writes symbols, lists them and calls methods with JSON",
+     "mechanism": "ReadWrite to 0xF070, offset 0 (TF6020)",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tf6020_tc3_json_data_interface/10821785483.html"
+    },
+    {
+     "id": "symbol.image-size",
+     "title": "Sizes of the process images and of the PLC memory",
+     "mechanism": "0xF025, 0xF035, 0x4025, 0x4035, 0x4045",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html"
+    },
+    {
+     "id": "symbol.retain-data-area",
+     "title": "Retain area and data area by offset",
+     "mechanism": "0x4030 and 0x4040",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html"
+    },
+    {
+     "id": "symbol.image-clear",
+     "title": "Sets the inputs or the outputs to zero",
+     "mechanism": "0xF040 and 0xF050",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    },
+    {
+     "id": "symbol.image-exchange",
+     "title": "Reads inputs and writes outputs in one request",
+     "mechanism": "ReadWrite to 0xF060",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    }
+   ]
+  },
+  {
+   "id": "type-table",
+   "title": "Description of types",
+   "features": [
+    {
+     "id": "type-table.upload",
+     "title": "Uploads the type table",
+     "mechanism": "0xF00E",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "type-table.by-name",
+     "title": "Description of one type",
+     "mechanism": "0xF011",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html"
+    },
+    {
+     "id": "type-table.members",
+     "title": "Members with their offsets",
+     "mechanism": "entry of 0xF00E",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123"
+    },
+    {
+     "id": "type-table.enum-values",
+     "title": "Names and values of an enumeration",
+     "mechanism": "entry of 0xF00E",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123"
+    },
+    {
+     "id": "type-table.attributes",
+     "title": "Attributes of a type and its members",
+     "mechanism": "entry of 0xF00E",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123"
+    },
+    {
+     "id": "type-table.guid",
+     "title": "GUID of a type",
+     "mechanism": "entry of 0xF00E",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123"
+    },
+    {
+     "id": "type-table.methods",
+     "title": "Methods of a type with their parameters",
+     "mechanism": "entry of 0xF00E",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123"
+    },
+    {
+     "id": "type-table.inheritance",
+     "title": "Members and methods that a type inherits",
+     "mechanism": "entry of 0xF00E",
+     "basis": "observed"
+    },
+    {
+     "id": "type-table.tmc",
+     "title": "Types and symbols from a .tmc file",
+     "mechanism": "file",
+     "basis": "observed"
+    },
+    {
+     "id": "type-table.string-encoding",
+     "title": "Tells whether STRING data is UTF-8 and whether the target has 64 bits",
+     "mechanism": "flags in the answer of 0xF00F",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123"
+    }
+   ]
+  },
+  {
+   "id": "type",
+   "title": "Values by data type",
+   "features": [
+    {
+     "id": "type.bool",
+     "title": "BOOL",
+     "mechanism": "type 33",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35330059.html"
+    },
+    {
+     "id": "type.integers",
+     "title": "BYTE to LWORD, SINT to ULINT",
+     "mechanism": "types 2, 3, 16 to 21",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35330059.html"
+    },
+    {
+     "id": "type.reals",
+     "title": "REAL and LREAL",
+     "mechanism": "types 4, 5",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35330059.html"
+    },
+    {
+     "id": "type.string",
+     "title": "STRING",
+     "mechanism": "type 30",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35330059.html"
+    },
+    {
+     "id": "type.wstring",
+     "title": "WSTRING",
+     "mechanism": "type 31",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35330059.html"
+    },
+    {
+     "id": "type.time",
+     "title": "TIME and LTIME",
+     "mechanism": "type 19 or 21, by name",
+     "basis": "observed"
+    },
+    {
+     "id": "type.date",
+     "title": "DATE, TIME_OF_DAY, DATE_AND_TIME",
+     "mechanism": "type 19, by name",
+     "basis": "observed"
+    },
+    {
+     "id": "type.ldate",
+     "title": "LDATE, LTIME_OF_DAY, LDATE_AND_TIME",
+     "mechanism": "type 21, by name",
+     "basis": "observed"
+    },
+    {
+     "id": "type.enum",
+     "title": "Enumerations",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.alias",
+     "title": "Aliases",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.subrange",
+     "title": "Subranges",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.struct",
+     "title": "Structures",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.nested-struct",
+     "title": "Structures in structures",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.array",
+     "title": "Arrays with one dimension",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.multi-array",
+     "title": "Arrays with several dimensions",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.array-of-struct",
+     "title": "Arrays of structures",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.nested-array",
+     "title": "Arrays of arrays",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.bit-member",
+     "title": "BIT members of a structure",
+     "mechanism": "type table, flag 0x20",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "type.union",
+     "title": "Unions",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.pointer",
+     "title": "Pointers and PVOID",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.reference",
+     "title": "References",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.function-block",
+     "title": "Instances of function blocks",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "type.interface",
+     "title": "Interfaces",
+     "mechanism": "type table",
+     "basis": "observed"
+    }
+   ],
+   "aspects": [
+    "describe",
+    "read",
+    "decode",
+    "encode",
+    "write"
+   ]
+  },
+  {
+   "id": "sum",
+   "title": "Sum commands",
+   "features": [
+    {
+     "id": "sum.read",
+     "title": "Sum read",
+     "mechanism": "0xF080",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "sum.write",
+     "title": "Sum write",
+     "mechanism": "0xF081",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "sum.read-write",
+     "title": "Sum read-write",
+     "mechanism": "0xF082",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "sum.read-ex",
+     "title": "Sum read with a length for each item",
+     "mechanism": "0xF083",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "sum.read-ex2",
+     "title": "Sum read, second extended form",
+     "mechanism": "0xF084",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "sum.add-notification",
+     "title": "Sum of new notifications",
+     "mechanism": "0xF085",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "sum.delete-notification",
+     "title": "Sum of deleted notifications",
+     "mechanism": "0xF086",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "sum.item-errors",
+     "title": "An error for each item, with the others answered",
+     "mechanism": "result of the command",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html"
+    },
+    {
+     "id": "sum.handle-get",
+     "title": "Gets several handles in one command",
+     "mechanism": "0xF003 in 0xF082",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_adsdll2/124836107.html"
+    },
+    {
+     "id": "sum.handle-release",
+     "title": "Releases several handles in one command",
+     "mechanism": "0xF006 in 0xF081",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_adsdll2/124836107.html"
+    },
+    {
+     "id": "sum.handle-read",
+     "title": "Reads several handles in one command",
+     "mechanism": "0xF005 in 0xF080",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12439477899.html"
+    },
+    {
+     "id": "sum.handle-write",
+     "title": "Writes several handles in one command",
+     "mechanism": "0xF005 in 0xF081",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12439477899.html"
+    },
+    {
+     "id": "sum.split",
+     "title": "Splits a sum of more than 500 items",
+     "mechanism": "library",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_adsdll2/124835083.html"
+    },
+    {
+     "id": "sum.plc-specific",
+     "title": "Sum read and write of the PLC",
+     "mechanism": "0x4090 and 0x4091",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "sum.without-results",
+     "title": "Sum read that answers with the data only",
+     "mechanism": "0xF080 with offset 0",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/standalone/AdsDef.h"
+    }
+   ]
+  },
+  {
+   "id": "notification",
+   "title": "Notifications",
+   "features": [
+    {
+     "id": "notification.cyclic",
+     "title": "Samples in each cycle",
+     "mechanism": "transmission mode 3",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/9408259851.html"
+    },
+    {
+     "id": "notification.on-change",
+     "title": "Samples when the value changes",
+     "mechanism": "transmission mode 4",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/9408259851.html"
+    },
+    {
+     "id": "notification.in-context",
+     "title": "Modes in the context of the PLC task",
+     "mechanism": "transmission modes 5 (cyclic) and 6 (on change)",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/9408259851.html"
+    },
+    {
+     "id": "notification.max-delay",
+     "title": "Collects samples up to a maximum delay",
+     "mechanism": "attribute of command 6",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440296075.html"
+    },
+    {
+     "id": "notification.multiple",
+     "title": "Several subscriptions at once",
+     "mechanism": "command 6",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440296075.html"
+    },
+    {
+     "id": "notification.timestamp",
+     "title": "Time stamp of a sample",
+     "mechanism": "command 8",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440299147.html"
+    },
+    {
+     "id": "notification.multi-sample",
+     "title": "Several stamps and samples in one message",
+     "mechanism": "command 8",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440299147.html"
+    },
+    {
+     "id": "notification.by-symbol",
+     "title": "Subscribes to a name, with a decoded value",
+     "mechanism": "library",
+     "basis": "observed"
+    },
+    {
+     "id": "notification.cleanup",
+     "title": "Ends its subscriptions when it closes",
+     "mechanism": "command 7",
+     "basis": "observed"
+    },
+    {
+     "id": "notification.resubscribe",
+     "title": "Subscribes again after a reconnection",
+     "mechanism": "library",
+     "basis": "observed"
+    },
+    {
+     "id": "notification.loss",
+     "title": "Reports lost samples or an overflow",
+     "mechanism": "library",
+     "basis": "observed"
+    },
+    {
+     "id": "notification.invalidated",
+     "title": "Notices that the device ended a subscription",
+     "mechanism": "sample without data, sent once",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440299147.html"
+    },
+    {
+     "id": "notification.device-state",
+     "title": "Subscribes to the ADS state of a device",
+     "mechanism": "0xF100, offset 0",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcadsdll2/12470795403.html"
+    }
+   ]
+  },
+  {
+   "id": "rpc",
+   "title": "Remote method calls",
+   "features": [
+    {
+     "id": "rpc.call",
+     "title": "Calls a method of a function block",
+     "mechanism": "handle of instance#method, ReadWrite 0xF005",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_adssamples_net/18014399555831179.html"
+    },
+    {
+     "id": "rpc.signature",
+     "title": "Finds methods and their parameters",
+     "mechanism": "type table",
+     "basis": "observed"
+    },
+    {
+     "id": "rpc.elementary",
+     "title": "Elementary inputs",
+     "mechanism": "0xF005",
+     "basis": "observed"
+    },
+    {
+     "id": "rpc.return",
+     "title": "Return value",
+     "mechanism": "0xF005",
+     "basis": "observed"
+    },
+    {
+     "id": "rpc.outputs",
+     "title": "Outputs",
+     "mechanism": "0xF005",
+     "basis": "observed"
+    },
+    {
+     "id": "rpc.struct",
+     "title": "Structures as parameters",
+     "mechanism": "0xF005",
+     "basis": "observed"
+    },
+    {
+     "id": "rpc.array",
+     "title": "Arrays as parameters",
+     "mechanism": "0xF005",
+     "basis": "observed"
+    },
+    {
+     "id": "rpc.string",
+     "title": "Strings as parameters",
+     "mechanism": "0xF005",
+     "basis": "observed"
+    },
+    {
+     "id": "rpc.in-out",
+     "title": "Pointers whose length another parameter gives (TcRpcLengthIs)",
+     "mechanism": "0xF005",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_adssamples_net/18014399555831179.html"
+    },
+    {
+     "id": "rpc.online-change",
+     "title": "Notices an online change around a call",
+     "mechanism": "library",
+     "basis": "observed"
+    }
+   ]
+  },
+  {
+   "id": "service",
+   "title": "Other ADS services",
+   "features": [
+    {
+     "id": "service.file-open-close",
+     "title": "Opens and closes a file",
+     "mechanism": "port 10000, index groups 120 and 121",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    },
+    {
+     "id": "service.file-read-write",
+     "title": "Reads and writes a file",
+     "mechanism": "port 10000, index groups 122 and 123",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    },
+    {
+     "id": "service.file-seek",
+     "title": "Position in a file, end of file, and text lines",
+     "mechanism": "port 10000, index groups 124 to 130",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    },
+    {
+     "id": "service.file-delete",
+     "title": "Deletes or renames a file",
+     "mechanism": "port 10000, index groups 131 and 132",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    },
+    {
+     "id": "service.file-find",
+     "title": "Lists a directory",
+     "mechanism": "port 10000, index group 133",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/TwinCAT/AdsDef.h"
+    },
+    {
+     "id": "service.start-process",
+     "title": "Starts a program",
+     "mechanism": "port 10000, index group 500",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    },
+    {
+     "id": "service.registry",
+     "title": "Reads and writes the registry",
+     "mechanism": "port 10000, index groups 200 to 202; delete with 206 to 208",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/RegistryAccess.h"
+    },
+    {
+     "id": "service.target-info",
+     "title": "Description of the target system",
+     "mechanism": "port 10000, index group 700",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "service.system-state",
+     "title": "State of the system service: run mode and config mode",
+     "mechanism": "port 10000, command 5 with state 2 (RESET) or 16 (RECONFIG)",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tf3710_tc3_interface_for_labview/9988164363.html"
+    },
+    {
+     "id": "service.license",
+     "title": "Reads or handles licences",
+     "mechanism": "port 30, index groups 0x01010004, 0x01010006, 0x0101000C and 0x0101000D",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/LicenseAccess.cpp"
+    },
+    {
+     "id": "service.rt-info",
+     "title": "Load and latency of the real-time kernel",
+     "mechanism": "port 200, index group 1, offsets 0xD, 0x2 and 0xB",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/RTimeAccess.cpp"
+    },
+    {
+     "id": "service.time",
+     "title": "Reads the clock of the device",
+     "mechanism": "port 10000, index group 400, offset 1",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    },
+    {
+     "id": "service.plc-control",
+     "title": "Starts, stops and resets the PLC",
+     "mechanism": "port of the runtime (851 and up; 801 to 831 in TwinCAT 2), command 5 with state 5 (RUN), 6 (STOP) or 2 (RESET)",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tf3710_tc3_interface_for_labview/9988164363.html"
+    },
+    {
+     "id": "service.router-info",
+     "title": "Status of the router: memory and registered ports",
+     "mechanism": "port 1, read of the router status",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35000971.html"
+    },
+    {
+     "id": "service.event-logger",
+     "title": "Events and alarms of the event logger",
+     "mechanism": "port 110 (old event logger); ports 130, 131 and 132 (TwinCAT 3 event logger)",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_grundlagen/116159883.html"
+    },
+    {
+     "id": "service.io-devices",
+     "title": "Lists EtherCAT and other I/O devices",
+     "mechanism": "port 300, index group 0x5000 and 0x5000 + device ID",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/ECatAccess.cpp"
+    },
+    {
+     "id": "service.file-manage",
+     "title": "Status, size, copy and MD5 of a file; makes and removes a directory",
+     "mechanism": "port 10000, index groups 134 to 139",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "service.time-set",
+     "title": "Adjusts the clock to the real-time clock",
+     "mechanism": "port 10000, index group 400, offset 4",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    },
+    {
+     "id": "service.system-state-info",
+     "title": "State, restart index, version and platform of the system service",
+     "mechanism": "port 10000, index group 240",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "service.net-info",
+     "title": "Network adapters, host name and address of a name",
+     "mechanism": "port 10000, index groups 701 to 703",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "service.shared-cores",
+     "title": "Sets how many cores are shared with the operating system",
+     "mechanism": "port 10000, index group 1200",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/RTimeAccess.cpp"
+    },
+    {
+     "id": "service.persistent-data",
+     "title": "Saves the persistent data of the PLC",
+     "mechanism": "FB_WritePersistentData at the port of the runtime; the bytes were not found",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35030155.html"
+    },
+    {
+     "id": "service.coe",
+     "title": "Reads and writes CoE objects of an EtherCAT slave",
+     "mechanism": "NetID of the master, port = address of the slave, 0xF302; lists with 0xF3FC to 0xF3FE",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcsystemmanager/1089026187.html"
+    },
+    {
+     "id": "service.soe",
+     "title": "Reads and writes SoE parameters of a drive",
+     "mechanism": "NetID of the master, port = address of the slave, 0xF420",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcsystemmanager/1089026187.html"
+    },
+    {
+     "id": "service.ethercat-master",
+     "title": "State, slaves, errors and frame counters of an EtherCAT master",
+     "mechanism": "NetID of the master, port 0xFFFF, index groups 0x3, 0x6, 0x7, 0x9, 0xC, 0x11 and 0x12",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tcsystemmanager/1089026187.html"
+    },
+    {
+     "id": "service.ipc-diagnostics",
+     "title": "Hardware data of the IPC (MDP): CPU, memory, temperature",
+     "mechanism": "port 10000, sum read 0xF304 and sum write 0xF305",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123"
+    },
+    {
+     "id": "service.nc",
+     "title": "Parameters, state and functions of the NC and its axes",
+     "mechanism": "port 500, index groups 0x1000 to 0x7300 + ID and 0xA000 + ID",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/713061899.html"
+    }
+   ]
+  },
+  {
+   "id": "transaction",
+   "title": "Transactions of OT Fabric (contract version 0, not from Beckhoff)",
+   "features": [
+    {
+     "id": "transaction.submit",
+     "title": "Submits a set of values that is applied as a whole or not at all",
+     "mechanism": "method of a function block",
+     "basis": "extension",
+     "source": "https://github.com/otfabric/go-ads/blob/main/docs/adr/0007-plc-side-transactions.md"
+    },
+    {
+     "id": "transaction.status",
+     "title": "Asks later what became of it",
+     "mechanism": "method of a function block",
+     "basis": "extension",
+     "source": "https://github.com/otfabric/go-ads/blob/main/docs/adr/0007-plc-side-transactions.md"
+    },
+    {
+     "id": "transaction.cancel",
+     "title": "Cancels it",
+     "mechanism": "method of a function block",
+     "basis": "extension",
+     "source": "https://github.com/otfabric/go-ads/blob/main/docs/adr/0007-plc-side-transactions.md"
+    },
+    {
+     "id": "transaction.receipt",
+     "title": "A stored receipt settles the outcome in another process",
+     "mechanism": "client",
+     "basis": "extension",
+     "source": "https://github.com/otfabric/go-ads/blob/main/docs/adr/0007-plc-side-transactions.md"
+    },
+    {
+     "id": "transaction.generation",
+     "title": "Records tied to a generation and a revision of the program",
+     "mechanism": "function block",
+     "basis": "extension",
+     "source": "https://github.com/otfabric/go-ads/blob/main/docs/adr/0007-plc-side-transactions.md"
+    }
+   ]
+  }
+ ]
+}

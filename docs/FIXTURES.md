@@ -23,11 +23,13 @@ A fixture describes the ADS device a server plays: `fixtures/<name>/fixture.json
 
 `transactions` and `transactions-other-layout` are for transactions, which a program in the server applies: see [TRANSACTIONS.md](TRANSACTIONS.md). A function block with a `program` has no recorded calls. A method with an empty `calls` refuses every call.
 
+`types` has every elementary type at a limit, to read and to write: `Types.lint` starts with the lowest LINT. It also has an enumeration on INT, arrays with a negative bound and with two dimensions, a structure in a structure, and an array of structures. `TwinCAT_SystemInfoVarList._AppInfo` has only the counter that some clients ask for when they connect. A server can leave the fixture out: `fixtures` in its capabilities says what it has.
+
 ## Rules
 
 - `value` is the initial value. Values are little-endian and strings end with a null; STRING is Latin-1 and WSTRING UTF-16.
 - The members of a structure have natural alignment, the default of TwinCAT 3. The server cannot declare padding at the end of a structure, so a fixture must not need it.
 - Symbols are in index group 0x4020 (16416), in the order of the file and without gaps from offset 0.
-- Numbers in `value` stay within what a double holds exactly, so that every JSON parser reads them.
+- Numbers in `value` stay within what a double holds exactly, so that every JSON parser reads them. `types` is the exception: a consumer must read its integers with 64 bits.
 
 `scripts/fixture.py data <symbol>` prints the expected bytes of a symbol, and `scripts/fixture.py calls` those of every call: the inputs, and the return value with the outputs. They follow one another without padding, which Beckhoff does not document: see [COMPATIBILITY.md](COMPATIBILITY.md#method-calls).

@@ -1,0 +1,481 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""The functionality matrix: what ADS has, who supports it, and what was tested.
+
+    functionality.py check             the data is valid and the pages are up to date
+    functionality.py render            writes docs/FUNCTIONALITY.md and docs/functionality/*.md
+    functionality.py record <results>  takes over the outcomes of a matrix run
+    functionality.py compare <results> fails when a run has other outcomes than recorded
+
+What an implementation supports is written down, in docs/functionality. What an
+adapter offers and what was tested is not: it follows from the cases that
+tests/features.tsv ties to a feature, and the recorded outcomes of a run.
+"""
+
+import hashlib
+import json
+import pathlib
+import re
+import sys
+
+import interop_result
+
+try:
+    import jsonschema
+except ImportError:
+    jsonschema = None  # the schemas are not checked then; CI has the package
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA = ROOT / "docs" / "functionality"
+STATUS = {"supported": "yes", "partial": "part", "raw": "raw", "unsupported": "no", "unverified": "?", "not-applicable": "–"}
+BASIS = ("documented", "header", "observed", "extension")
+ROLES = ("client", "server")
+VERIFICATION = ("independent", "own", "none")
+FEATURE_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+(-[a-z0-9]+)*")
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_table(path, columns):
+    rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
+    for row in rows:
+        if len(row) != columns:
+            raise ValueError("%s: %r has %d columns, not %d" % (path.name, row[0], len(row), columns))
+    return rows
+
+
+class Matrix:
+    def __init__(self, root=ROOT):
+        data, tests = root / "docs" / "functionality", root / "tests"
+        self.categories = read_json(data / "features.json")["categories"]
+        self.implementations = {p.stem: read_json(p) for p in sorted((data / "implementations").glob("*.json"))}
+        self.results = read_json(data / "results.json")
+        self.links = read_table(tests / "features.tsv", 4)
+        wire = data / "wire.json"
+        self.wire = read_json(wire)["features"] if wire.exists() else {}
+        self.differences = read_table(tests / "known-differences.tsv", 6)
+        self.versions = (root / "versions.yaml").read_text(encoding="utf-8")
+        self.features = {f["id"]: (c, f) for c in self.categories for f in c["features"]}
+        self.adapters = self.results["adapters"]
+        self.capabilities = self.results.get("capabilities", {})
+        self.previous = read_json(data / "previous.json") if (data / "previous.json").exists() else None
+        lost = tests / "lost-coverage.tsv"
+        self.lost = read_table(lost, 4) if lost.exists() else []
+        self.fixtures = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((root / "fixtures").glob("*/fixture.json"))}
+        self.operations = {}  # case: (operation, fixture)
+        for name, fixture in (("cases.tsv", "baseline"), ("method-cases.tsv", "methods"), ("type-cases.tsv", "types")):
+            for row in read_table(tests / name, 4) if (tests / name).exists() else ():
+                self.operations[row[0]] = (row[1], fixture)
+
+    def cases(self, feature):
+        """The recorded cases of a feature, in order."""
+        patterns = [link[1] for link in self.links if link[0] == feature]
+        return [c for c in self.results["cases"] if any(re.fullmatch(p, c) for p in patterns)]
+
+    def outcomes(self, feature, role=None):
+        """(client, server, outcome) of each case that shows something about a feature, in a role or for both sides."""
+        for f, pattern, roles, clients in self.links:
+            if f != feature or roles not in ("both", role):
+                continue
+            for case, pairs in self.results["cases"].items():
+                for key, outcome in pairs.items() if re.fullmatch(pattern, case) else ():
+                    client, server = key.split(" > ")
+                    if re.fullmatch(clients, client):
+                        yield client, server, outcome
+
+    def independent(self, a, b):
+        """Whether two adapters have protocol stacks of their own. Only a client can use the stack of another."""
+        return a != b and self.implementations[a]["wire"] != b
+
+    def pairs(self, feature):
+        """The independent pairs for which every case that ran passes, and those with a known difference."""
+        seen = {}
+        for client, server, outcome in self.outcomes(feature):
+            if self.independent(client, server):
+                seen.setdefault((client, server), set()).add(outcome)
+        return ([p for p, o in sorted(seen.items()) if o == {"pass"}], [p for p, o in sorted(seen.items()) if "known-difference" in o])
+
+    def same_stack(self, feature):
+        """The pairs with one protocol stack on both sides that have a passing case."""
+        return sorted({(c, s) for c, s, outcome in self.outcomes(feature) if outcome == "pass" and not self.independent(c, s)})
+
+    def tested(self, feature, role):
+        """The adapters that a passing case of the feature exercised in a role, with a peer of another implementation or not."""
+        at = ROLES.index(role)
+        return sorted({o[at] for o in self.outcomes(feature, role) if o[2] == "pass"})
+
+    # ---- checks
+
+    def schema_problems(self):
+        documents = {"features": [("features.json", {"schemaVersion": "1.0", "categories": self.categories})],
+                     "implementation": [(n + ".json", d) for n, d in self.implementations.items()],
+                     "results": [("results.json", self.results)]}
+        for kind, docs in documents.items():
+            schema = read_json(ROOT / "schemas" / ("functionality-%s.schema.json" % kind))
+            for name, doc in docs:
+                for e in jsonschema.Draft202012Validator(schema).iter_errors(doc):
+                    yield "%s: %s: %s" % (name, "/".join(map(str, e.absolute_path)), e.message[:200])
+
+    def problems(self):
+        out = list(self.schema_problems()) if jsonschema else []
+        if out:
+            return out
+        ids = [f["id"] for c in self.categories for f in c["features"]]
+        out += ["features.json: %s is there twice" % i for i in sorted({i for i in ids if ids.count(i) > 1})]
+        for i, (c, f) in self.features.items():
+            if not FEATURE_ID.fullmatch(i) or not i.startswith(c["id"] + "."):
+                out.append("features.json: %s is no ID of category %s" % (i, c["id"]))
+            if f["basis"] not in BASIS or not f["title"] or not f["mechanism"]:
+                out.append("features.json: %s has no title, mechanism or basis" % i)
+            if f["basis"] != "observed" and not f.get("source", "").startswith("https://"):
+                out.append("features.json: %s has no source" % i)
+        for name, doc in self.implementations.items():
+            out += ["%s.json: %s" % (name, p) for p in self.implementation_problems(name, doc)]
+        out += ["no implementations/%s.json" % a for a in self.adapters if a not in self.implementations]
+        for f, pattern, role, _ in self.links:
+            if role not in ("client", "both"):
+                out.append("features.tsv: %s has the role %s" % (f, role))
+            if f not in self.features:
+                out.append("features.tsv: %s is no feature" % f)
+            if not any(re.fullmatch(pattern, c) for c in self.results["cases"]):
+                out.append("features.tsv: no recorded case matches %s" % pattern)
+        for case in self.results["cases"]:
+            if not any(re.fullmatch(p, case) for _, p, _, _ in self.links):
+                out.append("features.tsv: %s belongs to no feature" % case)
+        if self.results.get("fixtures", self.fixtures) != self.fixtures:
+            out.append("results.json: recorded with other fixtures, run make matrix record")
+        if not out:
+            out += self.contradictions()
+            out += self.regressions()
+        return out
+
+    def regressions(self):
+        """What passed in the previous release and does not now, unless tests/lost-coverage.tsv says why."""
+        used = set()
+        for case, pairs in self.previous["cases"].items() if self.previous else ():
+            for pair, outcome in pairs.items():
+                now = self.results["cases"].get(case, {}).get(pair)
+                if outcome != "pass" and now or now == "pass":
+                    continue
+                client, server = pair.split(" > ")
+                why = [i for i, (c, s, pattern, _) in enumerate(self.lost) if re.fullmatch(c, client) and re.fullmatch(s, server) and re.fullmatch(pattern, case)]
+                used.update(why)
+                if not why:
+                    yield "%s, %s: was %s in %s, now %s" % (case, pair, outcome, self.previous["interopVersion"], now or "not run")
+        for i, row in enumerate(self.lost):
+            if i not in used:
+                yield "lost-coverage.tsv: nothing was lost for %s" % " ".join(row[:3])
+
+    def implementation_problems(self, name, doc):
+        if doc["implementation"] != name:
+            yield "names itself %s" % doc["implementation"]
+        if name in self.adapters:
+            entry = re.search(r"^  %s:\n((?:    .*\n)+)" % re.escape(name), self.versions, re.M)
+            pin = re.search(r'^    version: "([^"]+)"', entry.group(1), re.M) if entry else None
+            if not pin or pin.group(1) != doc["version"]:
+                yield "version %s is not the pin of versions.yaml" % doc["version"]
+        if doc["wire"] != "own" and doc["wire"] not in self.implementations:
+            yield "wire %s is no implementation" % doc["wire"]
+        missing, extra = self.features.keys() - doc["features"].keys(), doc["features"].keys() - self.features.keys()
+        if missing or extra:
+            yield "missing %s, unknown %s" % (sorted(missing), sorted(extra))
+        for i in sorted(self.features.keys() & doc["features"].keys()):
+            for role in ROLES:
+                cell = doc["features"][i].get(role)
+                if not cell or cell.get("status") not in STATUS:
+                    yield "%s has no status for the %s" % (i, role)
+                    continue
+                offered = cell["status"] in ("supported", "partial", "raw")
+                if (cell["status"] == "raw") != (cell["status"] in ("partial", "raw") and cell.get("access") == "low"):
+                    yield "%s of the %s: raw is what only a low-level function reaches" % (i, role)
+                if offered and not (cell.get("api") and cell.get("evidence") and cell.get("access") in ("high", "low")):
+                    yield "%s of the %s has no api, evidence or access" % (i, role)
+                if cell["status"] in ("partial", "raw") and not (cell.get("note") or cell.get("deviation")):
+                    yield "%s of the %s is %s without a note" % (i, role, cell["status"])
+                if cell.get("verification") not in (None, *VERIFICATION):
+                    yield "%s of the %s has an unknown verification" % (i, role)
+                if cell.get("verification") == "independent" and not cell.get("testEvidence"):
+                    yield "%s of the %s is verified without testEvidence" % (i, role)
+                aspects = self.features[i][0].get("aspects")
+                if aspects and offered and (cell.get("aspects", {}).keys() != set(aspects) or not set(cell["aspects"].values()) <= STATUS.keys()):
+                    yield "%s of the %s needs the aspects %s" % (i, role, ", ".join(aspects))
+
+    def contradictions(self):
+        """A test that passes shows support, whatever the data says."""
+        for i in self.features:
+            for role in ROLES:
+                for name in self.tested(i, role):
+                    cell = self.implementations[name]["features"][i][role]
+                    if cell["status"] in ("unsupported", "unverified", "not-applicable") and not cell.get("adapterCode"):
+                        yield "%s: the %s of %s passes its cases, but is %s" % (i, role, name, cell["status"])
+
+    def evidence(self, name, feature, role):
+        """What stands behind a cell, each letter on its own: see HEAD."""
+        cell = self.implementations[name]["features"][feature][role]
+        at, outcomes = ROLES.index(role), [o for o in self.outcomes(feature, role) if o[2] == "pass"]
+        ran, another = any(o[at] == name for o in outcomes), any(o[at] == name and self.independent(o[0], o[1]) for o in outcomes)
+        return " ".join(letter for letter, there in (
+            ("D", self.features[feature][1]["basis"] in ("documented", "header")),
+            ("S", bool(cell.get("evidence"))),
+            ("X", ran or cell.get("verification") in ("own", "independent")),
+            ("W", "%s %s" % (name, role) in self.wire.get(feature, ())),
+            ("O", not another and cell.get("verification") != "independent" and (ran or cell.get("verification") == "own")),
+            ("C", another or cell.get("verification") == "independent"),
+            ("T", self.features[feature][1].get("twincat") == "yes")) if there)
+
+    def exposes(self, name, feature, role):
+        """Whether the adapter offers an operation that shows the feature, with or without a peer that has it too."""
+        caps = self.capabilities.get(name, {})
+        offered = caps.get(role + "Operations", ())
+        for f, pattern, roles, clients in self.links:
+            if f != feature or roles not in ("both", role) or role == "client" and not re.fullmatch(clients, name):
+                continue
+            for case, (operation, fixture) in self.operations.items():
+                # <case>-readback only checks what <case> did.
+                if operation in offered and "-readback" not in case and re.fullmatch(pattern, case) and (role == "client" or fixture in caps.get("fixtures", ("baseline",))):
+                    return True
+            if re.fullmatch(pattern, "transaction.commit") and "call" in offered:
+                return True
+        return False
+
+    def verified_with_another(self, name, feature, role):
+        at = ROLES.index(role)
+        return (any(o[at] == name and o[2] == "pass" and self.independent(o[0], o[1]) for o in self.outcomes(feature, role))
+                or self.implementations[name]["features"][feature][role].get("verification") == "independent")
+
+    def metrics(self, name, role):
+        """(features with a meaning, provided whole or in part, provided whole, only raw, exposed by the adapter, verified) of a role."""
+        cells = {i: self.implementations[name]["features"][i][role] for i in self.features if self.features[i][1]["basis"] != "extension"}
+        meant = [i for i, c in cells.items() if c["status"] != "not-applicable"]
+        there = [i for i in meant if cells[i]["status"] in ("supported", "partial")]
+        return (len(meant), len(there), sum(cells[i]["status"] == "supported" for i in there), sum(cells[i]["status"] == "raw" for i in meant),
+                sum(self.exposes(name, i, role) for i in there) if name in self.adapters else None,
+                sum(self.verified_with_another(name, i, role) for i in there))
+
+    def coverage(self):
+        """The section with the metrics: three questions, never one number."""
+        def share(n, of):
+            return "–" if n is None else "%d of %d (%d %%)" % (n, of, 100 * n // of) if of else "0 of 0"
+        out = ["", "## Coverage", "", COVERAGE.rstrip("\n"), "", "| Implementation | Role | Specification | of it whole | only raw | Adapter | Verified |", "|---|---|---|---|---|---|---|"]
+        for n in self.names():
+            for role in ROLES:
+                meant, there, whole, raw, exposed, verified = self.metrics(n, role)
+                if meant:
+                    out.append("| %s | %s | %s | %s | %s | %s | %s |" % (n, role, share(there, meant), whole, raw, share(exposed, there), share(verified, there)))
+        ids = [i for i in self.features if self.features[i][1]["basis"] != "extension"]
+        here = [n for n in self.names() if n in self.adapters]
+        def anyone(test):
+            return [sum(any(test(n, i, r) for n in here) for i in ids) for r in ROLES]
+        def there(n, i, r):
+            return self.implementations[n]["features"][i][r]["status"] in ("supported", "partial")
+        both = sum(bool(self.pairs(i)[0]) for i in ids)
+        rows = [("At least one reference provides it", anyone(there)), ("At least one adapter offers it", anyone(lambda n, i, r: there(n, i, r) and self.exposes(n, i, r))),
+                ("Two independent references agree on it", [both, both]), ("A TwinCAT runtime agrees", [sum(self.features[i][1].get("twincat") == "yes" for i in ids)] * 2)]
+        out += ["", "All references together, of %d features:" % len(ids), "", "| | Client | Server |", "|---|---|---|"]
+        out += ["| %s | %s | %s |" % (title, share(c, len(ids)), share(s, len(ids))) for title, (c, s) in rows]
+        return out
+
+    # ---- pages
+
+    def names(self):
+        """The adapters first, then the implementations that are only described."""
+        return [n for n in self.adapters if n in self.implementations] + [n for n in self.implementations if n not in self.adapters]
+
+    def cell(self, name, feature):
+        doc = self.implementations[name]["features"][feature]
+        return " / ".join(STATUS[doc[r]["status"]] + ("!" if doc[r].get("deviation") else "") for r in ROLES)
+
+    def render(self):
+        pages = {"docs/FUNCTIONALITY.md": self.overview()}
+        for name in self.names():
+            pages["docs/functionality/%s.md" % name] = self.page(name)
+        return pages
+
+    def overview(self):
+        names, out = self.names(), [HEAD.rstrip("\n"), ""]
+        out += ["## Implementations", "", "| Name | Version | Language | Protocol stack | Adapter here |", "|---|---|---|---|---|"]
+        for n in names:
+            d = self.implementations[n]
+            stack = "its own" if d["wire"] == "own" else "the client uses that of %s" % d["wire"]
+            out.append("| [%s](functionality/%s.md) | %s | %s | %s | %s |" % (n, n, d["version"], d["language"], stack, "yes" if n in self.adapters else "no"))
+        out += self.coverage()
+        out += ["", "## Support", "", "Each cell is client / server."]
+        for c in self.categories:
+            out += ["", "### " + c["title"], "", "| Feature | Mechanism | Basis | %s |" % " | ".join(names), "|---|---|---|%s" % ("---|" * len(names))]
+            for f in c["features"]:
+                basis = "[%s](%s)" % (f["basis"], f["source"]) if "source" in f else f["basis"]
+                out.append("| **%s**<br>%s | %s | %s | %s |" % (f["id"].partition(".")[2], f["title"], f["mechanism"], basis, " | ".join(self.cell(n, f["id"]) for n in names)))
+            if c.get("aspects"):
+                out += ["", "What the clients do with each type: %s. A letter in brackets is partial." % ", ".join("**%s** %s" % (ASPECT[a], a) for a in c["aspects"]),
+                        "", "| Type | %s |" % " | ".join(names), "|---|%s" % ("---|" * len(names))]
+                for f in c["features"]:
+                    out.append("| %s | %s |" % (f["title"], " | ".join(self.aspects(n, f["id"], c["aspects"]) for n in names)))
+        out += ["", "## Tests", "", TESTS.rstrip("\n")]
+        own = [n for n in names if n not in self.adapters]
+        for c in self.categories:
+            out += ["", "### " + c["title"], "", "| Feature | Cases | Independent pairs that pass | Same stack only | Known differences | %sTwinCAT |" % "".join("%s | " % n for n in own),
+                    "|---|---|---|---|---|%s---|" % ("---|" * len(own))]
+            for f in c["features"]:
+                good, known = self.pairs(f["id"])
+                same = [] if good else self.same_stack(f["id"])
+                out.append("| %s | %s | %s | %s | %s | %s%s |" % (f["id"].partition(".")[2], len(self.cases(f["id"])) or "none", self.by_server(good), self.by_server(same), self.by_server(known),
+                                                          "".join("%s | " % self.verified(n, f["id"]) for n in own), f.get("twincat", "no")))
+        return "\n".join(out) + "\n"
+
+    def aspects(self, name, feature, aspects):
+        cell = self.implementations[name]["features"][feature]["client"]
+        got = cell.get("aspects", {})
+        text = " ".join(ASPECT[a] if got.get(a) == "supported" else "(%s)" % ASPECT[a] for a in aspects if got.get(a) in ("supported", "partial"))
+        return text or STATUS[cell["status"]]
+
+    def verified(self, name, feature):
+        doc = self.implementations[name]["features"][feature]
+        return " / ".join(doc[r].get("verification", "none") if doc[r]["status"] in ("supported", "partial") else "–" for r in ROLES)
+
+    @staticmethod
+    def by_server(pairs):
+        servers = {}
+        for client, server in pairs:
+            servers.setdefault(server, []).append(client)
+        return "<br>".join("%s: %s" % (s, ", ".join(c)) for s, c in sorted(servers.items())) or "none"
+
+    def page(self, name):
+        doc = self.implementations[name]
+        out = ["# %s %s" % (name, doc["version"]), "", "Generated by `make functionality` from [implementations/%s.json](implementations/%s.json): do not edit. The words are explained in [FUNCTIONALITY.md](../FUNCTIONALITY.md)." % (name, name)]
+        if doc.get("revision"):
+            out += ["", "Read at revision `%s`." % doc["revision"]]
+        if doc.get("notes"):
+            out += ["", doc["notes"]]
+        for role in ROLES:
+            rows = [(i, c[role]) for i, c in doc["features"].items() if c[role]["status"] != "not-applicable"]
+            if not rows:
+                continue
+            out += ["", "## %s" % role.capitalize(), "", "| Feature | Library | Adapter here | Function | Evidence | Shown by | Deviation | Note |", "|---|---|---|---|---|---|---|---|"]
+            for i, cell in sorted(rows, key=lambda r: list(self.features).index(r[0])):
+                adapter = "–" if name not in self.adapters else "offered" if self.exposes(name, i, role) else "unsupported"
+                out.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (i, cell["status"], adapter, code(cell.get("api")), text(cell.get("evidence")),
+                                                                self.evidence(name, i, role), text(cell.get("deviation")), text(cell.get("note"))))
+        return "\n".join(out) + "\n"
+
+
+def text(value):
+    return str(value or "").replace("|", "\\|").replace("<", "&lt;").replace("\n", " ")
+
+
+def code(value):
+    return "`%s`" % str(value).replace("|", "\\|").replace("`", "'").replace("\n", " ") if value else ""
+
+
+ASPECT = {"describe": "D", "read": "R", "decode": "C", "encode": "E", "write": "W"}
+
+HEAD = """# Functionality
+
+What ADS has, which implementation supports it, and what was tested. Generated by `make functionality` from [docs/functionality](functionality/README.md) and the recorded outcomes of `make matrix`: do not edit.
+
+**Support and tests are two things.** Support is what the source of a pinned version shows. Only the tests below show that two implementations agree. **No TwinCAT runtime was tested.**
+
+| Word | Meaning |
+|---|---|
+| yes | The library provides it |
+| part | A subset; the page of the implementation says which |
+| raw | No function for it. The library can carry it: its public low-level function sends what the caller packs and gives back what the caller unpacks. This is not counted as provided |
+| no | Confirmed absent |
+| ? | Not established |
+| – | Not applicable: there is no such role, or the feature means nothing for it |
+| ! | It is there, and differs from what Beckhoff documents or from the others; the page of the implementation says how |
+
+What stands behind a cell, on the page of each implementation. The letters are independent of each other, not steps:
+
+| Letter | Meaning |
+|---|---|
+| D | Documented: Beckhoff describes the feature or publishes code for it |
+| S | Read in the source of the pinned version |
+| X | Executed: a test ran it and passed |
+| W | Seen on the wire, in recorded requests |
+| O | Passed only with its own protocol stack on the other side, so not independently verified |
+| C | Agreed with another implementation in a test |
+| T | Agreed with a TwinCAT runtime |
+
+The basis of a feature is `documented` when a page or manual of Beckhoff describes it, `header` when only published code or packages of Beckhoff do, `observed` when it is known from other implementations or recordings, and `extension` when it is not from Beckhoff.
+"""
+
+TESTS = """Each line has the number of cases of this repository for the feature, and the pairs of independent implementations for which all of them that ran pass, as `server: clients`. `Same stack only` has the pairs that pass when no independent pair does: that shows that an implementation agrees with itself, and nothing more. A pair is not independent when both sides are from the same project, or one uses the protocol stack of the other. For the implementations without an adapter here, `client / server` says how their own repositories test them: `independent` against another implementation, `own` only against themselves.
+"""
+
+
+COVERAGE = """Three questions, each with an answer of its own. OT Fabric extensions are left out.
+
+- **Specification**: how many of the known ADS features the library provides, whole or in part. What is only `raw` has a column of its own.
+- **Adapter**: how many of those its adapter here offers in an operation that a case uses.
+- **Verified**: how many of those passed a test with an independent implementation. For an implementation without an adapter, its own repository says so.
+"""
+
+
+def digest(results, capabilities=None, fixtures=None):
+    """The part of a results.json that is recorded: who is there, what it offers, and the outcome of each case that both sides offer."""
+    adapters, cases = {}, {}
+    for i in results["implementations"]:
+        adapters[i["name"]] = i["version"]
+    for r in results["results"]:
+        case = cases.setdefault(r["id"].partition(".")[2], {})
+        if r["outcome"] != "unsupported":
+            case["%s > %s" % (r["roles"]["client"], r["roles"]["server"])] = r["outcome"]
+    doc = {"schemaVersion": "1.0"}
+    for key, field in (("interopVersion", "interopVersion"), ("contractVersion", "contractVersion")):
+        if field in results:
+            doc[key] = results[field]
+    if fixtures is not None:
+        doc["fixtures"] = fixtures
+    if capabilities is not None:
+        doc["capabilities"] = {n: {k: c[k] for k in ("clientOperations", "serverOperations", "fixtures") if k in c} for n, c in sorted(capabilities.items())}
+    return {**doc, "adapters": dict(sorted(adapters.items())), "cases": {c: dict(sorted(v.items())) for c, v in sorted(cases.items())}}
+
+
+def differences(old, new):
+    for case in sorted(old["cases"].keys() | new["cases"].keys()):
+        a, b = old["cases"].get(case, {}), new["cases"].get(case, {})
+        for pair in sorted(a.keys() | b.keys()):
+            if a.get(pair) != b.get(pair):
+                yield "%s, %s: recorded %s, now %s" % (case, pair, a.get(pair), b.get(pair))
+        if (case in old["cases"]) != (case in new["cases"]):
+            yield "%s: %s" % (case, "is new" if case in new["cases"] else "is gone")
+    for key in ("contractVersion", "fixtures", "capabilities", "adapters"):
+        if old.get(key) != new.get(key):
+            yield "%s: recorded %s, now %s" % (key, old.get(key), new.get(key))
+
+
+def main(argv):
+    if len(argv) not in (1, 2) or argv[0] not in ("check", "render", "record", "compare") or (argv[0] in ("record", "compare")) != (len(argv) == 2):
+        print(__doc__, file=sys.stderr)
+        return 2
+    if len(argv) == 2:
+        path = pathlib.Path(argv[1])
+        results = read_json(path)
+        fixtures = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "fixtures").glob("*/fixture.json"))}
+        new = digest(results, read_json(path.with_name("capabilities.json")), fixtures)
+        if argv[0] == "record":
+            bad = interop_result.problems(results)
+            if not bad:
+                (DATA / "results.json").write_text(json.dumps(new, indent=1) + "\n", encoding="utf-8")
+        else:
+            bad = list(differences(read_json(DATA / "results.json"), new))
+    else:
+        matrix = Matrix()
+        bad = matrix.problems()
+        if not bad:
+            for path, page in matrix.render().items():
+                if argv[0] == "render":
+                    (ROOT / path).write_text(page, encoding="utf-8")
+                elif not (ROOT / path).exists() or (ROOT / path).read_text(encoding="utf-8") != page:
+                    bad.append("%s is not up to date: run make functionality" % path)
+    for line in bad:
+        print("FAIL " + line, file=sys.stderr)
+    if not bad:
+        print("ok   functionality: %s" % argv[0])
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

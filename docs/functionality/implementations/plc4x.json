@@ -1,0 +1,1919 @@
+{
+ "schemaVersion": "1.0",
+ "implementation": "plc4x",
+ "version": "1.0.0",
+ "revision": "ea229918f5d07700e04d7d69ab1645da679cb700",
+ "language": "Java",
+ "wire": "own",
+ "features": {
+  "transport.ams-tcp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsTcpMessageCodec, AmsTCPPacket",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpMessageCodec.java:49-69; protocols/ads/src/main/resources/protocols/ads/ads.mspec:120-156",
+    "note": "A frame larger than tcp.receive-buffer-size (81920 by default) is skipped"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.ams-address": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "target-ams-net-id, target-ams-port, source-ams-net-id, source-ams-port",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/configuration/AdsConfiguration.java:37-75",
+    "note": "One target for each connection. An octet above 255 is not refused"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.pipelining": {
+   "client": {
+    "status": "unsupported",
+    "note": "One request at a time: getMaxConcurrentRequests is 1 (AdsTcpConnection.java:134-136)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.timeout": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "request-timeout-ms, tcp.connect-timeout-ms",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:169,444-449",
+    "note": "4000 ms for each request, five times that for the connection setup"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.reconnect": {
+   "client": {
+    "status": "unsupported",
+    "note": "The driver ends its requests when the transport is lost (AdsTcpConnection.java:379-392)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.local-router": {
+   "client": {
+    "status": "unsupported",
+    "note": "Opens a TCP connection to the given host; nothing registers a port with a router"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.own-router": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.ams-serial": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AmsSerialFrame, AmsSerialAcknowledgeFrame, AmsSerialResetFrame",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:53-118",
+    "note": "Generated messages only: the driver takes no transport other than tcp (AdsPlcDriver.java:79-81)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.secure-ads": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only transport tcp; nothing about TLS in the driver"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.mqtt": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only transport tcp"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.unidirectional-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.mqtt-tls": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only transport tcp (AdsPlcDriver.java:79-81)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.identify": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcDriver.discoveryRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/discovery/AdsPlcDiscoverer.java:64-242",
+    "note": "Only as an answer to the broadcast: one given device cannot be asked. Gives NetID, host name, TwinCAT version and fingerprint",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.broadcast": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcDriver.discoveryRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/discovery/AdsPlcDiscoverer.java:64-242",
+    "note": "IPv4 interfaces with a broadcast address, local port 48899, always 5 s. The ADS port in the result is always 851"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.add-route-udp": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsDiscovery with ADD_OR_UPDATE_ROUTE_REQUEST",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads-discovery.mspec:115-129; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1466-1529",
+    "note": "The driver's setupAmsRoute is private and never called; the caller sends the message on a socket of its own",
+    "adapterCode": true
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.remove-route-udp": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsDiscovery with DEL_ROUTE_REQUEST",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads-discovery.mspec:115-129",
+    "note": "Generated message only; the caller sends it on a socket of its own"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.temporary-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "No block type for the route flags (ads-discovery.mspec:100-110)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.add-route-ads": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for the index groups 801 to 803"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.remove-route-ads": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for the index groups 801 to 803"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.list-routes-ads": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for the index groups 801 to 803"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.mqtt": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only transport tcp (AdsPlcDriver.java:79-81)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.enable-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.test-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.remote-fingerprint": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcDiscoveryItem.getAttributes().get(\"fingerprint\")",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/discovery/AdsPlcDiscoverer.java:109-110,140-141; protocols/ads/src/main/resources/protocols/ads/ads-discovery.mspec:93-96,109",
+    "note": "From tag 18 of an answer to the broadcast only: one given device cannot be asked. Nothing for the index group 807"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.list-routes-udp": {
+   "client": {
+    "status": "unverified",
+    "note": "Operation 8 exists as UNKNOWN_REQUEST. A comment guesses that it lists the routes (ads-discovery.mspec:123-128). Nothing sends it or reads routes"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.add-secure-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.device-info": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcConnection.ping",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:192-203,472-478",
+    "note": "Sent on connecting and as a ping. Name and version go to private fields; the generated AdsReadDeviceInfoResponse has them for a caller with its own transport"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder with \"{group}/{offset}:{TYPE}\"",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:485-540,561-590; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/tag/DirectAdsTag.java:45-49",
+    "note": "As a value of a PLC type, not as bytes. A selection such as [0..3] does not decode. The ADS error code is lost (AdsTcpConnection.java:697-701)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder with \"{group}/{offset}:{TYPE}\"",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:708-804",
+    "note": "As a value of a PLC type. See type.string for a string by address"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.read-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadStateRequest",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:206-215",
+    "note": "A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.write-control": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsWriteControlRequest",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:216-230",
+    "note": "A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.add-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.subscriptionRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:871-970"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.delete-notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcSubscriber.unsubscriptionRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:972-1028"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.notification": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcSubscriptionHandle.register",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1030-1072",
+    "note": "A consumer set on the request is never called: nothing reads it"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.read-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:275-292",
+    "note": "The driver uses it for sum commands and names only, not for a request of the caller. A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.device-state-by-index": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadRequest with ReservedIndexGroups.ADSIGRP_DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, ADSIOFFS_DEVDATA_DEVSTATE",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:695,737-738",
+    "note": "Constants for the group and both offsets, without use; the caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.upload-info": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_SYM_UPLOADINFO",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:610",
+    "note": "A constant; the driver uses 0xF00F"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.upload-info2": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "on connecting (load-symbol-and-data-type-tables)",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:247-266; protocols/ads/src/main/resources/protocols/ads/ads.mspec:875-882",
+    "note": "Read length 24; the counts are used internally",
+    "deviation": "Reads 24 of the 64 bytes. The .NET server refuses that with 0x705, and connecting fails"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.upload": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.browseRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:289-307,1079-1195",
+    "note": "In one read on connecting. A symbol whose type is not in the type table is left out",
+    "deviation": "Connecting fails when the device lacks TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt, or refuses one of the notifications on it and on 0xF008. Seen with the .NET and ads-async servers"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.info-by-name": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_SYM_INFOBYNAME",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:601",
+    "note": "A constant without use"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.info-by-name-ex": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_SYM_INFOBYNAMEEX; AdsSymbolTableEntry.staticParse",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:606,884-935",
+    "note": "A constant and the generated entry; the driver never asks for one symbol"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.handle-get": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_SYM_HNDBYNAME",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:597; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1264-1289",
+    "note": "The driver gets one only as a fallback of a subscription, and drops it"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.handle-read": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_SYM_VALBYHND",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:599",
+    "note": "A constant without use"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.handle-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsWriteRequest with ReservedIndexGroups.ADSIGRP_SYM_VALBYHND",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:599",
+    "note": "A constant without use"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.handle-release": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsWriteRequest with ReservedIndexGroups.ADSIGRP_SYM_RELEASEHND",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:600",
+    "note": "A constant without use"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.value-by-name": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_SYM_VALBYNAME",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:598; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:205-211",
+    "note": "The driver uses it for OnlineChangeCnt only. It reads other names from the address in the symbol table"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.version": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "\"0xF008/0:USINT\" as an address",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:224-237,318",
+    "note": "The driver reads it on connecting and keeps it private; the caller can read the address"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.version-changed": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "on connecting",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:316-319,337-349",
+    "note": "Loads the tables again. Not reported to the caller. The new version is not stored, so every later sample loads them again"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.online-change": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "on connecting",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:205-223,311-336",
+    "note": "Loads the tables again. Not reported to the caller. The first value is read as big-endian and compared with a little-endian one"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.member": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder with \"Main.motor.speed\"",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/TagResolver.java:349-376",
+    "note": "Not for a subscription, which takes one member below Name.symbol only"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.element": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder with \"Main.list[3]\"",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/TagResolver.java:277-347",
+    "note": "Also ranges, [2..4]. No negative index; not for a subscription"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.bit": {
+   "client": {
+    "status": "unsupported",
+    "note": "The address pattern has no bit (tag/SymbolicAdsTag.java:42-43)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.dereference": {
+   "client": {
+    "status": "unsupported",
+    "note": "The address pattern has no ^ (tag/SymbolicAdsTag.java:42-43). Constants 0xF013 to 0xF016 without use"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.attributes": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcBrowseItem.getOptions().get(\"comment\")",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1079-1195; protocols/ads/src/main/resources/protocols/ads/ads.mspec:884-935",
+    "note": "The comment only. The attributes are parsed and not given"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.flags": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcBrowseItem.isWritable",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1079-1195; protocols/ads/src/main/resources/protocols/ads/ads.mspec:884-935",
+    "note": "Read-only only. The other flags are parsed and not given"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.static-address": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "\"0x4020/{offset}:{TYPE}\" as an address",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/tag/DirectAdsTag.java:45-49",
+    "note": "The caller must know the index group. No syntax for %M, %I or %Q"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.handle-get-ex": {
+   "client": {
+    "status": "unsupported",
+    "note": "Both requests for a handle ask for 4 bytes (AdsTcpConnection.java:1268,1302)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.address-by-handle": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadRequest with ReservedIndexGroups.ADSIGRP_SYM_ADDRBYHND",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:621",
+    "note": "A constant without use; the caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.value-by-handle-masked": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsWriteRequest with ReservedIndexGroups.ADSIGRP_SYM_VALBYHND_WITHMASK",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:626",
+    "note": "A constant without use; the caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.json": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest with ReservedIndexGroups.ADSIGRP_JSON",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:670-674",
+    "note": "A constant without use; the caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.image-size": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadRequest with ReservedIndexGroups.ADSIGRP_IOIMAGE_RISIZE, ADSIGRP_IOIMAGE_RWOSIZE",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:639,652",
+    "note": "Constants without use, for the inputs and the outputs; none for 0x4025, 0x4035 and 0x4045"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.retain-data-area": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0x4030 or 0x4040"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.image-clear": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsWriteRequest with ReservedIndexGroups.ADSIGRP_IOIMAGE_CLEARI, ADSIGRP_IOIMAGE_CLEARO",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:662,664",
+    "note": "A constant without use; the caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.image-exchange": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest with ReservedIndexGroups.ADSIGRP_IOIMAGE_RWIOB",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:666",
+    "note": "A constant without use; the caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.upload": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "on connecting (load-symbol-and-data-type-tables)",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:268-287",
+    "note": "Used internally; shown to the caller by browse only",
+    "deviation": "Connecting fails when the device lacks TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt, or refuses one of the notifications on it and on 0xF008. Seen with the .NET and ads-async servers"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.by-name": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_DT_INFOBYNAMEEX; AdsDataTypeTableEntry.staticParse",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:620,938-1008",
+    "note": "A constant and the generated entry; the driver never asks for one type"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.members": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcBrowseItem.getChildren",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1079-1195",
+    "note": "With group, offset and size as options. The name of the type is not given"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.enum-values": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsDataTypeTableEntry",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:938-1008,1133-1150",
+    "note": "Parsed, for integer enumerations, and not used by the driver"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.attributes": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsDataTypeTableEntry",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:938-1008",
+    "note": "Parsed and not used by the driver"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.guid": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsDataTypeTableEntry",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:938-1008",
+    "note": "Parsed and not used by the driver"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.methods": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsDataTypeTableEntry, AdsMethodInfo",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:938-1008,1021-1069",
+    "note": "Parsed in part and not used by the driver"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.inheritance": {
+   "client": {
+    "status": "unsupported",
+    "note": "Nothing about base types in the driver or the mspec"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.tmc": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.string-encoding": {
+   "client": {
+    "status": "unsupported",
+    "note": "Reads 24 bytes from 0xF00F, which have no flags (AdsTcpConnection.java:252; ads.mspec:875-882)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.bool": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.integers": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "note": "LWORD by address needs the type table",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.reals": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.string": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:528-540",
+    "note": "By name. Windows-1252; blanks at the end are lost. By address the size is always 256 bytes, so a write overwrites what follows. A notification of a string is dropped",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    },
+    "deviation": "Blanks at the end are lost on reading"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.wstring": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:528-540",
+    "note": "By name. By address the size is always 512 bytes, as with type.string",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.time": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    },
+    "note": "LTIME above 2^63-1 is not written: the driver answers INVALID_DATA",
+    "deviation": "LTIME holds 64 unsigned bits, and the upper half is refused on writing"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.date": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "note": "DATE_AND_TIME is taken as UTC",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.ldate": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/TagResolver.java:428-447; protocols/ads/src/main/resources/protocols/ads/ads.mspec:521-585",
+    "note": "The full names decode. The short names LTOD and LDT are not known and give an empty structure. Decoding divides nanoseconds by 1,000,000 where seconds are meant; encoding is right",
+    "aspects": {
+     "describe": "supported",
+     "read": "partial",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    },
+    "deviation": "The decoded value of LDATE and LDATE_AND_TIME is 1000 times too large"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.enum": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder with \"{group}/{offset}:{base type}\"",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/TagResolver.java:428-447; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1406-1426",
+    "note": "By name a read gives an empty structure without an error, and a write is refused. As a member, a read gives null, and a write puts zeros. It works by address, with the base type. A notification uses the base type",
+    "aspects": {
+     "describe": "partial",
+     "read": "partial",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    },
+    "deviation": "By name a read succeeds with an empty structure"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.alias": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder with \"{group}/{offset}:{base type}\"",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/TagResolver.java:428-447; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1406-1426",
+    "note": "By name a read gives an empty structure without an error, and a write is refused. As a member, a read gives null, and a write puts zeros. It works by address, with the base type. A notification uses the base type",
+    "aspects": {
+     "describe": "partial",
+     "read": "partial",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.subrange": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder with \"{group}/{offset}:{base type}\"",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/TagResolver.java:428-447; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1406-1426",
+    "note": "By name a read gives an empty structure without an error, and a write is refused. As a member, a read gives null, and a write puts zeros. It works by address, with the base type. A notification uses the base type",
+    "aspects": {
+     "describe": "partial",
+     "read": "partial",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder (PlcStruct)",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "note": "A write needs every member and puts zeros in the gaps",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.nested-struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder (PlcStruct)",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder (PlcList)",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "note": "By name. A lower bound below 0 is read as unsigned (ads.mspec:1011)",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.multi-array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder (PlcList)",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.array-of-struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder (PlcList of PlcStruct)",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.nested-array": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:131-144; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:109-132",
+    "note": "The whole value reads as nulls and writes as zeros. With an index, one inner array works",
+    "aspects": {
+     "describe": "supported",
+     "read": "partial",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.bit-member": {
+   "client": {
+    "status": "unsupported",
+    "note": "Its offset and size in bits are taken as bytes",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.union": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:203-206; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:163-165",
+    "note": "Whole: the first member only. Each member by name works",
+    "aspects": {
+     "describe": "supported",
+     "read": "partial",
+     "decode": "partial",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.pointer": {
+   "client": {
+    "status": "unsupported",
+    "note": "Taken as a structure without members: a read gives an empty one",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.reference": {
+   "client": {
+    "status": "unsupported",
+    "note": "Taken as a structure without members: a read gives an empty one",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.function-block": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcConnection.readRequestBuilder, writeRequestBuilder (PlcStruct)",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235",
+    "note": "As a structure. A write of the whole instance puts zeros over the hidden bytes",
+    "aspects": {
+     "describe": "partial",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "partial",
+     "write": "partial"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.interface": {
+   "client": {
+    "status": "unsupported",
+    "note": "Taken as a structure without members: a read gives an empty one",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.read": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcReadRequest with several tags",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:592-668",
+    "note": "0xF080"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.write": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcWriteRequest with several tags",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:806-864",
+    "note": "0xF081"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.read-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest with AdsMultiRequestItemReadWrite",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:275-288,680; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1291-1335",
+    "note": "The driver uses 0xF082 only for handles of a subscription. A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.read-ex": {
+   "client": {
+    "status": "unsupported",
+    "note": "0xF083 is named ADSIGRP_MULTIPLE_RELEASE_HANDLE (ads.mspec:681)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.read-ex2": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_SUMUP_READEX2",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:682",
+    "note": "A constant without use"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.add-notification": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_MULTIPLE_ADD_DEVICE_NOTIFICATIONS",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:683",
+    "note": "A constant without use; the driver adds one after the other"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.delete-notification": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_MULTIPLE_DELETE_DEVICE_NOTIFICATIONS",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:684",
+    "note": "A constant without use; the driver deletes one after the other"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.item-errors": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "PlcReadResponse.getResponseCode, PlcWriteResponse.getResponseCode",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:592-701,840-864",
+    "note": "For each tag, but only OK, INVALID_ADDRESS (0x710) or INTERNAL_ERROR: the ADS error code is lost",
+    "deviation": "With one failed item the answer has no ADS error number for any item"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.handle-get": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest with AdsMultiRequestItemReadWrite",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1291-1335",
+    "note": "The driver does it as a fallback of a subscription, without a separator between the names, and drops the handles"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.handle-release": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest with AdsMultiRequestItemWrite",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:275-288,600,679",
+    "note": "A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.handle-read": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest with AdsMultiRequestItemRead",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:275-288,599,678",
+    "note": "Also with an address such as \"0xF005/{handle}:DINT\" for each"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.handle-write": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadWriteRequest with AdsMultiRequestItemWrite",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:275-288,599,679",
+    "note": "Also with an address such as \"0xF005/{handle}:DINT\" for each"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.split": {
+   "client": {
+    "status": "unsupported",
+    "note": "All tags of a request go into one sum command (AdsTcpConnection.java:592-668)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.plc-specific": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0x4090 or 0x4091"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "sum.without-results": {
+   "client": {
+    "status": "unsupported",
+    "note": "The driver always sends the number of items as the offset, and the mspec takes it for that (ads.mspec:285)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.cyclic": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "addCyclicTagAddress",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:900-907",
+    "note": "The cycle time goes out in ms, as in ads-rs; AdsLib uses units of 100 ns",
+    "deviation": "100 ms goes out as 100, which the .NET server takes for units of 100 ns: samples come some ms apart"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.on-change": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "addChangeOfStateTagAddress",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:900-907",
+    "note": "The cycle time goes out in ms, as in ads-rs; AdsLib uses units of 100 ns",
+    "deviation": "100 ms goes out as 100, which the .NET server takes for units of 100 ns"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.in-context": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsAddDeviceNotificationRequest with AdsTransMode",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:1234-1242",
+    "note": "A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.max-delay": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsAddDeviceNotificationRequest",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:906; protocols/ads/src/main/resources/protocols/ads/ads.mspec:231-248",
+    "note": "The driver always sends 0. A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.multiple": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcSubscriptionRequest with several tags",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:918-970",
+    "note": "One request after the other"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.timestamp": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "PlcSubscriptionEvent.getTimestamp",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1047-1057",
+    "note": "In ms"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.multi-sample": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "one event for each sample",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1045-1064"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.by-symbol": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "addChangeOfStateTagAddress",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1066-1072,1337-1364",
+    "note": "Elementary types only. A string is dropped, a structure or array gives null. Name of two parts, or a member of it; an unknown name ends in a NullPointerException",
+    "deviation": "A string gives no sample, a structure a null value, both without an error to the caller; an unknown name ends in a NullPointerException"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.cleanup": {
+   "client": {
+    "status": "unsupported",
+    "note": "close sends no DeleteDeviceNotification (AdsTcpConnection.java:366-377)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.resubscribe": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.loss": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.invalidated": {
+   "client": {
+    "status": "unsupported",
+    "note": "Nothing looks for a sample without data (AdsTcpConnection.java:1045-1072)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.device-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsAddDeviceNotificationRequest with ReservedIndexGroups.ADSIGRP_DEVICE_DATA",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:695,737",
+    "note": "Constants for the group and the offset, without use; the caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.call": {
+   "client": {
+    "status": "unsupported",
+    "note": "The driver never uses a handle. A caller with its own transport could send the ReadWrite, without help from the library"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.signature": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsMethodInfo, AdsMethodParam",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:1021-1069",
+    "note": "Parsed in part and not used by the driver"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.elementary": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.return": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.outputs": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.struct": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.array": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.string": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.in-out": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "rpc.online-change": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-open-close": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-read-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-seek": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-delete": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-find": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.start-process": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.registry": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.target-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.system-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadStateRequest, AdsWriteControlRequest to port 10000",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:206-230",
+    "note": "A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.license": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.rt-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.time": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.plc-control": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsWriteControlRequest",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:216-230",
+    "note": "A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.router-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.event-logger": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.io-devices": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-manage": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.time-set": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.system-state-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.net-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.shared-cores": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.persistent-data": {
+   "client": {
+    "status": "unsupported",
+    "note": "Flags in the table entries only"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.coe": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadRequest with ReservedIndexGroups.ADSIGRP_CANOPEN_SDO, ADSIGRP_CANOPEN_SDO_INFO_LIST, _INFO_OBJ and _INFO_ENTRY",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:705,713-715",
+    "note": "Constants without use; nothing for the offset. The caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.soe": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsReadRequest with ReservedIndexGroups.ADSIGRP_ECAT_SOE",
+    "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:732",
+    "note": "A constant without use; nothing for the offset. The caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.ethercat-master": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.ipc-diagnostics": {
+   "client": {
+    "status": "unsupported",
+    "note": "0xF304 and 0xF305 are there as the sum commands of CANopen SDO (ads.mspec:707-708); nothing about the MDP"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.nc": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.submit": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.status": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.cancel": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.receipt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.generation": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  }
+ }
+}

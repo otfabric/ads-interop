@@ -19,10 +19,15 @@ static class Program
     static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public static readonly string[] Operations =
-        ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "call"];
+        ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "call",
+         "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify"];
 
     // The package's server refuses every sum command as an unknown service.
-    static readonly string[] ServerOperations = Operations.Where(o => !o.StartsWith("sum-")).ToArray();
+    static readonly string[] ServerOperations =
+        ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "call",
+         "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe"];
+
+    static readonly string[] Fixtures = ["baseline", "methods", "transactions", "transactions-other-layout", "types"];
 
     // Set in Main, before anything of the package can write to the console.
     static TextWriter Out = TextWriter.Null;
@@ -66,6 +71,7 @@ static class Program
         roles = new { server = true, client = true },
         clientOperations = Operations,
         serverOperations = ServerOperations,
+        fixtures = Fixtures,
     });
 
     /// <summary>The configuration of the in-process AMS router, which both roles need.</summary>
@@ -119,17 +125,22 @@ sealed class Flags
 
     public static uint? ParseNumber(string s) => uint.TryParse(s, System.Globalization.NumberStyles.None, null, out var n) ? n : null;
 
-    public byte[] Hex(string name)
+    public byte[] Hex(string name) => ParseHex(name, Need(name));
+
+    public static byte[] ParseHex(string name, string s)
     {
-        try { return Need(name) is { Length: > 0 } s ? Convert.FromHexString(s) : throw new FormatException(); }
+        try { return s.Length > 0 ? Convert.FromHexString(s) : throw new FormatException(); }
         catch (FormatException) { throw new UsageException($"--{name} is not hex"); }
     }
 
-    public JsonElement Object(string name)
+    public JsonElement Json(string name)
     {
-        try { return JsonDocument.Parse(Need(name)).RootElement is { ValueKind: JsonValueKind.Object } o ? o : throw new JsonException(); }
-        catch (JsonException) { throw new UsageException($"--{name} is not a JSON object"); }
+        try { return JsonDocument.Parse(Need(name)).RootElement; }
+        catch (JsonException) { throw new UsageException($"--{name} is not JSON"); }
     }
+
+    public JsonElement Object(string name) =>
+        Json(name) is { ValueKind: JsonValueKind.Object } o ? o : throw new UsageException($"--{name} is not a JSON object");
 
     public string NetId(string name) => CheckNetId(Need(name));
 

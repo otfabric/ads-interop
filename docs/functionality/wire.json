@@ -1,0 +1,446 @@
+{
+ "schemaVersion": "1.0",
+ "asked": {
+  "cycleMs": 100,
+  "maxDelayMs": 200
+ },
+ "timing": [
+  {
+   "client": "ads-async",
+   "request": "single",
+   "mode": 3,
+   "maxDelay": 200,
+   "cycleTime": 100
+  },
+  {
+   "client": "ads-async",
+   "request": "single",
+   "mode": 4,
+   "maxDelay": 200,
+   "cycleTime": 100
+  },
+  {
+   "client": "ads-client",
+   "request": "single",
+   "mode": 3,
+   "maxDelay": 2000000,
+   "cycleTime": 1000000
+  },
+  {
+   "client": "ads-client",
+   "request": "single",
+   "mode": 4,
+   "maxDelay": 2000000,
+   "cycleTime": 1000000
+  },
+  {
+   "client": "ads-rs",
+   "request": "single",
+   "mode": 3,
+   "maxDelay": 200,
+   "cycleTime": 100
+  },
+  {
+   "client": "ads-rs",
+   "request": "single",
+   "mode": 4,
+   "maxDelay": 200,
+   "cycleTime": 100
+  },
+  {
+   "client": "ads-rs",
+   "request": "sum",
+   "mode": 4,
+   "maxDelay": 0,
+   "cycleTime": 50
+  },
+  {
+   "client": "adslib",
+   "request": "single",
+   "mode": 3,
+   "maxDelay": 2000000,
+   "cycleTime": 1000000
+  },
+  {
+   "client": "adslib",
+   "request": "single",
+   "mode": 4,
+   "maxDelay": 2000000,
+   "cycleTime": 1000000
+  },
+  {
+   "client": "beckhoff-dotnet",
+   "request": "single",
+   "mode": 3,
+   "maxDelay": 2000000,
+   "cycleTime": 1000000
+  },
+  {
+   "client": "beckhoff-dotnet",
+   "request": "single",
+   "mode": 4,
+   "maxDelay": 2000000,
+   "cycleTime": 1000000
+  },
+  {
+   "client": "pyads",
+   "request": "single",
+   "mode": 3,
+   "maxDelay": 2000000,
+   "cycleTime": 1000000
+  },
+  {
+   "client": "pyads",
+   "request": "single",
+   "mode": 4,
+   "maxDelay": 2000000,
+   "cycleTime": 1000000
+  }
+ ],
+ "intervals": [
+  {
+   "client": "ads-async",
+   "server": "ads-async",
+   "samples": 0,
+   "byTimeStampMs": null,
+   "byArrivalMs": null
+  },
+  {
+   "client": "ads-async",
+   "server": "beckhoff-dotnet",
+   "samples": 12,
+   "byTimeStampMs": 10.1,
+   "byArrivalMs": 9.3
+  },
+  {
+   "client": "ads-client",
+   "server": "beckhoff-dotnet",
+   "samples": 12,
+   "byTimeStampMs": 109.2,
+   "byArrivalMs": 107.4
+  },
+  {
+   "client": "ads-rs",
+   "server": "ads-async",
+   "samples": 0,
+   "byTimeStampMs": null,
+   "byArrivalMs": null
+  },
+  {
+   "client": "ads-rs",
+   "server": "beckhoff-dotnet",
+   "samples": 301,
+   "byTimeStampMs": 10.2,
+   "byArrivalMs": 10.1
+  },
+  {
+   "client": "adslib",
+   "server": "ads-async",
+   "samples": 0,
+   "byTimeStampMs": null,
+   "byArrivalMs": null
+  },
+  {
+   "client": "adslib",
+   "server": "beckhoff-dotnet",
+   "samples": 12,
+   "byTimeStampMs": 109.1,
+   "byArrivalMs": 108.6
+  },
+  {
+   "client": "beckhoff-dotnet",
+   "server": "beckhoff-dotnet",
+   "samples": 12,
+   "byTimeStampMs": 109.4,
+   "byArrivalMs": 109.3
+  },
+  {
+   "client": "pyads",
+   "server": "ads-async",
+   "samples": 0,
+   "byTimeStampMs": null,
+   "byArrivalMs": null
+  },
+  {
+   "client": "pyads",
+   "server": "beckhoff-dotnet",
+   "samples": 12,
+   "byTimeStampMs": 109.4,
+   "byArrivalMs": 108.5
+  }
+ ],
+ "features": {
+  "command.add-notification": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "pyads client"
+  ],
+  "command.delete-notification": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "pyads client"
+  ],
+  "command.device-info": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "ads-rs server",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "command.notification": [
+   "ads-async client",
+   "ads-client client",
+   "ads-rs client",
+   "ads-rs server",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "pyads client"
+  ],
+  "command.read": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "ads-rs server",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "command.read-state": [
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "ads-rs server",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "command.read-write": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "ads-rs server",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "command.write": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "ads-rs server",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "command.write-control": [
+   "ads-client client",
+   "ads-rs client",
+   "ads-rs server",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "notification.cyclic": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "pyads client"
+  ],
+  "notification.on-change": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "pyads client"
+  ],
+  "sum.add-notification": [
+   "ads-rs client",
+   "ads-rs server"
+  ],
+  "sum.delete-notification": [
+   "ads-rs client",
+   "ads-rs server"
+  ],
+  "sum.read": [
+   "ads-async server",
+   "ads-client client",
+   "beckhoff-dotnet client",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "sum.read-ex": [
+   "ads-rs client",
+   "ads-rs server",
+   "beckhoff-dotnet client"
+  ],
+  "sum.read-write": [
+   "ads-client client",
+   "ads-rs client",
+   "ads-rs server",
+   "beckhoff-dotnet client"
+  ],
+  "sum.write": [
+   "ads-client client",
+   "ads-rs client",
+   "ads-rs server",
+   "beckhoff-dotnet client",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "symbol.handle-get": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "symbol.handle-read": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "symbol.handle-release": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "symbol.handle-write": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "symbol.info-by-name-ex": [
+   "ads-async client",
+   "ads-async server",
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "symbol.upload": [
+   "ads-client client",
+   "ads-rs client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "pyads client"
+  ],
+  "symbol.upload-info": [
+   "adslib client",
+   "beckhoff-dotnet server"
+  ],
+  "symbol.upload-info2": [
+   "ads-client client",
+   "ads-rs client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client",
+   "pyads server"
+  ],
+  "symbol.value-by-name": [
+   "ads-async client",
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client"
+  ],
+  "symbol.version": [
+   "ads-client client",
+   "ads-rs client",
+   "adslib client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client",
+   "pyads client"
+  ],
+  "type-table.by-name": [
+   "ads-client client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server"
+  ],
+  "type-table.upload": [
+   "ads-client client",
+   "ads-rs client",
+   "beckhoff-dotnet client",
+   "beckhoff-dotnet server",
+   "plc4x client"
+  ]
+ }
+}

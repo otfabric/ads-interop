@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        adapter: [beckhoff-dotnet, adslib, ads-rs, ads-client, ads-async]
+        adapter: [beckhoff-dotnet, adslib, ads-rs, ads-client, ads-async, plc4x, pyads]
     steps:
       - uses: actions/checkout@v7
       - name: Resolve the pin against upstream

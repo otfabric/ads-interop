@@ -1,6 +1,8 @@
 # Compatibility
 
-What `make matrix` checks: every client against every server, with the cases of [tests/cases.tsv](../tests/cases.tsv), those of [tests/method-cases.tsv](../tests/method-cases.tsv) with the fixture `methods`, and the scenarios of [TRANSACTIONS.md](TRANSACTIONS.md). CI runs it on linux/amd64 and linux/arm64. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
+What `make matrix` checks: every client against every server, with the 291 cases of [tests/](../tests). CI runs it on linux/amd64 and linux/arm64, and compares every outcome with the recorded one. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
+
+[FUNCTIONALITY.md](FUNCTIONALITY.md) has the same results by feature, with what each library has beyond them.
 
 ## Versions
 
@@ -11,32 +13,37 @@ What `make matrix` checks: every client against every server, with the cases of 
 | ads-rs | ads crate | 0.4.4 |
 | ads-client | ads-client | 2.2.0 |
 | ads-async | ads-async | 0.3.1 |
+| plc4x | Apache PLC4X, plc4j-driver-ads | 1.0.0 |
+| pyads | pyads | 3.6.0 |
 
-## Results by server
+## Results
 
-Each table leaves out what the client or the server does not declare ([CAPABILITIES.md](CAPABILITIES.md)).
+Passes and known differences, by server. The rest of the 291 cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)).
 
-| Client | beckhoff-dotnet server | ads-async server | ads-rs server |
-|---|---|---|---|
-| beckhoff-dotnet | all | `state`, `read-raw`, `sum-read`; not by name | all but `sum-read` |
-| adslib | all but `symbols` | all | all |
-| ads-rs | all but `notify` | all but `sum-read` | all |
-| ads-client | all | all but a sum read with a failing item | all but `sum-read` |
+| Client | beckhoff-dotnet | ads-async | pyads | ads-rs |
+|---|---|---|---|---|
+| beckhoff-dotnet | 269, 0 | 5, 103 | 92, 11 | 18, 4 |
+| adslib | 106, 77 | 74, 55 | 89, 8 | 16, 0 |
+| ads-rs | 106, 3 | 74, 11 | 92, 11 | 28, 1 |
+| ads-client | 252, 9 | 75, 56 | 92, 11 | 16, 3 |
+| ads-async | 172, 33 | 103, 23 | 84, 7 | 5, 3 |
+| plc4x | 104, 81 | 75, 56 | 92, 11 | 15, 3 |
+| pyads | 188, 27 | 117, 14 | 93, 10 | 17, 3 |
 
-The client and server of beckhoff-dotnet come from the same packages, and so do those of ads-rs: those two pairs are no independent evidence. No TwinCAT runtime was tested.
+A pair from one project is no independent evidence: beckhoff-dotnet, ads-rs, ads-async and pyads with themselves. The client of pyads uses AdsLib, so it is no second witness next to adslib. No TwinCAT runtime was tested.
 
 ## Sum commands
 
 | Command | Server | Independent clients that pass |
 |---|---|---|
-| 0xF080 read, every item succeeds | ads-async | beckhoff-dotnet, ads-client |
+| 0xF080 read, every item succeeds | ads-async, pyads | beckhoff-dotnet, ads-client, plc4x, and pyads with ads-async |
 | 0xF080 read, one item fails | none | none |
-| 0xF081 write, with and without a failing item | ads-rs | beckhoff-dotnet, ads-client |
+| 0xF081 write | ads-rs, pyads | beckhoff-dotnet, ads-client, plc4x, pyads, and ads-rs with pyads |
+| 0xF081 write, one item fails | ads-rs | beckhoff-dotnet, ads-client, pyads |
 | 0xF082 read-write, with and without a failing item | ads-rs | beckhoff-dotnet, ads-client |
-| 0xF083 read, with and without a failing item | ads-rs | none: only its own client uses this command |
-| 0xF084 read, 0xF085 and 0xF086 notifications | not checked | not checked |
-
-The server of ads-rs implements 0xF085 and 0xF086 as well, but the contract has no client operation for them.
+| 0xF083 read, with and without a failing item | ads-rs | beckhoff-dotnet |
+| 0xF084 read | none | none |
+| 0xF085 and 0xF086 notifications | ads-rs | none: only its own client passes |
 
 In 0xF083 and 0xF082 the answer starts with an error and a length for each item. For an item that failed, the server of ads-rs gives the length asked for and zeros in 0xF083, and the length 0 in 0xF082. A client must take the position of the next item from the lengths in the answer. Whether TwinCAT does the same is not known here.
 
@@ -68,22 +75,74 @@ The server of beckhoff-dotnet describes an array in a structure as a type with a
 
 | Operation | Server | Independent clients that pass |
 |---|---|---|
-| `identify` | ads-rs | adslib, ads-async |
-| `add-route`, accepted | ads-rs | adslib, ads-async |
-| `add-route`, wrong password | ads-rs | adslib |
+| `identify` | ads-rs | adslib, ads-async, plc4x, pyads |
+| `add-route`, accepted | ads-rs | adslib, ads-async, plc4x, pyads |
+| `add-route`, wrong password | ads-rs | adslib, plc4x |
 
-The client of ads-async has only these two operations, so the tables above leave it out.
+## Files
+
+The file services go to the system service, on port 10000. The clients of ads-rs and adslib agree with the server of ads-rs on open, read, write, close and delete. That server is written for the tests of its own client, simulates one file, and gives the same bytes whatever was written. So the pair of adslib and ads-rs shows that both use the same requests, and **not that a file arrives**. No server here lists a directory.
+
+## Notification times
+
+An AddDeviceNotification request has a maximum delay and a cycle time. Beckhoff's documents disagree on their unit: [the page of the request](https://infosys.beckhoff.com/content/1033/tcadscommon/12440296075.html) says 1 ms, the header of AdsLib 100 ns. `make wire` asks every client for a cycle of 100 ms and records what it sends ([wire.json](functionality/wire.json)):
+
+| Client | Cycle time in the request | Samples from the .NET server |
+|---|---|---|
+| beckhoff-dotnet, adslib, pyads, ads-client | 1000000 | 109 ms apart |
+| ads-rs, ads-async | 100 | 10 ms apart |
+
+plc4x sends milliseconds too. It cannot subscribe with the .NET server (`plc4x-needs-online-change-count`), so it has no line in the recording.
+
+So the .NET server takes the number for units of 100 ns, as four clients do. The adapters pass on what the documentation of each library asks for, and correct nothing. **How TwinCAT reads the number is an open question here**: a server of Beckhoff's packages is not a TwinCAT runtime.
+
+## Values that arrive wrong
+
+These need no unusual input, and the caller sees no error:
+
+- **AdsLib** writes a value as text when its type is not in a list: `SymbolAccess::Write` in [SymbolAccess.cpp](https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/SymbolAccess.cpp) has no case for SINT and LINT. It writes the characters of the number, cut or filled to the size of the variable, logs a warning and returns success. A SINT that is set to 127 becomes 49 (0x31). A program that calls the library, the unmodified `adstool` and the adapter send the same bytes, so the cause is in the library. A WSTRING gets one byte for each character, and a STRING that is too long loses its null. `AdsVariable<T>` is not affected. No case here shows it: the function needs index group 0xF00C, which no server here has.
+- **ads-client** counts the size of an element once for each dimension of an array. The .NET server refuses the write.
+- **plc4x** drops blanks at the end of a string.
+- **pyads** sends a STRING as UTF-8 and a WSTRING without its null.
 
 ## Known differences
 
-[tests/known-differences.tsv](../tests/known-differences.tsv) lists them with the exact answer that is expected. They never count as passes, and one that no longer reproduces fails the run.
+[tests/known-differences.tsv](../tests/known-differences.tsv) lists them with the exact answer that is expected and where the cause is. They never count as passes, and one that no longer reproduces fails the run. Most are defects or limits of one library; for the first group it is not known here which side TwinCAT agrees with.
 
-- **`adslib-old-upload-info`**: AdsLib asks for the size of the symbol list with index group 0xF00C. The .NET server answers 1793 and has 0xF00F only, which the other clients use.
+Differences between two readings of the protocol:
+
 - **`dotnet-server-notification-length`**: in a notification, the .NET server's stream length is 4 less than the bytes that follow it: 22 for one sample of 2 bytes, where 26 bytes follow. It leaves out the stamp count. ads-rs compares the length with the frame and drops the notification without an error; the other clients do not mind.
+- **`ads-async-refusal-layout`**, **`pyads-refusal-layout`**: ads-rs and AdsLib read a refused route as a status tag of 4 bytes, and that is what the server here sends. ads-async and pyads know other bytes for a wrong password, which a recording of PLC4X has too: `0100 0004 07000000`, a tag that claims 1024 bytes. AdsLib and ads-rs would not read those as a refusal.
+- **`ads-client-asks-for-any-length`**: ads-client asks for 0xFFFFFFFF bytes when it does not know the length. The .NET server answers 1797 (0x705).
+- **`plc4x-short-upload-info`**: plc4x reads 24 of the 64 bytes of 0xF00F. The .NET server answers 1797.
+- **`ads-rs-names-without-null`**: the .NET client and ads-client end each name in a sum command with a null, which the server of ads-rs does not expect. It answers 1808 (0x710).
+- **`ads-rs-release-by-offset`**: the server of ads-rs looks for the handle to release in the index offset. Beckhoff documents it in the data, where its own client puts it.
+
+What a server does not have:
+
+- **`adslib-old-upload-info`**: AdsLib asks for the size of the symbol list with index group 0xF00C. The .NET server answers 1793 and has 0xF00F only, which the other clients use; ads-async has neither.
 - **`dotnet-client-needs-symbol-list`**: before the .NET client gets a handle by name, it asks for the size of the symbol list (0xF00F). The server of ads-async has no symbol list and answers 1796 (0x704), so the client reads and writes nothing by name.
+- **`ads-async-no-type-table`**: ads-client needs the description of a type, which ads-async does not have.
+- **`plc4x-needs-online-change-count`**: plc4x subscribes to `TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt` and to 0xF008 when it connects, and does not connect without them.
+- **`pyads-types-by-sum-command`**: pyads asks for the type of a symbol with a sum command, which the .NET server does not have.
+- **`ads-async-no-sum-read-ex`**, **`ads-rs-only-sum-read-ex`**: one has 0xF080 only, the other 0xF083 only.
+- **`dotnet-sum-notify-by-handle`**: the package subscribes in a sum command to handles only.
+
+Defects and limits of a server:
+
 - **`ads-async-one-error-for-all`**: when an item of a sum read fails, ads-async answers the whole command with that error. The clients expect an error for each item.
-- **`ads-async-no-sum-read-ex`**: ads-async has no 0xF083, the sum read of the ads-rs client, and answers 1792 (0x700).
-- **`ads-rs-only-sum-read-ex`**: the server of ads-rs has no 0xF080, the sum read of the other clients, and answers 1794 (0x702).
-- **`ads-async-refusal-layout`**: ads-rs and AdsLib read a refused route as a status tag of 4 bytes, and that is what the server here sends. ads-async knows other bytes for a wrong password, which pyads and a recording of PLC4X have too: `0100 0004 07000000`, a tag that claims 1024 bytes. AdsLib and ads-rs would not read those as a refusal. Which form a TwinCAT version sends is not known here.
+- **`ads-async-server-64-bit-write`**: a write of an integer of 8 bytes, or of a structure, gets 1792 (0x700) on Linux.
+- **`pyads-server-no-ads-errors`**: the server does not answer a request for something it does not have, so the client waits.
+- **`pyads-server-state-is-fixed`**: WriteControl succeeds and changes nothing.
+- **`pyads-server-symbol-strings`**: the entry of a symbol has a blank between its strings, and not a null.
+
+Defects and limits of a client:
+
+- **`ads-async-64-bit-as-4-bytes`**: the client takes integers of 8 bytes for 4 bytes on Linux.
+- **`ads-async-few-types`**, **`ads-async-no-wstring`**, **`pyads-few-types`**, **`adslib-few-types`**, **`ads-client-no-64-bit-dates`**, **`pyads-no-structures-from-the-device`**: the library does not convert these types.
+- **`ads-async-flat-arrays`**, **`pyads-flat-arrays`**: an array with two dimensions comes as one list.
+- **`ads-async-file-names`**: the client cannot send the name of a file.
+- **`ads-client-multi-array-size`**, **`pyads-string-is-utf-8`**, **`pyads-wstring-without-terminator`**: see [above](#values-that-arrive-wrong).
+- **`plc4x-no-error-number`**: when one item of a sum command fails, the driver gives no ADS error for any of them.
 
 Seen as well, with a client that is not an adapter: the .NET server keeps the notifications of a client whose connection closed, and sends them to the next connection from the same AMS address. A consumer should delete its notifications, and ignore handles it does not know.

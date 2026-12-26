@@ -5,19 +5,23 @@
     scripts/selftest.py smoke  <adapter>...   the contract, one adapter at a time
     scripts/selftest.py matrix <adapter>...   tests/cases.tsv: every client against
                                               every server among the adapters, and
-                                              tests/method-cases.tsv with the
-                                              fixture "methods", and the scenarios
-                                              of docs/TRANSACTIONS.md
+                                              tests/method-cases.tsv and
+                                              tests/type-cases.tsv with the fixtures
+                                              "methods" and "types", and the
+                                              scenarios of docs/TRANSACTIONS.md
 
 The images are ${REGISTRY}/ads-interop-<adapter>:${VERSION}. The outcome goes to
 reports/<mode>/results.json (interop-result-v1); every document is checked
 against schemas/ when the jsonschema package is installed, and
-REQUIRE_SCHEMA=1 makes the package mandatory.
+REQUIRE_SCHEMA=1 makes the package mandatory. ONLY=<regular expression> runs the
+cases of the matrix whose IDs start like it, prints them, and writes them to
+reports/part, which counts as no evidence.
 
 Every pair of client and server has a server of its own, so writes do not
 collide, and every container an address of its own (REQUIREMENTS.md R7).
 """
 
+import calendar
 import concurrent.futures
 import json
 import os
@@ -36,12 +40,23 @@ ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = os.environ.get("REGISTRY", "ghcr.io/otfabric")
 VERSION = os.environ.get("VERSION", "dev")
 RUN = "ads-interop-%d" % os.getpid()
-DOC, TYPES = fixture.load(ROOT / "fixtures/baseline/fixture.json")
-SYMBOLS = {s["name"]: s for s in fixture.symbols(DOC, TYPES)}
+
+
+class Fixture:
+    """A fixture, and the cases that run against a server with it."""
+
+    def __init__(self, name):
+        self.name = name
+        self.doc, self.types = fixture.load(ROOT / "fixtures" / name / "fixture.json")
+        self.symbols = {s["name"]: s for s in fixture.symbols(self.doc, self.types)}
+        self.declared = {s["name"]: s for s in self.doc["symbols"]}
+
+
+BASELINE = Fixture("baseline")
+DOC = BASELINE.doc
+# The tables of tests/ and their fixtures, in the order in which they run.
+SUITES = [("cases.tsv", BASELINE), ("method-cases.tsv", Fixture("methods")), ("type-cases.tsv", Fixture("types"))]
 EXIT = {"ads-error": 1, "unsupported": 3, "timeout": 4, "protocol-error": 5, "connect-failed": 6}
-# What the library of a client does not give for identify (docs/CAPABILITIES.md);
-# there the adapter has to say null, and nowhere else.
-NOT_IDENTIFIED = {"adslib": ("name", "version"), "ads-async": ("version",)}
 SERVER_IP, CLIENT_IP = 10, 110  # of the first pair; the next ones count up
 
 
@@ -115,57 +130,116 @@ def table(name, columns):
     return rows
 
 
-def data(word):
+def value_of(word, fx):
+    """<keyword>:<symbol>[=<JSON>] -> (type, value)"""
+    name, _, value = word.partition(":")[2].partition("=")
+    symbol = fx.declared[name]
+    return symbol["type"], json.loads(value) if value else symbol["value"]
+
+
+def data(word, fx=BASELINE):
     """data:<symbol>[=<JSON>] -> hex"""
-    name, _, value = word.removeprefix("data:").partition("=")
-    symbol = next(s for s in DOC["symbols"] if s["name"] == name)
-    return fixture.encode(TYPES, symbol["type"], json.loads(value) if value else symbol["value"]).hex()
+    return fixture.encode(fx.types, *value_of(word, fx)).hex()
 
 
-def sum_item(word):
+def canonical(types, name, value):
+    """A decoded value with one form for each number that means the same: a REAL
+    may have any digits that round to it. Anything unexpected stays as it is."""
+    number = isinstance(value, (int, float)) and not isinstance(value, bool)
+    if name in ("REAL", "LREAL"):
+        try:
+            return struct.unpack("<f", struct.pack("<f", value))[0] if name == "REAL" and number else float(value) if number else value
+        except OverflowError:
+            return value
+    if (found := fixture.array(name)) and isinstance(value, list):
+        return [canonical(types, fixture.element(*found), v) for v in value]
+    t = types.get(name, {})
+    if t.get("kind") in fixture.STRUCTURES and isinstance(value, dict):
+        members = {m["name"]: m["type"] for m in t["members"]}
+        return {k: canonical(types, members.get(k, ""), v) for k, v in value.items()}
+    return canonical(types, t["base"], value) if "base" in t else value
+
+
+def without(document, path):
+    """A copy with null at a path like symbols.type, in every element of a list."""
+    if isinstance(document, list):
+        return [without(d, path) for d in document]
+    key, _, rest = path.partition(".")
+    if not isinstance(document, dict) or key not in document:
+        return document
+    return {**document, key: without(document[key], rest) if rest else None}
+
+
+def sum_item(word, fx=BASELINE):
     """An item of a sum command: at:<symbol> reads it, to:<symbol>=<hex> writes it."""
     kind, _, rest = word.partition(":")
     name, _, value = rest.partition("=")
     if kind == "at":
-        return "%(indexGroup)d:%(indexOffset)d:%(size)d" % SYMBOLS[name]
+        return "%(indexGroup)d:%(indexOffset)d:%(size)d" % fx.symbols[name]
     if kind == "to":
-        return "%d:%d:%s" % (SYMBOLS[name]["indexGroup"], SYMBOLS[name]["indexOffset"], value)
+        return "%d:%d:%s" % (fx.symbols[name]["indexGroup"], fx.symbols[name]["indexOffset"], value)
     return word
 
 
-def arguments(text):
+def arguments(text, fx=BASELINE):
     out = []
     for word in [] if text == "-" else text.split(" "):
         if word.startswith("size:"):
-            out.append(str(SYMBOLS[word[5:]]["size"]))
+            out.append(str(fx.symbols[word[5:]]["size"]))
         elif word.startswith("data:"):
-            out.append(data(word))
-        elif "," in word:
-            out.append(",".join(sum_item(w) for w in word.split(",")))
+            out.append(data(word, fx))
+        elif out and out[-1] == "--items":
+            out.append(",".join(sum_item(w, fx) for w in word.split(",")))
         elif word.startswith("at:"):
-            s = SYMBOLS[word[3:]]
+            s = fx.symbols[word[3:]]
             out += ["--index-group", str(s["indexGroup"]), "--index-offset", str(s["indexOffset"])]
         else:
             out.append(word)
     return out
 
 
-def expected(text):
-    """(exit status, result or None, ADS error or None)"""
+def expected(text, fx=BASELINE):
+    """(exit status, result or None, ADS error or None). A result ... is any."""
     code, _, number = text.partition(" ")
     if code in EXIT:
         return EXIT[code], None, int(number) if number else None
     if text == "symbols":
-        return 0, {"symbols": list(SYMBOLS.values())}, None
+        return 0, {"symbols": list(fx.symbols.values())}, None
+    if text == "types":
+        return 0, {"types": fixture.declared(fx.doc, fx.types)}, None
+    if text == "any":
+        return 0, ..., None
+    if text.startswith("symbol:"):
+        return 0, fx.symbols[text[7:]], None
     if text.startswith("data:"):
-        return 0, {"data": data(text)}, None
+        return 0, {"data": data(text, fx)}, None
+    if text.startswith("zeros:"):
+        return 0, {"data": "00" * int(text[6:])}, None
+    if text.startswith("samples:"):
+        return 0, {"samples": [{"data": d, "timestamp": "now"} for d in text[8:].split(",")]}, None
     if text.startswith("value:"):
-        return 0, {"value": next(s for s in DOC["symbols"] if s["name"] == text[6:])["value"]}, None
+        return 0, {"value": canonical(fx.types, *value_of(text, fx))}, None
     return 0, json.loads(text), None
 
 
-def mismatch(want, operation, adapter, status, stdout):
-    """Why an answer is not the expected one, or None."""
+def timed(samples):
+    """The samples with "now" for each time stamp of today that is not before the last one."""
+    last, out = "", []
+    for s in samples:
+        stamp = s["timestamp"]
+        try:
+            age = abs(time.time() - calendar.timegm(time.strptime(stamp[:19], "%Y-%m-%dT%H:%M:%S"))) if stamp else None
+        except ValueError:
+            age = None
+        key = (stamp or "").rstrip("Z").ljust(27, "0") if "." in (stamp or "") else (stamp or "").rstrip("Z") + ".0000000"
+        good = age is not None and age < 86400 and key >= last
+        last = key
+        out.append({**s, "timestamp": "now" if good else stamp})
+    return out
+
+
+def mismatch(want, operation, adapter, status, stdout, fx=BASELINE, typ=None):
+    """Why an answer is not the expected one, or None. typ is the type of a decoded value."""
     try:
         doc = json.loads(stdout)
     except ValueError:
@@ -178,10 +252,21 @@ def mismatch(want, operation, adapter, status, stdout):
     if not doc["ok"] and EXIT[doc["error"]["code"]] != status:
         return "exit %d with error code %s" % (status, doc["error"]["code"])
     got = (status, doc["result"], doc["error"]["adsError"] if doc["error"] else None)
-    if operation == "identify" and want[1]:
-        want = (want[0], {**want[1], **dict.fromkeys(NOT_IDENTIFIED.get(adapter, ()))}, want[2])
-    if got[1] and "symbols" in got[1]:  # the order is not part of the contract
-        got[1]["symbols"].sort(key=lambda s: (s["indexGroup"], s["indexOffset"]))
+    if want[1] is ... and got[0] == 0:
+        return None
+    # A field that the library does not give has to be null, and no other one.
+    for name, op, path in table("not-given.tsv", 3) if want[1] else ():
+        if (name, op) == (adapter, operation):
+            want = (want[0], without(want[1], path), want[2])
+    if got[1] and operation == "symbols":  # the order is not part of the contract
+        got[1]["symbols"].sort(key=lambda s: (s["indexGroup"] or 0, s["indexOffset"] or 0))
+    if got[1] and want[1] and operation == "types":  # a server has other types too
+        names = [t["name"] for t in want[1]["types"]]
+        got[1]["types"] = sorted((t for t in got[1]["types"] if t["name"] in names), key=lambda t: names.index(t["name"]))
+    if got[1] and operation == "subscribe":
+        got[1]["samples"] = timed(got[1]["samples"])
+    if got[1] and typ:
+        got[1]["value"] = canonical(fx.types, typ, got[1]["value"])
     # JSON has one kind of number; a boolean is not one.
     if json.dumps(got, sort_keys=True) != json.dumps(want, sort_keys=True):
         return "want %s, got %s" % (json.dumps(want)[:300], stdout.strip()[:300])
@@ -232,12 +317,38 @@ class Results:
 
 # ---- matrix ------------------------------------------------------------------
 
-def client_command(net, name, adapter, ip, server_ip, operation, args):
-    base = {"--host": net.prefix + str(server_ip), "--target-netid": DOC["netId"], "--target-port": str(DOC["adsPort"]),
-            "--local-netid": net_id(ip)}
-    flat = [w for pair in base.items() for w in pair]
-    return ["run", "--rm", "--name", name, "--read-only", "--network", net.name, "--ip", net.prefix + str(ip),
-            image(adapter), "client", operation, *flat, *args]
+class Client:
+    """A client at an address of its own. Every operation is a process of its own, in one container:
+    to start a container takes many times as long as an operation. Nothing is left in it, as its file
+    system is read-only."""
+
+    def __init__(self, net, name, adapter, ip):
+        self.net, self.name, self.adapter, self.ip = net, name, adapter, ip
+        self.entrypoint = json.loads(docker("inspect", "-f", "{{json .Config.Entrypoint}}", image(adapter)).stdout)
+        self.start()
+
+    def start(self):
+        docker("run", "-d", "--init", "--name", self.name, "--read-only", "--network", self.net.name, "--ip", self.net.prefix + str(self.ip),
+               "--entrypoint", "sleep", image(self.adapter), "infinity")
+
+    def run(self, server_ip, operation, args, local=None, timeout=60):
+        base = {"--host": self.net.prefix + str(server_ip), "--target-netid": DOC["netId"], "--target-port": str(DOC["adsPort"]),
+                "--local-netid": net_id(local or self.ip)}
+        args = list(args)
+        for flag in ("--port", "--target-port"):  # a case may have its own
+            if flag in args:
+                at = args.index(flag)
+                base[flag] = args[at + 1]
+                del args[at:at + 2]
+        try:
+            return docker("exec", self.name, *self.entrypoint, "client", operation, *(w for pair in base.items() for w in pair), *args, check=False, timeout=timeout)
+        except subprocess.TimeoutExpired:  # the process goes on without the command: end it with its container
+            self.stop()
+            self.start()
+            raise
+
+    def stop(self):
+        docker("rm", "-f", self.name, check=False)
 
 
 def net_id(ip):
@@ -258,10 +369,11 @@ def start_server(net, adapter, ip, client_ips, *args):
     return name
 
 
-def pair(net, results, caps, client, server, n, cases, known, *server_args):
+def pair(net, results, caps, client, server, n, cases, known, fx):
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
     roles = {"client": client, "server": server}
-    name = start_server(net, server, server_ip, [ip], *server_args)
+    name = start_server(net, server, server_ip, [ip], *(["--fixture", fx.name] if fx is not BASELINE else []))
+    peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip)
     not_done = set()
     for rid, operation, args, expectation in cases:
         start = time.monotonic()
@@ -279,29 +391,31 @@ def pair(net, results, caps, client, server, n, cases, known, *server_args):
             continue
         if rid == "error.timeout":
             docker("pause", name)
-        command = client_command(net, "%s-client-%d" % (RUN, ip), client, ip, server_ip, operation, arguments(args))
         try:
-            p = docker(*command, check=False)
+            p = peer.run(server_ip, operation, arguments(args, fx))
         except subprocess.TimeoutExpired:
-            docker("rm", "-f", "%s-client-%d" % (RUN, ip), check=False)
             results.add(rid, roles, "fail", start, "still running after 60 s")
             continue
         if p.returncode >= 125:
             results.add(rid, roles, "infra-error", start, p.stderr.strip()[-300:] or "docker exit %d" % p.returncode)
             continue
-        bad = mismatch(expected(expectation), operation, client, p.returncode, p.stdout)
+        typ = value_of(expectation, fx)[0] if expectation.startswith("value:") else None
+        bad = mismatch(expected(expectation, fx), operation, client, p.returncode, p.stdout, fx, typ)
         difference = next((k for k in known if k[0] == client and k[1] == server and re.fullmatch(k[2], rid)), None)
         if not difference:
             results.add(rid, roles, "fail" if bad else "pass", start, bad)
             continue
-        other = mismatch(expected(difference[3]), operation, client, p.returncode, p.stdout)
+        other = mismatch(expected(difference[3], fx), operation, client, p.returncode, p.stdout, fx, typ)
         waiver = {"id": "%s.%s" % (difference[4], client), "scope": "client@" + client, "evidence": difference[5], "reproduced": other is None}
         results.waivers[waiver["id"]] = waiver
         if other is None:
             results.add(rid, roles, "known-difference", start, difference[3], waiver["id"])
+            if expected(difference[3], fx)[0]:
+                not_done.add(rid)  # so <case>-readback has nothing to read
         else:
             results.add(rid, roles, "fail" if bad else "pass", start, bad)
-    docker("unpause", name, check=False)
+    peer.stop()
+    docker("rm", "-f", name, check=False)
 
 
 def scenario(net, results, client, server, n, test):
@@ -309,9 +423,10 @@ def scenario(net, results, client, server, n, test):
     ip, server_ip, start = CLIENT_IP + n, SERVER_IP + n, time.monotonic()
     roles, rid = {"client": client, "server": server}, transactions.name(test)
     name = start_server(net, server, server_ip, [ip], "--fixture", "transactions")
+    peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip)
 
     def run(operation, *flags):
-        p = docker(*client_command(net, "%s-client-%d" % (RUN, ip), client, ip, server_ip, operation, flags), check=False)
+        p = peer.run(server_ip, operation, flags)
         if p.returncode >= 125:
             raise RuntimeError(p.stderr.strip()[-300:])
         doc = json.loads(p.stdout)
@@ -324,38 +439,51 @@ def scenario(net, results, client, server, n, test):
         results.add(rid, roles, "pass", start)
     except (transactions.Failed, ValueError, KeyError) as e:
         results.add(rid, roles, "fail", start, "%s: %s" % (type(e).__name__, e))
+    peer.stop()
     docker("rm", "-f", name, check=False)
 
 
 def matrix(adapters):
     caps = {a: capabilities(a) for a in adapters}
-    cases, known = table("cases.tsv", 4), table("known-differences.tsv", 6)
-    methods = table("method-cases.tsv", 4)
-    results = Results("matrix")
+    known = table("known-differences.tsv", 6)
+    only = os.environ.get("ONLY")
+    suites = [([c for c in table(name, 4) if not only or re.match(only, c[0])], fx) for name, fx in SUITES]
+    results = Results("part" if only else "matrix")
     for a in adapters:
         if caps[a]["roles"]["server"] and "serverOperations" not in caps[a]:
             raise SystemExit("%s: a server without serverOperations" % a)
     pairs = [(c, s) for s in adapters if caps[s]["roles"]["server"] for c in adapters if caps[c]["roles"]["client"]]
-    with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(8, os.cpu_count() or 4)) as pool:
-        jobs = {pool.submit(pair, net, results, caps, c, s, n, cases, known): (c, s) for n, (c, s) in enumerate(pairs)}
-        n = len(pairs)
+    scenarios = [t for t in transactions.SCENARIOS if not only or re.match(only, transactions.name(t))]
+    with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(10, os.cpu_count() or 4)) as pool:
+        jobs, n = {}, 0
+        for cases, fx in suites:
+            for c, s in pairs:
+                # The commands each side needs for any of the cases at all.
+                both = set(caps[c]["clientOperations"]) & set(caps[s]["serverOperations"]) & {case[1] for case in cases}
+                if fx.name in caps[s].get("fixtures", ["baseline"]) and both - ({"read"} if fx.name == "methods" else set()):
+                    jobs[pool.submit(pair, net, results, caps, c, s, n, cases, known, fx)] = (c, s)
+                    n += 1
+                    continue
+                for case in cases:
+                    results.add(case[0], {"client": c, "server": s}, "unsupported", time.monotonic(), "no fixture %s, or no operation of its cases" % fx.name)
         for c, s in pairs:
             missing = [a for a, key in ((c, "clientOperations"), (s, "serverOperations")) if "call" not in caps[a][key]]
             if not missing:
-                jobs[pool.submit(pair, net, results, caps, c, s, n, methods, known, "--fixture", "methods")] = (c, s)
-                n += 1
-                for test in transactions.SCENARIOS:
+                for test in scenarios:
                     jobs[pool.submit(scenario, net, results, c, s, n, test)] = (c, s)
                     n += 1
-            for test in transactions.SCENARIOS if missing else ():
+            for test in scenarios if missing else ():
                 results.add(transactions.name(test), {"client": c, "server": s}, "unsupported", time.monotonic(), "%s does not declare call" % missing[0])
-            for case in methods if missing else ():
-                results.add(case[0], {"client": c, "server": s}, "unsupported", time.monotonic(), "%s does not declare call" % missing[0])
         for job in concurrent.futures.as_completed(jobs):
             if job.exception():
                 c, s = jobs[job]
                 results.add("harness", {"client": c, "server": s}, "infra-error", time.monotonic(), str(job.exception()))
-    return results.finish(caps, floor=20 * len(pairs))
+    for row in results.rows if only else ():
+        print("%-20s %-16s %-16s %-30s %s" % (row["outcome"], row["roles"]["client"], row["roles"]["server"], row["id"].partition(".")[2], row.get("reason", "")))
+    out = ROOT / "reports" / results.suite
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "capabilities.json").write_text(json.dumps(caps, indent=1) + "\n")
+    return results.finish(caps, floor=1 if only else 20 * len(pairs))
 
 
 # ---- smoke -------------------------------------------------------------------
@@ -437,7 +565,7 @@ def smoke_one(net, results, adapter, n):
             p = run(*args)
             return (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200])
         case(rid, usage)
-    for operation in sorted({c[1] for c in table("cases.tsv", 4) + table("method-cases.tsv", 4)} - set(caps["clientOperations"])):
+    for operation in sorted({c[1] for c in sum((table(name, 4) for name, _ in SUITES), [])} - set(caps["clientOperations"])):
         case("unsupported." + operation, lambda o=operation: mismatch((3, None, None), o, adapter, *(lambda p: (p.returncode, p.stdout))(run("client", o))))
     if not caps["roles"]["server"]:
         case("unsupported.server", lambda: run("server").returncode != 3 and "want exit 3")
@@ -459,12 +587,12 @@ def smoke_one(net, results, adapter, n):
         return lines != ["ready", "stopped"] and "events are %s" % lines
     case("server.lifecycle", lifecycle)
     if "identify" in caps["serverOperations"]:
-        case("server.malformed-datagrams", lambda: malformed_datagrams(start_server(net, adapter, CLIENT_IP + n, [])))
-    if "call" in caps["serverOperations"]:
-        def fixtures():
-            for path in sorted((ROOT / "fixtures").glob("*/fixture.json")):
-                docker("rm", "-f", start_server(net, adapter, CLIENT_IP + n, [], "--fixture", path.parent.name))
-        case("server.fixtures", fixtures)
+        case("server.malformed-datagrams", lambda: malformed_datagrams(start_server(net, adapter, CLIENT_IP + 20 + n, [])))
+
+    def fixtures():
+        for name in caps.get("fixtures", ["baseline"]):
+            docker("rm", "-f", start_server(net, adapter, CLIENT_IP + n, [], "--fixture", name))
+    case("server.fixtures", fixtures)
     case("server.usage", lambda: run("server", "--route", "nonsense").returncode != 2 and "want exit 2")
     case("server.unknown-fixture", lambda: run("server", "--fixture", "nonsense").returncode != 2 and "want exit 2")
 
