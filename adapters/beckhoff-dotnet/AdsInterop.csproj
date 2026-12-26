@@ -20,6 +20,7 @@
   <ItemGroup>
     <PackageReference Include="Beckhoff.TwinCAT.Ads" Version="[$(AdsVersion)]" />
     <PackageReference Include="Beckhoff.TwinCAT.Ads.SymbolicServer" Version="[$(AdsVersion)]" />
+    <PackageReference Include="Beckhoff.TwinCAT.Ads.SystemServer" Version="[$(AdsVersion)]" />
     <PackageReference Include="Beckhoff.TwinCAT.Ads.TcpRouter" Version="[$(AdsVersion)]" />
     <PackageReference Include="Beckhoff.TwinCAT.Ads.ConfigurationProviders" Version="[$(AdsVersion)]" />
   </ItemGroup>

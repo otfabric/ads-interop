@@ -123,15 +123,15 @@
    "client": "ads-async",
    "server": "beckhoff-dotnet",
    "samples": 12,
-   "byTimeStampMs": 10.2,
-   "byArrivalMs": 9.0
+   "byTimeStampMs": 10.0,
+   "byArrivalMs": 9.5
   },
   {
    "client": "ads-client",
    "server": "beckhoff-dotnet",
    "samples": 12,
-   "byTimeStampMs": 109.3,
-   "byArrivalMs": 109.4
+   "byTimeStampMs": 106.1,
+   "byArrivalMs": 101.9
   },
   {
    "client": "ads-rs",
@@ -143,7 +143,7 @@
   {
    "client": "ads-rs",
    "server": "beckhoff-dotnet",
-   "samples": 301,
+   "samples": 306,
    "byTimeStampMs": 10.2,
    "byArrivalMs": 10.2
   },
@@ -157,16 +157,16 @@
   {
    "client": "adslib",
    "server": "beckhoff-dotnet",
-   "samples": 12,
-   "byTimeStampMs": 108.9,
-   "byArrivalMs": 105.9
+   "samples": 29,
+   "byTimeStampMs": 105.1,
+   "byArrivalMs": 105.1
   },
   {
    "client": "beckhoff-dotnet",
    "server": "beckhoff-dotnet",
    "samples": 12,
-   "byTimeStampMs": 109.2,
-   "byArrivalMs": 100.4
+   "byTimeStampMs": 107.7,
+   "byArrivalMs": 107.6
   },
   {
    "client": "plc4x",
@@ -193,8 +193,8 @@
    "client": "pyads",
    "server": "beckhoff-dotnet",
    "samples": 12,
-   "byTimeStampMs": 109.2,
-   "byArrivalMs": 109.5
+   "byTimeStampMs": 109.1,
+   "byArrivalMs": 109.2
   }
  ],
  "features": {

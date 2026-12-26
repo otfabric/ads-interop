@@ -9,6 +9,7 @@ using TwinCAT.Ads.SumCommand;
 using TwinCAT.Ads.TcpRouter;
 using TwinCAT.Ads.TypeSystem;
 using TwinCAT.PlcOpen;
+using TwinCAT.SystemService;
 using TwinCAT.TypeSystem;
 using TwinCAT.ValueAccess;
 
@@ -19,7 +20,7 @@ static class ClientCommand
     public static async Task<int> Run(string[] args)
     {
         if (args is ["identify" or "add-route", ..]) return Fail(args[0], 3, "unsupported", null, "the adapter does not offer the operations on UDP");
-        if (args is ["file-read" or "file-write" or "file-delete" or "file-list", ..]) return Fail(args[0], 3, "unsupported", null, "the package has only the numbers of the file services");
+        if (args is ["file-read" or "file-write" or "file-delete" or "file-list" or "file-append" or "file-rename", ..]) return Fail(args[0], 3, "unsupported", null, "the package has only the numbers of the file services");
         if (args.Length == 0 || !Program.Operations.Contains(args[0])) throw new UsageException("unknown operation");
         var op = args[0];
         string[] own = op switch
@@ -185,6 +186,14 @@ static class ClientCommand
                 return c => Entry(c.ReadSymbol(symbol));
             }
             case "symbol-version": return c => new { version = c.ReadAny<byte>((uint)AdsReservedIndexGroup.SymbolVersion, 0) };
+            case "system-state":
+                return c =>
+                {
+                    var read = c.ReadSysServState();
+                    read.ThrowOnError();
+                    var s = read.Value;
+                    return new { adsState = (int)s.AdsState, deviceState = s.DeviceState, restartIndex = s.RestartIndex, version = new { major = s.Version, minor = s.Revision, build = s.Build } };
+                };
             case "types":
                 return c => new
                 {

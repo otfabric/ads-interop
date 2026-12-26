@@ -2,6 +2,21 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.7.0
+
+**Status:** draft
+
+A server that keeps files, with contract 1.6.
+
+- **`beckhoff-dotnet` has a system service on port 10000**, from Beckhoff's package SystemServer. It answers with a target description and the routes. Files and the state of index group 240 are added by the adapter, in memory: open, read, write, append, close, delete, rename and list. `docs/FILES.md` says what comes from where. A client that agrees with these files agrees with our reading of the sources, and not with TwinCAT.
+- **Client operations `file-append`, `file-rename` and `system-state`**, and `file-list` with a server that has a list.
+- **A fixture `files`** and 19 cases that write a file, change it and read it back.
+- **`adslib` is built from a commit of Beckhoff/ADS**, 125 after v113.0.33, because no release has a function to rename a file. Its sources were read again for the functionality matrix: Secure ADS, the fingerprint of a device and more are new.
+
+For consumers: the new AdsLib checks more of what a server sends. It drops the notifications of the .NET server, whose length is 4 too low, and refuses the symbols of the server of pyads. Both are listed as known differences and were passes in v0.6.0. A server of beckhoff-dotnet now answers on port 10000, where it did not answer before. The versions of the other implementations did not change. No TwinCAT runtime was tested.
+
+---
+
 ## v0.6.0
 
 Two more implementations, everything the seven can do, and a matrix that says so. With contract 1.5.

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0",
+  "name": "files",
+  "netId": "192.0.2.10.1.1",
+  "adsPort": 25000,
+  "deviceName": "ads-interop",
+  "deviceVersion": {"major": 3, "minor": 1, "build": 4024},
+  "adsState": 5,
+  "deviceState": 0,
+  "types": [],
+  "symbols": [
+    {"name": "Main.int1", "type": "INT", "value": -12345}
+  ]
+}

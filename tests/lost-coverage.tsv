@@ -1,4 +1,5 @@
 # What passed in the previous release (docs/functionality/previous.json) and does
 # not run or pass any more: client, server, case (regular expressions), why.
 # Without a line here, make check fails. A line that is not needed fails too.
-beckhoff-dotnet	ads-async	write\.(dint|string)-readback	The write before it is a known difference, so there is nothing to read back. It was recorded as a known difference of its own before, and never passed
+adslib	beckhoff-dotnet	notify\.change|subscribe\.(on-change|cyclic)	The pinned AdsLib compares the length of the notification stream, which the .NET server gives 4 too low: dotnet-server-notification-length
+adslib	pyads	symbols\.info	The pinned AdsLib checks the null after each string of a symbol, which this server leaves out: pyads-server-symbol-strings

@@ -15,18 +15,20 @@ use ads::{file, index, symbol};
 use ads::{AdsState, AmsAddr, AmsNetId, Client, Device, Error, Handle, Source, Timeouts};
 use serde_json::{json, Value};
 
-const OPERATIONS: [&str; 27] = [
+const OPERATIONS: [&str; 28] = [
     "device-info", "state", "read", "write", "read-raw", "write-raw", "symbols", "notify", "sum-read", "sum-write",
     "sum-read-write", "identify", "add-route", "write-control", "read-write", "read-by-name", "symbol-info", "types",
     "symbol-version", "subscribe", "sum-read-ex", "sum-handles", "sum-notify", "file-read", "file-write", "file-delete",
-    "file-list",
+    "file-list", "file-append",
 ];
 /// The rest of the contract, and why the crate cannot do it.
-const UNSUPPORTED: [(&str, &str); 4] = [
+const UNSUPPORTED: [(&str, &str); 6] = [
     ("read-value", "the crate decodes no value by its declared type"),
     ("write-value", "the crate encodes no value by its declared type"),
     ("call", "the crate has no function for method calls"),
     ("sum-read-ex2", "the crate has no function for 0xF084"),
+    ("file-rename", "the crate has no function to rename a file"),
+    ("system-state", "the crate has no function for index group 240"),
 ];
 /// What the crate's test device has an answer for. Its name and version are its
 /// own, and it knows one symbol, SYMBOL, and one file, /etc/passwd: 888 zeros,
@@ -431,10 +433,11 @@ fn parse(op: &str, f: &Flags, timeout: Duration) -> Operation {
                 Ok(json!({"data": hex(&data)}))
             })
         }
-        "file-write" => {
+        "file-write" | "file-append" => {
+            let mode = if op == "file-write" { file::WRITE } else { file::APPEND };
             let (path, data) = (f.need("path").to_string(), f.data());
             Box::new(move |_, d| {
-                let mut open = file::File::open(d, &path, file::WRITE | file::BINARY | file::PLUS | file::ENSURE_DIR)?;
+                let mut open = file::File::open(d, &path, mode | file::BINARY | file::PLUS | file::ENSURE_DIR)?;
                 open.write_all(&data).map_err(file_error)?;
                 Ok(json!({}))
             })
@@ -514,7 +517,7 @@ fn client(args: &[String]) -> i32 {
         "subscribe" => &["symbol", "mode", "cycle-ms", "max-delay-ms", "count", "writes"],
         "sum-handles" => &["symbols"],
         "file-read" | "file-delete" | "file-list" => &["path"],
-        "file-write" => &["path", "data"],
+        "file-write" | "file-append" => &["path", "data"],
         "add-route" => &["route-name", "route-address", "username", "password"],
         _ => &[],
     });

@@ -76,10 +76,11 @@ rpc.return	method\.(mixed|interleaved)	both	.*
 rpc.outputs	method\.interleaved	both	.*
 rpc.struct	method\.structure	both	.*
 rpc.string	method\.text	both	.*
-service.file-open-close	file\.(read.*|write)	both	.*
-service.file-read-write	file\.(read|write)	both	.*
-service.file-delete	file\.delete	both	.*
-service.file-find	file\.list	both	.*
+service.file-open-close	file\.(read.*|write)|store\.(write.*|no-directory)	both	.*
+service.file-read-write	file\.(read|write)|store\.(write|shorter|append).*	both	.*
+service.file-delete	file\.delete|store\.(delete|rename).*	both	.*
+service.file-find	store\.list.*	both	.*
+service.system-state-info	system\.state	both	.*
 transaction.submit	transaction\..*	both	.*
 transaction.status	transaction\..*	both	.*
 transaction.cancel	transaction\.cancel.*	both	.*

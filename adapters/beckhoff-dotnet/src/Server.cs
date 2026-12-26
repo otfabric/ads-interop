@@ -156,6 +156,9 @@ static class ServerCommand
         var routing = router.StartAsync(stop.Token);
         var server = new FixtureServer(fixture, configuration);
         var connected = new TaskCompletionSource();
+        var service = new SystemService(router, configuration, fixture);
+        var ready = new TaskCompletionSource();
+        service.ServerConnectionStateChanged += (_, e) => { if (e.State == ServerConnectionState.Connected) ready.TrySetResult(); };
         server.ServerConnectionStateChanged += (_, e) => { if (e.State == ServerConnectionState.Connected) connected.TrySetResult(); };
         try
         {
@@ -167,10 +170,17 @@ static class ServerCommand
                 Console.Error.WriteLine($"cannot serve: {routing.Exception?.InnerException?.Message ?? serving.Exception?.InnerException?.Message}");
                 return 1;
             }
+            var system = service.ConnectServerAndWaitAsync(stop.Token);
+            await Task.WhenAny(ready.Task, system);
+            if (!ready.Task.IsCompletedSuccessfully)
+            {
+                Console.Error.WriteLine($"cannot serve port 10000: {system.Exception?.InnerException?.Message}");
+                return 1;
+            }
             server.StartProgram(stop.Token);
             File.WriteAllText(ReadyFile, "");
             Program.Print(new { @event = "ready", adapter = Program.Adapter, fixture = fixture.Name, netId = fixture.NetId, adsPort = fixture.AdsPort, port });
-            await Task.WhenAny(serving, routing);
+            await Task.WhenAny(serving, system, routing);
         }
         catch (OperationCanceledException) { }
         File.Delete(ReadyFile);

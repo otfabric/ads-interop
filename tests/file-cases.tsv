@@ -1,0 +1,21 @@
+# As cases.tsv, against a server with the fixture "files": one that keeps what is
+# written. Every write is read back. files:<name>=<size>,... is a list, by name.
+store.write	file-write	--target-port 10000 --path \data\a.bin --data 0d0a001aff0a	{}
+store.write-readback	file-read	--target-port 10000 --path /data/a.bin	{"data": "0d0a001aff0a"}
+store.shorter	file-write	--target-port 10000 --path \data\a.bin --data 01	{}
+store.shorter-readback	file-read	--target-port 10000 --path \data\a.bin	{"data": "01"}
+store.append	file-append	--target-port 10000 --path \data\a.bin --data 0203	{}
+store.append-readback	file-read	--target-port 10000 --path \data\a.bin	{"data": "010203"}
+store.append-new	file-append	--target-port 10000 --path \data\sub\b.bin --data 04	{}
+store.append-new-readback	file-read	--target-port 10000 --path \data\sub\b.bin	{"data": "04"}
+store.list	file-list	--target-port 10000 --path \data\sub	files:.=0,..=0,b.bin=1
+store.list-nothing	file-list	--target-port 10000 --path \data\nothing	ads-error 1804
+store.rename	file-rename	--target-port 10000 --path \data\a.bin --to \data\c.bin	{}
+store.rename-readback	file-read	--target-port 10000 --path \data\c.bin	{"data": "010203"}
+store.rename-readback-gone	file-read	--target-port 10000 --path \data\a.bin	ads-error 1804
+store.rename-exists	file-rename	--target-port 10000 --path \data\c.bin --to \data\sub\b.bin	ads-error 1807
+store.rename-overwrite	file-rename	--target-port 10000 --path \data\c.bin --to \data\sub\b.bin --overwrite 1	{}
+store.rename-overwrite-readback	file-read	--target-port 10000 --path \data\sub\b.bin	{"data": "010203"}
+store.delete	file-delete	--target-port 10000 --path \data\sub\b.bin	{}
+store.delete-readback-gone	file-read	--target-port 10000 --path \data\sub\b.bin	ads-error 1804
+store.no-directory	file-write	--target-port 10000 --path \nothing\a --data 00	ads-error 1804

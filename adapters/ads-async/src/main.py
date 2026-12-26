@@ -46,7 +46,8 @@ CLIENT_OPERATIONS = {
     "add-route": ["--route-name", "--route-address", "--username", "--password"],
 }
 UNSUPPORTED = ["state", "symbols", "sum-read", "sum-write", "sum-read-write", "call", "write-control", "read-by-name", "types",
-               "symbol-version", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-write", "file-delete", "file-list"]
+               "symbol-version", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-write", "file-delete", "file-list",
+               "file-append", "file-rename", "system-state"]
 # What the server has an answer for. It has no symbol list, no write by address
 # and sends no notifications. Its answer to device-info has a second result
 # field, so no client reads it right.

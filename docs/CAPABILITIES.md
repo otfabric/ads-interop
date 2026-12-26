@@ -24,10 +24,12 @@ An operation is declared when the library makes or reads the protocol data. Whet
 | `call` | yes | no | no | yes | no | no | no |
 | `identify`, `add-route` | no | yes | yes | no | yes | yes | yes |
 | `file-read` | no | yes | yes | no | yes | no | no |
-| `file-write`, `file-delete`, `file-list` | no | yes | yes | no | no | no | no |
+| `file-write`, `file-append`, `file-delete`, `file-list` | no | yes | yes | no | no | no | no |
+| `file-rename` | no | yes | no | no | no | no | no |
+| `system-state` | yes | no | no | no | no | no | no |
 
-- **beckhoff-dotnet** subscribes in a sum command to handles only: `sum-notify` with another index group is `unsupported`. It has numbers for the file services and no functions.
-- **adslib** has no function for sum commands: a caller would have to pack the items itself, which is not done here. `read-value` and `write-value` take the elementary types. It gives only the NetID of a device it identifies.
+- **beckhoff-dotnet** subscribes in a sum command to handles only: `sum-notify` with another index group is `unsupported`. It has numbers for the file services and no functions; `system-state` is a function of the package.
+- **adslib** has no function for sum commands: a caller would have to pack the items itself, which is not done here. `read-value` and `write-value` take the elementary types. It gives only the NetID of a device it identifies, and no sizes in `file-list`. It is built from a commit after its last release, which has no function to rename a file.
 - **ads-rs** uploads the types of a device but leaves decoding to the caller. Its sum read is 0xF083, for `sum-read` too.
 - **ads-client** asks for `0xFFFFFFFF` bytes when it creates a handle or looks up one symbol or type, which the .NET server refuses. The adapter asks for a handle's four bytes itself, also that of a method for `call`. When a device refuses to give one symbol, the adapter uploads all symbols and types with the library before `read-value`, `write-value` and `subscribe`. `symbol-info` and `read-by-name` do no such thing, and show the difference.
 - **ads-async** gives no version of a device it identifies, and reads one form of a refused route only. Its client does not work on Python 3.11 and later: see [Changes to a library](#changes-to-a-library).
@@ -50,13 +52,15 @@ An operation is declared when the library makes or reads the protocol data. Whet
 | `sum-read-write`, `sum-read-ex`, `sum-handles`, `sum-notify` | no | yes | no | no |
 | `call` | yes | no | no | no |
 | `identify`, `add-route` | no | yes | no | no |
-| `file-read`, `file-write`, `file-delete` | no | yes | no | no |
-| Fixtures | `baseline`, `methods`, `transactions`, `transactions-other-layout`, `types` | `baseline` | `baseline`, `types` | `baseline`, `types` |
+| `file-read`, `file-write`, `file-delete` | yes | yes | no | no |
+| `file-append`, `file-rename`, `file-list`, `system-state` | yes | no | no | no |
+| Fixtures | `baseline`, `files`, `methods`, `transactions`, `transactions-other-layout`, `types` | `baseline` | `baseline`, `types` | `baseline`, `types` |
 
-The sum read is 0xF080, and 0xF083 in ads-rs. Only the server of beckhoff-dotnet plays a complete device. The others are here for what it does not have: sum commands, UDP, files.
+The sum read is 0xF080, and 0xF083 in ads-rs. Only the server of beckhoff-dotnet plays a complete device. The others are here for what it does not have: sum commands and UDP.
 
 - **beckhoff-dotnet** answers a call with ADS error 1 whenever the application or the package fails, also after the method ran. The code that the application gives is lost. It answers sum commands with ADS error 1793 (0x701, service not supported).
 - **beckhoff-dotnet** always answers a request. To lose an answer, as [TRANSACTIONS.md](TRANSACTIONS.md) has it, the adapter overrides a method that the package marks obsolete.
+- **beckhoff-dotnet** has the system service of the package on port 10000. The package has no files and no index group 240 there: the adapter answers these, see [FILES.md](FILES.md). Their agreement is with our reading of the sources, and no evidence for what Beckhoff's own service does.
 - **beckhoff-dotnet** leaves a WriteControl to the application: the adapter keeps the state and gives it back.
 - **ads-async** has one error for a whole sum read: when an item fails, no item is answered. It keeps handles for each connection. Its answer to `device-info` has a second result field, so that no client reads it right. It accepts a notification and never sends a sample.
 - **pyads** has a server for tests of its own, written in Python and independent of AdsLib. It does not answer a request for something it does not have, nor any later request on that connection.

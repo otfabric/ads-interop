@@ -4,4 +4,4 @@
 sum\.write(-error)?	The return codes; the read back shows the values
 sum\.handles	The return codes; no case uses a handle of it
 sum\.notify	The return codes; no case waits for a sample of it
-file\.read	The one server gives the same bytes whatever was written
+file\.read	The server of ads-rs gives the same bytes whatever was written; the cases store.* show the effect

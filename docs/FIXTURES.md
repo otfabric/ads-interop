@@ -23,6 +23,8 @@ A fixture describes the ADS device a server plays: `fixtures/<name>/fixture.json
 
 `transactions` and `transactions-other-layout` are for transactions, which a program in the server applies: see [TRANSACTIONS.md](TRANSACTIONS.md). A function block with a `program` has no recorded calls. A method with an empty `calls` refuses every call.
 
+`files` is `baseline` with one symbol, for the cases that write files: see [FILES.md](FILES.md). The fixture has no files in it.
+
 `types` has every elementary type at a limit, to read and to write: `Types.lint` starts with the lowest LINT. It also has an enumeration on INT, arrays with a negative bound and with two dimensions, a structure in a structure, and an array of structures. `TwinCAT_SystemInfoVarList._AppInfo` has only the counter that some clients ask for when they connect. A server can leave the fixture out: `fixtures` in its capabilities says what it has.
 
 ## Rules

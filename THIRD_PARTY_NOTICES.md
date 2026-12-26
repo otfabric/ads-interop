@@ -4,9 +4,9 @@ The images contain the software below, with unmodified files, under its own lice
 
 | Image | Contains | Licence |
 |---|---|---|
-| `ads-interop-beckhoff-dotnet` | [Beckhoff.TwinCAT.Ads](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads) and its Abstractions, Server, SymbolicServer, TcpRouter and ConfigurationProviders packages, 8.0.123 | MIT |
+| `ads-interop-beckhoff-dotnet` | [Beckhoff.TwinCAT.Ads](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads) and its Abstractions, Server, SymbolicServer, SystemServer, TcpRouter and ConfigurationProviders packages, 8.0.123 | MIT |
 | | .NET runtime 10.0.12, Microsoft.Extensions and System packages 10.0.16, System.Reactive 7.0.0 | MIT |
-| `ads-interop-adslib` | [Beckhoff/ADS](https://github.com/Beckhoff/ADS) v113.0.33 | MIT |
+| `ads-interop-adslib` | [Beckhoff/ADS](https://github.com/Beckhoff/ADS), commit 86429369, 125 commits after v113.0.33 | MIT |
 | | libstdc++ and libgcc, linked statically | GPL-3.0 with the GCC Runtime Library Exception |
 | `ads-interop-ads-rs` | [ads](https://crates.io/crates/ads) 0.4.4 | MIT OR Apache-2.0 |
 | | The crates of `adapters/ads-rs/Cargo.lock` and the Rust standard library | MIT, Apache-2.0, BSD-2-Clause, Unlicense, Unicode-3.0 (see `/licenses/crates/CRATES.txt`) |

@@ -6,8 +6,9 @@
     scripts/selftest.py matrix <adapter>...   tests/cases.tsv: every client against
                                               every server among the adapters, and
                                               tests/method-cases.tsv and
-                                              tests/type-cases.tsv with the fixtures
-                                              "methods" and "types", and the
+                                              tests/type-cases.tsv and tests/file-cases.tsv
+                                              with the fixtures "methods", "types"
+                                              and "files", and the
                                               scenarios of docs/TRANSACTIONS.md
 
 The images are ${REGISTRY}/ads-interop-<adapter>:${VERSION}. The outcome goes to
@@ -56,7 +57,8 @@ class Fixture:
 BASELINE = Fixture("baseline")
 DOC = BASELINE.doc
 # The tables of tests/ and their fixtures, in the order in which they run.
-SUITES = [("cases.tsv", BASELINE), ("method-cases.tsv", Fixture("methods")), ("type-cases.tsv", Fixture("types"))]
+SUITES = [("cases.tsv", BASELINE), ("method-cases.tsv", Fixture("methods")), ("type-cases.tsv", Fixture("types")),
+          ("file-cases.tsv", Fixture("files"))]
 EXIT = {"ads-error": 1, "unsupported": 3, "timeout": 4, "protocol-error": 5, "connect-failed": 6}
 SERVER_IP, CLIENT_IP = 10, 110  # of the first pair; the next ones count up
 
@@ -216,6 +218,8 @@ def expected(text, fx=BASELINE):
         return 0, {"data": data(text, fx)}, None
     if text.startswith("zeros:"):
         return 0, {"data": "00" * int(text[6:])}, None
+    if text.startswith("files:"):
+        return 0, {"files": [{"name": n, "size": int(size)} for n, size in (w.split("=") for w in text[6:].split(","))]}, None
     if text.startswith("samples:"):
         return 0, {"samples": [{"data": d, "timestamp": "now"} for d in text[8:].split(",")]}, None
     if text.startswith("value:"):
@@ -264,6 +268,8 @@ def mismatch(want, operation, adapter, status, stdout, fx=BASELINE, typ=None):
     if got[1] and want[1] and operation == "types":  # a server has other types too
         names = [t["name"] for t in want[1]["types"]]
         got[1]["types"] = sorted((t for t in got[1]["types"] if t["name"] in names), key=lambda t: names.index(t["name"]))
+    if got[1] and operation == "file-list":
+        got[1]["files"].sort(key=lambda f: f["name"])
     if got[1] and operation == "subscribe":
         got[1]["samples"] = timed(got[1]["samples"])
     if got[1] and typ:
