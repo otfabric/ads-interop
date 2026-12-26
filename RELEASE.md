@@ -4,8 +4,6 @@ Each release has a section here: a heading with the version, what changed for us
 
 ## v0.6.0
 
-**Status:** draft
-
 Two more implementations, everything the seven can do, and a matrix that says so. With contract 1.5.
 
 - **New adapters `plc4x`** (Apache PLC4X 1.0.0, client) **and `pyads`** (3.6.0, server and client). The client of pyads uses AdsLib and is not counted as an independent one; its server is.
