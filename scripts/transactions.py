@@ -26,6 +26,7 @@ REVISION, VALUES, RESTART = 1, 2, 3
 RECORD, NO_RECORD, OTHER_IDENTITY, GENERATION, NO_GENERATION, VERSION, SCHEMA_, CLOSING, FULL = range(1, 10)
 ONLINE_CHANGE, RESTART_WITH, RESTART_WITHOUT, RESTART_NO_GENERATION, END_GENERATION, LOSE_ANSWER = range(1, 7)
 FAULTS = range(1, 9)
+ACCESS_DENIED = 0x723
 
 
 class Failed(Exception):
@@ -107,6 +108,13 @@ class Bench:
             time.sleep(0.05)
         self.ask("Status", identity, RECORD, *want)
 
+    def next_generation(self, identity):
+        for _ in range(20):
+            if self.describe()["generation"] != identity["generation"]:
+                return
+            time.sleep(0.05)
+        raise Failed("the generation does not end")
+
     def log(self, submits, applied):
         raw = self.read("Main.log", "ST_Log")
         got = [int.from_bytes(raw[i:i + 4], "little") for i in (0, 4)]
@@ -186,6 +194,62 @@ def refused(b):
     b.settle(i, APPLIED)
 
 
+def answers_without_a_record(b):
+    """Which answer comes first is part of the contract."""
+    values = recipe(100)
+    i, unsent = b.prepare(values), b.prepare(values)
+    b.ask("Status", i, NO_RECORD)
+    b.submit(i, values, RECORD, PENDING)
+    b.settle(i, APPLIED)
+    b.hold(True)
+    b.command(END_GENERATION)
+    b.ask("Status", i, RECORD, APPLIED)
+    b.submit(i, values, RECORD, APPLIED)
+    b.ask("Status", unsent, NO_RECORD)
+    obsolete = {**unsent, "onlineChanges": unsent["onlineChanges"] + 1}
+    b.submit(obsolete, values, CLOSING)  # and no record that is rejected
+    b.submit({**obsolete, "schema": ZERO}, values, SCHEMA_)
+    b.submit({**obsolete, "schema": ZERO, "version": 1}, values, VERSION)
+    b.ask("Status", obsolete, NO_RECORD)
+    b.hold(False)
+    b.next_generation(i)
+    b.ask("Status", i, RECORD, APPLIED)
+    b.ask("Status", unsent, GENERATION)  # a Submit for it is refused from now on
+    b.submit(unsent, values, GENERATION)
+    b.command(RESTART_NO_GENERATION)
+    for identity in (i, unsent):
+        b.ask("Status", identity, NO_GENERATION)
+
+
+def protected(b):
+    """Ordinary writes change only the three controls: the rest is what the program did."""
+    b.apply(100)
+    for symbol in fixture.symbols(DOC, TYPES):
+        if symbol["name"].startswith("Test."):
+            continue
+        before = b.read(symbol["name"], symbol["type"])
+        parts = [(symbol["name"], symbol["type"], symbol["indexOffset"])]
+        for path, typ, offset in parts:  # it grows: the members, and theirs
+            data = ("--data", "ff" * fixture.layout(TYPES, typ)[0])
+            address = ("--index-group", str(symbol["indexGroup"]), "--index-offset", str(offset))
+            for operation, where in (("write", ("--symbol", path)), ("write-raw", address)):
+                status, doc = b.run(operation, *where, *data)
+                # The package refuses some addresses itself, with an error of its own.
+                if status != 1 or (doc["error"]["adsError"] != ACCESS_DENIED and (operation == "write" or path in ("Main.active", "Main.log"))):
+                    raise Failed("%s of %s: exit %d: %s" % (operation, path, status, doc))
+            if path.startswith("Main.") and typ.startswith("ST_"):
+                end = 0
+                for m in TYPES[typ]["members"]:
+                    size, align = fixture.layout(TYPES, m["type"])
+                    end = -(-end // align) * align
+                    parts.append((path + "." + m["name"], m["type"], offset + end))
+                    end += size
+        if b.read(symbol["name"], symbol["type"]) != before:
+            raise Failed("%s changed" % symbol["name"])
+    b.active(recipe(100))
+    b.log(1, 1)
+
+
 def lost_answer(b):
     values = recipe(100)
     i = b.prepare(values)
@@ -263,7 +327,7 @@ def restart_without_generation(b):
     b.command(RESTART_NO_GENERATION)
     b.submit(i, values, NO_GENERATION)
     b.ask("Cancel", i, NO_GENERATION)
-    b.ask("Status", i, GENERATION)
+    b.ask("Status", i, NO_GENERATION)
     d = b.describe()
     if d["generation"] != ZERO or d["freeForSubmit"] or d["freeForCancel"]:
         raise Failed("the description is %s" % d)
@@ -283,14 +347,9 @@ def rollover(b):
         raise Failed("the generation ended with a pending transaction")
     b.hold(False)
     b.settle(j, APPLIED)
-    for _ in range(20):
-        if b.describe()["generation"] != i["generation"]:
-            break
-        time.sleep(0.05)
-    else:
-        raise Failed("the generation does not end")
+    b.next_generation(i)
     b.ask("Status", i, RECORD, APPLIED)  # of the generation before, for Status only
-    b.ask("Status", k, NO_RECORD)
+    b.ask("Status", k, GENERATION)
     b.submit(i, recipe(100), GENERATION)
     b.ask("Cancel", i, GENERATION)
     b.active(values)
@@ -329,7 +388,7 @@ def contradictions(b):
             raise Failed("the fault %d stays" % n)
 
 
-SCENARIOS = [applied, digest_of_sent_bytes, rejected, duplicate, refused, lost_answer, cancel, online_change, restart_with_records,
+SCENARIOS = [applied, digest_of_sent_bytes, rejected, duplicate, refused, answers_without_a_record, protected, lost_answer, cancel, online_change, restart_with_records,
              restart_without_records, restart_without_generation, rollover, capacity, contradictions]
 
 

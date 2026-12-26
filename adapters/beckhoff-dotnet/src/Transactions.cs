@@ -118,6 +118,10 @@ sealed class TransactionProgram
         (_generation, _records, _closing) = (RandomNumberGenerator.GetBytes(16), [], false);
     }
 
+    /// <summary>Whether a client may write a variable: the controls only. What the program did is in the others.</summary>
+    public bool Writable(string name) =>
+        new[] { "hold", "command", "fault" }.Any(c => name.Equals($"{_controls}.{c}", StringComparison.OrdinalIgnoreCase));
+
     // ---- the controls of a test ----------------------------------------------
 
     /// <summary>A client wrote a variable. Called with the lock.</summary>
@@ -193,13 +197,18 @@ sealed class TransactionProgram
     {
         foreach (var (generation, records) in new[] { (_generation, _records), (_previous?.Generation, _previous?.Records) })
         {
-            if (generation == null || !GenerationOf(identity).SequenceEqual(generation)) continue;
-            return Found(identity, records!) ?? (Answer.NoRecord, null);
+            if (generation != null && GenerationOf(identity).SequenceEqual(generation) && Found(identity, records!) is { } found) return found;
         }
-        return (Answer.Generation, null);
+        // "No record" is only for a generation that a Submit can still arrive in.
+        if (_generation == null) return (Answer.NoGeneration, null);
+        return (GenerationOf(identity).SequenceEqual(_generation) ? Answer.NoRecord : Answer.Generation, null);
     }
 
-    /// <summary>What a request gets that makes no record: the record that is there, or why there will be none. Null when it can make one.</summary>
+    /// <summary>
+    /// What a request gets that makes no record: the record that is there, or
+    /// why there will be none. Null when it can make one. The order is part of
+    /// the contract. The revision comes last, because it makes a record.
+    /// </summary>
     (Answer, Record?)? Refusal(byte[] identity, int needed)
     {
         if (_generation == null) return (Answer.NoGeneration, null);

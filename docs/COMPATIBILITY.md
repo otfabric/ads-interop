@@ -58,7 +58,7 @@ Seen with the server of beckhoff-dotnet, by sending bytes that no client here se
 
 | Scenarios | Server | Independent clients that pass |
 |---|---|---|
-| All 14 of [TRANSACTIONS.md](TRANSACTIONS.md#scenarios) | beckhoff-dotnet, with a program written here | ads-client |
+| All 16 of [TRANSACTIONS.md](TRANSACTIONS.md#scenarios) | beckhoff-dotnet, with a program written here | ads-client |
 
 This is a contract of go-ads and not of Beckhoff. The scenarios show that a second implementation of its rules exists and that other libraries can call it, **not that it works with TwinCAT**.
 

@@ -43,10 +43,10 @@ All are methods of `Main.recipe`. Members and parameters follow one another with
 | `answer` | Meaning |
 |---|---|
 | 1 | The record |
-| 2 | No record. To `Status` only |
+| 2 | No record, in the current generation. To `Status` only |
 | 3 | Refused: the identifier has a record with another identity, which is in the reply |
 | 4 | Refused: another generation |
-| 5 | Refused: the program has no generation. To `Submit` and `Cancel` |
+| 5 | Refused: the program has no generation |
 | 6, 7 | Refused: another version, another schema |
 | 8 | Refused: the generation is about to end. To `Submit` only |
 | 9 | Refused: no free record |
@@ -55,12 +55,27 @@ All are methods of `Main.recipe`. Members and parameters follow one another with
 
 `ST_TransactionDescription`, 52 bytes: `version`, `schema`, `generation`, `flags` (bit 0: about to end), `records`, `freeForSubmit`, `freeForCancel`.
 
+The order in which the program looks is part of the contract. The first that fits is the answer:
+
+| | `Submit`, `Cancel` | `Status` |
+|---|---|---|
+| 1 | No generation: 5 | A record of the identifier, in the current generation or the one before it: 1 or 3 |
+| 2 | Not the current generation: 4 | No generation: 5 |
+| 3 | A record of the identifier: 1 or 3, also when the generation is about to end | Not the current generation: 4, also for the one before it |
+| 4 | Another version: 6. Another schema: 7 | 2 |
+| 5 | About to end: 8, to `Submit` only | |
+| 6 | No free record: 9 | |
+| 7 | `Submit` with another revision: 1, with a record that is rejected | |
+| 8 | 1, with a new record: pending for `Submit`, cancelled for `Cancel` | |
+
 ## The program
 
 - `ST_Recipe` is `enabled : BOOL`, `speed : DINT`, `ratio : LREAL`, `name : STRING(15)`. The values go to `Main.active`. A `speed` that is not 0 to 1000 is not acceptable.
 - It keeps 8 records, 2 of them for `Cancel` only. It has one cycle every 10 ms, and decides about one transaction in each.
 - A generation has the records of the one before it, for `Status` only.
 - `Main.log` tells what happened, whatever the client says: how many `Submit` calls arrived, how many transactions were applied, the identity in the last `Submit`, and the SHA-256 that the server computed from the values that arrived. The program itself does not compare that with the digest in the identity: the contract does not ask for it.
+
+Clients can write to the three variables below and to nothing else: `Main.active`, `Main.log`, the counter of online changes and the time of the build answer ADS error 1827 (0x723), and so do their members. So what a test reads there is what the program did. With a real program that would not be so.
 
 A test controls it with ordinary writes:
 
@@ -110,6 +125,8 @@ Wrong data type IDs, flags for addresses and two methods with one name are not h
 | `rejected` | One value of four is not acceptable, and none is assigned |
 | `duplicate` | The same `Submit` again changes nothing. With another digest, revision, schema or version it is refused, and the record stays |
 | `refused` | A refusal leaves no record: the right `Submit` is accepted afterwards |
+| `answers-without-a-record` | The order of the answers above, while a generation ends, after it, and without one |
+| `protected` | No write by name or address changes `Main.active`, `Main.log`, the revision or a member of them |
 | `lost-answer` | The answer to `Submit` is lost, the client times out, and `Status` with the stored identity tells that it was applied |
 | `cancel` | Before the submission, and while it is pending |
 | `online-change` | Between preparing and submitting, and between submitting and applying |

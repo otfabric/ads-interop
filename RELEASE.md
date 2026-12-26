@@ -6,8 +6,8 @@ Each release has a section here: a heading with the version, what changed for us
 
 Transactions that a program in the server applies, with contract 1.4.
 
-- **A fixture `transactions`**, with the server of beckhoff-dotnet: a program that assigns a set of values as a whole or not at all, with records, generations and cancellation. It is written from version 0 of the contract in ADR 0007 of go-ads, and shares no code with go-ads. `docs/TRANSACTIONS.md` has the contract, the bytes, and how a test stops the program, restarts it, changes it or loses an answer.
-- **14 scenarios** in the matrix, with ads-client and beckhoff-dotnet as clients. The expected bytes and digests come from the encoder of this repository.
+- **A fixture `transactions`**, with the server of beckhoff-dotnet: a program that assigns a set of values as a whole or not at all, with records, generations and cancellation. It is written from version 0 of the contract in ADR 0007 of go-ads, and shares no code with go-ads. `docs/TRANSACTIONS.md` has the contract, the bytes, the order of the answers, and how a test stops the program, restarts it, changes it or loses an answer. Clients can write to these controls only, so the variables with the values and the log show what the program did.
+- **16 scenarios** in the matrix, with ads-client and beckhoff-dotnet as clients. The expected bytes and digests come from the encoder of this repository.
 - **Contracts and answers that do not fit**, for a client to refuse: five function blocks, a second fixture `transactions-other-layout`, and eight kinds of wrong answers.
 - `call` in beckhoff-dotnet converts structures with arrays, strings and structures in them.
 

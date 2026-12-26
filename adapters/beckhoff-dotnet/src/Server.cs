@@ -86,6 +86,8 @@ sealed class FixtureServer(Fixture fixture, IConfiguration configuration)
 
     protected override AdsErrorCode OnSetValue(ISymbol symbol, object value, out bool valueChanged)
     {
+        valueChanged = false;
+        if (_program is { } program && !program.Writable(symbol.InstancePath)) return AdsErrorCode.DeviceAccessDenied;
         lock (_lock)
         {
             var data = Locate(symbol)[..((byte[])value).Length];
