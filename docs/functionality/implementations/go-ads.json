@@ -2,7 +2,7 @@
  "schemaVersion": "1.0",
  "implementation": "go-ads",
  "version": "main (after v0.8.0)",
- "revision": "e7099249818a917f82657de0a0a91119933c454a",
+ "revision": "9915814e701dbb38d31464a3c49fe0bfa66ed583",
  "language": "Go",
  "wire": "own",
  "features": {
@@ -13,7 +13,7 @@
     "api": "client.Dial",
     "evidence": "client/client.go:88",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:279"
+    "testEvidence": "interop/interop_test.go:275"
    },
    "server": {
     "status": "supported",
@@ -21,7 +21,7 @@
     "api": "server.Server.Serve",
     "evidence": "server/server.go:165",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:794"
+    "testEvidence": "interop/interop_test.go:822"
    }
   },
   "transport.ams-address": {
@@ -31,7 +31,7 @@
     "api": "ams.Addr, client.WithLocalAddr",
     "evidence": "client/options.go:77",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:279",
+    "testEvidence": "interop/interop_test.go:275",
     "note": "Default NetID is the local IPv4 address with .1.1, port 33000 (client/client.go:120); IPv6 needs WithLocalAddr."
    },
    "server": {
@@ -40,7 +40,7 @@
     "api": "server.New",
     "evidence": "server/server.go:66",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:795",
+    "testEvidence": "interop/interop_test.go:823",
     "note": "One NetID and one AMS port for each server."
    }
   },
@@ -49,7 +49,7 @@
     "status": "supported",
     "access": "high",
     "api": "client.Client (concurrent requests, matched by invoke ID)",
-    "evidence": "client/client.go:331",
+    "evidence": "client/client.go:333",
     "verification": "own",
     "testEvidence": "e2e/e2e_test.go:62",
     "note": "No foreign server was given several requests at a time."
@@ -141,7 +141,7 @@
     "api": "discovery.Identify",
     "evidence": "discovery/discovery.go:132",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:175"
+    "testEvidence": "interop/interop_test.go:171"
    },
    "server": {
     "status": "supported",
@@ -149,7 +149,7 @@
     "api": "discovery.Responder",
     "evidence": "discovery/responder.go:62",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:222",
+    "testEvidence": "interop/interop_test.go:218",
     "note": "Answers host name and TwinCAT version only, no OS version or fingerprint. AdsLib, ads-rs and ads-async understand it."
    }
   },
@@ -180,7 +180,7 @@
     "api": "discovery.AddRoute",
     "evidence": "discovery/route.go:51",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:180",
+    "testEvidence": "interop/interop_test.go:176",
     "note": "ads-rs checks the user and keeps no route, so installing one is not shown. The password goes in clear; the encrypted form is not implemented."
    },
    "server": {
@@ -189,7 +189,7 @@
     "api": "discovery.NewResponder with a RouteHandler",
     "evidence": "discovery/responder.go:166",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:227",
+    "testEvidence": "interop/interop_test.go:223",
     "note": "The handler decides. The route is not added to a server.Server, whose routes are fixed when it is made."
    }
   },
@@ -220,7 +220,7 @@
     "evidence": "discovery/route.go:130",
     "verification": "own",
     "testEvidence": "discovery/discovery_test.go:240",
-    "note": "The flag is given to the handler. Foreign clients sent only temporary false (interop/interop_test.go:238)."
+    "note": "The flag is given to the handler. Foreign clients sent only temporary false (interop/interop_test.go:234)."
    }
   },
   "discovery.add-route-ads": {
@@ -290,7 +290,7 @@
     "api": "client.Device.Info",
     "evidence": "client/device.go:41",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:280"
+    "testEvidence": "interop/interop_test.go:276"
    },
    "server": {
     "status": "supported",
@@ -298,7 +298,7 @@
     "api": "server.WithInfo",
     "evidence": "server/options.go:81",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:794"
+    "testEvidence": "interop/interop_test.go:822"
    }
   },
   "command.read": {
@@ -308,7 +308,7 @@
     "api": "client.Device.Read",
     "evidence": "client/device.go:81",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:343"
+    "testEvidence": "interop/interop_test.go:339"
    },
    "server": {
     "status": "supported",
@@ -316,7 +316,7 @@
     "api": "server.AddSymbol; server.HandleRead for other index groups",
     "evidence": "server/conn.go:367",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:810"
+    "testEvidence": "interop/interop_test.go:838"
    }
   },
   "command.write": {
@@ -326,7 +326,7 @@
     "api": "client.Device.Write",
     "evidence": "client/device.go:94",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:405"
+    "testEvidence": "interop/interop_test.go:401"
    },
    "server": {
     "status": "supported",
@@ -334,7 +334,7 @@
     "api": "server.Symbol.Writable; server.HandleChange for other index groups",
     "evidence": "server/conn.go:420",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:830"
+    "testEvidence": "interop/interop_test.go:869"
    }
   },
   "command.read-state": {
@@ -344,7 +344,7 @@
     "api": "client.Device.State",
     "evidence": "client/device.go:54",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:283"
+    "testEvidence": "interop/interop_test.go:279"
    },
    "server": {
     "status": "supported",
@@ -352,7 +352,7 @@
     "api": "server.SetState",
     "evidence": "server/server.go:97",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:795"
+    "testEvidence": "interop/interop_test.go:823"
    }
   },
   "command.write-control": {
@@ -361,17 +361,17 @@
     "access": "high",
     "api": "client.Device.WriteControl",
     "evidence": "client/device.go:68",
-    "verification": "own",
-    "testEvidence": "server/server_test.go:410",
-    "note": "No adapter of ads-interop has a write-control operation."
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:130",
+    "note": "The reference servers store the state and ignore the data."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.HandleControl",
     "evidence": "server/server.go:134",
-    "verification": "own",
-    "testEvidence": "server/server_test.go:406-412"
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:417"
    }
   },
   "command.add-notification": {
@@ -381,7 +381,7 @@
     "api": "client.Device.Subscribe",
     "evidence": "client/subscription.go:87",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:433"
+    "testEvidence": "interop/interop_test.go:429"
    },
    "server": {
     "status": "partial",
@@ -389,7 +389,7 @@
     "api": "server.Server",
     "evidence": "server/notify.go:37",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:862",
+    "testEvidence": "interop/interop_test.go:901",
     "note": "Only for its symbols, by address or handle: any other index group gives 0x702 (server/notify.go:51), also one with a handler and 0xF008. Two transmission modes. The .NET client needs WithCompatibility(DotNetAddNotification)."
    }
   },
@@ -400,7 +400,7 @@
     "api": "client.Subscription.Unsubscribe",
     "evidence": "client/subscription.go:329",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:465"
+    "testEvidence": "interop/interop_test.go:461"
    },
    "server": {
     "status": "supported",
@@ -408,7 +408,7 @@
     "api": "server.Server",
     "evidence": "server/notify.go:98",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:862",
+    "testEvidence": "interop/interop_test.go:901",
     "note": "The .NET adapter and ads-client delete and would fail on an error."
    }
   },
@@ -419,7 +419,7 @@
     "api": "client.Subscription",
     "evidence": "client/subscription.go:164",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:456",
+    "testEvidence": "interop/interop_test.go:452",
     "note": "The .NET server needs WithCompatibility(DotNetNotificationLength)."
    },
    "server": {
@@ -428,7 +428,7 @@
     "api": "server.Server",
     "evidence": "server/notify.go:156",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:862"
+    "testEvidence": "interop/interop_test.go:901"
    }
   },
   "command.read-write": {
@@ -438,7 +438,7 @@
     "api": "client.Device.ReadWrite",
     "evidence": "client/device.go:101",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:316",
+    "testEvidence": "interop/interop_test.go:312",
     "note": "Exercised through Open; a raw call only in own tests."
    },
    "server": {
@@ -447,7 +447,7 @@
     "api": "server.HandleChange; services of its own",
     "evidence": "server/conn.go:477",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:808"
+    "testEvidence": "interop/interop_test.go:836"
    }
   },
   "symbol.upload-info": {
@@ -465,8 +465,8 @@
     "access": "high",
     "api": "server.Server",
     "evidence": "server/conn.go:385",
-    "verification": "own",
-    "testEvidence": "server/server_test.go:215"
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:437"
    }
   },
   "symbol.upload-info2": {
@@ -476,7 +476,7 @@
     "api": "client.Device.Symbols, client.Device.Types",
     "evidence": "client/symbol.go:41",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:286",
+    "testEvidence": "interop/interop_test.go:282",
     "note": "Only the counts and sizes of symbols and types are used. No fallback to 0xF00C on a device without 0xF00F."
    },
    "server": {
@@ -485,7 +485,7 @@
     "api": "server.Server",
     "evidence": "server/conn.go:387",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:817"
+    "testEvidence": "interop/interop_test.go:856"
    }
   },
   "symbol.upload": {
@@ -495,7 +495,7 @@
     "api": "client.Device.Symbols",
     "evidence": "client/symbol.go:19",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:286-314",
+    "testEvidence": "interop/interop_test.go:282-314",
     "note": "In one read, which has to fit one frame (16 MiB by default)."
    },
    "server": {
@@ -504,7 +504,7 @@
     "api": "server.AddSymbol",
     "evidence": "server/conn.go:394",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:823"
+    "testEvidence": "interop/interop_test.go:862"
    }
   },
   "symbol.info-by-name": {
@@ -533,16 +533,15 @@
     "api": "client.Device.Symbol",
     "evidence": "client/symbol.go:55",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:518"
+    "testEvidence": "interop/interop_test.go:514"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
     "evidence": "server/conn.go:508",
-    "verification": "own",
-    "testEvidence": "server/types_test.go:53; server/types_test.go:114",
-    "note": "No interop test shows that a foreign client used 0xF009."
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:422"
    }
   },
   "symbol.handle-get": {
@@ -552,7 +551,7 @@
     "api": "client.Device.Open",
     "evidence": "client/symbol.go:104",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:316"
+    "testEvidence": "interop/interop_test.go:312"
    },
    "server": {
     "status": "supported",
@@ -560,7 +559,7 @@
     "api": "server.Server",
     "evidence": "server/conn.go:512",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:808"
+    "testEvidence": "interop/interop_test.go:836"
    }
   },
   "symbol.handle-read": {
@@ -570,7 +569,7 @@
     "api": "client.Handle.Read",
     "evidence": "client/symbol.go:184",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:320"
+    "testEvidence": "interop/interop_test.go:316"
    },
    "server": {
     "status": "supported",
@@ -578,7 +577,7 @@
     "api": "server.Server",
     "evidence": "server/conn.go:376",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:808"
+    "testEvidence": "interop/interop_test.go:836"
    }
   },
   "symbol.handle-write": {
@@ -588,7 +587,7 @@
     "api": "client.Handle.Write",
     "evidence": "client/symbol.go:194",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:450"
+    "testEvidence": "interop/interop_test.go:446"
    },
    "server": {
     "status": "supported",
@@ -596,7 +595,7 @@
     "api": "server.Server",
     "evidence": "server/conn.go:425",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:827"
+    "testEvidence": "interop/interop_test.go:866"
    }
   },
   "symbol.handle-release": {
@@ -606,7 +605,7 @@
     "api": "client.Handle.Close",
     "evidence": "client/symbol.go:223",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:346"
+    "testEvidence": "interop/interop_test.go:342"
    },
    "server": {
     "status": "supported",
@@ -614,7 +613,7 @@
     "api": "server.Server",
     "evidence": "server/conn.go:432",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:808",
+    "testEvidence": "interop/interop_test.go:836",
     "note": "The .NET adapter and ads-client release and would fail on an error."
    }
   },
@@ -634,7 +633,7 @@
     "api": "server.Server",
     "evidence": "server/conn.go:502",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:852",
+    "testEvidence": "interop/interop_test.go:891",
     "note": "Read only, as items of 0xF082."
    }
   },
@@ -645,15 +644,15 @@
     "api": "client.Revision, client.Device.Types",
     "evidence": "client/revision.go:93",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:296"
+    "testEvidence": "interop/interop_test.go:292"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
     "evidence": "server/conn.go:383",
-    "verification": "own",
-    "testEvidence": "server/server_test.go:212"
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:424"
    }
   },
   "symbol.version-changed": {
@@ -698,7 +697,7 @@
     "api": "client.Device.Open(\"Main.s.a\")",
     "evidence": "client/symbol.go:104",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:399",
+    "testEvidence": "interop/interop_test.go:395",
     "note": "The device finds the name."
    },
    "server": {
@@ -718,7 +717,7 @@
     "api": "client.Device.Open(\"Main.a[1]\")",
     "evidence": "client/symbol.go:104",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:399"
+    "testEvidence": "interop/interop_test.go:395"
    },
    "server": {
     "status": "supported",
@@ -727,7 +726,7 @@
     "evidence": "server/member.go:89",
     "verification": "own",
     "testEvidence": "server/types_test.go:114",
-    "note": "a[1,2] only; a[1][2] for an array of arrays by its own types. INTEROPERABILITY.md:80 says the .NET client asks for elements by name; no test asserts it."
+    "note": "a[1,2] only; a[1][2] for an array of arrays by its own types. INTEROPERABILITY.md:89 says the .NET client asks for elements by name; no test asserts it."
    }
   },
   "symbol.bit": {
@@ -795,7 +794,7 @@
     "api": "client.Device.Read, client.Device.Write",
     "evidence": "client/device.go:81",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:549",
+    "testEvidence": "interop/interop_test.go:583",
     "note": "Raw access. The one constant of the module is server.SymbolGroup, 0x4020 (server/table.go:17); none for %I, %Q and bits. Tested with 0x4020 only."
    },
    "server": {
@@ -804,7 +803,7 @@
     "api": "server.SymbolGroup",
     "evidence": "server/table.go:17",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:810",
+    "testEvidence": "interop/interop_test.go:838",
     "note": "0x4020 (%M) is the memory of its symbols, by bytes. HandleRead refuses 0x4020 and 0xF000-0xFFFF (server/server.go:120), so 0xF020-0xF035 cannot be served; 0x4021 (%MX) only with a handler."
    }
   },
@@ -815,7 +814,7 @@
     "api": "client.Device.Types",
     "evidence": "client/types.go:113",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:290"
+    "testEvidence": "interop/interop_test.go:286"
    },
    "server": {
     "status": "supported",
@@ -823,7 +822,7 @@
     "api": "server.AddTypes",
     "evidence": "server/conn.go:396",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812"
+    "testEvidence": "interop/interop_test.go:850"
    }
   },
   "type-table.by-name": {
@@ -841,8 +840,8 @@
     "access": "high",
     "api": "server.Server",
     "evidence": "server/conn.go:479",
-    "verification": "own",
-    "testEvidence": "server/types_test.go:75"
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:403"
    }
   },
   "type-table.members": {
@@ -852,7 +851,7 @@
     "api": "adscodec.DataType.Members",
     "evidence": "adscodec/datatype.go:34",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:327"
+    "testEvidence": "interop/interop_test.go:323"
    },
    "server": {
     "status": "supported",
@@ -860,7 +859,7 @@
     "api": "server.AddTypes",
     "evidence": "server/table.go:162",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812"
+    "testEvidence": "interop/interop_test.go:850"
    }
   },
   "type-table.enum-values": {
@@ -870,7 +869,7 @@
     "api": "adscodec.DataType.Enum, client.Types.EnumName",
     "evidence": "client/types.go:55",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:299"
+    "testEvidence": "interop/interop_test.go:295"
    },
    "server": {
     "status": "supported",
@@ -909,7 +908,7 @@
     "api": "client.Types.Method, adscodec.Method",
     "evidence": "client/types.go:60",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:629"
+    "testEvidence": "interop/interop_test.go:669"
    },
    "server": {
     "status": "supported",
@@ -917,7 +916,7 @@
     "api": "server.AddTypes, server.HandleMethod",
     "evidence": "server/method.go:72",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:677"
+    "testEvidence": "interop/interop_test.go:717"
    }
   },
   "type-table.inheritance": {
@@ -961,7 +960,7 @@
     "api": "adscodec.EncodeValue, client.Device.ReadValue",
     "evidence": "adscodec/value.go:42",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:327; interop/interop_test.go:372",
+    "testEvidence": "interop/interop_test.go:323; interop/interop_test.go:368",
     "note": "describe, read, decode, encode and write independently verified; the write as a member of a structure.",
     "aspects": {
      "describe": "supported",
@@ -977,7 +976,7 @@
     "api": "server.AddSymbol",
     "evidence": "server/table.go:61",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812",
+    "testEvidence": "interop/interop_test.go:850",
     "note": "read and describe independently verified; written only by own clients.",
     "aspects": {
      "describe": "supported",
@@ -995,7 +994,7 @@
     "api": "adscodec.EncodeValue, client.Device.ReadValue",
     "evidence": "adscodec/value.go:43",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:327; interop/interop_test.go:351",
+    "testEvidence": "interop/interop_test.go:323; interop/interop_test.go:347",
     "note": "read and decode of BYTE, SINT, INT, UINT, DINT, UDINT, LINT, and write of DINT and INT independently verified. The rest own (adscodec/adscodec_test.go:300).",
     "aspects": {
      "describe": "supported",
@@ -1011,7 +1010,7 @@
     "api": "server.AddSymbol",
     "evidence": "server/table.go:61",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812; interop/interop_test.go:827",
+    "testEvidence": "interop/interop_test.go:850; interop/interop_test.go:866",
     "note": "read, and write of a DINT, independently verified.",
     "aspects": {
      "describe": "supported",
@@ -1029,7 +1028,7 @@
     "api": "adscodec.EncodeValue, client.Device.ReadValue",
     "evidence": "adscodec/value.go:48",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:327; interop/interop_test.go:372",
+    "testEvidence": "interop/interop_test.go:323; interop/interop_test.go:368",
     "note": "read and decode of REAL and LREAL, and write of an LREAL in a structure independently verified; write of a REAL own.",
     "aspects": {
      "describe": "supported",
@@ -1045,7 +1044,7 @@
     "api": "server.AddSymbol",
     "evidence": "server/table.go:61",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812",
+    "testEvidence": "interop/interop_test.go:850",
     "note": "read independently verified; write own.",
     "aspects": {
      "describe": "supported",
@@ -1063,7 +1062,7 @@
     "api": "adscodec.EncodeValue, client.Device.ReadValue",
     "evidence": "adscodec/value.go:107",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:327; interop/interop_test.go:357",
+    "testEvidence": "interop/interop_test.go:323; interop/interop_test.go:353",
     "note": "All aspects independently verified. Latin-1 only: a STRING with the attribute TcEncoding UTF-8 comes out wrong, and nothing tells.",
     "aspects": {
      "describe": "supported",
@@ -1079,7 +1078,7 @@
     "api": "server.AddSymbol",
     "evidence": "server/table.go:61",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812",
+    "testEvidence": "interop/interop_test.go:850",
     "note": "read independently verified; write own. Latin-1.",
     "aspects": {
      "describe": "supported",
@@ -1097,7 +1096,7 @@
     "api": "adscodec.EncodeValue, client.Device.ReadValue",
     "evidence": "adscodec/value.go:110",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:327",
+    "testEvidence": "interop/interop_test.go:323",
     "note": "read and decode independently verified; encode and write own (adscodec/adscodec_test.go:300).",
     "aspects": {
      "describe": "supported",
@@ -1113,7 +1112,7 @@
     "api": "server.AddSymbol",
     "evidence": "server/table.go:61",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812",
+    "testEvidence": "interop/interop_test.go:850",
     "note": "read independently verified; write own.",
     "aspects": {
      "describe": "supported",
@@ -1130,9 +1129,9 @@
     "access": "high",
     "api": "client.Device.ReadTyped, adscodec.Types.Decode",
     "evidence": "adscodec/types.go:320",
-    "verification": "own",
-    "testEvidence": "adscodec/types_test.go:81",
-    "note": "The number the device keeps, not a Go time. Only with a type table that describes it: ReadValue, WriteValue and EncodeValue refuse it (adscodec/value.go:41). Verified only for LTIME with recorded TwinCAT type descriptions; no request in the test.",
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:93",
+    "note": "The number the device keeps, not a Go time. Only with a type table that describes it: ReadValue, WriteValue and EncodeValue refuse it (adscodec/value.go:41).",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1146,7 +1145,7 @@
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
-    "verification": "none",
+    "verification": "independent",
     "note": "The application declares the type and gives the bytes or a number.",
     "aspects": {
      "describe": "supported",
@@ -1154,7 +1153,8 @@
      "decode": "partial",
      "encode": "partial",
      "write": "partial"
-    }
+    },
+    "testEvidence": "interop/reference_test.go:331"
    }
   },
   "type.date": {
@@ -1163,9 +1163,9 @@
     "access": "high",
     "api": "client.Device.ReadTyped, adscodec.Types.Decode",
     "evidence": "adscodec/types.go:320",
-    "verification": "own",
-    "testEvidence": "adscodec/types_test.go:80",
-    "note": "The number the device keeps, not a Go time. Only with a type table that describes it: ReadValue, WriteValue and EncodeValue refuse it (adscodec/value.go:41). Verified only for DT with recorded TwinCAT type descriptions; no request in the test.",
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:93",
+    "note": "The number the device keeps, not a Go time. Only with a type table that describes it: ReadValue, WriteValue and EncodeValue refuse it (adscodec/value.go:41).",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1179,7 +1179,7 @@
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
-    "verification": "none",
+    "verification": "independent",
     "note": "The application declares the type and gives the bytes or a number.",
     "aspects": {
      "describe": "supported",
@@ -1187,7 +1187,8 @@
      "decode": "partial",
      "encode": "partial",
      "write": "partial"
-    }
+    },
+    "testEvidence": "interop/reference_test.go:331"
    }
   },
   "type.ldate": {
@@ -1196,22 +1197,23 @@
     "access": "high",
     "api": "client.Device.ReadTyped, adscodec.Types.Decode",
     "evidence": "adscodec/types.go:320",
-    "verification": "none",
-    "note": "The number the device keeps, not a Go time. Only with a type table that describes it: ReadValue, WriteValue and EncodeValue refuse it (adscodec/value.go:41). No test has LDATE, LDT or LTOD.",
+    "verification": "independent",
+    "note": "The number the device keeps, not a Go time. Only with a type table that describes it: ReadValue, WriteValue and EncodeValue refuse it (adscodec/value.go:41).",
     "aspects": {
      "describe": "supported",
      "read": "supported",
      "decode": "partial",
      "encode": "partial",
      "write": "supported"
-    }
+    },
+    "testEvidence": "interop/reference_test.go:93"
    },
    "server": {
     "status": "partial",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
-    "verification": "none",
+    "verification": "independent",
     "note": "The application declares the type and gives the bytes or a number.",
     "aspects": {
      "describe": "supported",
@@ -1219,7 +1221,8 @@
      "decode": "partial",
      "encode": "partial",
      "write": "partial"
-    }
+    },
+    "testEvidence": "interop/reference_test.go:331"
    }
   },
   "type.enum": {
@@ -1229,7 +1232,7 @@
     "api": "client.TypedHandle, client.Types.EnumName",
     "evidence": "adscodec/types.go:771",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:299; interop/interop_test.go:375",
+    "testEvidence": "interop/interop_test.go:295; interop/interop_test.go:371",
     "note": "describe, read, decode, encode and write independently verified, by number. By name: own here (adscodec/types_test.go:132); adsctl writes a name to the .NET server.",
     "aspects": {
      "describe": "supported",
@@ -1245,7 +1248,7 @@
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812",
+    "testEvidence": "interop/interop_test.go:850",
     "note": "read independently verified; write own.",
     "aspects": {
      "describe": "supported",
@@ -1263,7 +1266,7 @@
     "api": "client.TypedHandle",
     "evidence": "adscodec/types.go:320",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:327",
+    "testEvidence": "interop/interop_test.go:323",
     "note": "describe, read and decode independently verified; encode own (adscodec/types_test.go:125); no test writes one over a connection.",
     "aspects": {
      "describe": "supported",
@@ -1279,7 +1282,7 @@
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812",
+    "testEvidence": "interop/interop_test.go:850",
     "note": "read independently verified; write not tested.",
     "aspects": {
      "describe": "supported",
@@ -1330,7 +1333,7 @@
     "api": "client.TypedHandle",
     "evidence": "adscodec/types.go:485",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:327; interop/interop_test.go:375",
+    "testEvidence": "interop/interop_test.go:323; interop/interop_test.go:371",
     "note": "All aspects independently verified, one structure. Written as a whole; refused when bytes are not explained by a member.",
     "aspects": {
      "describe": "supported",
@@ -1346,7 +1349,7 @@
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812",
+    "testEvidence": "interop/interop_test.go:850",
     "note": "read independently verified; write own (server/types_test.go:46).",
     "aspects": {
      "describe": "supported",
@@ -1364,8 +1367,7 @@
     "api": "client.TypedHandle",
     "evidence": "adscodec/types.go:485",
     "verification": "independent",
-    "testEvidence": "interop/transaction_test.go:179-181",
-    "note": "describe, read and decode independently verified (Main.log.identity, checked by one member); encode own (adscodec/types_test.go:254).",
+    "testEvidence": "interop/reference_test.go:93",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1379,9 +1381,8 @@
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
-    "verification": "own",
-    "testEvidence": "server/types_test.go:114",
-    "note": "Own: member of a member by name.",
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:331",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1398,7 +1399,7 @@
     "api": "client.TypedHandle",
     "evidence": "adscodec/types.go:320",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:327; interop/interop_test.go:375",
+    "testEvidence": "interop/interop_test.go:323; interop/interop_test.go:371",
     "note": "All aspects independently verified, one dimension of INT.",
     "aspects": {
      "describe": "supported",
@@ -1414,7 +1415,7 @@
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:812",
+    "testEvidence": "interop/interop_test.go:850",
     "note": "read independently verified.",
     "aspects": {
      "describe": "supported",
@@ -1431,9 +1432,8 @@
     "access": "high",
     "api": "client.TypedHandle",
     "evidence": "adscodec/types.go:320",
-    "verification": "own",
-    "testEvidence": "adscodec/types_test.go:233-252",
-    "note": "Codec only, with own descriptions. No fixture of ads-interop has one.",
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:93",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1447,8 +1447,8 @@
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
-    "verification": "own",
-    "testEvidence": "server/types_test.go:114",
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:331",
     "note": "Elements by name a[0,2].",
     "aspects": {
      "describe": "supported",
@@ -1465,9 +1465,8 @@
     "access": "high",
     "api": "client.TypedHandle",
     "evidence": "adscodec/types.go:320",
-    "verification": "own",
-    "testEvidence": "server/types_test.go:46-52",
-    "note": "No fixture of ads-interop has one.",
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:93",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1481,8 +1480,8 @@
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
-    "verification": "own",
-    "testEvidence": "server/types_test.go:46",
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:331",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1498,9 +1497,9 @@
     "access": "high",
     "api": "client.TypedHandle",
     "evidence": "adscodec/types.go:320",
-    "verification": "own",
-    "testEvidence": "adscodec/types_test.go:253-260",
-    "note": "An array in a structure, one of them with two dimensions. Byte arrays in a structure were read from the .NET server (interop/transaction_test.go:179), written ones not. An array of arrays has no test.",
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:93",
+    "note": "An array in a structure. An array of arrays has no test.",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1514,9 +1513,8 @@
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
-    "verification": "own",
-    "testEvidence": "server/types_test.go:125",
-    "note": "Element of an array in a structure by name.",
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:331",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1667,7 +1665,7 @@
     "api": "client.TypedHandle, adscodec.Types.Decode",
     "evidence": "adscodec/types.go:485",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:629",
+    "testEvidence": "interop/interop_test.go:669",
     "note": "Its description with methods and members is independently verified. Values: one with members as a structure (own), one without as bytes (adscodec/types_test.go:90). A write is refused: members one by one.",
     "aspects": {
      "describe": "supported",
@@ -1683,7 +1681,7 @@
     "api": "server.AddTypes, server.AddSymbol",
     "evidence": "server/table.go:162",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:677",
+    "testEvidence": "interop/interop_test.go:717",
     "note": "The description with methods is independently verified through calls.",
     "aspects": {
      "describe": "supported",
@@ -1735,7 +1733,7 @@
     "api": "client.Device.SumRead",
     "evidence": "client/sum.go:27",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:524"
+    "testEvidence": "interop/interop_test.go:520"
    },
    "server": {
     "status": "supported",
@@ -1743,7 +1741,7 @@
     "api": "server.Server",
     "evidence": "server/sum.go:75",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:847"
+    "testEvidence": "interop/interop_test.go:886"
    }
   },
   "sum.write": {
@@ -1753,7 +1751,7 @@
     "api": "client.Device.SumWrite",
     "evidence": "client/sum.go:43",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:544"
+    "testEvidence": "interop/interop_test.go:578"
    },
    "server": {
     "status": "supported",
@@ -1761,7 +1759,7 @@
     "api": "server.Server",
     "evidence": "server/sum.go:75",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:835"
+    "testEvidence": "interop/interop_test.go:874"
    }
   },
   "sum.read-write": {
@@ -1771,7 +1769,7 @@
     "api": "client.Device.SumReadWrite",
     "evidence": "client/sum.go:62",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:557"
+    "testEvidence": "interop/interop_test.go:591"
    },
    "server": {
     "status": "supported",
@@ -1779,7 +1777,7 @@
     "api": "server.Server",
     "evidence": "server/sum.go:75",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:852"
+    "testEvidence": "interop/interop_test.go:891"
    }
   },
   "sum.read-ex": {
@@ -1789,7 +1787,7 @@
    },
    "server": {
     "status": "unsupported",
-    "note": "Refused with 0x701 (server/conn.go:548), so the sum read of ads-rs fails: interop/interop_test.go:845."
+    "note": "Refused with 0x701 (server/conn.go:548), so the sum read of ads-rs fails: interop/interop_test.go:884."
    }
   },
   "sum.read-ex2": {
@@ -1829,7 +1827,7 @@
     "api": "adscodec.SumResult.Err",
     "evidence": "adscodec/sum.go:7",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:545; interop/interop_test.go:558",
+    "testEvidence": "interop/interop_test.go:579; interop/interop_test.go:592",
     "note": "For sum write and sum read-write. A failing item of a sum read only against recorded answers of devices (adscodec/sum_test.go:78)."
    },
    "server": {
@@ -1838,7 +1836,7 @@
     "api": "server.Server",
     "evidence": "server/sum.go:75",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:847; interop/interop_test.go:852"
+    "testEvidence": "interop/interop_test.go:886; interop/interop_test.go:891"
    }
   },
   "sum.handle-get": {
@@ -1849,15 +1847,15 @@
     "evidence": "client/sumhandle.go:39",
     "verification": "own",
     "testEvidence": "client/sumhandle_test.go:102",
-    "note": "SumOpen as a whole ran only against own servers. The request it sends, 0xF003 in 0xF082, went to ads-rs through SumReadWrite (interop/interop_test.go:557)."
+    "note": "SumOpen as a whole ran only against own servers. The request it sends, 0xF003 in 0xF082, went to ads-rs through SumReadWrite (interop/interop_test.go:591)."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
     "evidence": "server/sum.go:75",
-    "verification": "own",
-    "testEvidence": "server/sum_test.go:252"
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:425"
    }
   },
   "sum.handle-release": {
@@ -1874,8 +1872,8 @@
     "access": "high",
     "api": "server.Server",
     "evidence": "server/sum.go:75",
-    "verification": "own",
-    "testEvidence": "server/sum_test.go:60"
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:425"
    }
   },
   "sum.handle-read": {
@@ -1904,7 +1902,7 @@
     "evidence": "client/sumhandle.go:137",
     "verification": "own",
     "testEvidence": "server/sum_test.go:252",
-    "note": "The request it sends, 0xF005 in 0xF081, went to ads-rs through SumWrite (interop/interop_test.go:565)."
+    "note": "The request it sends, 0xF005 in 0xF081, went to ads-rs through SumWrite (interop/interop_test.go:599)."
    },
    "server": {
     "status": "supported",
@@ -1930,16 +1928,16 @@
     "access": "high",
     "api": "client.SubscribeRequest.Mode adscodec.TransCyclic",
     "evidence": "client/subscription.go:33",
-    "verification": "own",
-    "testEvidence": "server/server_test.go:326"
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:150"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
     "evidence": "server/notify.go:64",
-    "verification": "own",
-    "testEvidence": "server/server_test.go:326"
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:454"
    }
   },
   "notification.on-change": {
@@ -1949,7 +1947,7 @@
     "api": "client.SubscribeRequest",
     "evidence": "client/subscription.go:33",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:433"
+    "testEvidence": "interop/interop_test.go:429"
    },
    "server": {
     "status": "supported",
@@ -1957,7 +1955,7 @@
     "api": "server.Server",
     "evidence": "server/notify.go:64",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:862"
+    "testEvidence": "interop/interop_test.go:901"
    }
   },
   "notification.in-context": {
@@ -2010,7 +2008,7 @@
     "api": "client.Sample.Time",
     "evidence": "client/subscription.go:44",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:456",
+    "testEvidence": "interop/interop_test.go:452",
     "note": "Checked to within an hour."
    },
    "server": {
@@ -2018,9 +2016,9 @@
     "access": "high",
     "api": "server.Server",
     "evidence": "server/notify.go:172",
-    "verification": "own",
-    "testEvidence": "server/server_test.go:301",
-    "note": "The adapters do not report the time."
+    "verification": "independent",
+    "testEvidence": "interop/reference_test.go:454",
+    "note": "The clients report times that are one cycle apart. The clocks were not compared."
    }
   },
   "notification.multi-sample": {
@@ -2045,7 +2043,7 @@
     "api": "client.Handle.Subscribe, client.TypedHandle.Raw",
     "evidence": "client/symbol.go:206",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:433",
+    "testEvidence": "interop/interop_test.go:429",
     "note": "By name, but the handler gets bytes: no decoded values, and nothing notices a changed type."
    },
    "server": {
@@ -2056,7 +2054,7 @@
   "notification.cleanup": {
    "client": {
     "status": "unsupported",
-    "note": "Client.Close ends the subscriptions here and sends nothing to the device (client/client.go:155, 191). Unsubscribe does. A .NET server was seen to keep the subscriptions of a closed connection (docs/STANDARDS.md:120)."
+    "note": "Client.Close ends the subscriptions here and sends nothing to the device (client/client.go:157, 191). Unsubscribe does. A .NET server was seen to keep the subscriptions of a closed connection (docs/STANDARDS.md:120)."
    },
    "server": {
     "status": "supported",
@@ -2104,7 +2102,7 @@
     "api": "client.Device.OpenMethod, client.MethodHandle.Call, client.Device.CallMethod",
     "evidence": "client/method.go:174",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:634",
+    "testEvidence": "interop/interop_test.go:674",
     "note": "Experimental. The layout is that of the .NET server; no TwinCAT device was tried."
    },
    "server": {
@@ -2113,7 +2111,7 @@
     "api": "server.HandleMethod",
     "evidence": "server/method.go:176",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:677"
+    "testEvidence": "interop/interop_test.go:717"
    }
   },
   "rpc.signature": {
@@ -2123,7 +2121,7 @@
     "api": "client.Types.Method, client.MethodHandle.Method",
     "evidence": "client/types.go:60",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:629"
+    "testEvidence": "interop/interop_test.go:669"
    },
    "server": {
     "status": "supported",
@@ -2131,7 +2129,7 @@
     "api": "server.AddTypes",
     "evidence": "server/table.go:162",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:677"
+    "testEvidence": "interop/interop_test.go:717"
    }
   },
   "rpc.elementary": {
@@ -2141,7 +2139,7 @@
     "api": "adscodec.MethodCodec",
     "evidence": "adscodec/method.go:253",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:634",
+    "testEvidence": "interop/interop_test.go:674",
     "note": "BOOL, SINT, INT, UDINT, DINT, LREAL, BYTE of the fixture."
    },
    "server": {
@@ -2150,7 +2148,7 @@
     "api": "server.HandleMethod",
     "evidence": "server/method.go:72",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:677"
+    "testEvidence": "interop/interop_test.go:717"
    }
   },
   "rpc.return": {
@@ -2160,7 +2158,7 @@
     "api": "client.MethodResult.Return",
     "evidence": "client/method.go:174",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:634"
+    "testEvidence": "interop/interop_test.go:674"
    },
    "server": {
     "status": "supported",
@@ -2168,7 +2166,7 @@
     "api": "server.HandleMethod",
     "evidence": "server/method.go:176",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:677"
+    "testEvidence": "interop/interop_test.go:717"
    }
   },
   "rpc.outputs": {
@@ -2178,7 +2176,7 @@
     "api": "client.MethodResult.Outputs",
     "evidence": "client/method.go:174",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:634"
+    "testEvidence": "interop/interop_test.go:674"
    },
    "server": {
     "status": "supported",
@@ -2186,7 +2184,7 @@
     "api": "server.HandleMethod",
     "evidence": "server/method.go:176",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:677"
+    "testEvidence": "interop/interop_test.go:717"
    }
   },
   "rpc.struct": {
@@ -2196,7 +2194,7 @@
     "api": "adscodec.MethodCodec",
     "evidence": "adscodec/method.go:253",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:634",
+    "testEvidence": "interop/interop_test.go:674",
     "note": "As input and as return value."
    },
    "server": {
@@ -2205,7 +2203,7 @@
     "api": "server.HandleMethod",
     "evidence": "server/method.go:176",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:677"
+    "testEvidence": "interop/interop_test.go:717"
    }
   },
   "rpc.array": {
@@ -2225,7 +2223,7 @@
     "api": "adscodec.MethodCodec",
     "evidence": "adscodec/method.go:253",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:634",
+    "testEvidence": "interop/interop_test.go:674",
     "note": "STRING; no fixture has WSTRING."
    },
    "server": {
@@ -2234,7 +2232,7 @@
     "api": "server.HandleMethod",
     "evidence": "server/method.go:176",
     "verification": "independent",
-    "testEvidence": "interop/interop_test.go:677"
+    "testEvidence": "interop/interop_test.go:717"
    }
   },
   "rpc.in-out": {
