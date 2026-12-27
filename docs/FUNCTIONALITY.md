@@ -43,7 +43,7 @@ The basis of a feature is `documented` when a page or manual of Beckhoff describ
 | [plc4x](functionality/plc4x.md) | 1.0.0 | Java | its own | yes |
 | [pyads](functionality/pyads.md) | 3.6.0 | Python | the client uses that of adslib | yes |
 | [adsctl](functionality/adsctl.md) | 0.14.0 | Go | the client uses that of go-ads | no |
-| [go-ads](functionality/go-ads.md) | v0.18.0 | Go | its own | no |
+| [go-ads](functionality/go-ads.md) | v0.19.0 | Go | its own | no |
 
 ## Coverage
 
@@ -68,8 +68,8 @@ Three questions, each with an answer of its own. OT Fabric extensions are left o
 | pyads | server | 44 of 187 (23 %) | 0 | 0 | 12 of 44 (27 %) | 0 of 44 (0 %) | 3 | 9 | 0 |
 | adsctl | client | 108 of 209 (51 %) | 88 | 1 | – | 50 of 108 (46 %) | 8 | 0 | 4 |
 | adsctl | server | 70 of 190 (36 %) | 61 | 0 | – | 20 of 70 (28 %) | 4 | 0 | 2 |
-| go-ads | client | 133 of 209 (63 %) | 118 | 6 | – | 67 of 133 (50 %) | 10 | 0 | 4 |
-| go-ads | server | 106 of 190 (55 %) | 91 | 3 | – | 68 of 106 (64 %) | 7 | 0 | 5 |
+| go-ads | client | 153 of 209 (73 %) | 143 | 5 | – | 69 of 153 (45 %) | 9 | 0 | 4 |
+| go-ads | server | 122 of 190 (64 %) | 110 | 5 | – | 75 of 122 (61 %) | 9 | 0 | 5 |
 
 All references together, of 209 features:
 
@@ -222,8 +222,8 @@ In the server it has these, or parts of them, and no reference has: transport.se
 
 | Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |
 |---|---|---|---|---|---|
-| client | 107 | 12 | 14 | 37 | 39 |
-| server | 60 | 41 | 5 | 8 | 76 |
+| client | 121 | 24 | 8 | 21 | 35 |
+| server | 62 | 57 | 3 | 2 | 66 |
 
 | Lacks, whole or in part | Role | Here | Missing parts | References that have them |
 |---|---|---|---|---|
@@ -232,37 +232,15 @@ In the server it has these, or parts of them, and no reference has: transport.se
 | transport.relative-net-id | client | no |  | adslib |
 | discovery.remote-fingerprint | client | part |  | ads-rs, adslib, plc4x (part) |
 | discovery.nat-route | client | no |  | beckhoff-dotnet (part) |
-| symbol.upload-info | client | raw |  | ads-client, adslib, beckhoff-dotnet |
-| symbol.info-by-name | client | raw |  | ads-rs |
-| symbol.bit | client | part |  | ads-async (part), ads-client (part), ads-rs, adslib (part), beckhoff-dotnet (part), pyads (part) |
 | symbol.dereference | client | part |  | ads-async, ads-client (part), ads-rs, adslib (part), beckhoff-dotnet, pyads (part) |
-| symbol.static-address | client | raw |  | adslib (part), pyads (part) |
-| symbol.retain-data-area | client | no |  | adslib (part), pyads (part) |
-| symbol.extended-flags | client | no |  | ads-client, beckhoff-dotnet |
-| symbol.context | client | raw |  | beckhoff-dotnet |
-| type-table.base-types-tc2 | client | part |  | ads-client |
-| type-table.enum-comments | client | no |  | ads-client |
-| type-table.deref-item | client | no |  | ads-client (part) |
 | type-table.refactor-info | client | no |  | beckhoff-dotnet (part) |
 | type-table.protection-levels | client | no |  | beckhoff-dotnet (part) |
 | type.bit-member | client | part | decode, encode | ads-client, beckhoff-dotnet |
-| type.union | client | part | encode, write | ads-async (part), ads-client (part), ads-rs (part), adslib (part), beckhoff-dotnet (part), plc4x (part), pyads |
-| type.pointer | client | part | encode, write | ads-async (part), ads-client (part), ads-rs (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
 | type.reference | client | part | encode, write | ads-rs (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
-| type.function-block | client | part | decode, encode, write | ads-async (part), ads-client, ads-rs (part), adslib (part), beckhoff-dotnet, plc4x (part), pyads (part) |
 | type.interface | client | part | encode, write | ads-client (part), ads-rs (part), adslib (part), pyads |
-| type.variant | client | no | describe, read, decode, encode, write | beckhoff-dotnet (part) |
-| type.any-size-array | client | no | describe | beckhoff-dotnet |
-| type.oversampling-array | client | no | describe, read, decode, encode, write | beckhoff-dotnet |
-| type.property | client | part | read, decode, encode, write | beckhoff-dotnet, pyads (part) |
-| sum.add-notification | client | no |  | ads-rs, beckhoff-dotnet |
-| sum.delete-notification | client | no |  | ads-rs, beckhoff-dotnet |
 | sum.split | client | part |  | pyads |
 | sum.plc-specific | client | no |  | beckhoff-dotnet |
-| sum.fallback | client | no |  | beckhoff-dotnet |
 | notification.in-context | client | part | context-by-number | beckhoff-dotnet (part) |
-| rpc.array | client | no |  | ads-client, beckhoff-dotnet |
-| rpc.in-out | client | no |  | beckhoff-dotnet (part) |
 | service.start-process | client | no |  | adslib (part) |
 | service.registry | client | no |  | adslib |
 | service.license | client | no |  | adslib (part) |
@@ -281,20 +259,12 @@ In the server it has these, or parts of them, and no reference has: transport.se
 | transport.own-router | server | part |  | beckhoff-dotnet |
 | discovery.list-routes-ads | server | raw |  | beckhoff-dotnet |
 | command.add-notification | server | part | group-of-the-application | beckhoff-dotnet (part) |
-| symbol.static-address | server | part | inputs-and-outputs | ads-async (part), beckhoff-dotnet (part), pyads (part) |
-| symbol.retain-data-area | server | no |  | ads-async (part), beckhoff-dotnet (part), pyads (part) |
 | type-table.tmc | server | part | symbols | ads-async (part) |
-| type.bit-member | server | part | read-one-bit | ads-async (part) |
-| sum.add-notification | server | no |  | ads-rs (part) |
-| sum.delete-notification | server | no |  | ads-rs |
-| sum.without-results | server | no |  | ads-async (part) |
-| rpc.array | server | no |  | beckhoff-dotnet |
-| rpc.in-out | server | no |  | beckhoff-dotnet (part) |
 | service.target-info | server | no |  | beckhoff-dotnet (part) |
 
-In the client it has these, or parts of them, and no reference has: transport.unidirectional-route, discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, discovery.connect-by-address, symbol.value-by-name, symbol.online-change, type-table.tmc, type.ldate, notification.loss, rpc.online-change, service.target-info.
+In the client it has these, or parts of them, and no reference has: transport.unidirectional-route, discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, discovery.connect-by-address, symbol.value-by-name, symbol.online-change, symbol.static-address, symbol.json, symbol.image-size, symbol.retain-data-area, symbol.json-dom, symbol.bit-by-address, type-table.tmc, type-table.deref-item, type.ldate, type.union, type.pointer, type.variant, type.any-size-array, notification.loss, rpc.in-out, rpc.online-change, service.target-info.
 
-In the server it has these, or parts of them, and no reference has: transport.secure-ads, transport.secure-ads-login, discovery.identify, discovery.broadcast, discovery.add-route-udp, discovery.temporary-route, command.notification, command.device-state-by-index, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.attributes, symbol.flags, symbol.handle-get-ex, type-table.attributes, type-table.guid, type-table.inheritance, type-table.string-encoding, type.subrange, type.union, sum.read, sum.read-ex2, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, notification.max-delay, notification.multi-sample, notification.cleanup, notification.loss, notification.invalidated, notification.device-state, rpc.struct, service.file-open-close, service.file-read-write, service.file-delete, service.file-find, service.system-state, service.plc-control.
+In the server it has these, or parts of them, and no reference has: transport.secure-ads, transport.secure-ads-login, discovery.identify, discovery.broadcast, discovery.add-route-udp, discovery.temporary-route, command.notification, command.device-state-by-index, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.bit, symbol.attributes, symbol.flags, symbol.static-address, symbol.handle-get-ex, symbol.image-size, symbol.retain-data-area, symbol.bit-by-address, symbol.extended-flags, type-table.attributes, type-table.guid, type-table.inheritance, type-table.string-encoding, type-table.enum-comments, type-table.deref-item, type.subrange, type.bit-member, type.union, type.variant, type.any-size-array, type.oversampling-array, type.property, sum.read, sum.read-ex2, sum.add-notification, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, sum.without-results, notification.max-delay, notification.multi-sample, notification.cleanup, notification.loss, notification.invalidated, notification.device-state, rpc.struct, rpc.in-out, service.file-open-close, service.file-read-write, service.file-delete, service.file-find, service.system-state, service.plc-control.
 
 ## Support
 
@@ -367,10 +337,10 @@ Each cell is client / server.
 
 | Feature | Mechanism | Basis | ads-async | ads-client | ads-rs | adslib | beckhoff-dotnet | plc4x | pyads | adsctl | go-ads |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| **upload-info**<br>Size of the symbol table, first form | 0xF00C | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | raw / no | yes / – | raw / no | yes / – | yes / no | raw / – | no / no | no / yes | raw / yes |
+| **upload-info**<br>Size of the symbol table, first form | 0xF00C | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | raw / no | yes / – | raw / no | yes / – | yes / no | raw / – | no / no | no / yes | yes / yes |
 | **upload-info2**<br>Sizes of the symbol and type tables | 0xF00F | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | raw / no | yes / – | yes / no | raw / – | yes / yes! | yes! / – | part / part | yes / yes | yes / yes |
 | **upload**<br>Uploads the symbol table | 0xF00B | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | raw / no | yes / – | yes / no | yes / – | yes / yes | yes! / – | yes / part! | yes / yes | yes / yes |
-| **info-by-name**<br>Address and size of one symbol | 0xF007 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | raw / no | raw / – | yes / no | raw / – | raw / no | raw / – | raw / no | no / yes | raw / yes |
+| **info-by-name**<br>Address and size of one symbol | 0xF007 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | raw / no | raw / – | yes / no | raw / – | raw / no | raw / – | raw / no | no / yes | yes / yes |
 | **info-by-name-ex**<br>Entry of one symbol, with its type | 0xF009 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | yes / yes | yes! / – | raw / no | raw / – | yes / yes! | raw / – | yes / part! | yes / yes | yes / yes |
 | **handle-get**<br>Gets a handle for a name | 0xF003 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html) | yes / yes | yes / – | yes / part | yes / – | yes / yes! | raw / – | yes / part! | yes / yes | yes / yes |
 | **handle-read**<br>Reads by handle | 0xF005 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html) | yes / yes | yes / – | yes / part | yes / – | yes / yes | raw / – | yes / part! | yes / yes | yes / yes |
@@ -382,27 +352,27 @@ Each cell is client / server.
 | **online-change**<br>Notices an online change of the PLC program | TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt | [documented](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/714818699.html) | no / – | no / – | no / – | no / – | no / – | part / – | no / no | yes / no | yes / no |
 | **member**<br>A member by name: Main.motor.speed | name | observed | yes / part | yes / – | yes / no | yes / – | yes / yes | yes / – | yes / no | yes / yes | yes / yes |
 | **element**<br>An array element by name: Main.list[3] | name | observed | yes / part | yes / – | yes / no | yes / – | yes / yes | yes / – | yes / no | yes / yes | yes / yes |
-| **bit**<br>A bit of a value by name: Main.word.3 | name | observed | part / no | part / – | yes / no | part / – | part / no | no / – | part / no | part / no | part / no |
+| **bit**<br>A bit of a value by name: Main.word.3 | name | observed | part / no | part / – | yes / no | part / – | part / no | no / – | part / no | part / no | yes / yes |
 | **dereference**<br>The target of a pointer by name: Main.p^ | name | observed | yes / no | part / – | yes / no | part / – | yes / ? | no / – | part / no | part / no | part / no |
 | **attributes**<br>Attributes and comment of a symbol | entry of 0xF00B or 0xF009 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | part / part | yes / – | no / no | part / – | yes / no | part / – | part / part | no / no | yes / yes |
 | **flags**<br>Flags of a symbol, such as read-only and persistent | entry of 0xF00B or 0xF009 | [header](https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/standalone/AdsDef.h) | yes / no | yes / – | yes / no | yes / – | part / no | part / – | part / no | part / part | yes / part |
-| **static-address**<br>PLC memory by address: %M, %I, %Q | 0x4020 and 0x4021 for %M; 0xF020, 0xF021, 0xF030 and 0xF031 for %I and %Q | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html) | raw / part | raw / – | raw / part | part / – | raw / part | raw / – | part / part | raw / part | raw / part |
+| **static-address**<br>PLC memory by address: %M, %I, %Q | 0x4020 and 0x4021 for %M; 0xF020, 0xF021, 0xF030 and 0xF031 for %I and %Q | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html) | raw / part | raw / – | raw / part | part / – | raw / part | raw / – | part / part | raw / part | yes / yes |
 | **handle-get-ex**<br>Gets a handle with the size and type of the variable | 0xF003 with a read length above 4 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | yes / – | no / no | no / – | raw / no | no / – | no / no | no / no | yes / yes |
 | **address-by-handle**<br>Address of a variable from its handle | 0xF012 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | no / no | no / – | no / no | no / – | raw / no | raw / – | no / no | no / no | no / no |
 | **value-by-handle-masked**<br>Accesses a value by handle with a mask | 0xF018 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | no / no | no / – | no / no | no / – | raw / no | raw / – | no / no | no / no | no / no |
-| **json**<br>Reads and writes symbols, lists them and calls methods with JSON | ReadWrite to 0xF070, offset 0 (TF6020) | [documented](https://infosys.beckhoff.com/content/1033/tf6020_tc3_json_data_interface/10821785483.html) | no / no | no / – | no / no | no / – | raw / no | raw / – | no / no | no / no | no / no |
-| **image-size**<br>Sizes of the process images and of the PLC memory | 0xF025, 0xF035, 0x4025, 0x4035, 0x4045 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html) | raw / no | no / – | raw / no | raw / – | raw / no | raw / – | raw / no | no / no | no / no |
-| **retain-data-area**<br>Retain area and data area by offset | 0x4030 and 0x4040 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html) | raw / part | raw / – | raw / no | part / – | raw / part | no / – | part / part | no / no | no / no |
-| **image-clear**<br>Sets the inputs or the outputs to zero | 0xF040 and 0xF050 | [documented](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html) | raw / no | raw / – | raw / no | raw / – | raw / no | raw / – | raw / no | no / no | no / no |
-| **image-exchange**<br>Reads inputs and writes outputs in one request | ReadWrite to 0xF060 | [documented](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html) | raw / no | no / – | raw / no | raw / – | raw / no | raw / – | no / no | no / no | no / no |
-| **json-dom**<br>One JSON document in the device: read, set, delete, length | 0xF071 to 0xF074 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | raw / no | raw / – | no / no | no / no | no / no |
-| **bit-by-address**<br>A bit of the inputs, outputs or the data area, with a byte offset | one index group for each bit: 0xF028, 0xF038 and 0x4048 onwards | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | raw / no | raw / – | no / no | no / no | no / no |
-| **image-watchdog**<br>Outputs that become safe when the client stops | 0xF064, offset 1 | observed | no / no | no / – | no / no | no / – | no / no | raw / – | no / no | no / no | no / no |
+| **json**<br>Reads and writes symbols, lists them and calls methods with JSON | ReadWrite to 0xF070, offset 0 (TF6020) | [documented](https://infosys.beckhoff.com/content/1033/tf6020_tc3_json_data_interface/10821785483.html) | no / no | no / – | no / no | no / – | raw / no | raw / – | no / no | no / no | yes / raw |
+| **image-size**<br>Sizes of the process images and of the PLC memory | 0xF025, 0xF035, 0x4025, 0x4035, 0x4045 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html) | raw / no | no / – | raw / no | raw / – | raw / no | raw / – | raw / no | no / no | yes / yes |
+| **retain-data-area**<br>Retain area and data area by offset | 0x4030 and 0x4040 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html) | raw / part | raw / – | raw / no | part / – | raw / part | no / – | part / part | no / no | yes / yes |
+| **image-clear**<br>Sets the inputs or the outputs to zero | 0xF040 and 0xF050 | [documented](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html) | raw / no | raw / – | raw / no | raw / – | raw / no | raw / – | raw / no | no / no | raw / no |
+| **image-exchange**<br>Reads inputs and writes outputs in one request | ReadWrite to 0xF060 | [documented](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html) | raw / no | no / – | raw / no | raw / – | raw / no | raw / – | no / no | no / no | raw / no |
+| **json-dom**<br>One JSON document in the device: read, set, delete, length | 0xF071 to 0xF074 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | raw / no | raw / – | no / no | no / no | yes / raw |
+| **bit-by-address**<br>A bit of the inputs, outputs or the data area, with a byte offset | one index group for each bit: 0xF028, 0xF038 and 0x4048 onwards | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | raw / no | raw / – | no / no | no / no | yes / yes |
+| **image-watchdog**<br>Outputs that become safe when the client stops | 0xF064, offset 1 | observed | no / no | no / – | no / no | no / – | no / no | raw / – | no / no | no / no | raw / no |
 | **pattern-search**<br>Finds symbols by a pattern | library | observed | no / – | no / – | no / – | no / – | yes / – | no / – | no / – | yes / – | yes / – |
 | **array-range**<br>A range of the elements of an array in one request | library | observed | no / – | no / – | no / – | no / – | no / – | yes / – | no / – | yes / – | yes / – |
 | **write-partial**<br>Writes some members of a structure and keeps the others | library: read, change, write | observed | no / – | yes / – | no / – | no / – | no / – | no / – | no / – | no / – | yes / – |
-| **extended-flags**<br>More flags of a symbol: a pointer of the PLC, VARIANT and others | the end of an entry of 0xF009 and 0xF00B, with flag 0x8000 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | yes / – | no / no | no / – | yes / ? | no / – | no / no | no / no | no / no |
-| **context**<br>The task that a symbol belongs to | bits 8 to 11 of the symbol flags | [header](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/AdsDef.h) | raw / no | raw / – | no / no | raw / – | yes / ? | no / – | no / no | no / no | raw / no |
+| **extended-flags**<br>More flags of a symbol: a pointer of the PLC, VARIANT and others | the end of an entry of 0xF009 and 0xF00B, with flag 0x8000 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | yes / – | no / no | no / – | yes / ? | no / – | no / no | no / no | yes / yes |
+| **context**<br>The task that a symbol belongs to | bits 8 to 11 of the symbol flags | [header](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/AdsDef.h) | raw / no | raw / – | no / no | raw / – | yes / ? | no / – | no / no | no / no | yes / no |
 | **upload-chunked**<br>Reads the symbols or types in parts | 0xF00B and 0xF00E with an offset; known from RuneRoven/go-ads | observed | no / no | no / – | no / no | no / – | ? / ? | no / – | no / no | no / no | no / no |
 
 ### Description of types
@@ -419,9 +389,9 @@ Each cell is client / server.
 | **inheritance**<br>Members and methods that a type inherits | entry of 0xF00E | observed | no / no | part / – | no / no | no / – | yes / part | no / – | no / no | no / no | yes / part |
 | **tmc**<br>Types and symbols from a .tmc file | file | observed | no / part | no / – | no / – | no / – | no / no | no / – | no / – | no / no | yes / part |
 | **string-encoding**<br>Tells whether STRING data is UTF-8 and whether the target has 64 bits | flags in the answer of 0xF00F | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123) | no / no | yes / – | no / no | no / – | yes / part | no / – | no / no | yes / no | yes / yes |
-| **base-types-tc2**<br>Knows the elementary types that the table of TwinCAT 2 leaves out | library | observed | no / – | yes / – | no / – | no / – | no / – | no / – | no / – | no / – | part / – |
-| **enum-comments**<br>Comment and attributes of each enumeration value | the end of a type entry, flag 0x20000000 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | yes / – | no / no | no / – | ? / no | no / – | no / no | no / no | no / no |
-| **deref-item**<br>The type behind a pointer or reference | type entry, flag 0x10000000 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | part / – | no / no | no / – | ? / no | no / – | no / no | no / no | no / no |
+| **base-types-tc2**<br>Knows the elementary types that the table of TwinCAT 2 leaves out | library | observed | no / – | yes / – | no / – | no / – | no / – | no / – | no / – | no / – | yes / – |
+| **enum-comments**<br>Comment and attributes of each enumeration value | the end of a type entry, flag 0x20000000 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | yes / – | no / no | no / – | ? / no | no / – | no / no | no / no | yes / yes |
+| **deref-item**<br>The type behind a pointer or reference | type entry, flag 0x10000000 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | part / – | no / no | no / – | ? / no | no / – | no / no | no / no | yes / yes |
 | **refactor-info**<br>Earlier names of a renamed symbol or member | type entry, flag 0x01000000 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | part / no | no / – | no / no | no / no | no / no |
 | **protection-levels**<br>Rights of the levels of software protection | type entry, flag 0x00040000 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | part / no | no / – | no / no | no / no | no / no |
 
@@ -446,16 +416,16 @@ Each cell is client / server.
 | **multi-array**<br>Arrays with several dimensions | type table | observed | part / ? | yes! / – | yes / no | part / – | yes / yes | yes / – | part / part | yes / yes | yes / yes |
 | **array-of-struct**<br>Arrays of structures | type table | observed | part / part | yes / – | part / no | part / – | yes / yes | yes / – | part / part | yes / yes | yes / yes |
 | **nested-array**<br>Arrays of arrays | type table | observed | part / ? | yes / – | part / no | part / – | yes / yes | part / – | raw / part | yes / yes | yes / yes |
-| **bit-member**<br>BIT members of a structure | type table, flag 0x20 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | ? / part | yes / – | part / no | no / – | yes / part | no / – | no / no | part / no | part / part |
-| **union**<br>Unions | type table | observed | part / ? | part / – | part / no | part / – | part / no | part / – | raw / part | part / no | part / part |
-| **pointer**<br>Pointers and PVOID | type table | observed | part / no | part / – | part / no | part / – | part / part | no / – | part / part | part / no | part / part |
+| **bit-member**<br>BIT members of a structure | type table, flag 0x20 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | ? / part | yes / – | part / no | no / – | yes / part | no / – | no / no | part / no | part / yes |
+| **union**<br>Unions | type table | observed | part / ? | part / – | part / no | part / – | part / no | part / – | raw / part | part / no | yes / yes |
+| **pointer**<br>Pointers and PVOID | type table | observed | part / no | part / – | part / no | part / – | part / part | no / – | part / part | part / no | yes / part |
 | **reference**<br>References | type table | observed | ? / no | part / – | part / no | part / – | part / part | no / – | part / part | part / no | part / part |
-| **function-block**<br>Instances of function blocks | type table | observed | part / part | yes / – | part / no | part / – | yes / part | part / – | part / part | part / part | part / part |
+| **function-block**<br>Instances of function blocks | type table | observed | part / part | yes / – | part / no | part / – | yes / part | part / – | part / part | part / part | yes / part |
 | **interface**<br>Interfaces | type table | observed | ? / ? | part / – | part / no | part / – | part / no | no / – | raw / part | part / no | part / part |
-| **variant**<br>VARIANT | the name with $ at the end: 24 bytes, then the value | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123) | no / no | no / – | no / no | no / – | part / no | no / – | no / no | no / no | no / no |
-| **any-size-array**<br>Arrays whose length another variable has | type table, flag 0x00100000; attribute TcArrayLengthIs | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | ? / no | no / – | no / no | no / no | no / no |
-| **oversampling-array**<br>Arrays with one more element that stands for all samples | type table, flag 0x00000010 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | yes / no | no / – | no / no | no / no | no / no |
-| **property**<br>Properties of a function block | type table, flag 0x40; read by handle, group 0xF019 in the symbol | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | yes / no | no / – | part / no | no / no | part / no |
+| **variant**<br>VARIANT | the name with $ at the end: 24 bytes, then the value | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123) | no / no | no / – | no / no | no / – | part / no | no / – | no / no | no / no | part / yes |
+| **any-size-array**<br>Arrays whose length another variable has | type table, flag 0x00100000; attribute TcArrayLengthIs | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | ? / no | no / – | no / no | no / no | yes / yes |
+| **oversampling-array**<br>Arrays with one more element that stands for all samples | type table, flag 0x00000010 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | yes / no | no / – | no / no | no / no | yes / yes |
+| **property**<br>Properties of a function block | type table, flag 0x40; read by handle, group 0xF019 in the symbol | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | yes / no | no / – | part / no | no / no | yes / yes |
 | **native-struct**<br>A structure of the PLC as a structure or class of the language | library | observed | no / – | no / – | no / – | part / – | yes / – | no / – | part / – | no / – | yes / – |
 
 What the clients do with each type: **D** describe, **R** read, **C** decode, **E** encode, **W** write. A letter in brackets is partial.
@@ -480,15 +450,15 @@ What the clients do with each type: **D** describe, **R** read, **C** decode, **
 | Arrays of structures | (D) R (W) | D R C E W | (D) R (C) (E) W | R (C) (E) W | D R C E W | D R C E W | R (C) (E) (W) | D R C E W | D R C E W |
 | Arrays of arrays | (D) R (C) (W) | D R C E W | (D) R (C) (E) W | R (C) (E) W | D R C E W | D (R) (C) (E) (W) | R (C) (E) (W) | D R C E W | D R C E W |
 | BIT members of a structure | ? | D R C E W | (D) R | no | D R C E W | no | no | D R (C) (E) W | D R (C) (E) W |
-| Unions | (D) R (W) | D R C (E) (W) | D R (C) (E) W | R (C) (E) W | D R (C) (E) (W) | D (R) (C) (E) (W) | R W | D R C (W) | D R C |
-| Pointers and PVOID | (D) R (W) | D R (C) (E) (W) | (D) R (C) (E) W | (D) R (C) (E) (W) | D R C (E) | no | (D) R (C) (E) (W) | D R C (W) | D R C |
+| Unions | (D) R (W) | D R C (E) (W) | D R (C) (E) W | R (C) (E) W | D R (C) (E) (W) | D (R) (C) (E) (W) | R W | D R C (W) | D R C E W |
+| Pointers and PVOID | (D) R (W) | D R (C) (E) (W) | (D) R (C) (E) W | (D) R (C) (E) (W) | D R C (E) | no | (D) R (C) (E) (W) | D R C (W) | D R C E W |
 | References | ? | D R (C) | (D) R (C) (E) W | (D) R (C) (E) (W) | D R C E | no | (D) R (C) (E) (W) | D R C (W) | D R C |
-| Instances of function blocks | (D) R (W) | D R C E W | (D) R (C) (E) W | R (C) (E) W | D R C E W | (D) R C (E) (W) | R (C) (E) (W) | D R (C) (W) | D R (C) |
+| Instances of function blocks | (D) R (W) | D R C E W | (D) R (C) (E) W | R (C) (E) W | D R C E W | (D) R C (E) (W) | R (C) (E) (W) | D R (C) (W) | D R C E W |
 | Interfaces | ? | D R (C) (E) | (D) R (C) (E) W | (D) R (W) | D R (C) | no | (D) R W | D R (C) (W) | D R (C) |
-| VARIANT | no | no | no | no | D R C (E) (W) | no | no | no | no |
-| Arrays whose length another variable has | no | no | no | no | (D) | no | no | no | no |
-| Arrays with one more element that stands for all samples | no | no | no | no | D R C E W | no | no | no | no |
-| Properties of a function block | no | no | no | no | D R C E W | no | R (C) | no | D |
+| VARIANT | no | no | no | no | D R C (E) (W) | no | no | no | D R C E W |
+| Arrays whose length another variable has | no | no | no | no | (D) | no | no | no | D R C E W |
+| Arrays with one more element that stands for all samples | no | no | no | no | D R C E W | no | no | no | D R C E W |
+| Properties of a function block | no | no | no | no | D R C E W | no | R (C) | no | D R C E W |
 | A structure of the PLC as a structure or class of the language | no | no | no | R C E W | R C E W | no | R C E W | no | R C E W |
 
 ### Sum commands
@@ -500,8 +470,8 @@ What the clients do with each type: **D** describe, **R** read, **C** decode, **
 | **read-write**<br>Sum read-write | 0xF082 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html) | raw / no | yes / – | yes / yes | raw / – | yes / no | raw / – | no / no | no / yes | yes / yes |
 | **read-ex**<br>Sum read with a length for each item | 0xF083 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html) | raw / no | raw / – | yes! / yes | raw / – | yes / no | no / – | no / no | no / yes | yes / yes |
 | **read-ex2**<br>Sum read, second extended form | 0xF084 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html) | raw / no | raw / – | raw / no | raw / – | yes / no | raw / – | no / no | no / yes | yes / yes |
-| **add-notification**<br>Sum of new notifications | 0xF085 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html) | raw / no | no / – | yes / part | raw / – | yes! / no | raw / – | no / no | no / no | no / no |
-| **delete-notification**<br>Sum of deleted notifications | 0xF086 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html) | raw / no | raw / – | yes / yes | raw / – | yes / no | raw / – | no / no | no / no | no / no |
+| **add-notification**<br>Sum of new notifications | 0xF085 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html) | raw / no | no / – | yes / part | raw / – | yes! / no | raw / – | no / no | no / no | yes / yes |
+| **delete-notification**<br>Sum of deleted notifications | 0xF086 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html) | raw / no | raw / – | yes / yes | raw / – | yes / no | raw / – | no / no | no / no | yes / yes |
 | **item-errors**<br>An error for each item, with the others answered | result of the command | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117463563.html) | no / no | yes / – | yes / yes | raw / – | yes / no | part! / – | yes / no | yes / yes | yes / yes |
 | **handle-get**<br>Gets several handles in one command | 0xF003 in 0xF082 | [documented](https://infosys.beckhoff.com/content/1033/tc3_adsdll2/124836107.html) | raw / no | yes! / – | raw / part | raw / – | yes / no | raw / – | no / no | part / yes | yes / yes |
 | **handle-release**<br>Releases several handles in one command | 0xF006 in 0xF081 | [documented](https://infosys.beckhoff.com/content/1033/tc3_adsdll2/124836107.html) | raw / no | yes / – | raw / part! | raw / – | yes / no | raw / – | raw / no | part / yes | yes / yes |
@@ -509,8 +479,8 @@ What the clients do with each type: **D** describe, **R** read, **C** decode, **
 | **handle-write**<br>Writes several handles in one command | 0xF005 in 0xF081 | [documented](https://infosys.beckhoff.com/content/1033/tcadscommon/12439477899.html) | raw / no | raw / – | raw / part | raw / – | yes / no | raw / – | raw / no | yes / yes | yes / yes |
 | **split**<br>Splits a sum of more than 500 items | library | [documented](https://infosys.beckhoff.com/content/1033/tc3_adsdll2/124835083.html) | no / – | no / – | no / – | no / – | no / – | no / – | yes / – | no / – | part / – |
 | **plc-specific**<br>Sum read and write of the PLC | 0x4090 and 0x4091 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | yes / no | no / – | no / no | no / no | no / no |
-| **without-results**<br>Sum read that answers with the data only | 0xF080 with offset 0 | [header](https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/standalone/AdsDef.h) | raw / part | no / – | no / no | raw / – | raw / no | no / – | no / no | no / no | no / no |
-| **fallback**<br>Single requests when the device has no sum commands | library | observed | no / – | no / – | no / – | no / – | yes / – | no / – | no / – | no / – | no / – |
+| **without-results**<br>Sum read that answers with the data only | 0xF080 with offset 0 | [header](https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/standalone/AdsDef.h) | raw / part | no / – | no / no | raw / – | raw / no | no / – | no / no | no / no | no / yes |
+| **fallback**<br>Single requests when the device has no sum commands | library | observed | no / – | no / – | no / – | no / – | yes / – | no / – | no / – | no / – | yes / – |
 
 ### Notifications
 
@@ -541,9 +511,9 @@ What the clients do with each type: **D** describe, **R** read, **C** decode, **
 | **return**<br>Return value | 0xF005 | observed | no / no | yes / – | no / no | no / – | yes / yes | no / – | raw / no | yes / no | yes / yes |
 | **outputs**<br>Outputs | 0xF005 | observed | no / no | yes / – | no / no | no / – | yes / yes | no / – | no / no | yes / no | yes / yes |
 | **struct**<br>Structures as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | part / part | no / – | no / no | yes / no | yes / yes |
-| **array**<br>Arrays as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | yes / yes | no / – | no / no | no / no | no / no |
+| **array**<br>Arrays as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | yes / yes | no / – | no / no | no / no | yes / yes |
 | **string**<br>Strings as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | yes / yes | no / – | no / no | yes / no | yes / yes |
-| **in-out**<br>Pointers whose length another parameter gives (TcRpcLengthIs) | 0xF005 | [documented](https://infosys.beckhoff.com/content/1033/tc3_adssamples_net/18014399555831179.html) | no / no | no / – | no / no | no / – | part / part | no / – | no / no | no / no | no / no |
+| **in-out**<br>Pointers whose length another parameter gives (TcRpcLengthIs) | 0xF005 | [documented](https://infosys.beckhoff.com/content/1033/tc3_adssamples_net/18014399555831179.html) | no / no | no / – | no / no | no / – | part / part | no / – | no / no | no / no | yes / yes |
 | **online-change**<br>Notices an online change around a call | library | observed | no / – | no / – | no / – | no / – | no / – | no / – | no / – | yes / – | yes / – |
 
 ### Other ADS services
@@ -673,10 +643,10 @@ Each line has the number of cases of this repository for the feature, and the pa
 
 | Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
 |---|---|---|---|---|---|---|---|---|
-| upload-info | none | none | none | none | none | – / none | – / behaviour | no |
+| upload-info | none | none | none | none | none | – / none | own / behaviour | no |
 | upload-info2 | none | none | none | none | none | behaviour / own | behaviour / behaviour | no |
 | upload | 1 | beckhoff-dotnet: ads-client, ads-rs, pyads | none | none | beckhoff-dotnet: adslib, plc4x | behaviour / own | behaviour / behaviour | no |
-| info-by-name | none | none | none | none | none | – / none | – / own | no |
+| info-by-name | none | none | none | none | none | – / none | own / own | no |
 | info-by-name-ex | 2 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-rs, adslib, plc4x, pyads | none | none | ads-async: beckhoff-dotnet<br>beckhoff-dotnet: ads-client<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | behaviour / own | behaviour / behaviour | no |
 | handle-get | 20 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | behaviour / behaviour | behaviour / behaviour | no |
 | handle-read | 20 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | behaviour / behaviour | behaviour / behaviour | no |
@@ -688,27 +658,27 @@ Each line has the number of cases of this repository for the feature, and the pa
 | online-change | none | none | none | none | none | own / – | partial / – | no |
 | member | 2 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | own / behaviour | behaviour / behaviour | no |
 | element | 1 | ads-async: ads-client, ads-rs, adslib, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, ads-rs, adslib, plc4x, pyads | none | none | ads-async: beckhoff-dotnet<br>pyads: ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, plc4x | own / own | behaviour / behaviour | no |
-| bit | none | none | none | none | none | none / – | none / – | no |
+| bit | none | none | none | none | none | none / – | own / behaviour | no |
 | dereference | none | none | none | none | none | none / – | none / – | no |
 | attributes | none | none | none | none | none | – / – | own / behaviour | no |
 | flags | none | none | none | none | none | own / own | own / own | no |
-| static-address | none | none | none | none | none | – / partial | – / partial | no |
+| static-address | none | none | none | none | none | – / partial | own / partial | no |
 | handle-get-ex | none | none | none | none | none | – / – | own / partial | no |
 | address-by-handle | none | none | none | none | none | – / – | – / – | no |
 | value-by-handle-masked | none | none | none | none | none | – / – | – / – | no |
-| json | none | none | none | none | none | – / – | – / – | no |
-| image-size | none | none | none | none | none | – / – | – / – | no |
-| retain-data-area | none | none | none | none | none | – / – | – / – | no |
+| json | none | none | none | none | none | – / – | own / – | no |
+| image-size | none | none | none | none | none | – / – | own / own | no |
+| retain-data-area | none | none | none | none | none | – / – | own / own | no |
 | image-clear | none | none | none | none | none | – / – | – / – | no |
 | image-exchange | none | none | none | none | none | – / – | – / – | no |
-| json-dom | none | none | none | none | none | – / – | – / – | no |
-| bit-by-address | none | none | none | none | none | – / – | – / – | no |
+| json-dom | none | none | none | none | none | – / – | own / – | no |
+| bit-by-address | none | none | none | none | none | – / – | own / own | no |
 | image-watchdog | none | none | none | none | none | – / – | – / – | no |
 | pattern-search | none | none | none | none | none | behaviour / – | partial / – | no |
 | array-range | none | none | none | none | none | behaviour / – | own / – | no |
 | write-partial | none | none | none | none | none | – / – | own / – | no |
-| extended-flags | none | none | none | none | none | – / – | – / – | no |
-| context | none | none | none | none | none | – / – | – / – | no |
+| extended-flags | none | none | none | none | none | – / – | own / own | no |
+| context | none | none | none | none | none | – / – | own / – | no |
 | upload-chunked | none | none | none | none | none | – / – | – / – | no |
 
 ### Description of types
@@ -725,9 +695,9 @@ Each line has the number of cases of this repository for the feature, and the pa
 | inheritance | none | none | none | none | none | – / – | own / partial | no |
 | tmc | none | none | none | none | none | – / – | own / none | no |
 | string-encoding | none | none | none | none | none | own / – | own / behaviour | no |
-| base-types-tc2 | none | none | none | none | none | – / – | none / – | no |
-| enum-comments | none | none | none | none | none | – / – | – / – | no |
-| deref-item | none | none | none | none | none | – / – | – / – | no |
+| base-types-tc2 | none | none | none | none | none | – / – | own / – | no |
+| enum-comments | none | none | none | none | none | – / – | own / own | no |
+| deref-item | none | none | none | none | none | – / – | own / own | no |
 | refactor-info | none | none | none | none | none | – / – | – / – | no |
 | protection-levels | none | none | none | none | none | – / – | – / – | no |
 
@@ -752,16 +722,16 @@ Each line has the number of cases of this repository for the feature, and the pa
 | multi-array | 4 | none | none | beckhoff-dotnet: beckhoff-dotnet | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, ads-client, adslib, plc4x, pyads | behaviour / own | behaviour / behaviour | no |
 | array-of-struct | 4 | beckhoff-dotnet: ads-client | none | none | ads-async: ads-client, adslib, beckhoff-dotnet, plc4x, pyads<br>beckhoff-dotnet: ads-async, adslib, plc4x, pyads | own / own | behaviour / behaviour | no |
 | nested-array | none | none | none | none | none | behaviour / own | behaviour / behaviour | no |
-| bit-member | none | none | none | none | none | none / – | own / own | no |
-| union | none | none | none | none | none | none / – | own / none | no |
+| bit-member | none | none | none | none | none | none / – | own / behaviour | no |
+| union | none | none | none | none | none | none / – | own / behaviour | no |
 | pointer | none | none | none | none | none | own / – | own / own | no |
 | reference | none | none | none | none | none | own / – | own / none | no |
-| function-block | none | none | none | none | none | own / own | partial / partial | no |
+| function-block | none | none | none | none | none | own / own | own / partial | no |
 | interface | none | none | none | none | none | none / – | own / own | no |
-| variant | none | none | none | none | none | – / – | – / – | no |
-| any-size-array | none | none | none | none | none | – / – | – / – | no |
-| oversampling-array | none | none | none | none | none | – / – | – / – | no |
-| property | none | none | none | none | none | – / – | none / – | no |
+| variant | none | none | none | none | none | – / – | own / partial | no |
+| any-size-array | none | none | none | none | none | – / – | own / own | no |
+| oversampling-array | none | none | none | none | none | – / – | own / partial | no |
+| property | none | none | none | none | none | – / – | own / behaviour | no |
 | native-struct | none | none | none | none | none | – / – | partial / – | no |
 
 ### Sum commands
@@ -773,8 +743,8 @@ Each line has the number of cases of this repository for the feature, and the pa
 | read-write | 1 | ads-rs: ads-client, beckhoff-dotnet | none | none | none | – / own | behaviour / behaviour | no |
 | read-ex | 4 | ads-rs: beckhoff-dotnet | none | none | ads-async: ads-rs<br>pyads: ads-rs | – / none | behaviour / behaviour | no |
 | read-ex2 | 1 | none | none | none | none | – / none | own / behaviour | no |
-| add-notification | 1 | none | none | ads-rs: ads-rs | ads-rs: beckhoff-dotnet | – / – | – / – | no |
-| delete-notification | 1 | none | none | ads-rs: ads-rs | ads-rs: beckhoff-dotnet | – / – | – / – | no |
+| add-notification | 1 | none | none | ads-rs: ads-rs | ads-rs: beckhoff-dotnet | – / – | own / behaviour | no |
+| delete-notification | 1 | none | none | ads-rs: ads-rs | ads-rs: beckhoff-dotnet | – / – | own / behaviour | no |
 | item-errors | 6 | none | none | ads-rs: ads-rs | ads-async: ads-client, ads-rs, beckhoff-dotnet, plc4x, pyads<br>ads-rs: ads-client, beckhoff-dotnet, plc4x, pyads<br>pyads: ads-client, ads-rs, beckhoff-dotnet, plc4x | behaviour / behaviour | behaviour / behaviour | no |
 | handle-get | 2 | none | none | ads-rs: ads-rs | ads-rs: ads-client, beckhoff-dotnet | own / own | own / behaviour | no |
 | handle-release | 1 | none | none | none | ads-rs: ads-client, beckhoff-dotnet | own / own | own / exchange | no |
@@ -782,8 +752,8 @@ Each line has the number of cases of this repository for the feature, and the pa
 | handle-write | none | none | none | none | none | own / own | own / own | no |
 | split | none | none | none | none | none | – / – | own / – | no |
 | plc-specific | none | none | none | none | none | – / – | – / – | no |
-| without-results | none | none | none | none | none | – / – | – / – | no |
-| fallback | none | none | none | none | none | – / – | – / – | no |
+| without-results | none | none | none | none | none | – / – | – / own | no |
+| fallback | none | none | none | none | none | – / – | behaviour / – | no |
 
 ### Notifications
 
@@ -814,9 +784,9 @@ Each line has the number of cases of this repository for the feature, and the pa
 | return | 2 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
 | outputs | 1 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
 | struct | 1 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
-| array | 1 | beckhoff-dotnet: ads-client | none | none | none | – / – | – / – | no |
+| array | 1 | beckhoff-dotnet: ads-client | none | none | none | – / – | behaviour / behaviour | no |
 | string | 1 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
-| in-out | none | none | none | none | none | – / – | – / – | no |
+| in-out | none | none | none | none | none | – / – | own / own | no |
 | online-change | none | none | none | none | none | own / – | behaviour / – | no |
 
 ### Other ADS services
