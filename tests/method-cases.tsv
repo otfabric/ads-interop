@@ -8,3 +8,5 @@ method.nothing	call	--symbol Main.block --method Nothing --arguments {}	{"return
 method.other-case	call	--symbol MAIN.BLOCK --method NOTHING --arguments {}	{"returnValue": null, "outputs": {}}
 method.refused	call	--symbol Main.block --method Mixed --arguments {"a":false,"b":1.5,"c":-2}	ads-error 1
 method.member	read	--symbol Main.block.number --length 2	{"data": "0300"}
+method.lists	call	--symbol Main.block --method Lists --arguments {"n":3,"samples":[100,-200,32767]}	{"returnValue": [-200, 32767], "outputs": {"totals": [32667, -70000]}}
+method.in-out	call	--symbol Main.block --method Exchange --arguments {"add":-5,"total":70000}	{"returnValue": true, "outputs": {"total": 69995, "old": 70000}}

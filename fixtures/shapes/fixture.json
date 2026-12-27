@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0",
+  "name": "shapes",
+  "netId": "192.0.2.10.1.1",
+  "adsPort": 25000,
+  "deviceName": "ads-interop",
+  "deviceVersion": {"major": 3, "minor": 1, "build": 4024},
+  "adsState": 5,
+  "deviceState": 0,
+  "types": [
+    {"name": "U_Number", "kind": "union", "members": [
+      {"name": "whole", "type": "DWORD"},
+      {"name": "halves", "type": "ARRAY [0..1] OF WORD"},
+      {"name": "low", "type": "BYTE"},
+      {"name": "real", "type": "REAL"}
+    ]},
+    {"name": "ST_Bits", "kind": "struct", "members": [
+      {"name": "ready", "type": "BIT"},
+      {"name": "error", "type": "BIT"},
+      {"name": "busy", "type": "BIT"},
+      {"name": "count", "type": "INT"},
+      {"name": "last", "type": "BIT"},
+      {"name": "code", "type": "BYTE"}
+    ]},
+    {"name": "ST_Point", "kind": "struct", "members": [
+      {"name": "x", "type": "INT"},
+      {"name": "y", "type": "INT"}
+    ]},
+    {"name": "FB_Drive", "kind": "function-block",
+      "members": [
+        {"name": "position", "type": "DINT"},
+        {"name": "speed", "type": "INT", "property": true}
+      ],
+      "methods": []}
+  ],
+  "symbols": [
+    {"name": "Shapes.union", "type": "U_Number", "value": {"whole": 1069547521, "halves": [1, 16320], "low": 1, "real": 1.5000001192092896}},
+    {"name": "Shapes.bits", "type": "ST_Bits", "value": {"ready": true, "error": false, "busy": true, "count": -2, "last": true, "code": 200}},
+    {"name": "Shapes.variantDint", "type": "VARIANT", "value": {"type": "DINT", "value": -70000}},
+    {"name": "Shapes.variantBool", "type": "VARIANT", "value": {"type": "BOOL", "value": true}},
+    {"name": "Shapes.variantText", "type": "VARIANT", "value": {"type": "STRING(7)", "value": "Grüße"}},
+    {"name": "Shapes.variantList", "type": "VARIANT", "value": {"type": "ARRAY [0..2] OF INT", "value": [1, -2, 300]}},
+    {"name": "Shapes.variantEmpty", "type": "VARIANT", "value": null},
+    {"name": "Shapes.drive", "type": "FB_Drive", "value": {"position": 123456, "speed": -750}}
+  ]
+}

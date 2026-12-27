@@ -452,6 +452,9 @@ static class ClientCommand
             case IEnumType e: return Net(e.BaseType!, v);
             case IAliasType l: return Net(l.BaseType!, v);
         }
+        // The package takes the type of a VARIANT from the .NET type of its value.
+        if (IsVariant(type))
+            return v.ValueKind == JsonValueKind.Null ? null! : Net(v.GetProperty("type").GetString()!, v.GetProperty("value"));
         var value = v.Deserialize(NetType(type), Fixture.Fields) ?? throw new InvalidDataException($"no value of {type.Name}");
         return type.Name switch
         {
@@ -462,6 +465,17 @@ static class ClientCommand
             "LTIME" => new LTIME((ulong)value),
             _ => value,
         };
+    }
+
+    static bool IsVariant(IDataType type) => type.Name is "VARIANT" or "VARIANTTYPE";
+
+    /// <summary>A value of an elementary type, a string, or an array with one dimension of the first.</summary>
+    static object Net(string type, JsonElement v)
+    {
+        if (Fixture.Primitives.TryGetValue(type, out var net)) return v.Deserialize(net)!;
+        if (type.StartsWith("STRING(", StringComparison.Ordinal)) return v.GetString()!;
+        return type.StartsWith("ARRAY [", StringComparison.Ordinal) && Fixture.Primitives.TryGetValue(type[(type.IndexOf("] OF ", StringComparison.Ordinal) + 5)..], out net)
+            ? v.Deserialize(net.MakeArrayType())! : throw new UsageException($"no value of {type} for a VARIANT");
     }
 
     static void Fill(Array array, IDataType element, JsonElement v, int[] at)
@@ -515,6 +529,7 @@ static class ClientCommand
         if (Fixture.Primitives.TryGetValue(type, out var net)) return v.Deserialize(net)!;
         switch (TypeOf(type, client))
         {
+            case IArrayType a: return Net(a, v);
             case IStructType s:
                 var data = new byte[s.ByteSize];
                 Encode(s, v, data);
@@ -554,6 +569,7 @@ static class ClientCommand
     {
         switch (symbol)
         {
+            case IUnionInstance u: return u.FieldInstances.ToDictionary(f => f.InstanceName, Value);
             case IStructInstance s: return s.MemberInstances.ToDictionary(m => m.InstanceName, Value);
             case IArrayInstance a: return Nested(a.Elements.Select(Value).ToArray(), ((IArrayType)a.DataType!).Dimensions.Select(d => d.ElementCount).ToArray());
         }

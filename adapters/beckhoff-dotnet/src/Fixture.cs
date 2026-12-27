@@ -104,8 +104,12 @@ sealed partial class Fixture
                 {
                     var method = new RpcMethod(m.GetProperty("name").GetString()!);
                     foreach (var p in m.GetProperty("parameters").EnumerateArray())
-                        method.AddParameter(p.GetProperty("name").GetString()!, Resolve(p.GetProperty("type").GetString()!),
-                            p.GetProperty("direction").GetString() == "in" ? MethodParamFlags.In : MethodParamFlags.Out);
+                        method.AddParameter(p.GetProperty("name").GetString()!, Resolve(p.GetProperty("type").GetString()!), p.GetProperty("direction").GetString() switch
+                        {
+                            "in" => MethodParamFlags.In,
+                            "out" => MethodParamFlags.Out,
+                            _ => MethodParamFlags.In | MethodParamFlags.Out,
+                        });
                     if (m.GetProperty("returns").GetString() is { } returns) method.SetReturnType(Resolve(returns));
                     methods.Add(method);
                     _methods[(name, method.Name)] = m;
@@ -176,11 +180,11 @@ sealed partial class Fixture
         returnValue = null;
         var m = _methods[(type, method)];
         var declared = m.GetProperty("parameters").EnumerateArray()
-            .Select((p, i) => (Index: i, Name: p.GetProperty("name").GetString()!, Type: p.GetProperty("type").GetString()!, In: p.GetProperty("direction").GetString() == "in")).ToList();
+            .Select((p, i) => (Index: i, Name: p.GetProperty("name").GetString()!, Type: p.GetProperty("type").GetString()!, In: p.GetProperty("direction").GetString() != "out", Out: p.GetProperty("direction").GetString() != "in")).ToList();
         foreach (var call in m.GetProperty("calls").EnumerateArray())
         {
             if (!declared.Where(p => p.In).All(p => Bytes(p.Type, call.GetProperty("arguments").GetProperty(p.Name)).AsSpan().SequenceEqual(Received(p.Type, parameters[p.Index])))) continue;
-            foreach (var p in declared.Where(p => !p.In)) parameters[p.Index] = Answer(p.Type, call.GetProperty("outputs").GetProperty(p.Name));
+            foreach (var p in declared.Where(p => p.Out)) parameters[p.Index] = Answer(p.Type, call.GetProperty("outputs").GetProperty(p.Name));
             if (m.GetProperty("returns").GetString() is { } returns) returnValue = Answer(returns, call.GetProperty("returnValue"));
             return true;
         }
@@ -199,6 +203,7 @@ sealed partial class Fixture
 
     object Answer(string type, JsonElement v) =>
         Primitives.TryGetValue(type, out var net) ? v.Deserialize(net)! : StringName().IsMatch(type) ? v.GetString()!
+        : ArrayName().Match(type) is { Success: true } a && Primitives.TryGetValue(a.Groups[2].Value, out var element) ? v.Deserialize(element.MakeArrayType())!
         : Structures.TryGetValue(type, out var structure) ? v.Deserialize(structure, Fields)! : throw new InvalidDataException($"{type} has no class for a result");
 
     // The package decodes a structure in an input to bytes, but encodes one in a
