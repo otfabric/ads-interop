@@ -64,3 +64,22 @@ jobs:
           name: results-${{ matrix.arch }}
           path: reports/
           if-no-files-found: ignore
+
+  # What the release workflow attaches to a release, from the results of this run.
+  results:
+    name: Results of both architectures
+    needs: selftest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema==4.26.0
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: results-*
+          path: results
+      - run: scripts/release-results.py collect "$(git rev-parse HEAD)" results assets
+      - run: cat assets/results.md >> "$GITHUB_STEP_SUMMARY"
