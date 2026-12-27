@@ -16,7 +16,7 @@ ADAPTERS ?= beckhoff-dotnet adslib ads-rs ads-client ads-async plc4x pyads
 image = $(REGISTRY)/ads-interop-$(1)
 export REGISTRY VERSION
 
-.PHONY: help check validate unittests consumer-check lint images smoke matrix selftest capabilities \
+.PHONY: help check validate unittests consumer-check lint images smoke matrix secure selftest capabilities \
         functionality functionality-check matrix-check record \
         publish-arch publish-manifest digests clean FORCE
 FORCE:
@@ -75,7 +75,10 @@ smoke: ## The container contract, for every adapter
 matrix: ## Every client against every server
 	@$(PYTHON) scripts/selftest.py matrix $(ADAPTERS)
 
-selftest: smoke matrix ## smoke and matrix
+secure: ## Secure ADS, for the adapters that have it
+	@$(PYTHON) scripts/selftest.py secure $(ADAPTERS)
+
+selftest: smoke matrix secure ## smoke, matrix and secure
 
 capabilities: ## The capability document of every adapter
 	@for a in $(ADAPTERS); do docker run --rm $(call image,$$a):$(VERSION) print-capabilities || exit 1; done

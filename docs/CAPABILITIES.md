@@ -1,6 +1,6 @@
 # Capabilities
 
-`print-capabilities` says what an adapter image can do, so that a test suite skips what an implementation does not have. The document is one JSON line ([schema](../schemas/ads-capabilities.schema.json)) with the upstream name, version, revision and licence, the roles, the operations of the client, those the server has an answer for, and the fixtures it can play.
+`print-capabilities` says what an adapter image can do, so that a test suite skips what an implementation does not have. `secureAds` has the modes of Secure ADS. The document is one JSON line ([schema](../schemas/ads-capabilities.schema.json)) with the upstream name, version, revision and licence, the roles, the operations of the client, those the server has an answer for, and the fixtures it can play.
 
 An operation is declared when the library makes or reads the protocol data. Whether it works against a given peer is a result, not a capability: see [COMPATIBILITY.md](COMPATIBILITY.md). What each library has beyond these operations is in [FUNCTIONALITY.md](FUNCTIONALITY.md).
 
@@ -36,6 +36,16 @@ An operation is declared when the library makes or reads the protocol data. Whet
 - **plc4x** has all of it in one driver, which connects by uploading the symbols and types and subscribing to two of them. For `read-raw` and the other operations by number, the adapter uses the driver without that part. `subscribe` does the same when `--symbol` is an address in the form of the driver, such as `16416/3:INT`, which `make wire` uses.
 - **pyads** uses Beckhoff's AdsLib, from a fork, for its client. Its results are no independent evidence next to those of adslib. It has no function for the type table.
 - For `call`, **beckhoff-dotnet** takes and gives a structure as bytes, which the adapter converts. The order of the values and what is between them come from the package.
+
+## Secure ADS
+
+| | beckhoff-dotnet | adslib |
+|---|---|---|
+| Client | shared CA | shared CA, fingerprint |
+| Server | shared CA | no |
+| Test target | no | fingerprint |
+
+The other adapters have none. The router of beckhoff-dotnet has a self-signed mode for the connections that it makes, and the adapter offers what the server can check too. See [COMPATIBILITY.md](COMPATIBILITY.md#secure-ads).
 
 ## Servers
 

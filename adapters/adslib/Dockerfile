@@ -15,7 +15,7 @@ ARG BASE_REGISTRY=docker.io/library
 ARG DEBIAN_DIGEST=sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4
 
 FROM ${BASE_REGISTRY}/debian:trixie-slim@${DEBIAN_DIGEST} AS build
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates g++ git make cmake \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates g++ git make cmake libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 # The version as git describes it, and its commit.
 ARG UPSTREAM_VERSION=v113.0.33-125-g86429369
@@ -33,16 +33,21 @@ RUN set -eu; \
         echo "${UPSTREAM_VERSION} is ${actual}, not the pinned ${UPSTREAM_SHA}" >&2; exit 1; \
     fi; \
     echo "${actual}" > /src/REVISION
-RUN cmake -S . -B /src/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF >/dev/null && cmake --build /src/build --target AdsLib -j"$(nproc)"
+RUN cmake -S . -B /src/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DWITH_TLS=ON >/dev/null && cmake --build /src/build --target AdsLib -j"$(nproc)"
 COPY adapters/adslib/src /src/adapter
+# The target of AdsLib's own unit tests, with a header instead of their library.
+RUN g++ -std=c++17 -O2 -w -DBHF_ADS_TLS -I /src/adapter -I . -I AdsLib -I AdsLib/standalone -c /src/adapter/target.cpp -o /src/target.o
 RUN g++ -std=c++17 -O2 -Wall -Wextra -Werror \
       -DADAPTER_VERSION="\"${ADAPTER_VERSION}\"" -DUPSTREAM_VERSION="\"${UPSTREAM_VERSION#v}\"" -DUPSTREAM_REVISION="\"$(cat /src/REVISION)\"" \
-      -isystem AdsLib -isystem AdsLib/standalone /src/adapter/main.cpp $(find /src/build -name 'lib*.a') \
+      -isystem AdsLib -isystem AdsLib/standalone /src/adapter/main.cpp /src/target.o $(find /src/build -name 'lib*.a') -lssl -lcrypto \
       -static-libstdc++ -static-libgcc -pthread -o /src/ads-interop
 
 FROM ${BASE_REGISTRY}/debian:trixie-slim@${DEBIAN_DIGEST} AS runtime
 ARG ADAPTER_VERSION=dev
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin interop
+# OpenSSL, for Secure ADS. Its licence is in /usr/share/doc/libssl3t64.
+RUN apt-get update && apt-get install -y --no-install-recommends libssl3t64 && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin interop \
+    && mkdir -p /run/ads-interop && chown interop /run/ads-interop
 COPY --from=build /src/ads-interop /usr/local/bin/ads-interop
 COPY --from=build /src/ads/LICENSE /licenses/adslib/LICENSE
 # libstdc++ and libgcc are linked statically, under the GCC runtime exception.

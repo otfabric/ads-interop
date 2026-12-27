@@ -16,7 +16,7 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | transport.local-router | supported | unsupported | `AdsClient.Connect` | F:TwinCAT.Ads.TransportProtocols.Router; M:TwinCAT.Ads.AdsClient.Connect | S |  |  |
 | transport.own-router | supported | unsupported | `AmsTcpIpRouter.AddRoute, StartAsync` | M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.AddRoute(TwinCAT.Ads.Configuration.Route); M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.StartAsync | S |  | Package TcpRouter |
 | transport.ams-serial | unsupported | unsupported |  |  | D |  |  |
-| transport.secure-ads | partial | unsupported | `Route with TlsConfig in AmsTcpIpRouter` | T:TwinCAT.Ads.TcpRouter.AdsSecureClient; T:TwinCAT.Ads.Configuration.TlsConfig | D S |  | Shared CA and self-signed certificates; no shared key (PSK). Not run; the package readme still says there is no Secure ADS |
+| transport.secure-ads | partial | unsupported | `Route with TlsConfig in AmsTcpIpRouter` | T:TwinCAT.Ads.TcpRouter.AdsSecureClient; T:TwinCAT.Ads.Configuration.TlsConfig | D S |  | Shared CA and self-signed certificates; no shared key (PSK). Run with both by `make secure`; the package readme still says there is no Secure ADS |
 | transport.mqtt | unsupported | unsupported |  |  | D |  | Only the configuration class MqttConfig; the router of these packages does not use it |
 | transport.unidirectional-route | raw | unsupported | `AdsSysAddRemoteMarshaller.Marshal, AdsClient.Write` | F:TwinCAT.Ads.Native.AdsSysAddRemoteFlag.Unidirectional; M:TwinCAT.Ads.Native.AdsSysAddRemoteMarshaller.Marshal | D S |  | A flag for a route added over ADS. RouteConfig has the setting as well, and the router of TcpRouter does not use it |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  | Settings in MqttConfig only, and nothing speaks MQTT |
@@ -186,7 +186,7 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | transport.local-router | supported | unsupported | `AdsServer.ConnectServer` | M:TwinCAT.Ads.Server.AdsServer.ConnectServer | S |  |  |
 | transport.own-router | supported | unsupported | `AmsTcpIpRouter.AddRoute, StartAsync` | M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.AddRoute(TwinCAT.Ads.Configuration.Route); M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.StartAsync | S |  | Package TcpRouter |
 | transport.ams-serial | unsupported | unsupported |  |  | D |  |  |
-| transport.secure-ads | partial | unsupported | `AmsTcpIpRouter.ServerTls` | T:TwinCAT.Ads.TcpRouter.AdsSecureServer; P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls | D S |  | Shared CA only. Not run; the package readme still says there is no Secure ADS |
+| transport.secure-ads | partial | unsupported | `AmsTcpIpRouter.ServerTls` | T:TwinCAT.Ads.TcpRouter.AdsSecureServer; P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls | D S |  | Shared CA only, and a certificate of the CA replaces the route. Run by `make secure`; the package readme still says there is no Secure ADS |
 | transport.mqtt | unsupported | unsupported |  |  | D |  | Only the configuration class MqttConfig; the router of these packages does not use it |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  | A setting of RouteConfig that the router of TcpRouter does not use |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  | Settings in MqttConfig only, and nothing speaks MQTT |

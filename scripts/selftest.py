@@ -10,6 +10,8 @@
                                               with the fixtures "methods", "types"
                                               and "files", and the
                                               scenarios of docs/TRANSACTIONS.md
+    scripts/selftest.py secure <adapter>...   tests/cases.tsv over Secure ADS, for the
+                                              adapters that have it, and who is refused
 
 The images are ${REGISTRY}/ads-interop-<adapter>:${VERSION}. The outcome goes to
 reports/<mode>/results.json (interop-result-v1); every document is checked
@@ -30,9 +32,11 @@ import re
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
+import certificates
 import fixture
 import functionality
 import interop_result
@@ -329,24 +333,27 @@ class Client:
     to start a container takes many times as long as an operation. Nothing is left in it, as its file
     system is read-only."""
 
-    def __init__(self, net, name, adapter, ip):
-        self.net, self.name, self.adapter, self.ip = net, name, adapter, ip
+    def __init__(self, net, name, adapter, ip, tls=None):
+        self.net, self.name, self.adapter, self.ip, self.tls = net, name, adapter, ip, tls
         self.entrypoint = json.loads(docker("inspect", "-f", "{{json .Config.Entrypoint}}", image(adapter)).stdout)
         self.start()
 
     def start(self):
-        docker("run", "-d", "--init", "--name", self.name, "--read-only", "--network", self.net.name, "--ip", self.net.prefix + str(self.ip),
+        docker("run", "-d", "--init", "--name", self.name, "--read-only", "--network", self.net.name, "--ip", self.net.prefix + str(self.ip), *mounted(self.tls),
                "--entrypoint", "sleep", image(self.adapter), "infinity")
 
     def run(self, server_ip, operation, args, local=None, timeout=60):
         base = {"--host": self.net.prefix + str(server_ip), "--target-netid": DOC["netId"], "--target-port": str(DOC["adsPort"]),
                 "--local-netid": net_id(local or self.ip)}
+        if self.tls:
+            base |= {"--tls-cert": "/tls/client.pem", "--tls-ca": "/tls/ca.pem"}
         args = list(args)
-        for flag in ("--port", "--target-port"):  # a case may have its own
+        for flag in ("--port", "--target-netid", "--target-port", "--tls-cert", "--tls-ca"):  # a case may have its own
             if flag in args:
                 at = args.index(flag)
                 base[flag] = args[at + 1]
                 del args[at:at + 2]
+        base = {flag: value for flag, value in base.items() if value is not None}
         try:
             return docker("exec", self.name, *self.entrypoint, "client", operation, *(w for pair in base.items() for w in pair), *args, check=False, timeout=timeout)
         except subprocess.TimeoutExpired:  # the process goes on without the command: end it with its container
@@ -358,15 +365,21 @@ class Client:
         docker("rm", "-f", self.name, check=False)
 
 
+def mounted(tls):
+    return ["--volume", "%s:/tls:ro" % tls] if tls else []
+
+
 def net_id(ip):
     return "192.0.2.%d.1.1" % ip
 
 
-def start_server(net, adapter, ip, client_ips, *args):
+def start_server(net, adapter, ip, client_ips, *args, tls=None, command="server"):
     name = "%s-server-%d" % (RUN, ip)
     routes = [w for c in client_ips for w in ("--route", "%s=%s%d" % (net_id(c), net.prefix, c))]
+    if tls and "--tls-cert" not in args:
+        args += ("--tls-cert", "/tls/server.pem", "--tls-ca", "/tls/ca.pem")
     docker("run", "-d", "--name", name, "--read-only", "--tmpfs", "/run/ads-interop:uid=10001", "--network", net.name,
-           "--ip", net.prefix + str(ip), image(adapter), "server", *routes, *args)
+           "--ip", net.prefix + str(ip), *mounted(tls), image(adapter), command, *routes, *args)
     deadline = time.monotonic() + 60
     while docker("exec", name, "test", "-f", "/run/ads-interop/ready", check=False).returncode:
         running = docker("inspect", "-f", "{{.State.Running}}", name).stdout.strip()
@@ -391,11 +404,11 @@ def why_not(rid, operation, client, server, caps, fx, not_done):
     return None
 
 
-def pair(net, results, caps, client, server, n, cases, known, fx):
+def pair(net, results, caps, client, server, n, cases, known, fx, tls=None):
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
     roles = {"client": client, "server": server}
-    name = start_server(net, server, server_ip, [ip], *(["--fixture", fx.name] if fx is not BASELINE else []))
-    peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip)
+    name = start_server(net, server, server_ip, [ip], *(["--fixture", fx.name] if fx is not BASELINE else []), tls=tls)
+    peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, tls)
     not_done = set()
     for rid, operation, args, expectation in cases:
         start = time.monotonic()
@@ -505,6 +518,94 @@ def matrix(adapters):
     out.mkdir(parents=True, exist_ok=True)
     (out / "capabilities.json").write_text(json.dumps(caps, indent=1) + "\n")
     return results.finish(caps, floor=1 if only else 20 * len(pairs))
+
+
+# ---- secure ------------------------------------------------------------------
+
+def refusals(net, results, client, server, n, tls):
+    """Who is not trusted gets nothing. A client says so with any error, but never with an answer."""
+    ip, server_ip = CLIENT_IP + n, SERVER_IP + n
+    roles = {"client": client, "server": server}
+    for rid, own, args in (
+            ("secure.client-of-another-ca", "server", ["--tls-cert", "/tls/other-client.pem"]),
+            ("secure.server-of-another-ca", "other-server", []),
+            ("secure.name-of-the-server", "client", []),
+            ("secure.without-tls", "server", ["--tls-cert", None, "--tls-ca", None, "--port", "8016"])):
+        start = time.monotonic()
+        name = start_server(net, server, server_ip, [ip], "--tls-cert", "/tls/%s.pem" % own, "--tls-ca", "/tls/ca.pem", tls=tls)
+        peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, tls)
+        p = peer.run(server_ip, "state", args)
+        said = p.stdout.strip()[:300]
+        ok = p.returncode in (1, 4, 5, 6) and json.loads(p.stdout)["ok"] is False
+        difference = next((k for k in table("secure-differences.tsv", 5) if k[:3] == [client, server, rid]), None)
+        if not difference:
+            results.add(rid, roles, "pass" if ok else "fail", start, None if ok else "exit %d: %s" % (p.returncode, said))
+        else:  # what happens instead is always that the client gets its answer
+            answered = p.returncode == 0 and json.loads(p.stdout)["ok"] is True
+            waiver = "%s.%s" % (difference[3], client)
+            results.waivers[waiver] = {"id": waiver, "scope": "client@" + client, "evidence": difference[4], "reproduced": answered}
+            if answered:
+                results.add(rid, roles, "known-difference", start, "answered", waiver)
+            else:
+                results.add(rid, roles, "fail", start, "tests/secure-differences.tsv says it is answered: exit %d: %s" % (p.returncode, said))
+        peer.stop()
+        docker("rm", "-f", name, check=False)
+
+
+def fingerprints(net, results, client, target, n, tls):
+    """A client against the test target of a library, which has only the state."""
+    ip, server_ip = CLIENT_IP + n, SERVER_IP + n
+    roles = {"client": client, "server": target}
+    for rid, args, change, answered in (
+            ("fingerprint.tls-1.2", [], False, True), ("fingerprint.tls-1.3", ["--tls-version", "1.3"], False, True),
+            ("fingerprint.another", [], True, False), ("fingerprint.unknown-certificate", ["--error", "3"], False, False),
+            ("fingerprint.not-allowed", ["--ams-allowed", "0"], False, False)):
+        start = time.monotonic()
+        name = start_server(net, target, server_ip, [], *args, command="tls-target")
+        ready = json.loads(docker("logs", name).stdout.splitlines()[0])
+        pin = ready["fingerprint"]
+        peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, tls)
+        p = peer.run(server_ip, "state", ["--target-netid", ready["netId"], "--target-port", "851", "--tls-ca", None,
+                                          "--tls-fingerprint", ("0" if pin[0] != "0" else "1") + pin[1:] if change else pin])
+        time.sleep(0.5)
+        seen = [json.loads(line) for line in docker("logs", name).stdout.splitlines()[1:]]
+        doc = json.loads(p.stdout)
+        if answered:
+            ok = p.returncode == 0 and doc["result"] == {"adsState": 5, "deviceState": 0} and seen and seen[0]["requests"] == 1 and seen[0]["clientCertificate"] \
+                and seen[0]["netId"] == net_id(ip) and seen[0]["tlsVersion"] == rid[-3:]
+        else:
+            ok = p.returncode in (1, 4, 5, 6) and not any(s["requests"] for s in seen)
+        results.add(rid, roles, "pass" if ok else "fail", start, None if ok else "exit %d: %s, target: %s" % (p.returncode, p.stdout.strip()[:300], seen))
+        peer.stop()
+        docker("rm", "-f", name, check=False)
+
+
+def secure(adapters):
+    caps = {a: capabilities(a) for a in adapters}
+    has = lambda a, role, mode: mode in caps[a].get("secureAds", {}).get(role, [])  # noqa: E731
+    results = Results("secure")
+    known = table("known-differences.tsv", 6)
+    cases = table("cases.tsv", 4)
+    pairs = [(c, s) for s in adapters if has(s, "server", "shared-ca") for c in adapters if has(c, "client", "shared-ca")]
+    targets = [(c, s) for s in adapters if has(s, "testTarget", "fingerprint") for c in adapters if has(c, "client", "fingerprint")]
+    (ROOT / "reports").mkdir(exist_ok=True)
+    with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool, \
+            tempfile.TemporaryDirectory(dir=ROOT / "reports") as tls:
+        every = range(2 * len(pairs) + len(targets))
+        certificates.make(tls, {"server": [net.prefix + str(SERVER_IP + n) for n in every], "client": [net.prefix + str(CLIENT_IP + n) for n in every]})
+        jobs, n = {}, 0
+        for c, s in pairs:
+            jobs[pool.submit(pair, net, results, caps, c, s, n, cases, known, BASELINE, tls)] = (c, s)
+            jobs[pool.submit(refusals, net, results, c, s, n + 1, tls)] = (c, s)
+            n += 2
+        for c, s in targets:
+            jobs[pool.submit(fingerprints, net, results, c, s, n, tls)] = (c, s)
+            n += 1
+        for job in concurrent.futures.as_completed(jobs):
+            if job.exception():
+                c, s = jobs[job]
+                results.add("harness", {"client": c, "server": s}, "infra-error", time.monotonic(), str(job.exception()))
+    return results.finish(caps, floor=20 * len(pairs) + 5 * len(targets))
 
 
 # ---- smoke -------------------------------------------------------------------
@@ -627,7 +728,7 @@ def smoke(adapters):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("smoke", "matrix"):
+    if len(argv) < 2 or argv[0] not in ("smoke", "matrix", "secure"):
         print(__doc__, file=sys.stderr)
         return 2
     try:
@@ -636,7 +737,7 @@ def main(argv):
         if os.environ.get("REQUIRE_SCHEMA"):
             raise SystemExit("REQUIRE_SCHEMA is set, but there is no jsonschema package")
         print("note: no jsonschema package, documents are not checked against schemas/")
-    return {"smoke": smoke, "matrix": matrix}[argv[0]](argv[1:])
+    return {"smoke": smoke, "matrix": matrix, "secure": secure}[argv[0]](argv[1:])
 
 
 if __name__ == "__main__":

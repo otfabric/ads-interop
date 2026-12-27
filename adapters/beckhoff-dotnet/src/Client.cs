@@ -39,9 +39,10 @@ static class ClientCommand
             "sum-read" or "sum-read-ex" or "sum-read-ex2" or "sum-write" or "sum-read-write" or "sum-notify" => ["items"],
             _ => [],
         };
-        var flags = new Flags(args.Skip(1), [.. own, "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms"]);
+        var flags = new Flags(args.Skip(1), [.. own, "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms", "tls-cert", "tls-ca", "tls-fingerprint"]);
         var host = flags.Need("host");
-        var port = (int)flags.Number("port", 48898, 1, 65535);
+        var tls = Tls.Of(flags, incoming: false);
+        var port = (int)flags.Number("port", tls == null ? 48898u : 8016, 1, 65535);
         var target = new AmsAddress(AmsNetId.Parse(flags.NetId("target-netid")), (int)flags.Number("target-port", null, 1, 65535));
         var local = flags.NetId("local-netid");
         var timeout = (int)flags.Number("timeout-ms", 5000, 1, 600000);
@@ -58,7 +59,7 @@ static class ClientCommand
         }
 
         using var stop = new CancellationTokenSource();
-        var configuration = Program.RouterConfiguration(local, port, [(target.NetId.ToString(), address)]);
+        var configuration = Program.RouterConfiguration(local, port, [(target.NetId.ToString(), address)], tls);
         var router = new AmsTcpIpRouter(configuration, NullLoggerFactory.Instance);
         var routing = router.StartAsync(stop.Token);
         while (!router.IsRunning && !routing.IsCompleted) await Task.Delay(10);

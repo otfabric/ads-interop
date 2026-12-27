@@ -121,14 +121,14 @@
     "access": "high",
     "api": "Route with TlsConfig in AmsTcpIpRouter",
     "evidence": "T:TwinCAT.Ads.TcpRouter.AdsSecureClient; T:TwinCAT.Ads.Configuration.TlsConfig",
-    "note": "Shared CA and self-signed certificates; no shared key (PSK). Not run; the package readme still says there is no Secure ADS"
+    "note": "Shared CA and self-signed certificates; no shared key (PSK). Run with both by `make secure`; the package readme still says there is no Secure ADS"
    },
    "server": {
     "status": "partial",
     "access": "high",
     "api": "AmsTcpIpRouter.ServerTls",
     "evidence": "T:TwinCAT.Ads.TcpRouter.AdsSecureServer; P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls",
-    "note": "Shared CA only. Not run; the package readme still says there is no Secure ADS"
+    "note": "Shared CA only, and a certificate of the CA replaces the route. Run by `make secure`; the package readme still says there is no Secure ADS"
    }
   },
   "transport.mqtt": {
