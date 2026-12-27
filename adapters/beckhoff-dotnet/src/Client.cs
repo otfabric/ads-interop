@@ -238,7 +238,7 @@ static class ClientCommand
                 var (name, value) = (flags.Need("symbol"), flags.Json("value"));
                 return c =>
                 {
-                    var symbol = Symbols(c)[name];
+                    var symbol = Symbol(c, name);
                     ((IValueSymbol)symbol).WriteValue(Net(symbol.DataType!, value));
                     return new { };
                 };
@@ -247,7 +247,7 @@ static class ClientCommand
             case "read-value":
             {
                 var name = flags.Need("symbol");
-                return c => new { value = Value(Symbols(c)[name]) };
+                return c => new { value = Value(Symbol(c, name)) };
             }
             case "call":
             {
@@ -440,6 +440,17 @@ static class ClientCommand
 
     static ISymbolCollection<ISymbol> Symbols(AdsClient client) => Loader(client).Symbols;
 
+    /// <summary>A symbol of the list, or a member or an element of one.</summary>
+    static ISymbol Symbol(AdsClient client, string name)
+    {
+        var found = Find(Symbols(client), name) ?? Symbols(client)[name]; // which throws its own exception
+        // With the settings of Loader, the value of a VARIANT has no type.
+        return IsVariant(found.DataType!) ? Find(SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.VirtualTree)).Symbols, name)! : found;
+    }
+
+    static ISymbol? Find(ISymbolCollection<ISymbol> symbols, string name) =>
+        new SymbolIterator(symbols, true).FirstOrDefault(s => s.InstancePath.Equals(name, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>The .NET value of the JSON one, for the package to encode: an array, an object of a class, or a number.</summary>
     static object Net(IDataType type, JsonElement v)
     {
@@ -490,6 +501,7 @@ static class ClientCommand
         IEnumType e => NetType(e.BaseType!),
         IAliasType l => NetType(l.BaseType!),
         IStringType => typeof(string),
+        _ when type.Name == "BIT" => typeof(bool),
         IStructType when Fixture.Structures.TryGetValue(type.Name, out var structure) => structure,
         // The names of the package, when the device does not describe the type.
         _ when type.Name is "TOD" or "DT" => typeof(uint),
@@ -570,7 +582,7 @@ static class ClientCommand
         switch (symbol)
         {
             case IUnionInstance u: return u.FieldInstances.ToDictionary(f => f.InstanceName, Value);
-            case IStructInstance s: return s.MemberInstances.ToDictionary(m => m.InstanceName, Value);
+            case IStructInstance s when !IsVariant(s.DataType!): return s.MemberInstances.ToDictionary(m => m.InstanceName, Value);
             case IArrayInstance a: return Nested(a.Elements.Select(Value).ToArray(), ((IArrayType)a.DataType!).Dimensions.Select(d => d.ElementCount).ToArray());
         }
         return ((IValueSymbol)symbol).ReadValue() switch
