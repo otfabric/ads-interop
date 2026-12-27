@@ -76,6 +76,7 @@ The other cases are not offered by the client or the server. A known difference 
 
 - [docs/FUNCTIONALITY.md](docs/FUNCTIONALITY.md): 167 features of ADS, which library has them, and which were checked by independent implementations.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md): the sum commands, UDP, files, notification times, and every known difference.
+- [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#secure-ads): Secure ADS, with Beckhoff's .NET router and AdsLib.
 - [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md): 16 of the cases are about a contract of go-ads, with a program that is written here.
 
 ## Test
@@ -84,6 +85,7 @@ The other cases are not offered by the client or the server. A known difference 
 make check      # versions, fixtures, scripts
 make smoke      # the container contract, for every adapter
 make matrix     # every client against every server
+make secure     # Secure ADS, for the adapters that have it
 ```
 
 The results are in `reports/<suite>/results.json`. With the Python package `jsonschema`, every document is checked against its schema.

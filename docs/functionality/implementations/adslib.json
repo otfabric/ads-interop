@@ -101,7 +101,7 @@
     "access": "high",
     "api": "GatewayConfig, TlsConfig; AdsAddRouteSharedCa, AdsAddRouteSelfSigned",
     "evidence": "AdsLib/TlsConfig.h:20, AdsLib/AdsLib.cpp:285",
-    "note": "With a build that has OpenSSL. A shared CA, or a self-signed certificate with a fingerprint. No pre-shared key. Not run here"
+    "note": "With a build that has OpenSSL. A shared CA, or a self-signed certificate with a fingerprint. With a CA it does not compare the name in the certificate. No pre-shared key. Run by `make secure`"
    },
    "server": {
     "status": "not-applicable"

@@ -198,6 +198,11 @@ struct Flags {
 			values[name.substr(2)] = argv[i + 1];
 		}
 	}
+	bool has(const std::string &name) const
+	{
+		return values.count(name) > 0;
+	}
+
 	std::string need(const std::string &name) const
 	{
 		const auto it = values.find(name);
@@ -354,16 +359,39 @@ static void waitForSample(size_t count, uint32_t timeout)
 		throw Timeout("notification " + std::to_string(count) + " did not arrive");
 }
 
+/** Secure ADS, when there is a certificate. */
+static bhf::ads::TlsConfig tlsOf(const Flags &f)
+{
+	bhf::ads::TlsConfig tls;
+	const bool ca = f.has("tls-ca"), pin = f.has("tls-fingerprint");
+	if (!f.has("tls-cert")) {
+		if (ca || pin)
+			throw Usage("--tls-cert is required for TLS");
+		return tls;
+	}
+	if (ca == pin)
+		throw Usage("--tls-cert needs either --tls-ca or --tls-fingerprint");
+	tls.certFile = f.need("tls-cert");
+	tls.mode = ca ? bhf::ads::TlsConfig::Mode::SHARED_CA : bhf::ads::TlsConfig::Mode::SELF_SIGNED;
+	(ca ? tls.caFile : tls.fingerprint) = f.need(ca ? "tls-ca" : "tls-fingerprint");
+	return tls;
+}
+
 /** The JSON of "result". Every flag is read before the device is made. */
 static std::string run(const std::string &op, const Flags &f)
 {
 	const auto host = f.need("host");
-	const auto port = f.num("port", 48898, 1, 65535);
+	const auto tls = tlsOf(f);
+	const auto port = f.num("port", tls.mode == bhf::ads::TlsConfig::Mode::NONE ? 48898 : 8016, 1, 65535);
 	const auto target = f.netId("target-netid");
 	const auto targetPort = static_cast<uint16_t>(f.num("target-port", 1, 65535));
 	const auto local = f.netId("local-netid");
 	const auto timeout = f.num("timeout-ms", 5000, 1, 600000);
-	const auto address = host + ":" + std::to_string(port);
+	bhf::ads::GatewayConfig gateway(host + ":" + std::to_string(port));
+	gateway.tls = tls;
+	const bool secure = tls.mode != bhf::ads::TlsConfig::Mode::NONE;
+	if (secure && (op == "identify" || op == "add-route"))
+		throw Usage("no TLS on UDP");
 
 	// UDP: the port and the limit of 5 s are the library's.
 	if (op == "identify") {
@@ -420,7 +448,7 @@ static std::string run(const std::string &op, const Flags &f)
 		};
 	} else if (op == "symbols") {
 		body = [=](const AdsDevice &) {
-			const bhf::ads::SymbolAccess access(address, target, targetPort);
+			const bhf::ads::SymbolAccess access(gateway, target, targetPort);
 			std::string out;
 			for (const auto &entry : access.FetchSymbolEntries())
 				out += (out.empty() ? "" : ",") + entryJson(entry.second);
@@ -429,7 +457,7 @@ static std::string run(const std::string &op, const Flags &f)
 	} else if (op == "read-value") {
 		const auto symbol = f.need("symbol");
 		body = [=](const AdsDevice &) {
-			const bhf::ads::SymbolAccess access(address, target, targetPort);
+			const bhf::ads::SymbolAccess access(gateway, target, targetPort);
 			std::ostringstream text;
 			// All digits of an LREAL; the library leaves them to the stream.
 			text << std::setprecision(17);
@@ -439,7 +467,7 @@ static std::string run(const std::string &op, const Flags &f)
 	} else if (op == "write-value") {
 		const auto symbol = f.need("symbol"), value = plain(f.need("value"));
 		body = [=](const AdsDevice &) {
-			check(bhf::ads::SymbolAccess(address, target, targetPort).Write(symbol, value));
+			check(bhf::ads::SymbolAccess(gateway, target, targetPort).Write(symbol, value));
 			return std::string("{}");
 		};
 	} else if (op == "write-control") {
@@ -574,7 +602,7 @@ static std::string run(const std::string &op, const Flags &f)
 	bhf::ads::SetLocalAddress(local);
 	std::unique_ptr<const AdsDevice> device;
 	try {
-		device.reset(new AdsDevice(address, target, targetPort));
+		device.reset(new AdsDevice(gateway, target, targetPort));
 	} catch (const std::exception &) {
 		probe(host, port, timeout);
 		throw;
@@ -602,7 +630,7 @@ static int client(int argc, char **argv)
 	if (!known)
 		throw Usage("unknown operation " + op);
 
-	std::set<std::string> flags{ "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms" };
+	std::set<std::string> flags{ "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms", "tls-cert", "tls-ca", "tls-fingerprint" };
 	static const std::map<std::string, std::set<std::string>> OWN = {
 		{ "read", { "symbol", "length" } },
 		{ "write", { "symbol", "data" } },
@@ -650,11 +678,22 @@ static int client(int argc, char **argv)
 	}
 }
 
+/** In target.cpp. */
+int tlsTarget(uint16_t port, bool tls13, uint8_t error, bool allowed);
+
 static int run(int argc, char **argv)
 {
 	const std::string command = argc > 1 ? argv[1] : "print-capabilities";
 	if (command == "client")
 		return client(argc - 2, argv + 2);
+	if (command == "tls-target") {
+		const Flags f(argc - 2, argv + 2, { "port", "tls-version", "error", "ams-allowed" });
+		const auto version = f.has("tls-version") ? f.need("tls-version") : "1.2";
+		if (version != "1.2" && version != "1.3")
+			throw Usage("--tls-version is 1.2 or 1.3");
+		return tlsTarget(static_cast<uint16_t>(f.num("port", 8016, 1, 65535)), version == "1.3", static_cast<uint8_t>(f.num("error", 0, 0, 255)),
+				 f.num("ams-allowed", 1, 0, 1));
+	}
 	if (command == "server") {
 		std::cerr << "unsupported: AdsLib has no server\n";
 		return 3;
@@ -683,7 +722,7 @@ static int run(int argc, char **argv)
 			std::cout << comma << quote(o);
 			comma = ",";
 		}
-		std::cout << "]}\n";
+		std::cout << "],\"secureAds\":{\"client\":[\"shared-ca\",\"fingerprint\"],\"testTarget\":[\"fingerprint\"]}}\n";
 		return 0;
 	}
 	throw Usage("unknown command " + command);

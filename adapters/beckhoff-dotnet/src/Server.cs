@@ -140,8 +140,12 @@ static class ServerCommand
 
     public static async Task<int> Run(Flags flags)
     {
-        var port = (int)flags.Number("port", 48898, 1, 65535);
+        var tls = Tls.Of(flags, incoming: true);
+        var port = (int)flags.Number("port", tls == null ? 48898u : 8016, 1, 65535);
         var routes = flags.All("route").Select(ParseRoute).ToList();
+        // A certificate of the CA lets a client in. A route would be one without TLS,
+        // which the router refuses then.
+        if (tls != null) routes.Clear();
         Fixture fixture;
         try { fixture = Fixture.Load(Fixture.PathOf(flags.Get("fixture") ?? "baseline")); }
         catch (Exception e) { Console.Error.WriteLine($"invalid fixture: {e.Message}"); return 2; }
@@ -151,8 +155,8 @@ static class ServerCommand
         using var term = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Stop);
         using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Stop);
 
-        var configuration = Program.RouterConfiguration(fixture.NetId, port, routes);
-        var router = new AmsTcpIpRouter(configuration, NullLoggerFactory.Instance);
+        var configuration = Program.RouterConfiguration(fixture.NetId, port, routes, tls);
+        var router = new AmsTcpIpRouter(configuration, tls == null ? NullLoggerFactory.Instance : new Connections());
         var routing = router.StartAsync(stop.Token);
         var server = new FixtureServer(fixture, configuration);
         var connected = new TaskCompletionSource();

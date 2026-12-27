@@ -1,12 +1,12 @@
 # Roadmap
 
-Done: container contract 1.6, the fixtures `baseline`, `types`, `methods`, `files` and `transactions`, seven adapters, the [functionality matrix](FUNCTIONALITY.md), servers with sum commands, identification and routes over UDP, method calls, and a program for transactions ([TRANSACTIONS.md](TRANSACTIONS.md)), and a server that keeps files ([FILES.md](FILES.md)).
+Done: container contract 1.7, the fixtures `baseline`, `types`, `methods`, `files` and `transactions`, seven adapters, the [functionality matrix](FUNCTIONALITY.md), servers with sum commands, identification and routes over UDP, method calls, and a program for transactions ([TRANSACTIONS.md](TRANSACTIONS.md)), a server that keeps files ([FILES.md](FILES.md)), and Secure ADS with certificates.
 
 ## Next
 
 - **A per-item error in a sum read with 0xF080.** No released server here gives one ([COMPATIBILITY.md](COMPATIBILITY.md)).
 - **Changes to the route table over ADS** (index groups 801 and 802). No server here has them; the list (803) is in beckhoff-dotnet, without a case.
-- **Secure ADS.** AdsLib has a client for it, which the adapter is not built with. No server here has it.
+- **More of Secure ADS.** One server, that of beckhoff-dotnet, and only with a CA. No library here has a pre-shared key, and no server takes a fingerprint. No TwinCAT runtime was asked.
 - **A second server for the sum commands 0xF084 to 0xF086.** The first has no server at all here, the others only that of ads-rs ([FUNCTIONALITY.md](FUNCTIONALITY.md#tests)).
 - **A file server that is not written here.** The one that keeps files is ([FILES.md](FILES.md)).
 - **A release of AdsLib with `AdsFile::Rename`**, to pin in place of a commit.

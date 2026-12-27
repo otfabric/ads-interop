@@ -94,6 +94,26 @@ The server of beckhoff-dotnet keeps files ([FILES.md](FILES.md)), and every writ
 
 The files of that server are written in this repository, from Beckhoff's documentation and the source of AdsLib. They show that two libraries agree with that reading, and nothing about TwinCAT.
 
+## Secure ADS
+
+`make secure` runs the cases of the fixture `baseline` over TLS, and then what has to be refused. Its certificates are made for each run.
+
+| Client | Server | Trust | Passes | Known differences |
+|---|---|---|---|---|
+| beckhoff-dotnet | beckhoff-dotnet | shared CA | 69 | 0 |
+| adslib | beckhoff-dotnet | shared CA | 50 | 21 |
+| beckhoff-dotnet | adslib, test target | fingerprint | 5 | 0 |
+| adslib | adslib, test target | fingerprint | 5 | 0 |
+
+A pair of one project is no independent evidence. The test target has a state and nothing else, and takes any certificate: it is what Beckhoff wrote for the unit tests of AdsLib, and shows only what a client does. What a server refuses is shown by the .NET router alone.
+
+- Each case of `baseline` has the outcome that it has without TLS, and the run fails when one has another. The four pairs are fixed: an adapter that no longer declares its part fails the run.
+- A refusal only counts when it was seen, and for the right reason: what the router says about the connection it rejected, what the test target got, and why the .NET client refuses. AdsLib gives an error code and no reason.
+- Without TLS there is no answer on this port. A client with a certificate of another CA gets none, and no client accepts a server of another CA.
+- **`adslib-ignores-the-name`**: with a shared CA, AdsLib accepts any certificate of that CA for any address. That is written down in [TlsSocket.cpp](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/TlsSocket.cpp): devices are mostly addressed by IP, and the CA is taken as enough. The .NET client refuses it. The [manual of Secure ADS](https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf) has TwinCAT compare the name, unless a route says `IgnoreCn`. So whoever has a certificate of the CA can take the place of any device for a client of AdsLib.
+- The .NET router lets a client in by its certificate and does not look at its routes, nor whether the NetID belongs to the certificate.
+- No TwinCAT runtime was tested.
+
 ## Notification times
 
 An AddDeviceNotification request has a maximum delay and a cycle time. Beckhoff's documents disagree on their unit: [the page of the request](https://infosys.beckhoff.com/content/1033/tcadscommon/12440296075.html) says 1 ms, the header of AdsLib 100 ns. `make wire` asks every client for a cycle of 100 ms and records what it sends ([wire.json](functionality/wire.json)):
@@ -120,6 +140,8 @@ These need no unusual input, and the caller sees no error:
 ## Known differences
 
 [tests/known-differences.tsv](../tests/known-differences.tsv) lists them with the exact answer that is expected and where the cause is. They never count as passes, and one that no longer reproduces fails the run. Most are defects or limits of one library; for the first group it is not known here which side TwinCAT agrees with.
+
+Those of Secure ADS are in [tests/secure-differences.tsv](../tests/secure-differences.tsv), in the same way.
 
 Differences between two readings of the protocol:
 

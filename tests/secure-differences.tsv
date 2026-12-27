@@ -1,0 +1,3 @@
+# What a client does with Secure ADS that another one refuses: it gets its answer.
+# client, server, case, id, evidence. A line that no longer reproduces fails the run: remove it then.
+adslib	beckhoff-dotnet	secure.name-of-the-server	adslib-ignores-the-name	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/TlsSocket.cpp

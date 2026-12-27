@@ -18,7 +18,7 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | transport.local-router | partial | unsupported | `AdsDevice, built with USE_TWINCAT_ROUTER` | AdsLib/AdsLib.h:8 | S |  | Only the build that links the TwinCAT router library, not the standalone build. |
 | transport.own-router | supported | unsupported | `AdsLib standalone: AmsRouter, bhf::ads::AddLocalRoute` | AdsLib/standalone/AmsRouter.cpp:32 | S |  | 128 local ports, from 30000. |
 | transport.ams-serial | unsupported | unsupported |  |  | D |  |  |
-| transport.secure-ads | supported | unsupported | `GatewayConfig, TlsConfig; AdsAddRouteSharedCa, AdsAddRouteSelfSigned` | AdsLib/TlsConfig.h:20, AdsLib/AdsLib.cpp:285 | D S |  | With a build that has OpenSSL. A shared CA, or a self-signed certificate with a fingerprint. No pre-shared key. Not run here |
+| transport.secure-ads | supported | unsupported | `GatewayConfig, TlsConfig; AdsAddRouteSharedCa, AdsAddRouteSelfSigned` | AdsLib/TlsConfig.h:20, AdsLib/AdsLib.cpp:285 | D S |  | With a build that has OpenSSL. A shared CA, or a self-signed certificate with a fingerprint. With a CA it does not compare the name in the certificate. No pre-shared key. Run by `make secure` |
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |

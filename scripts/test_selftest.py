@@ -163,5 +163,138 @@ class WhyNotTest(unittest.TestCase):
         self.assertEqual(why("a-readback-2", "read", "y", ["a"]), ("not-tested", "dependency: a wrote nothing"))
 
 
+NET, ADSLIB = "beckhoff-dotnet", "adslib"
+
+
+class SecureComplete(unittest.TestCase):
+    """Results of Secure ADS that lack something are no good, whatever the adapters say they can."""
+
+    CAPS = {NET: {"secureAds": {"client": ["shared-ca", "fingerprint"], "server": ["shared-ca"]}},
+            ADSLIB: {"secureAds": {"client": ["shared-ca", "fingerprint"], "testTarget": ["fingerprint"]}}, "x": {}}
+    DIFFERENCES = [[ADSLIB, NET, "secure.name-of-the-server", "id", "evidence"]]
+    RECORDED = {"a": {"%s > %s" % p: "pass" for p in selftest.SECURE_PAIRS["shared-ca"]}}
+
+    def rows(self):
+        out = []
+        for mode, cases in (("shared-ca", ["a", *selftest.SHARED_CA]), ("fingerprint", selftest.FINGERPRINT)):
+            for c, s in selftest.SECURE_PAIRS[mode]:
+                for rid in cases:
+                    known = [c, s, rid] == self.DIFFERENCES[0][:3]
+                    out.append({"id": "secure." + rid, "roles": {"client": c, "server": s}, "outcome": "known-difference" if known else "pass"})
+        return out
+
+    def problems(self, rows=None, caps=None, differences=None, recorded=None):
+        return list(selftest.secure_problems(self.rows() if rows is None else rows, caps or self.CAPS, ["a"], self.DIFFERENCES if differences is None else differences, recorded or self.RECORDED))
+
+    def test_complete(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_capability_lost(self):
+        for adapter, role, mode in ((NET, "client", "fingerprint"), (ADSLIB, "client", "fingerprint"), (ADSLIB, "client", "shared-ca"),
+                                    (NET, "server", "shared-ca"), (ADSLIB, "testTarget", "fingerprint")):
+            caps = json.loads(json.dumps(self.CAPS))
+            caps[adapter]["secureAds"][role].remove(mode)
+            self.assertTrue(any("no longer declared" in p for p in self.problems(caps=caps)), (adapter, role, mode))
+        self.assertTrue(self.problems(caps={**self.CAPS, "x": {"secureAds": {"client": ["fingerprint"]}}}))  # one more to test
+
+    def test_pair_lost(self):
+        for pairs in selftest.SECURE_PAIRS.values():
+            for c, s in pairs:
+                rows = [r for r in self.rows() if r["roles"] != {"client": c, "server": s}]
+                self.assertTrue(any("no result" in p for p in self.problems(rows)), (c, s))
+
+    def test_each_case_once(self):
+        for i, r in enumerate(self.rows()):
+            rows = self.rows()
+            self.assertTrue(any("2 results" in p for p in self.problems(rows + [r])), r)
+            del rows[i]
+            self.assertTrue(any("no result" in p for p in self.problems(rows)), r)
+        for extra in ({"id": "secure.b", "roles": {"client": NET, "server": NET}}, {"id": "secure.a", "roles": {"client": "x", "server": NET}}):
+            self.assertTrue(self.problems(self.rows() + [{**extra, "outcome": "pass"}]), extra)
+
+    def test_known_difference_not_seen(self):
+        rows = self.rows()
+        for r in rows:
+            r["outcome"] = "pass"
+        self.assertTrue(any("was not seen" in p for p in self.problems(rows)))
+        self.assertTrue(any("was not seen" in p for p in self.problems(differences=[[NET, ADSLIB, "secure.gone", "id", "evidence"]])))
+
+    def test_other_outcome_than_without_tls(self):
+        rows = self.rows()
+        rows[0]["outcome"] = "unsupported"
+        self.assertEqual(self.problems(rows), ["a, %s > %s: unsupported, and pass without TLS" % (NET, NET)])
+
+    def test_needs_both_adapters(self):
+        with self.assertRaises(SystemExit):
+            selftest.secure([NET])
+
+
+class SecureEvidence(unittest.TestCase):
+    """A refusal counts when the other side saw it, and for the reason that the case is about."""
+
+    ID = "192.0.2.110.1.1"
+
+    @staticmethod
+    def seen(tls="1.2", certificate=True, identified=True, netid=ID, flags=16, source="0.0.0.0.1.1", requests=0):
+        return {"tlsVersion": tls, "clientCertificate": certificate, "identified": identified, "netId": netid, "flags": flags, "source": source, "requests": requests}
+
+    @staticmethod
+    def router(accepted=False, reason=None, netid=None, certificate=None):
+        return {"accepted": accepted, "reason": reason, "netId": netid, "certificate": certificate}
+
+    def test_target(self):
+        probe = self.seen("", False, False, "0.0.0.0.1.1", 0)  # an adapter looks whether the port is open
+        stranger = self.seen(identified=False, netid="0.0.0.0.1.1", flags=0)
+        asks = self.seen(source=self.ID, requests=1)
+        for rid, events, good in [
+            ("fingerprint.another", [], False), ("fingerprint.another", [probe], False), ("fingerprint.another", [stranger, probe], True),
+            ("fingerprint.another", [self.seen()], False), ("fingerprint.another", [stranger, asks], False),
+            ("fingerprint.unknown-certificate", [], False), ("fingerprint.unknown-certificate", [probe], False),
+            ("fingerprint.unknown-certificate", [stranger], False), ("fingerprint.unknown-certificate", [self.seen(), probe], True),
+            ("fingerprint.unknown-certificate", [asks], False), ("fingerprint.unknown-certificate", [self.seen(netid="192.0.2.9.1.1")], False),
+            ("fingerprint.not-allowed", [probe], False), ("fingerprint.not-allowed", [self.seen()], True), ("fingerprint.not-allowed", [asks], False),
+            ("fingerprint.tls-1.2", [asks], True), ("fingerprint.tls-1.3", [asks], False), ("fingerprint.tls-1.3", [{**asks, "tlsVersion": "1.3"}], True),
+            ("fingerprint.tls-1.2", [], False), ("fingerprint.tls-1.2", [self.seen()], False), ("fingerprint.tls-1.2", [{**asks, "requests": 2}], False),
+            ("fingerprint.tls-1.2", [{**asks, "source": "192.0.2.9.1.1"}], False), ("fingerprint.tls-1.2", [{**asks, "flags": 0}], False),
+            ("fingerprint.tls-1.2", [{**asks, "clientCertificate": False}], False),
+        ]:
+            self.assertEqual(selftest.judge_target(rid, self.ID, events) is None, good, (rid, events))
+
+    def test_router(self):
+        probe = self.router(reason="Secure ADS handshake failed (Received an unexpected EOF or 0 bytes from the transport stream.)!")
+        unknown = self.router(reason="Secure ADS connection of '%s' ('x') refused with 'UnknownCert': certificate 'CN=client' not trusted (why)!" % self.ID)
+        other = self.router(reason=unknown["reason"].replace(self.ID, "192.0.2.9.1.1"))
+        alert = self.router(reason="TLS handshake failed (x / error:0A000418:SSL routines::tlsv1 alert unknown ca)!")
+        plain = self.router(reason="TLS handshake failed (Cannot determine the frame size or a corrupted frame was received.)!")
+        accepted = self.router(True, None, self.ID, "CN=client")
+        for rid, client, events, answered, good in [
+            ("secure.trusted", NET, [accepted], True, True), ("secure.trusted", NET, [], True, False), ("secure.trusted", NET, [unknown], True, False),
+            ("secure.trusted", NET, [{**accepted, "certificate": "CN=other"}], True, False), ("secure.trusted", NET, [accepted, accepted], True, False),
+            ("secure.client-of-another-ca", ADSLIB, [probe, unknown], False, True), ("secure.client-of-another-ca", ADSLIB, [probe], False, False),
+            ("secure.client-of-another-ca", NET, [other], False, False), ("secure.client-of-another-ca", NET, [plain], False, False),
+            ("secure.client-of-another-ca", NET, [unknown, accepted], False, False), ("secure.client-of-another-ca", NET, [], False, False),
+            ("secure.server-of-another-ca", ADSLIB, [alert], False, True), ("secure.server-of-another-ca", ADSLIB, [probe], False, False),
+            ("secure.server-of-another-ca", NET, [probe], False, True),  # the client says why, see test_client
+            ("secure.server-of-another-ca", NET, [], False, False), ("secure.name-of-the-server", NET, [probe], False, True),
+            ("secure.name-of-the-server", ADSLIB, [probe], False, False),  # nothing would show why
+            ("secure.without-tls", NET, [plain], False, True), ("secure.without-tls", ADSLIB, [probe], False, False),
+        ]:
+            self.assertEqual(selftest.judge_router(rid, client, self.ID, events, answered) is None, good, (rid, client, events))
+
+    def test_client(self):
+        def said(message):
+            return {"ok": False, "result": None, "error": {"code": "timeout", "adsError": None, "message": message}}
+        state = {"ok": True, "result": {"adsState": 5, "deviceState": 0}, "error": None}
+        pin = said("Timeout. Secure ADS: TLS handshake with 'x' failed (fingerprint mismatch, y)!")
+        for rid, client, status, doc, answered, good in [
+            ("secure.trusted", NET, 0, state, True, True), ("secure.trusted", NET, 0, {**state, "result": {"adsState": 6, "deviceState": 0}}, True, False),
+            ("secure.trusted", NET, 4, said("Timeout."), True, False), ("fingerprint.another", NET, 4, pin, False, True),
+            ("fingerprint.another", NET, 4, said("Timeout."), False, False), ("fingerprint.another", ADSLIB, 1, said("error 6"), False, True),
+            ("fingerprint.another", ADSLIB, 0, state, False, False), ("fingerprint.another", ADSLIB, 6, said("refused"), False, False),
+            ("secure.name-of-the-server", NET, 4, pin, False, False),
+        ]:
+            self.assertEqual(selftest.judge_client(rid, client, status, doc, answered) is None, good, (rid, client, doc))
+
+
 if __name__ == "__main__":
     unittest.main()

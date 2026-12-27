@@ -78,6 +78,7 @@ jobs:
       - run: make images
       - run: make selftest
       - run: make matrix-check
+      - run: make secure
       # Before anything is published, and whatever the outcome: the evidence of the release.
       - name: Results
         if: always()

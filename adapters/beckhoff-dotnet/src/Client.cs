@@ -39,9 +39,10 @@ static class ClientCommand
             "sum-read" or "sum-read-ex" or "sum-read-ex2" or "sum-write" or "sum-read-write" or "sum-notify" => ["items"],
             _ => [],
         };
-        var flags = new Flags(args.Skip(1), [.. own, "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms"]);
+        var flags = new Flags(args.Skip(1), [.. own, "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms", "tls-cert", "tls-ca", "tls-fingerprint"]);
         var host = flags.Need("host");
-        var port = (int)flags.Number("port", 48898, 1, 65535);
+        var tls = Tls.Of(flags, incoming: false);
+        var port = (int)flags.Number("port", tls == null ? 48898u : 8016, 1, 65535);
         var target = new AmsAddress(AmsNetId.Parse(flags.NetId("target-netid")), (int)flags.Number("target-port", null, 1, 65535));
         var local = flags.NetId("local-netid");
         var timeout = (int)flags.Number("timeout-ms", 5000, 1, 600000);
@@ -58,8 +59,9 @@ static class ClientCommand
         }
 
         using var stop = new CancellationTokenSource();
-        var configuration = Program.RouterConfiguration(local, port, [(target.NetId.ToString(), address)]);
-        var router = new AmsTcpIpRouter(configuration, NullLoggerFactory.Instance);
+        var configuration = Program.RouterConfiguration(local, port, [(target.NetId.ToString(), address)], tls);
+        var connections = new Connections();
+        var router = new AmsTcpIpRouter(configuration, tls == null ? NullLoggerFactory.Instance : connections);
         var routing = router.StartAsync(stop.Token);
         while (!router.IsRunning && !routing.IsCompleted) await Task.Delay(10);
         try
@@ -75,14 +77,17 @@ static class ClientCommand
             if (Unreachable(address, port, timeout) is { } reason) return Fail(op, 6, "connect-failed", null, reason);
             return e.ErrorCode switch
             {
-                AdsErrorCode.ClientSyncTimeOut => Fail(op, 4, "timeout", null, e.Message),
-                _ => Fail(op, 1, "ads-error", (uint)e.ErrorCode, e.Message),
+                AdsErrorCode.ClientSyncTimeOut => Fail(op, 4, "timeout", null, Why(e)),
+                _ => Fail(op, 1, "ads-error", (uint)e.ErrorCode, Why(e)),
             };
         }
         catch (UnsupportedException e) { return Fail(op, 3, "unsupported", null, e.Message); }
-        catch (TimeoutException e) { return Fail(op, 4, "timeout", null, e.Message); }
+        catch (TimeoutException e) { return Fail(op, 4, "timeout", null, Why(e)); }
         catch (Exception e) { return Fail(op, 5, "protocol-error", null, $"{e.GetType().Name}: {e.Message}"); }
         finally { stop.Cancel(); }
+
+        // With TLS, the router alone knows why there is no connection.
+        string Why(Exception e) => connections.Failure is { } reason ? $"{e.Message} Secure ADS: {reason}" : e.Message;
     }
 
     /// <summary>

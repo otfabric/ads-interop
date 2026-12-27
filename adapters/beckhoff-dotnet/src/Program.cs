@@ -43,7 +43,7 @@ static class Program
         {
             switch (args.Length == 0 ? "server" : args[0])
             {
-                case "server": return await ServerCommand.Run(new Flags(args.Skip(1), "fixture", "port", "route"));
+                case "server": return await ServerCommand.Run(new Flags(args.Skip(1), "fixture", "port", "route", "tls-cert", "tls-ca"));
                 case "client": return await ClientCommand.Run(args.Skip(1).ToArray());
                 case "print-capabilities": Capabilities(); return 0;
                 case "print-fixture":
@@ -73,10 +73,11 @@ static class Program
         clientOperations = Operations,
         serverOperations = ServerOperations,
         fixtures = Fixtures,
+        secureAds = new { client = new[] { "shared-ca", "fingerprint" }, server = new[] { "shared-ca" } },
     });
 
     /// <summary>The configuration of the in-process AMS router, which both roles need.</summary>
-    public static IConfiguration RouterConfiguration(string netId, int port, IEnumerable<(string NetId, IPAddress Address)> routes)
+    public static IConfiguration RouterConfiguration(string netId, int port, IEnumerable<(string NetId, IPAddress Address)> routes, Tls? tls = null)
     {
         var values = new Dictionary<string, string?>
         {
@@ -93,7 +94,33 @@ static class Program
             values[$"AmsRouter:RemoteConnections:{i}:Address"] = route.Address.ToString();
             values[$"AmsRouter:RemoteConnections:{i}:NetId"] = route.NetId;
         }
+        if (tls != null)
+        {
+            // Nothing without TLS, except on loopback.
+            values["AmsRouter:AllowUnsecureAds"] = "false";
+            values["AmsRouter:SecureTcpPort"] = port.ToString();
+            values["AmsRouter:TcpPort"] = "48898";
+            var at = tls.Incoming ? "AmsRouter:Server:Tls" : "AmsRouter:RemoteConnections:0:Tls";
+            values[$"{at}:Cert"] = tls.Cert;
+            values[$"{at}:Key"] = tls.Cert;
+            if (tls.Ca != null) values[$"{at}:CA:0"] = tls.Ca;
+            if (tls.Fingerprint != null) { values[$"{at}:SelfSigned"] = "true"; values[$"{at}:Fingerprint"] = tls.Fingerprint; }
+        }
         return new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+    }
+}
+
+/// <summary>Settings of Secure ADS. The file of the certificate has its key as well.</summary>
+sealed record Tls(string Cert, string? Ca, string? Fingerprint, bool Incoming)
+{
+    /// <summary>Null when no flag asks for TLS.</summary>
+    public static Tls? Of(Flags flags, bool incoming)
+    {
+        var (cert, ca, pin) = (flags.Get("tls-cert"), flags.Get("tls-ca"), flags.Get("tls-fingerprint"));
+        if (cert == null) return ca == null && pin == null ? null : throw new UsageException("--tls-cert is required for TLS");
+        if ((ca == null) == (pin == null)) throw new UsageException("--tls-cert needs --tls-ca, or --tls-fingerprint in a client");
+        foreach (var file in new[] { cert, ca }) if (file != null && !File.Exists(file)) throw new UsageException($"{file} does not exist");
+        return new Tls(cert, ca, pin, incoming);
     }
 }
 

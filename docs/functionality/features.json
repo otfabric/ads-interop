@@ -60,7 +60,7 @@
     },
     {
      "id": "transport.secure-ads",
-     "title": "Secure ADS: TLS 1.2 with self-signed certificates, certificates of a common CA, or a pre-shared key",
+     "title": "Secure ADS: TLS with self-signed certificates, certificates of a common CA, or a pre-shared key",
      "mechanism": "TCP 8016",
      "basis": "documented",
      "source": "https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf"
