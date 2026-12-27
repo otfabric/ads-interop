@@ -94,7 +94,7 @@ static class ClientCommand
     /// <summary>A program at the router of its machine: the package asks that one for a port.</summary>
     static int Registered(string op, Flags flags, LocalRouter router)
     {
-        foreach (var name in new[] { "host", "port", "local-netid", "tls-cert", "tls-ca", "tls-fingerprint", "tls-user" })
+        foreach (var name in new[] { "host", "port", "local-netid", "tls-cert", "tls-ca", "tls-fingerprint", "tls-user", "tls-password" })
             if (flags.Get(name) != null) throw new UsageException($"--local-router does not go with --{name}");
         var target = new AmsAddress(AmsNetId.Parse(flags.NetId("target-netid")), (int)flags.Number("target-port", null, 1, 65535));
         var timeout = (int)flags.Number("timeout-ms", 5000, 1, 600000);

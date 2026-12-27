@@ -404,6 +404,24 @@ def why_not(rid, operation, client, server, caps, fx, not_done):
     return None
 
 
+def judge(results, rid, roles, start, want, difference, operation, status, stdout, fx=BASELINE, typ=None):
+    """Adds the outcome of one answer, and returns whether it is the known difference, a row of tests/known-differences.tsv."""
+    client = roles["client"]
+    bad = mismatch(want, operation, client, status, stdout, fx, typ)
+    if not difference:
+        results.add(rid, roles, "fail" if bad else "pass", start, bad)
+        return False
+    other = mismatch(expected(difference[3], fx), operation, client, status, stdout, fx, typ)
+    waiver = {"id": "%s.%s" % (difference[4], client), "scope": "client@" + client, "evidence": difference[5], "reproduced": other is None}
+    results.waivers[waiver["id"]] = waiver
+    if other is None:
+        results.add(rid, roles, "known-difference", start, difference[3], waiver["id"])
+        return True
+    # Listed for this very case, so a pass is a change that somebody has to look at.
+    results.add(rid, roles, "fail", start, bad or "passes, and tests/known-differences.tsv lists it")
+    return False
+
+
 def pair(net, results, caps, client, server, n, cases, known, fx, tls=None):
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
     roles = {"client": client, "server": server}
@@ -428,21 +446,10 @@ def pair(net, results, caps, client, server, n, cases, known, fx, tls=None):
             results.add(rid, roles, "infra-error", start, p.stderr.strip()[-300:] or "docker exit %d" % p.returncode)
             continue
         typ = value_of(expectation, fx)[0] if expectation.startswith("value:") else None
-        bad = mismatch(expected(expectation, fx), operation, client, p.returncode, p.stdout, fx, typ)
         difference = next((k for k in known if k[0] == client and k[1] == server and re.fullmatch(k[2], rid)), None)
-        if not difference:
-            results.add(rid, roles, "fail" if bad else "pass", start, bad)
-            continue
-        other = mismatch(expected(difference[3], fx), operation, client, p.returncode, p.stdout, fx, typ)
-        waiver = {"id": "%s.%s" % (difference[4], client), "scope": "client@" + client, "evidence": difference[5], "reproduced": other is None}
-        results.waivers[waiver["id"]] = waiver
-        if other is None:
-            results.add(rid, roles, "known-difference", start, difference[3], waiver["id"])
-            if expected(difference[3], fx)[0]:
-                not_done.add(rid)  # so <case>-readback has nothing to read
-        else:
-            # Listed for this very case, so a pass is a change that somebody has to look at.
-            results.add(rid, roles, "fail", start, bad or "passes, and tests/known-differences.tsv lists it")
+        reproduced = judge(results, rid, roles, start, expected(expectation, fx), difference, operation, p.returncode, p.stdout, fx, typ)
+        if reproduced and expected(difference[3], fx)[0]:
+            not_done.add(rid)  # so <case>-readback has nothing to read
     peer.stop()
     docker("rm", "-f", name, check=False)
 
@@ -748,6 +755,9 @@ USAGE = {
 
 
 LOCAL = ["client", "state", "--local-router", "127.0.0.1:48900", "--target-netid", "192.0.2.1.1.1", "--target-port", "25000"]
+# Each of these alone, with a value that is right elsewhere: the router of the machine knows the way.
+ALONE = [("host", "127.0.0.1"), ("port", "48898"), ("local-netid", "192.0.2.2.1.1"), ("tls-cert", "/none.pem"), ("tls-ca", "/none.pem"),
+         ("tls-fingerprint", "00" * 32), ("tls-user", "a"), ("tls-password", "b")]
 PIN = ["--tls-cert", "/none.pem", "--tls-fingerprint", "00" * 32]
 
 
@@ -755,11 +765,13 @@ def new_usage(caps):
     """What the flags of contract 1.8 refuse. An adapter without a feature does not know its flags."""
     local, login = caps.get("localRouter", {}), "login" in caps.get("secureAds", {})
     if "state" in caps["clientOperations"]:
-        yield "usage.local-router-with-host", [*LOCAL, "--host", "127.0.0.1"]
         yield "usage.local-router-address", ["nonsense" if a == "127.0.0.1:48900" else a for a in LOCAL]
         if "client" not in local:
             yield "usage.no-local-router", LOCAL
-        elif "unix" not in local["client"]:
+        else:
+            for flag, value in ALONE:
+                yield "usage.local-router-with-%s" % flag, [*LOCAL, "--" + flag, value]
+        if local.get("client") and "unix" not in local["client"]:
             yield "usage.no-local-socket", ["unix:/none" if a == "127.0.0.1:48900" else a for a in LOCAL]
         yield "usage.login-without-password", ["client", "state", *ADDRESS, *(PIN if login else []), "--tls-user", "a"]
         yield "usage.login-without-tls", ["client", "state", *ADDRESS, "--tls-user", "a", "--tls-password", "b"]
@@ -898,17 +910,13 @@ def local_router(net, results, caps, host, channel, n):
             for server, port in ports.items():
                 for operation, args, want in LOCAL_STEPS:
                     begin, (status, out) = time.monotonic(), client(a, port, operation, *args)
-                    doc, rid = json.loads(out) if out else {}, "local-router.%s-%s" % (channel, operation)
-                    bad = (status or any(doc["result"].get(k) != v for k, v in want.items())) and "exit %d: %s" % (status, out.strip()[:400])
+                    rid, roles = "local-router.%s-%s" % (channel, operation), {"client": a, "server": server}
+                    if status >= 125:
+                        results.add(rid, roles, "infra-error", begin, "docker exit %d" % status)
+                        continue
                     # What a client cannot read from this server without a router, it cannot read with one.
                     difference = next((k for k in known if k[:3] == [a, host, "notify\\.change"]), None) if operation == "notify" else None
-                    if not difference:
-                        results.add(rid, {"client": a, "server": server}, "fail" if bad else "pass", begin, bad or None)
-                        continue
-                    seen, waiver = (doc.get("error") or {}).get("code") == difference[3], "%s.%s" % (difference[4], a)
-                    results.waivers[waiver] = {"id": waiver, "scope": "client@" + a, "evidence": difference[5], "reproduced": seen}
-                    results.add(rid, {"client": a, "server": server}, "known-difference" if seen else "fail", begin, difference[3] if seen else bad or "passes, and tests/known-differences.tsv lists it",
-                                waiver if seen else None)
+                    judge(results, rid, roles, begin, (0, want, None), difference, operation, status, out)
     finally:
         for server in reversed(started):
             docker("rm", "-f", server, check=False)
@@ -916,7 +924,7 @@ def local_router(net, results, caps, host, channel, n):
 
 
 LOCAL_STEPS = [
-    ("state", [], {"adsState": 5}),
+    ("state", [], {"adsState": 5, "deviceState": 0}),
     ("write", ["--symbol", "Main.watched", "--data", "0102"], {}),
     ("read", ["--symbol", "Main.watched", "--length", "2"], {"data": "0102"}),
     ("notify", ["--symbol", "Main.watched", "--data", "0304"], {"samples": ["0102", "0304"]}),
