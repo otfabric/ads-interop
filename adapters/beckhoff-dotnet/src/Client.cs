@@ -445,7 +445,7 @@ static class ClientCommand
     {
         var found = Find(Symbols(client), name) ?? Symbols(client)[name]; // which throws its own exception
         // With the settings of Loader, the value of a VARIANT has no type.
-        return IsVariant(found.DataType!) ? Find(SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.VirtualTree)).Symbols, name)! : found;
+        return IsVariant(found.DataType) ? Find(SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.VirtualTree)).Symbols, name)! : found;
     }
 
     static ISymbol? Find(ISymbolCollection<ISymbol> symbols, string name) =>
@@ -478,7 +478,8 @@ static class ClientCommand
         };
     }
 
-    static bool IsVariant(IDataType type) => type.Name is "VARIANT" or "VARIANTTYPE";
+    /// <param name="type">Null when the device does not describe the type.</param>
+    static bool IsVariant(IDataType? type) => type?.Name is "VARIANT" or "VARIANTTYPE";
 
     /// <summary>A value of an elementary type, a string, or an array with one dimension of the first.</summary>
     static object Net(string type, JsonElement v)
@@ -582,7 +583,7 @@ static class ClientCommand
         switch (symbol)
         {
             case IUnionInstance u: return u.FieldInstances.ToDictionary(f => f.InstanceName, Value);
-            case IStructInstance s when !IsVariant(s.DataType!): return s.MemberInstances.ToDictionary(m => m.InstanceName, Value);
+            case IStructInstance s when !IsVariant(s.DataType): return s.MemberInstances.ToDictionary(m => m.InstanceName, Value);
             case IArrayInstance a: return Nested(a.Elements.Select(Value).ToArray(), ((IArrayType)a.DataType!).Dimensions.Select(d => d.ElementCount).ToArray());
         }
         return ((IValueSymbol)symbol).ReadValue() switch
