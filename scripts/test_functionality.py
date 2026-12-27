@@ -105,6 +105,17 @@ class Case(unittest.TestCase):
         self.assertEqual(m.metrics("x", "server"), (2, 1, 1, 0, 0, {}))  # its one passing client has the same stack, the other differs
         self.assertEqual(m.metrics("z", "client"), (2, 2, 2, 0, 0, {}))
 
+    def test_union(self):
+        part = {"client": {**YES, "status": "partial", "note": "n"}, "server": NO}
+        raw = {**YES, "status": "raw", "access": "low", "note": "n"}
+        docs = [implementation(n, **{"a.one": {"client": YES, "server": {**raw}}}) for n in "xy"] + [implementation("own", **{"a.one": part})]
+        page = "\n".join(self.matrix(docs, {}, adapters=("x", "y")).union())
+        self.assertIn("| client | 1 | 0 | 1 | 0 | 0 |", page)
+        self.assertIn("| server | 0 | 0 | 0 | 0 | 2 |", page)  # raw counts for nobody
+        self.assertIn("| a.one | client | part | x, y |", page)
+        docs[2] = implementation("own")
+        self.assertIn("In the server it has these, and no reference has them as whole: a.one.", "\n".join(self.matrix(docs, {}, adapters=("x", "y")).union()))
+
     def test_lost_coverage(self):
         m = self.matrix([implementation(n) for n in "xyz"], self.CASES)
         m.previous = {"interopVersion": "0", "cases": {"one.a": {"x > y": "pass", "y > z": "pass"}, "one.b": {"y > x": "known-difference"}, "gone": {"x > y": "pass"}}}

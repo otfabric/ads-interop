@@ -16,10 +16,15 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | transport.local-router | supported | unsupported | `AdsClient.Connect` | F:TwinCAT.Ads.TransportProtocols.Router; M:TwinCAT.Ads.AdsClient.Connect | S |  |  |
 | transport.own-router | supported | unsupported | `AmsTcpIpRouter.AddRoute, StartAsync` | M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.AddRoute(TwinCAT.Ads.Configuration.Route); M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.StartAsync | S |  | Package TcpRouter |
 | transport.ams-serial | unsupported | unsupported |  |  | D |  |  |
-| transport.secure-ads | partial | unsupported | `Route with TlsConfig in AmsTcpIpRouter` | T:TwinCAT.Ads.TcpRouter.AdsSecureClient; T:TwinCAT.Ads.Configuration.TlsConfig | D S |  | Shared CA and self-signed certificates; no shared key (PSK). Run with both by `make secure`; the package readme still says there is no Secure ADS |
-| transport.mqtt | unsupported | unsupported |  |  | D |  | Only the configuration class MqttConfig; the router of these packages does not use it |
+| transport.secure-ads | partial | unsupported | `Route with TlsConfig in AmsTcpIpRouter` | T:TwinCAT.Ads.TcpRouter.AdsSecureClient; T:TwinCAT.Ads.Configuration.TlsConfig | D S |  | Shared CA and self-signed certificates; no shared key (PSK). Run with both by `make secure`; the readme of the package contradicts itself on Secure ADS |
+| transport.mqtt | unsupported | unsupported |  |  | D |  | Not in these packages. Beckhoff has a package of its own for it, Beckhoff.TwinCAT.Ads.AdsOverMqtt, which was not read |
 | transport.unidirectional-route | raw | unsupported | `AdsSysAddRemoteMarshaller.Marshal, AdsClient.Write` | F:TwinCAT.Ads.Native.AdsSysAddRemoteFlag.Unidirectional; M:TwinCAT.Ads.Native.AdsSysAddRemoteMarshaller.Marshal | D S |  | A flag for a route added over ADS. RouteConfig has the setting as well, and the router of TcpRouter does not use it |
-| transport.mqtt-tls | unsupported | unsupported |  |  | D |  | Settings in MqttConfig only, and nothing speaks MQTT |
+| transport.mqtt-tls | unsupported | unsupported |  |  | D |  | Not in these packages. Beckhoff has a package of its own for it, Beckhoff.TwinCAT.Ads.AdsOverMqtt, which was not read |
+| transport.router-note | supported | unsupported | `event RouterStateChanged` | E:TwinCAT.Ads.AdsClient.RouterStateChanged | S |  |  |
+| transport.relative-net-id | unsupported | unsupported |  |  | D |  |  |
+| transport.secure-ads-login | supported | unsupported | `TlsConfig with credentials` | P:TwinCAT.Ads.Configuration.TlsConfig.User; T:TwinCAT.Tls.TlsConnectInfo | D S |  |  |
+| transport.unix-socket | supported | unsupported | `ChannelPortType.UnixSocket` | F:TwinCAT.Ads.ChannelPortType.UnixSocket | D S |  |  |
+| transport.fail-fast | supported | unsupported | `FailFastHandlerInterceptor` | T:TwinCAT.Ads.FailFastHandlerInterceptor; P:TwinCAT.Ads.SessionSettings.ResurrectionTime | S |  |  |
 | discovery.identify | raw | unsupported | `UdpDiscoveryRequest, UdpDiscoveryRequestMarshaler, UdpDiscoveryInfo` | M:TwinCAT.Ads.Native.UdpDiscoveryRequestMarshaler.Marshal; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal; F:TwinCAT.Ads.Native.UdpDiscoveryServiceID.ServerInfo | D S |  | Only classes for the message; the caller opens the UDP socket |
 | discovery.broadcast | raw | unsupported | `UdpDiscoveryRequest, UdpDiscoveryRequestMarshaler, UdpDiscoveryInfo` | M:TwinCAT.Ads.Native.UdpDiscoveryRequestMarshaler.Marshal; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal; F:TwinCAT.Ads.Native.UdpDiscoveryServiceID.ServerInfo | D S |  | Only classes for the message; the caller opens the UDP socket |
 | discovery.add-route-udp | raw | unsupported | `UdpDiscoveryRequest, UdpDiscoveryRequestMarshaler, UdpDiscoveryInfo` | M:TwinCAT.Ads.Native.UdpDiscoveryRequestMarshaler.Marshal; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal; F:TwinCAT.Ads.Native.UdpDiscoveryServiceID.AddRoute | D S |  | Only classes for the message; the caller opens the UDP socket |
@@ -34,6 +39,12 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | discovery.remote-fingerprint | raw | unsupported | `UdpDiscoveryInfo; AdsClient.ReadWrite` | F:TwinCAT.SystemService.SystemServiceIndexGroup.REMOTE_FINGERPRINT; F:TwinCAT.Ads.Native.UdpDiscoveryTagID.Fingerprint; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal | D S |  | Constants for the index group and the tag; the caller opens the UDP socket |
 | discovery.list-routes-udp | raw | unsupported | `UdpDiscoveryRequest, UdpDiscoveryRequestMarshaler` | F:TwinCAT.Ads.Native.UdpDiscoveryServiceID.ReadRoutes; M:TwinCAT.Ads.Native.UdpDiscoveryRequestMarshaler.Marshal; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal | D S |  | Only classes for the message; the caller opens the UDP socket |
 | discovery.add-secure-route | raw | unsupported | `AdsSysAddRemoteTlsFactory.CreatePSK, CreateSCA, CreateSSC; AdsSysAddRemoteMarshaller.Marshal; AdsClient.Write` | M:TwinCAT.Ads.Native.AdsSysAddRemoteTlsFactory.CreatePSK; M:TwinCAT.Ads.Native.AdsSysAddRemoteTlsFactory.CreateSCA; M:TwinCAT.Ads.Native.AdsSysAddRemoteTlsFactory.CreateSSC; F:TwinCAT.SystemService.SystemServiceIndexGroup.ADDREMOTE | D S |  | Public classes make the data; the caller sends it to port 10000 |
+| discovery.host-details | supported | unsupported | `GetTagDescriptionValue, GetTagFQDNNameValue` | M:TwinCAT.Ads.Native.UdpDiscoveryInfoExtension.GetTagDescriptionValue(TwinCAT.Ads.Native.UdpDiscoveryInfo); M:TwinCAT.Ads.Native.UdpDiscoveryInfoExtension.GetTagFQDNNameValue(TwinCAT.Ads.Native.UdpDiscoveryInfo) | D S |  |  |
+| discovery.nat-route | partial | unsupported | `RouteConfig.RemoteNetId` | P:TwinCAT.Ads.Configuration.RouteConfig.RemoteNetId; F:TwinCAT.Ads.Native.AdsSysAddRemoteRequest.remoteNetId | D S |  | In the configuration of its own router, and as a structure for the request |
+| discovery.sub-route | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.SystemService.SystemServiceIndexGroup.ADDSUBROUTE; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte}) | D S |  | The index group and the structure only |
+| discovery.route-fragment | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.Ads.Native.AdsSysAddRemoteRequest.nMaxFragment; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte}) | D S |  | The structure only |
+| discovery.encrypted-credentials | raw | unsupported | `UdpDiscoveryTagFactory.CreatePassword` | M:TwinCAT.Ads.Native.UdpDiscoveryTagFactory.CreatePassword(System.Security.SecureString,System.Boolean); M:TwinCAT.Ads.Native.UdpDiscoveryTagFactory.CreateUserName(System.String,System.Boolean) | D S |  | The tags only. Key and padding are not published |
+| discovery.connect-by-address | unsupported | unsupported |  |  |  |  |  |
 | command.device-info | supported | offered | `AdsClient.ReadDeviceInfo` | M:TwinCAT.Ads.AdsClient.ReadDeviceInfo | D S X W O |  |  |
 | command.read | supported | offered | `AdsClient.Read, ReadAny` | M:TwinCAT.Ads.AdsClient.Read | D S X W C |  |  |
 | command.write | supported | offered | `AdsClient.Write, WriteAny` | M:TwinCAT.Ads.AdsClient.Write | D S X W C |  |  |
@@ -44,6 +55,7 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | command.notification | supported | offered | `events AdsNotification, AdsNotificationEx, AdsSumNotification` | E:TwinCAT.Ads.AdsClient.AdsNotification; E:TwinCAT.Ads.AdsClient.AdsSumNotification | D S X W O |  |  |
 | command.read-write | supported | offered | `AdsClient.ReadWrite` | M:TwinCAT.Ads.AdsClient.ReadWrite | D S X W O |  |  |
 | command.device-state-by-index | raw | unsupported | `AdsClient.Read` | F:TwinCAT.Ads.AdsReservedIndexGroup.DeviceData; F:TwinCAT.Ads.AdsReservedIndexOffset.DeviceDataAdsState; F:TwinCAT.Ads.AdsReservedIndexOffset.DeviceDataDeviceState; M:TwinCAT.Ads.AdsClient.Read | D S |  | Constants for the index group and both offsets |
+| command.error-texts | supported | unsupported | `AdsErrorCode` | T:TwinCAT.Ads.AdsErrorCode | D S |  |  |
 | symbol.upload-info | supported | unsupported | `SymbolLoaderFactory.Create` | M:TwinCAT.Ads.TypeSystem.AdsSymbolProvider.loadUploadInfoSync | D S |  | Only as the fallback of 0xF00F |
 | symbol.upload-info2 | supported | unsupported | `SymbolLoaderFactory.Create` | M:TwinCAT.Ads.TypeSystem.AdsSymbolProvider.loadUploadInfoSync | D S W |  |  |
 | symbol.upload | supported | offered | `ISymbolLoader.Symbols, GetSymbolsAsync` | M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.Ads.TypeSystem.AdsSymbolLoader.GetSymbolsAsync | D S X W O |  |  |
@@ -64,14 +76,23 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | symbol.attributes | supported | unsupported | `ISymbol.Attributes, Comment` | P:TwinCAT.Ads.TypeSystem.Instance.Attributes; P:TwinCAT.Ads.TypeSystem.Instance.Comment | D S |  |  |
 | symbol.flags | partial | unsupported | `Instance.IsReadOnly, IsPersistent, IsStatic; ISymbolFlagProvider` | P:TwinCAT.Ads.TypeSystem.ISymbolFlagProvider.IsReadOnly; P:TwinCAT.Ads.TypeSystem.ISymbolFlagProvider.IsPersistent | D S |  | The usual ones as properties; the enumeration of all flags is in the namespace Internal |
 | symbol.static-address | raw | unsupported | `AdsClient.Read, Write; IndexGroupMemoryAreaExtension.GetArea` | F:TwinCAT.Ads.AdsReservedIndexGroup.PlcRWMB; M:TwinCAT.Ads.Plc.IndexGroupMemoryAreaExtension.GetArea | D S |  | Constants, and a function that names the area of a symbol; no text form such as %MW4 |
-| symbol.handle-get-ex | unsupported | unsupported |  |  | D |  | Reads 4 bytes; ReadSymbol gives size and type |
-| symbol.address-by-handle | unsupported | unsupported |  |  | D |  | No constant for 0xF012 |
-| symbol.value-by-handle-masked | unsupported | unsupported |  |  | D |  | No constant for 0xF018 |
+| symbol.handle-get-ex | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.Ads.AdsReservedIndexGroup.SymbolHandleByName; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte}) | D S |  | The functions read 4 bytes. The layout of the long answer is in the documentation of the constant |
+| symbol.address-by-handle | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.Ads.IndexGroupSymbolAccess.AddressByHandle; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte}) | D S |  | A constant only |
+| symbol.value-by-handle-masked | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.Ads.IndexGroupSymbolAccess.ValueByHandleMasked; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte}) | D S |  | A constant only |
 | symbol.json | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.Ads.AdsReservedIndexGroup.JsonCommand; F:TwinCAT.Ads.AdsReservedIndexGroup.JsonDomAccessGet; M:TwinCAT.Ads.AdsClient.ReadWrite | D S |  | Constants only: 0xF070, and 0xF071 to 0xF074 for a JSON document, with the format in the documentation of the constants |
 | symbol.image-size | raw | unsupported | `AdsClient.Read` | F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageRISIZE; F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageROSIZE; M:TwinCAT.Ads.AdsClient.Read | D S |  | Constants for inputs and outputs only; none for the PLC memory |
 | symbol.retain-data-area | raw | unsupported | `AdsClient.Read, Write; IndexGroupMemoryAreaExtension.GetArea` | F:TwinCAT.Ads.AdsReservedIndexGroup.PlcRWRB; F:TwinCAT.Ads.AdsReservedIndexGroup.PlcRWDB; M:TwinCAT.Ads.Plc.IndexGroupMemoryAreaExtension.GetArea | D S |  | Constants, and a function that names the area of a symbol |
 | symbol.image-clear | raw | unsupported | `AdsClient.Write` | F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageClearI; F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageClearO; M:TwinCAT.Ads.AdsClient.Write | D S |  | A constant of the index group only; the caller makes the data |
 | symbol.image-exchange | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageRWIOb; M:TwinCAT.Ads.AdsClient.ReadWrite | D S |  | A constant of the index group only; the caller makes the data |
+| symbol.json-dom | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.Ads.AdsReservedIndexGroup.JsonDomAccessGet; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte}) | D S |  | The constants, with the format in their documentation |
+| symbol.bit-by-address | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageRWIB; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte}) | D S |  | Constants only |
+| symbol.image-watchdog | unsupported | unsupported |  |  |  |  |  |
+| symbol.pattern-search | supported | unsupported | `SymbolIterator.FromPattern` | M:TwinCAT.TypeSystem.SymbolIterator`1.FromPattern(System.Collections.Generic.IEnumerable{`0},System.String) | S |  |  |
+| symbol.array-range | unsupported | unsupported |  |  |  |  |  |
+| symbol.write-partial | unsupported | unsupported |  |  |  |  |  |
+| symbol.extended-flags | supported | unsupported | `AdsSymbolEntry.ExtendedFlags` | P:TwinCAT.Ads.Internal.AdsSymbolEntry.ExtendedFlags | D S |  |  |
+| symbol.context | supported | unsupported | `ISymbolFlagProvider.ContextMask` | P:TwinCAT.Ads.TypeSystem.ISymbolFlagProvider.ContextMask | D S |  |  |
+| symbol.upload-chunked | unverified | unsupported |  |  |  |  |  |
 | type-table.upload | supported | offered | `ISymbolLoader.DataTypes, GetDataTypesAsync` | M:TwinCAT.Ads.TypeSystem.AdsSymbolLoader.GetDataTypesAsync | D S X W O |  |  |
 | type-table.by-name | supported | unsupported | `AdsClient.ReadDataType(string)` | M:TwinCAT.Ads.AdsClient.ReadDataType(System.String) | D S W |  |  |
 | type-table.members | supported | offered | `IStructType.Members, AllMembers` | P:TwinCAT.Ads.TypeSystem.StructType.AllMembers | D S X O |  |  |
@@ -82,6 +103,11 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | type-table.inheritance | supported | unsupported | `IInterfaceType.BaseType, AllMembers, InterfaceImplementations` | P:TwinCAT.TypeSystem.IInterfaceType.BaseType; P:TwinCAT.TypeSystem.IInterfaceType.AllMembers | S |  |  |
 | type-table.tmc | unsupported | unsupported |  |  |  |  |  |
 | type-table.string-encoding | supported | unsupported | `AdsClient.DefaultValueEncoding, PlatformPointerSize` | P:TwinCAT.Ads.AdsClient.DefaultValueEncoding; P:TwinCAT.Ads.AdsClient.PlatformPointerSize; P:TwinCAT.Ads.Internal.SymbolUploadInfo.IsStringDataUtf8Encoded | D S |  | Reads the flags from 0xF00F before the first handle or symbol |
+| type-table.base-types-tc2 | unsupported | unsupported |  |  |  |  |  |
+| type-table.enum-comments | unverified | unsupported |  |  | D |  | The flag is there; whether the comments can be read was not established |
+| type-table.deref-item | unverified | unsupported |  |  | D |  | The flag is there; whether the data can be read was not established |
+| type-table.refactor-info | partial | unsupported | `AdsRefactorInfo` | P:TwinCAT.Ads.Internal.AdsRefactorInfo.Name | D S |  | In an internal class of the package |
+| type-table.protection-levels | partial | unsupported | `AdsSoftwareProtection` | T:TwinCAT.Ads.Internal.AdsSoftwareProtection | D S |  | In an internal class of the package |
 | type.bool | supported | offered | `SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue` | M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue | D S X O |  |  |
 | type.integers | supported | offered | `SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue` | M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue | D S X O |  |  |
 | type.reals | supported | offered | `SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue` | M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue | D S X O |  |  |
@@ -105,6 +131,11 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | type.reference | partial | unsupported | `IReferenceInstance.ReferencedType, ReadValue` | P:TwinCAT.TypeSystem.IReferenceInstance.ReferencedType; P:TwinCAT.TypeSystem.IReferenceInstance.ResolvedType | S |  | Reads the target. Not run |
 | type.function-block | supported | unsupported | `SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue` | M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue | S |  | As type.struct |
 | type.interface | partial | unsupported | `IInterfaceInstance.MemberInstances` | T:TwinCAT.Ads.TypeSystem.InterfaceInstance; P:TwinCAT.TypeSystem.IInterfaceInstance.MemberInstances | S |  | Describes the type; the value is an address |
+| type.variant | supported | unsupported | `VariantMarshaler` | T:TwinCAT.Ads.TypeSystem.VariantMarshaler | D S |  |  |
+| type.any-size-array | unverified | unsupported |  |  | D |  | Recognised (AdsDataTypeEntry.IsAnySizeArray); the rest was not established |
+| type.oversampling-array | supported | unsupported | `IArrayInstance, ArrayIndexType.Oversample` | P:TwinCAT.Ads.TypeSystem.ArrayInstance.IsOversampled; F:TwinCAT.TypeSystem.ArrayIndexType.Oversample | D S |  |  |
+| type.property | partial | unsupported | `Instance.IsProperty` | P:TwinCAT.Ads.TypeSystem.Instance.IsProperty | D S |  | Describes it; reading and writing were not established |
+| type.native-struct | supported | unsupported | `ReadAny, WriteAny` | M:TwinCAT.Ads.AdsClient.ReadAny``1(System.String) | S |  |  |
 | sum.read | supported | offered | `SumRead.ReadRaw; SumSymbolRead; SumInstancePathAnyTypeRead; SumFallbackMode` | M:TwinCAT.Ads.SumCommand.SumRead.ReadRaw; T:TwinCAT.Ads.SumCommand.SumFallbackMode | D S X W K |  | SumRead sends 0xF080. SumSymbolRead and the reads by path use 0xF082. Without SumFallbackMode.Sum it reads one by one when the device refuses the sum |
 | sum.write | supported | offered | `SumWrite.WriteRaw; SumSymbolWrite; SumWriteBySymbolPath` | M:TwinCAT.Ads.SumCommand.SumWrite.WriteRaw; T:TwinCAT.Ads.SumCommand.SumWriteBySymbolPath | D S X W C |  | By path it takes temporary handles |
 | sum.read-write | supported | offered | `SumReadWrite.ReadWriteRaw` | M:TwinCAT.Ads.SumCommand.SumReadWrite.ReadWriteRaw | D S X W C |  |  |
@@ -120,6 +151,7 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | sum.split | unsupported | unsupported |  |  | D |  | One request, whatever the number of items (T:TwinCAT.Ads.SumCommand.SumHandleReadAnyType) |
 | sum.plc-specific | supported | unsupported | `SumPlcRead, SumPlcWrite` | T:TwinCAT.Ads.SumCommand.SumPlcRead; T:TwinCAT.Ads.SumCommand.SumPlcWrite | D S |  | Upstream marks both as experimental, not verified with a PLC |
 | sum.without-results | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.Ads.AdsReservedIndexGroup.SumCommandRead; M:TwinCAT.Ads.AdsClient.ReadWrite | D S |  | The documentation of the constant gives the format; SumRead sends the number of items |
+| sum.fallback | supported | unsupported | `SumFallbackMode` | T:TwinCAT.Ads.SumCommand.SumFallbackMode | S |  |  |
 | notification.cyclic | supported | offered | `NotificationSettings(AdsTransMode.Cyclic, ..)` | M:TwinCAT.Ads.NotificationSettings.#ctor; F:TwinCAT.Ads.AdsTransMode.Cyclic | D S X W O |  |  |
 | notification.on-change | supported | offered | `NotificationSettings(AdsTransMode.OnChange, ..)` | M:TwinCAT.Ads.NotificationSettings.#ctor; F:TwinCAT.Ads.AdsTransMode.OnChange | D S X W O |  |  |
 | notification.in-context | partial | unsupported | `NotificationSettings(AdsTransMode.CyclicInContext or OnChangeInContext, ..)` | M:TwinCAT.Ads.NotificationSettings.#ctor; F:TwinCAT.Ads.AdsTransMode.CyclicInContext; F:TwinCAT.Ads.AdsTransMode.OnChangeInContext | D S |  | Modes 5 and 6; none for 7 and 8, but 16 to 31 for a given context. Not run |
@@ -133,6 +165,7 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | notification.loss | partial | unsupported | `event AdsNotificationsInvalidated` | E:TwinCAT.Ads.AdsClient.AdsNotificationsInvalidated | S |  | Reports handles the device ended (samples of size 0); the sampling classes of Reactive count samples dropped from their own buffer. Nothing for samples lost before |
 | notification.invalidated | supported | unsupported | `event AdsNotificationsInvalidated` | E:TwinCAT.Ads.AdsClient.AdsNotificationsInvalidated | D S |  | Not run |
 | notification.device-state | supported | unsupported | `event AdsStateChanged` | E:TwinCAT.Ads.AdsClient.AdsStateChanged | D S |  | 4 bytes at 0xF100, offset 0. Not run |
+| notification.prune-unknown | unsupported | unsupported |  |  |  |  |  |
 | rpc.call | supported | offered | `AdsClient.TryInvokeRpcMethod, InvokeRpcMethodAsync` | M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync | D S X O |  |  |
 | rpc.signature | supported | unsupported | `IRpcCallableInstance.RpcMethods` | P:TwinCAT.TypeSystem.IRpcMethod.Parameters; P:TwinCAT.TypeSystem.IRpcMethod.ReturnType | S |  |  |
 | rpc.elementary | supported | offered | `AdsClient.TryInvokeRpcMethod` | M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync | S X O |  |  |
@@ -156,7 +189,7 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | service.rt-info | unsupported | unsupported |  |  | D |  | A constant for the port only (F:TwinCAT.Ads.AmsPort.R0_Realtime) |
 | service.time | raw | unsupported | `AdsClient.Read` | F:TwinCAT.SystemService.SystemServiceIndexGroup.TIMESERVICES; M:TwinCAT.Ads.AdsClient.ReadWrite | D S |  | A constant of the index group only; the caller makes the data and addresses port 10000 |
 | service.plc-control | supported | unsupported | `AdsClient.WriteControl(StateInfo)` | M:TwinCAT.Ads.AdsClient.WriteControl(TwinCAT.Ads.StateInfo) | D S |  |  |
-| service.router-info | partial | unsupported | `event RouterStateChanged` | E:TwinCAT.Ads.AdsClient.RouterStateChanged | D S |  | Only the state the local router sends; no request to port 1 |
+| service.router-info | unsupported | unsupported |  |  | D |  | The structures of the answer are in the package, without a function |
 | service.event-logger | unsupported | unsupported |  |  | D |  | Constants for the ports only |
 | service.io-devices | unsupported | unsupported |  |  | D |  | A constant for the port only (F:TwinCAT.Ads.AmsPort.R0_IO) |
 | service.file-manage | raw | unsupported | `AdsClient.ReadWrite` | F:TwinCAT.SystemService.SystemServiceIndexGroup.FGETSTATUS; F:TwinCAT.SystemService.SystemServiceIndexGroup.FGETSIZE_BY_HANDLE; F:TwinCAT.SystemService.SystemServiceIndexGroup.FCOPY; F:TwinCAT.SystemService.SystemServiceIndexGroup.FGETMD5HASH; F:TwinCAT.SystemService.SystemServiceIndexGroup.MKDIR; F:TwinCAT.SystemService.SystemServiceIndexGroup.RMDIR; M:TwinCAT.Ads.AdsClient.ReadWrite | D S |  | A constant of the index group only; the caller makes the data and addresses port 10000 |
@@ -170,6 +203,20 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | service.ethercat-master | unsupported | unsupported |  |  | D |  | Nothing for the index groups of the master |
 | service.ipc-diagnostics | partial | unsupported | `SumCoERead.ReadRaw, SumCoEWrite.WriteRaw` | T:TwinCAT.Ads.SumCommand.SumCoERead; T:TwinCAT.Ads.SumCommand.SumCoEWrite; M:TwinCAT.Ads.CanOpen.CanOpenExtensions.ToCanOpenIndexOffset | D S |  | Reads and writes MDP objects by index; no names or types of the hardware data. Not run |
 | service.nc | unsupported | unsupported |  |  | D |  | Constants for the ports only (F:TwinCAT.Ads.AmsPort.R0_NC) |
+| service.restart-detection | supported | unsupported | `SystemServiceExtension.WaitUntilRestartedAsync` | M:TwinCAT.SystemService.SystemServiceExtension.WaitUntilRestartedAsync(TwinCAT.Ads.IAdsConnection,System.TimeSpan,System.TimeSpan,System.Threading.CancellationToken) | D S |  |  |
+| service.restart-wait | supported | unsupported | `SystemServiceExtension.RestartTwinCATAsync` | M:TwinCAT.SystemService.SystemServiceExtension.RestartTwinCATAsync(TwinCAT.Ads.IAdsConnection,TwinCAT.Ads.AdsStateCommand,System.TimeSpan,System.TimeSpan,System.Boolean,System.Threading.CancellationToken) | D S |  |  |
+| service.redundancy-state | supported | unsupported | `AdsSysServStateFlags` | T:TwinCAT.SystemService.AdsSysServStateFlags | D S |  |  |
+| service.target-project | raw | unsupported | `AdsClient.Read` | F:TwinCAT.SystemService.TargetInfoOffset.ProjectName; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte}) | D S |  | Constants only |
+| service.system-log | unsupported | unsupported |  |  |  |  |  |
+| service.file-stat | unsupported | unsupported |  |  |  |  |  |
+| service.pci-scan | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-command | unsupported | unsupported |  |  | D |  |  |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | unsupported | unsupported |  |  |  |  |  |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | raw | unsupported | `AdsClient.WriteControl` | M:TwinCAT.Ads.AdsClient.WriteControl(TwinCAT.Ads.StateInfo) | S |  | The state is there, no function of its own |
+| service.product-version | raw | unsupported | `AdsClient.Read` | F:TwinCAT.SystemService.SystemServiceIndexGroup.PRODUCT_VERSION; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte}) | D S |  | A constant only |
 | transaction.submit | unsupported | offered |  |  | X O |  | An extension of OT Fabric: the adapter has it, with the methods of the package |
 | transaction.status | unsupported | offered |  |  | X O |  | An extension of OT Fabric: the adapter has it, with the methods of the package |
 | transaction.cancel | unsupported | unsupported |  |  | X O |  | An extension of OT Fabric: the adapter has it, with the methods of the package |
@@ -186,10 +233,13 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | transport.local-router | supported | unsupported | `AdsServer.ConnectServer` | M:TwinCAT.Ads.Server.AdsServer.ConnectServer | S |  |  |
 | transport.own-router | supported | unsupported | `AmsTcpIpRouter.AddRoute, StartAsync` | M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.AddRoute(TwinCAT.Ads.Configuration.Route); M:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.StartAsync | S |  | Package TcpRouter |
 | transport.ams-serial | unsupported | unsupported |  |  | D |  |  |
-| transport.secure-ads | partial | unsupported | `AmsTcpIpRouter.ServerTls` | T:TwinCAT.Ads.TcpRouter.AdsSecureServer; P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls | D S |  | Shared CA only, and a certificate of the CA replaces the route. Run by `make secure`; the package readme still says there is no Secure ADS |
+| transport.secure-ads | partial | unsupported | `AmsTcpIpRouter.ServerTls` | T:TwinCAT.Ads.TcpRouter.AdsSecureServer; P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls | D S |  | Shared CA only, and a certificate of the CA replaces the route. Run by `make secure`; the readme of the package contradicts itself on Secure ADS |
 | transport.mqtt | unsupported | unsupported |  |  | D |  | Only the configuration class MqttConfig; the router of these packages does not use it |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  | A setting of RouteConfig that the router of TcpRouter does not use |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  | Settings in MqttConfig only, and nothing speaks MQTT |
+| transport.router-note | unverified | unsupported |  |  |  |  | Whether its router sends the message was not established |
+| transport.secure-ads-login | supported | unsupported | `AmsTcpIpRouter.ServerTls` | P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls; T:TwinCAT.Tls.TlsConnectInfoFlags | D S |  | The readme describes that a login registers a route; not run here |
+| transport.unix-socket | supported | unsupported | `ChannelPortType.UnixSocket` | F:TwinCAT.Ads.ChannelPortType.UnixSocket; M:TwinCAT.Ams.AmsConfiguration.GetUnixSocketPath | D S |  |  |
 | discovery.identify | unsupported | unsupported |  |  | D |  | The router has a setting UdpDiscoveryPort, and opens no UDP socket |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  | The router has a setting UdpDiscoveryPort, and opens no UDP socket |
 | discovery.add-route-udp | unsupported | unsupported |  |  | D |  | The router has a setting UdpDiscoveryPort, and opens no UDP socket |
@@ -204,6 +254,11 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | discovery.remote-fingerprint | unsupported | unsupported |  |  | D |  | SystemServiceServer has nothing for index group 807 |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  | SystemServiceServer has nothing for it |
+| discovery.host-details | unsupported | unsupported |  |  | D |  |  |
+| discovery.nat-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.sub-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.route-fragment | unsupported | unsupported |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | unsupported |  |  | D |  |  |
 | command.device-info | supported | offered | `AdsServer.ServerName, ServerVersion` | P:TwinCAT.Ads.Server.AdsServer.ServerVersion; M:TwinCAT.Ads.Server.AdsServer.ReadDeviceInfoIndicationAsync | D S X W C |  | Answered by the package from its name and version; other values need an obsolete function overridden |
 | command.read | supported | offered | `AdsSymbolicServer.OnReadAsync` | M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadAsync | D S X W C |  | By address only at the start of a symbol, member or element, with at least its length |
 | command.write | supported | offered | `AdsSymbolicServer.OnWriteAsync` | M:TwinCAT.Ads.Server.AdsSymbolicServer.OnWriteAsync | D S X W C |  | By address only at the start of a symbol, member or element, with exactly its length |
@@ -241,6 +296,12 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | symbol.retain-data-area | partial | unsupported | `DataArea(name, indexGroup, indexOffset, size)` | M:TwinCAT.Ads.Server.TypeSystem.DataArea.#ctor | D S |  | An area may have any index group; only at the start of a declared symbol. Not run with these two |
 | symbol.image-clear | unsupported | unsupported |  |  | D |  |  |
 | symbol.image-exchange | unsupported | unsupported |  |  | D |  |  |
+| symbol.json-dom | unsupported | unsupported |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | unsupported |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | unsupported |  |  |  |  |  |
+| symbol.extended-flags | unverified | unsupported |  |  | D |  |  |
+| symbol.context | unverified | unsupported |  |  | D |  |  |
+| symbol.upload-chunked | unverified | unsupported |  |  |  |  |  |
 | type-table.upload | supported | offered | `AdsSymbolicServer.OnReadUploadTypesAsync` | M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadUploadTypesAsync | D S X W C |  |  |
 | type-table.by-name | supported | unsupported | `AdsSymbolicServer.OnReadWriteDataTypeByNameAsync` | M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadWriteDataTypeByNameAsync | D S W |  |  |
 | type-table.members | supported | offered | `StructType, Member, FluentStructTypeExtension.AddAligned` | M:TwinCAT.Ads.TypeSystem.FluentStructTypeExtension.AddAligned | D S X C |  | Packs to 1 unless each offset is set, and takes the size before that: the adapter sets both, through IAlignmentSet and the protected setter of DataType.Size. Known: data type 0 for members that are structures |
@@ -251,6 +312,10 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | type-table.inheritance | partial | unsupported | `StructType(name, baseType, fields)` | M:TwinCAT.Ads.TypeSystem.StructType.#ctor | S |  | The name of the base type is encoded. From the assembly; no fixture has it and it was not run |
 | type-table.tmc | unsupported | unsupported |  |  |  |  |  |
 | type-table.string-encoding | partial | unsupported | `AdsSymbolicServer.OnReadUploadInfo2Async` | M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadUploadInfo2Async; P:TwinCAT.Ads.Server.AdsSymbolicServer.InstancePathEncoding | D S |  | Sends the code page of the names and the flag for 64 bits, the latter from its own process; never the flag for UTF-8 STRING data |
+| type-table.enum-comments | unsupported | unsupported |  |  | D |  |  |
+| type-table.deref-item | unsupported | unsupported |  |  | D |  |  |
+| type-table.refactor-info | unsupported | unsupported |  |  | D |  |  |
+| type-table.protection-levels | unsupported | unsupported |  |  | D |  |  |
 | type.bool | supported | offered | `IAddSymbolicInformation.AddType, AddSymbol with PrimitiveType` | M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.PrimitiveType.#ctor | D S X C |  |  |
 | type.integers | supported | offered | `IAddSymbolicInformation.AddType, AddSymbol with PrimitiveType` | M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.PrimitiveType.#ctor | D S X C |  | WORD, DWORD, LWORD, USINT and ULINT as well, by name and .NET type. Run with the fixture types |
 | type.reals | supported | offered | `IAddSymbolicInformation.AddType, AddSymbol with PrimitiveType` | M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.PrimitiveType.#ctor | D S X C |  |  |
@@ -274,6 +339,10 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | type.reference | partial | unsupported | `IAddSymbolicInformation.AddType, AddSymbol with ReferenceType(referenced, platformPointerSize)` | M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.ReferenceType.#ctor | S |  | What a read of it gives was not run |
 | type.function-block | partial | unsupported | `IAddSymbolicInformation.AddType, AddSymbol with StructType(.., methods)` | M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.TypeSystem.StructType.#ctor | S |  | Declared as a structure with methods |
 | type.interface | unsupported | unsupported |  |  |  |  | No public constructor, and AddSymbol throws NotSupportedException for the category |
+| type.variant | unsupported | unsupported |  |  | D |  |  |
+| type.any-size-array | unsupported | unsupported |  |  | D |  |  |
+| type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
+| type.property | unsupported | unsupported |  |  | D |  |  |
 | sum.read | unsupported | unsupported |  |  | D |  | Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself |
 | sum.write | unsupported | unsupported |  |  | D |  | Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself |
 | sum.read-write | unsupported | unsupported |  |  | D |  | Gets 0x701. Only with OnReadWriteIgIoAsync of AdsSymbolicServer overridden by the application, which then does the protocol itself |
@@ -320,7 +389,7 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | service.rt-info | unsupported | unsupported |  |  | D |  |  |
 | service.time | unsupported | unsupported |  |  | D |  | SystemServiceServer has nothing for it |
 | service.plc-control | unsupported | unsupported |  |  | D |  | As command.write-control |
-| service.router-info | unsupported | unsupported |  |  | D |  | The router does not answer port 1 |
+| service.router-info | unverified | unsupported |  |  | D |  | The readme names a server for port 1 in the package SystemServer; the adapter does not start it |
 | service.event-logger | unsupported | unsupported |  |  | D |  |  |
 | service.io-devices | unsupported | unsupported |  |  | D |  |  |
 | service.file-manage | unsupported | unsupported |  |  | D |  | SystemServiceServer has nothing for it |
@@ -334,6 +403,18 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | service.ethercat-master | unsupported | unsupported |  |  | D |  |  |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  | SystemServiceServer has nothing for it |
 | service.nc | unsupported | unsupported |  |  | D |  |  |
+| service.redundancy-state | unverified | unsupported |  |  | D |  |  |
+| service.target-project | unsupported | unsupported |  |  | D |  |  |
+| service.system-log | unsupported | unsupported |  |  |  |  |  |
+| service.file-stat | unsupported | unsupported |  |  |  |  |  |
+| service.pci-scan | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-command | unsupported | unsupported |  |  | D |  |  |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | unsupported | unsupported |  |  |  |  |  |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
+| service.product-version | unsupported | unsupported |  |  | D |  |  |
 | transaction.submit | unsupported | offered |  |  | X P |  | An extension of OT Fabric: the adapter has it, with the methods of the package |
 | transaction.status | unsupported | offered |  |  | X P |  | An extension of OT Fabric: the adapter has it, with the methods of the package |
 | transaction.cancel | unsupported | unsupported |  |  | X P |  | An extension of OT Fabric: the adapter has it, with the methods of the package |

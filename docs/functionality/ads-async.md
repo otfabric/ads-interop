@@ -20,6 +20,11 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
+| transport.router-note | unsupported | unsupported |  |  |  |  |  |
+| transport.relative-net-id | unsupported | unsupported |  |  | D |  |  |
+| transport.secure-ads-login | unsupported | unsupported |  |  | D |  |  |
+| transport.unix-socket | unsupported | unsupported |  |  | D |  |  |
+| transport.fail-fast | unsupported | unsupported |  |  |  |  |  |
 | discovery.identify | partial | offered | `bin.info.get_plc_info` | ads_async/bin/info.py:43-71; ads_async/service.py:276-300 | D S X P |  | NetID and name only. Takes the first tag for the name |
 | discovery.broadcast | supported | unsupported | `bin.info.get_plc_info(broadcast address)` | ads_async/bin/info.py:43-71; ads_async/bin/utils.py:122-219 | D S |  | Gives each answer until none came for the timeout |
 | discovery.add-route-udp | partial | offered | `bin.route.add_route_to_plc` | ads_async/bin/route.py:60-110; ads_async/service.py:181-274 | D S X K | A refusal in the layout that ads-rs has is a timeout | The answer must have 32 bytes, else AssertionError. A status whose low byte is 0, such as 0x700, counts as success; another one is a timeout |
@@ -34,6 +39,12 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | discovery.remote-fingerprint | unsupported | unsupported |  |  | D |  | No tag 18 |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  | Commands 1 and 6 only (ads_async/service.py:50-52) |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.host-details | unsupported | unsupported |  |  | D |  |  |
+| discovery.nat-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.sub-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.route-fragment | unsupported | unsupported |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | unsupported |  |  | D |  |  |
+| discovery.connect-by-address | unsupported | unsupported |  |  |  |  |  |
 | command.device-info | supported | offered | `AsyncioClientCircuit.get_device_information` | ads_async/asyncio/client.py:568-570; ads_async/structs.py:1229-1274 | D S X W C |  | Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read. An answer without data counts as a device without a name |
 | command.read | supported | offered | `AsyncioClientCircuit.write_and_read(structs.AdsReadRequest(group, offset, length))` | ads_async/asyncio/client.py:537-566; ads_async/structs.py:893-911 | D S X W C |  | write_and_read passes a coroutine to asyncio.wait, which Python 3.11 and later refuse with a TypeError (ads_async/asyncio/client.py:223-234). send() with a response_handler works with any version. The adapter here replaces that method: adapters/ads-async/src/compat.py |
 | command.write | supported | offered | `AsyncioClientCircuit.write_and_read(structs.AdsWriteRequest(group, offset, data))` | ads_async/asyncio/client.py:537-566; ads_async/structs.py:785-829 | D S X W C |  | Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read |
@@ -44,6 +55,7 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | command.notification | partial | offered | `Notification.add_callback, async for` | ads_async/asyncio/client.py:55-89,135-169; ads_async/protocol.py:967-986 | D S X W P |  | See notification.multi-sample |
 | command.read-write | supported | offered | `ClientCircuit.index_group_read_write_request, AsyncioClientCircuit.write_and_read` | ads_async/protocol.py:1053-1075; ads_async/asyncio/client.py:537 | D S X W C |  | Python 3.9 and 3.10 only, as every function that waits for an answer: see command.read |
 | command.device-state-by-index | raw | unsupported | `AsyncioClientCircuit.write_and_read(AdsReadRequest(DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, 2))` | ads_async/constants.py:183,190-191 | D S |  | Constants only |
+| command.error-texts | partial | unsupported | `AdsError` | ads_async/constants.py:202 | D S |  | Names, no texts |
 | symbol.upload-info | raw | unsupported | `AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_UPLOADINFO, 0, n))` | ads_async/constants.py:117 | D S |  | A constant only |
 | symbol.upload-info2 | raw | unsupported | `AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_UPLOADINFO2, 0, 24))` | ads_async/constants.py:120 | D S |  | A constant only |
 | symbol.upload | raw | unsupported | `AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_UPLOAD, 0, size)), then structs.AdsSymbolEntry.deserialize for each entry` | ads_async/constants.py:116; ads_async/structs.py:626-782 | D S |  | The caller walks the table with entry_length. The names must be valid in ADS_ASYNC_STRING_ENCODING, which is UTF-8 by default |
@@ -72,6 +84,15 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | symbol.retain-data-area | raw | unsupported | `AsyncioClientCircuit.write_and_read(AdsReadRequest(PLC_DATA_AREA, offset, length))` | ads_async/constants.py:187 | D S |  | A constant for the data area; none for the retain area |
 | symbol.image-clear | raw | unsupported | `AsyncioClientCircuit.write_and_read(structs.AdsWriteRequest(IOIMAGE_CLEARI, IOIMAGE_CLEARO, ..))` | ads_async/constants.py:175-178 | D S |  | Constants only |
 | symbol.image-exchange | raw | unsupported | `ClientCircuit.index_group_read_write_request(IOIMAGE_RWIOB, ..)` | ads_async/constants.py:179-180 | D S |  | A constant only |
+| symbol.json-dom | unsupported | unsupported |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | unsupported |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | unsupported |  |  |  |  |  |
+| symbol.pattern-search | unsupported | unsupported |  |  |  |  |  |
+| symbol.array-range | unsupported | unsupported |  |  |  |  |  |
+| symbol.write-partial | unsupported | unsupported |  |  |  |  |  |
+| symbol.extended-flags | unsupported | unsupported |  |  | D |  |  |
+| symbol.context | raw | unsupported | `AdsSymbolEntry.flags` | ads_async/constants.py:460 | D S |  | A constant |
+| symbol.upload-chunked | unsupported | unsupported |  |  |  |  |  |
 | type-table.upload | raw | unsupported | `AsyncioClientCircuit.write_and_read(AdsReadRequest(SYM_DT_UPLOAD, 0, size))` | ads_async/constants.py:119 | D S |  | A constant only; no decoder for its entries |
 | type-table.by-name | unsupported | unsupported |  |  | D |  | No decoder for the type table |
 | type-table.members | unsupported | offered |  |  | D |  | No decoder for the type table |
@@ -82,6 +103,11 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | type-table.inheritance | unsupported | unsupported |  |  |  |  | No decoder for the type table |
 | type-table.tmc | unsupported | unsupported |  |  |  |  | Only as a database of the server |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  | No decoder for the type table |
+| type-table.base-types-tc2 | unsupported | unsupported |  |  |  |  |  |
+| type-table.enum-comments | unsupported | unsupported |  |  | D |  |  |
+| type-table.deref-item | unsupported | unsupported |  |  | D |  |  |
+| type-table.refactor-info | unsupported | unsupported |  |  | D |  |  |
+| type-table.protection-levels | unsupported | unsupported |  |  | D |  |  |
 | type.bool | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X P |  | A value is always a tuple. serialize_data packs one value. Written with AdsWriteRequest by the caller |
 | type.integers | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X K | LINT, ULINT and LWORD fail with a struct.error on Linux | As type.bool. Decoding and encoding LINT and ULINT fail where a C long has 8 bytes (Linux, macOS): the format becomes '&lt;l', which has 4 |
 | type.reals | partial | offered | `Symbol.read; structs.serialize_data for encoding` | ads_async/asyncio/client.py:298-311; ads_async/structs.py:1383-1499 | D S X P |  | As type.bool |
@@ -105,6 +131,11 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | type.reference | unverified | unsupported |  |  |  |  | Depends on what the device gives as the data type |
 | type.function-block | partial | unsupported | `get_value_by_handle` | ads_async/asyncio/client.py:622-640 | S |  | As type.struct |
 | type.interface | unverified | unsupported |  |  |  |  | Depends on what the device gives as the data type |
+| type.variant | unsupported | unsupported |  |  | D |  |  |
+| type.any-size-array | unsupported | unsupported |  |  | D |  |  |
+| type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
+| type.property | unsupported | unsupported |  |  | D |  |  |
+| type.native-struct | unsupported | unsupported |  |  |  |  |  |
 | sum.read | raw | unsupported | `ClientCircuit.index_group_read_write_request(SUMUP_READ, count, items, length)` | ads_async/constants.py:125-129; ads_async/protocol.py:1053 | D S |  | A constant, with the layout in a comment |
 | sum.write | raw | unsupported | `ClientCircuit.index_group_read_write_request(SUMUP_WRITE, ..)` | ads_async/constants.py:131-134 | D S |  | As sum.read |
 | sum.read-write | raw | unsupported | `ClientCircuit.index_group_read_write_request(SUMUP_READWRITE, ..)` | ads_async/constants.py:136-140 | D S |  | As sum.read |
@@ -120,6 +151,7 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | sum.split | unsupported | unsupported |  |  | D |  |  |
 | sum.plc-specific | unsupported | unsupported |  |  | D |  | No constants for 0x4090 and 0x4091 |
 | sum.without-results | raw | unsupported | `ClientCircuit.index_group_read_write_request(SUMUP_READ, 0, items, length)` | ads_async/constants.py:125-129; ads_async/protocol.py:1053 | D S |  | A constant, with this form in a comment |
+| sum.fallback | unsupported | unsupported |  |  |  |  |  |
 | notification.cyclic | supported | offered | `mode=AdsTransmissionMode.SERVERCYCLE` | ads_async/asyncio/client.py:316,486; ads_async/constants.py:421 | D S X W C |  |  |
 | notification.on-change | supported | offered | `mode=AdsTransmissionMode.SERVERONCHA` | ads_async/asyncio/client.py:316,486; ads_async/constants.py:422 | D S X W C |  |  |
 | notification.in-context | partial | unsupported | `mode=AdsTransmissionMode.SERVERCYCLE2, SERVERONCHA2` | ads_async/constants.py:423-424 | D S |  | The modes 5 and 6 |
@@ -133,6 +165,7 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | notification.loss | unsupported | unsupported |  |  |  |  |  |
 | notification.invalidated | unsupported | unsupported |  |  | D |  | A sample without data reaches the callback like any other one (ads_async/protocol.py:967-986) |
 | notification.device-state | raw | unsupported | `AsyncioClientCircuit.add_notification_by_index(DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, 2)` | ads_async/asyncio/client.py:481-535; ads_async/constants.py:183,190 | D S |  | Constants only; the sample is bytes |
+| notification.prune-unknown | supported | unsupported | `prune_unknown_notifications` | ads_async/asyncio/client.py:684 | S |  |  |
 | rpc.call | raw | offered | `get_symbol_handle_by_name("Main.block#Method"), then ClientCircuit.index_group_read_write_request(SYM_VALBYHND, handle, inputs, length)` | ads_async/asyncio/client.py:589; ads_async/protocol.py:1053-1075 | D S |  | The caller encodes the inputs and decodes the result |
 | rpc.signature | unsupported | unsupported |  |  |  |  | Only bytes, see rpc.call |
 | rpc.elementary | unsupported | unsupported |  |  |  |  | Only bytes, see rpc.call |
@@ -157,7 +190,7 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | service.time | unsupported | unsupported |  |  | D |  |  |
 | service.plc-control | unsupported | unsupported |  |  | D |  | WriteControl cannot be sent |
 | service.router-info | unsupported | unsupported |  |  | D |  |  |
-| service.event-logger | partial | unsupported | `AsyncioClientCircuit.enable_log_system, AdsNotificationSample.as_log_message` | ads_async/asyncio/client.py:462-479; ads_async/structs.py:460-496,553-555 | D S |  | The messages of port 100; nothing for port 110 |
+| service.event-logger | unsupported | unsupported |  |  | D |  | What it reads are the messages of port 100, service.system-log |
 | service.io-devices | unsupported | unsupported |  |  | D |  | Has only the number of the port (ads_async/constants.py:42) |
 | service.file-manage | partial | unsupported | `AsyncioClientCircuit.get_file_stat` | ads_async/asyncio/client.py:790-808; ads_async/protocol.py:1153-1177; ads_async/structs.py:1277-1300 | D S |  | Times and attributes of a file below boot/, with index group 134. No size, copy, MD5 or directories |
 | service.time-set | unsupported | unsupported |  |  | D |  |  |
@@ -170,6 +203,20 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | service.ethercat-master | unsupported | unsupported |  |  | D |  |  |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  |  |
 | service.nc | unsupported | unsupported |  |  | D |  | Has only the number of the port (ads_async/constants.py:44) |
+| service.restart-detection | unsupported | unsupported |  |  | D |  |  |
+| service.restart-wait | unsupported | unsupported |  |  | D |  |  |
+| service.redundancy-state | unsupported | unsupported |  |  | D |  |  |
+| service.target-project | unsupported | unsupported |  |  | D |  |  |
+| service.system-log | supported | unsupported | `enable_log_system, as_log_message` | ads_async/asyncio/client.py:462, ads_async/structs.py:553 | S |  | One field of the message has no known meaning |
+| service.file-stat | partial | unsupported | `get_file_stat` | ads_async/asyncio/client.py:790 | S |  | Below boot/, without the size |
+| service.pci-scan | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-command | unsupported | unsupported |  |  | D |  |  |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | unsupported | unsupported |  |  |  |  |  |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
+| service.product-version | unsupported | unsupported |  |  | D |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  | Not part of the package |
 | transaction.status | unsupported | unsupported |  |  |  |  | Not part of the package |
 | transaction.cancel | unsupported | unsupported |  |  |  |  | Not part of the package |
@@ -189,6 +236,9 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
+| transport.router-note | unsupported | unsupported |  |  |  |  |  |
+| transport.secure-ads-login | unsupported | unsupported |  |  | D |  |  |
+| transport.unix-socket | unsupported | unsupported |  |  | D |  |  |
 | discovery.identify | unsupported | unsupported |  |  | D |  | The UDP service makes requests and reads answers only (ads_async/service.py:55-300) |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  | The UDP service makes requests and reads answers only (ads_async/service.py:55-300) |
 | discovery.add-route-udp | unsupported | unsupported |  |  | D |  | The UDP service makes requests and reads answers only (ads_async/service.py:55-300) |
@@ -203,6 +253,11 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | discovery.remote-fingerprint | unsupported | unsupported |  |  | D |  |  |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  | The UDP service makes requests and reads answers only (ads_async/service.py:55-300) |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.host-details | unsupported | unsupported |  |  | D |  |  |
+| discovery.nat-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.sub-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.route-fragment | unsupported | unsupported |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | unsupported |  |  | D |  |  |
 | command.device-info | partial | unsupported | `ServerCircuit._read_device_info` | ads_async/protocol.py:1533-1538 | D S W | Two result fields in the answer, where the documentation has one | Sends the result twice, and the version one field too early: the major version is in the second result |
 | command.read | partial | offered | `ServerCircuit._read_catchall` | ads_async/protocol.py:1444-1458 | D S X W P |  | The groups of the database. Reads past the end give less data and no error; another group gives 0x704 |
 | command.write | partial | unsupported | `ServerCircuit._write_value` | ads_async/protocol.py:1408-1432 | D S W |  | By handle only; any other group gives 0x700 |
@@ -239,6 +294,12 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | symbol.retain-data-area | partial | unsupported | `Database.index_groups` | ads_async/protocol.py:1444-1458; ads_async/symbols.py:423-446,528-535 | D S |  | Reads the bytes of the data area; no writing and no retain area |
 | symbol.image-clear | unsupported | unsupported |  |  | D |  |  |
 | symbol.image-exchange | unsupported | unsupported |  |  | D |  |  |
+| symbol.json-dom | unsupported | unsupported |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | unsupported |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | unsupported |  |  |  |  |  |
+| symbol.extended-flags | unsupported | unsupported |  |  | D |  |  |
+| symbol.context | unsupported | unsupported |  |  | D |  |  |
+| symbol.upload-chunked | unsupported | unsupported |  |  |  |  |  |
 | type-table.upload | unsupported | unsupported |  |  | D |  |  |
 | type-table.by-name | unsupported | unsupported |  |  | D |  |  |
 | type-table.members | unsupported | offered |  |  | D |  |  |
@@ -249,6 +310,10 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | type-table.inheritance | unsupported | unsupported |  |  |  |  |  |
 | type-table.tmc | partial | unsupported | `symbols.TmcDatabase` | ads_async/symbols.py:196-278,457-501 | S |  | Symbols and members of a .tmc file for the server, with the package pytmc, which is optional. No description of types |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  |  |
+| type-table.enum-comments | unsupported | unsupported |  |  | D |  |  |
+| type-table.deref-item | unsupported | unsupported |  |  | D |  |  |
+| type-table.refactor-info | unsupported | unsupported |  |  | D |  |  |
+| type-table.protection-levels | unsupported | unsupported |  |  | D |  |  |
 | type.bool | supported | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X P |  |  |
 | type.integers | partial | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X K | A write of LINT, ULINT or LWORD gives 0x700 on Linux | A write of LINT or ULINT by a client fails where a C long has 8 bytes: see the client |
 | type.reals | supported | offered | `symbols.BasicSymbol, SimpleDatabase.add_basic_symbol, TmcDatabase` | ads_async/symbols.py:127-160,281-301,380-420,545-562 | D S X P |  |  |
@@ -272,6 +337,10 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | type.reference | unsupported | unsupported |  |  |  |  | As type.pointer |
 | type.function-block | partial | unsupported | `symbols.ComplexSymbol, SimpleDatabase.add_complex_symbol, TmcDatabase` | ads_async/symbols.py:239-278,304-342,564-582 | S |  | As type.struct |
 | type.interface | unverified | unsupported |  |  |  |  | Depends on pytmc |
+| type.variant | unsupported | unsupported |  |  | D |  |  |
+| type.any-size-array | unsupported | unsupported |  |  | D |  |  |
+| type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
+| type.property | unsupported | unsupported |  |  | D |  |  |
 | sum.read | partial | offered | `ServerCircuit._read_write_sumup_read` | ads_async/protocol.py:1487-1525 | D S X W K | An item that fails gives one ADS error for the whole command, and no data | One error for the whole command when an item fails |
 | sum.write | unsupported | unsupported |  |  | D |  | Answers 0x700 |
 | sum.read-write | unsupported | unsupported |  |  | D |  | Answers 0x700 |
@@ -331,6 +400,18 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | service.ethercat-master | unsupported | unsupported |  |  | D |  |  |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  |  |
 | service.nc | unsupported | unsupported |  |  | D |  |  |
+| service.redundancy-state | unsupported | unsupported |  |  | D |  |  |
+| service.target-project | unsupported | unsupported |  |  | D |  |  |
+| service.system-log | unsupported | unsupported |  |  |  |  |  |
+| service.file-stat | unsupported | unsupported |  |  |  |  |  |
+| service.pci-scan | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-command | unsupported | unsupported |  |  | D |  |  |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | unsupported | unsupported |  |  |  |  |  |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
+| service.product-version | unsupported | unsupported |  |  | D |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |

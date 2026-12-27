@@ -13,7 +13,7 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | transport.ams-tcp | supported | offered | `AdsDevice` | AdsLib/standalone/AmsConnection.cpp:184 | D S X C |  |  |
 | transport.ams-address | supported | offered | `AdsDevice(ip, netId, port), bhf::ads::SetLocalAddress` | AdsLib/AdsDevice.cpp:20, AdsLib/AdsLib.h:221 | D S X C |  |  |
 | transport.pipelining | supported | unsupported | `one AMS port for each request in flight (AdsPortOpenEx)` | AdsLib/standalone/AmsConnection.cpp:265 | D S |  | One request at a time per AMS port; up to 128 local ports share the TCP connection to a target. |
-| transport.timeout | supported | offered | `AdsDevice::SetTimeout` | AdsLib/AdsDevice.cpp:144 | S X C |  | Applies to the answer (default 5000 ms). Setting up the TCP connection has no limit of its own. |
+| transport.timeout | supported | offered | `AdsDevice::SetTimeout` | AdsLib/AdsDevice.cpp:144 | S X C |  | The connection has a limit of its own, 20 s for all addresses together |
 | transport.reconnect | unsupported | unsupported |  |  |  |  | The receiving thread ends (AdsLib/standalone/AmsConnection.cpp:394). The caller deletes the route and adds it again. |
 | transport.local-router | partial | unsupported | `AdsDevice, built with USE_TWINCAT_ROUTER` | AdsLib/AdsLib.h:8 | S |  | Only the build that links the TwinCAT router library, not the standalone build. |
 | transport.own-router | supported | unsupported | `AdsLib standalone: AmsRouter, bhf::ads::AddLocalRoute` | AdsLib/standalone/AmsRouter.cpp:32 | S |  | 128 local ports, from 30000. |
@@ -22,6 +22,11 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
+| transport.router-note | unsupported | unsupported |  |  |  |  |  |
+| transport.relative-net-id | supported | unsupported | `makeAbsolute` | AdsLib/AdsDef.cpp:56 | D S |  | For the NetIDs of I/O devices |
+| transport.secure-ads-login | supported | unsupported | `TlsConfig.username, TlsConfig.password` | AdsLib/TlsConfig.h:67, AdsLib/standalone/TlsSocket.cpp:514 | D S |  |  |
+| transport.unix-socket | unsupported | unsupported |  |  | D |  |  |
+| transport.fail-fast | unsupported | unsupported |  |  |  |  |  |
 | discovery.identify | partial | offered | `bhf::ads::GetRemoteAddress` | AdsLib/AdsLib.cpp:186 | D S X P |  | Returns the AMS NetID only; the name and version in the answer are dropped. |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  | The UDP socket is not opened for broadcast. |
 | discovery.add-route-udp | supported | offered | `bhf::ads::AddRemoteRoute` | AdsLib/AdsLib.cpp:112 | D S X R |  |  |
@@ -36,6 +41,12 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | discovery.remote-fingerprint | supported | unsupported | `bhf::ads::GetRemoteFingerprint` | AdsLib/AdsLib.cpp:212 | D S |  | From tag 18 of the discovery. Not run here |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.host-details | partial | unsupported | `AdsTool netid, bhf::ads::GetRemoteFingerprint` | AdsLib/AdsLib.cpp:212 | D S |  | The fingerprint only |
+| discovery.nat-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.sub-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.route-fragment | unsupported | unsupported |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | unsupported |  |  | D |  |  |
+| discovery.connect-by-address | unsupported | unsupported |  |  |  |  |  |
 | command.device-info | supported | offered | `AdsDevice::GetDeviceInfo` | AdsLib/AdsDevice.cpp:51 | D S X W C |  |  |
 | command.read | supported | offered | `AdsDevice::ReadReqEx2` | AdsLib/AdsDevice.cpp:184 | D S X W C |  |  |
 | command.write | supported | offered | `AdsDevice::WriteReqEx` | AdsLib/AdsDevice.cpp:212 | D S X W C |  |  |
@@ -46,6 +57,7 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | command.notification | supported | offered | `PAdsNotificationFuncEx callback` | AdsLib/standalone/NotificationDispatcher.cpp:56 | D S W |  |  |
 | command.read-write | supported | offered | `AdsDevice::ReadWriteReqEx2` | AdsLib/AdsDevice.cpp:195 | D S X W C |  |  |
 | command.device-state-by-index | raw | unsupported | `AdsDevice::ReadReqEx2 with ADSIGRP_DEVICE_DATA` | AdsLib/standalone/AdsDef.h:127, AdsLib/standalone/AdsDef.h:128, AdsLib/standalone/AdsDef.h:129 | D S |  | Constants only; GetState uses command 4. |
+| command.error-texts | partial | unsupported | `adserr constants` | AdsLib/standalone/AdsDef.h:159 | D S |  | Names, no texts |
 | symbol.upload-info | supported | unsupported | `SymbolAccess::FetchSymbolEntries` | AdsLib/SymbolAccess.cpp:112 | D S W |  | The first form is the only one its functions use. |
 | symbol.upload-info2 | raw | unsupported | `AdsDevice::ReadReqEx2 with ADSIGRP_SYM_UPLOADINFO2` | AdsLib/standalone/AdsDef.h:64 | D S |  | A constant only. |
 | symbol.upload | supported | offered | `SymbolAccess::FetchSymbolEntries` | AdsLib/SymbolAccess.cpp:131 | D S |  | Refuses an empty symbol table with an error. |
@@ -74,6 +86,15 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | symbol.retain-data-area | partial | unsupported | `AdsVariable<T>(route, group, offset), adstool raw` | AdsLib/AdsVariable.h:18, AdsTool/main.cpp:241 | D S |  | The help of adstool shows the data area (0x4040); nothing names the retain area. |
 | symbol.image-clear | raw | unsupported | `AdsDevice::WriteReqEx with ADSIGRP_IOIMAGE_CLEARI or ADSIGRP_IOIMAGE_CLEARO` | AdsLib/standalone/AdsDef.h:123, AdsLib/standalone/AdsDef.h:124 | D S |  | Constants only. |
 | symbol.image-exchange | raw | unsupported | `AdsDevice::ReadWriteReqEx2 with ADSIGRP_IOIMAGE_RWIOB` | AdsLib/standalone/AdsDef.h:125 | D S |  | A constant only. |
+| symbol.json-dom | unsupported | unsupported |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | unsupported |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | unsupported |  |  |  |  |  |
+| symbol.pattern-search | unsupported | unsupported |  |  |  |  |  |
+| symbol.array-range | unsupported | unsupported |  |  |  |  |  |
+| symbol.write-partial | unsupported | unsupported |  |  |  |  |  |
+| symbol.extended-flags | unsupported | unsupported |  |  | D |  |  |
+| symbol.context | raw | unsupported | `AdsSymbolEntry.flags` | AdsLib/standalone/AdsDef.h:451 | D S |  | A constant; the flags as a number |
+| symbol.upload-chunked | unsupported | unsupported |  |  |  |  |  |
 | type-table.upload | raw | unsupported | `AdsDevice::ReadReqEx2 with ADSIGRP_SYM_DT_UPLOAD` | AdsLib/standalone/AdsDef.h:63 | D S |  | A constant only; the table is not decoded. |
 | type-table.by-name | unsupported | unsupported |  |  | D |  |  |
 | type-table.members | unsupported | offered |  |  | D |  |  |
@@ -84,6 +105,11 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | type-table.inheritance | unsupported | unsupported |  |  |  |  |  |
 | type-table.tmc | unsupported | unsupported |  |  |  |  |  |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  |  |
+| type-table.base-types-tc2 | unsupported | unsupported |  |  |  |  |  |
+| type-table.enum-comments | unsupported | unsupported |  |  | D |  |  |
+| type-table.deref-item | unsupported | unsupported |  |  | D |  |  |
+| type-table.refactor-info | unsupported | unsupported |  |  | D |  |  |
+| type-table.protection-levels | unsupported | unsupported |  |  | D |  |  |
 | type.bool | supported | offered | `SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>` | AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26 | D S |  |  |
 | type.integers | partial | offered | `SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>` | AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26 | D S | SymbolAccess::Write has no case for SINT and LINT. It writes the text of the value as bytes, cut or filled to the size of the symbol, logs a warning and returns success: 127 for a SINT is stored as 0x31, which is 49. The adstool of the library does the same, and AdsVariable&lt;T> is not affected | SymbolAccess does not know SINT and LINT: it gives their raw bytes and writes the text as bytes. AdsVariable&lt;T> handles every size. |
 | type.reals | supported | offered | `SymbolAccess::Read, SymbolAccess::Write, AdsVariable<T>` | AdsLib/SymbolAccess.cpp:161, AdsLib/SymbolAccess.cpp:312, AdsLib/AdsVariable.h:26 | D S |  | SymbolAccess prints with the precision of the stream, 6 digits by default. |
@@ -107,6 +133,11 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | type.reference | partial | unsupported | `AdsVariable<T>` | AdsLib/AdsDevice.cpp:70 | S |  | By name: the device gives the value referred to. The caller chooses the C++ type; nothing is checked against the type of the device. |
 | type.function-block | partial | unsupported | `AdsVariable<T>` | AdsLib/AdsVariable.h:26, AdsLib/AdsVariable.h:33 | S |  | The bytes of the instance. The caller chooses the C++ type; nothing is checked against the type of the device. |
 | type.interface | partial | unsupported | `AdsVariable<T>` | AdsLib/AdsVariable.h:26, AdsLib/AdsVariable.h:33 | S |  | The bytes only. |
+| type.variant | unsupported | unsupported |  |  | D |  |  |
+| type.any-size-array | unsupported | unsupported |  |  | D |  |  |
+| type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
+| type.property | unsupported | unsupported |  |  | D |  |  |
+| type.native-struct | partial | unsupported | `AdsVariable<T>` | AdsLib/AdsVariable.h:10 | S |  | The memory of a C++ structure as it is |
 | sum.read | raw | unsupported | `AdsDevice::ReadWriteReqEx2 with ADSIGRP_SUMUP_READ` | AdsLib/standalone/AdsDef.h:74 | D S |  | AdsSymbolInfoByName for an item and a comment on the format; the caller packs and unpacks. |
 | sum.write | raw | unsupported | `AdsDevice::ReadWriteReqEx2 with ADSIGRP_SUMUP_WRITE` | AdsLib/standalone/AdsDef.h:81 | D S |  | AdsSymbolInfoByName for an item and a comment on the format; the caller packs and unpacks. |
 | sum.read-write | raw | unsupported | `AdsDevice::ReadWriteReqEx2 with ADSIGRP_SUMUP_READWRITE` | AdsLib/standalone/AdsDef.h:88 | D S |  | A constant with a comment on the format; the caller packs and unpacks. |
@@ -122,6 +153,7 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | sum.split | unsupported | unsupported |  |  | D |  |  |
 | sum.plc-specific | unsupported | unsupported |  |  | D |  |  |
 | sum.without-results | raw | unsupported | `AdsDevice::ReadWriteReqEx2 with ADSIGRP_SUMUP_READ and offset 0` | AdsLib/standalone/AdsDef.h:72 | D S |  | A comment on the format only; the caller packs and unpacks. |
+| sum.fallback | unsupported | unsupported |  |  |  |  |  |
 | notification.cyclic | supported | offered | `AdsNotification with ADSTRANS_SERVERCYCLE` | example/example.cpp:32 | D S W |  |  |
 | notification.on-change | supported | offered | `AdsNotification with ADSTRANS_SERVERONCHA` | AdsLib/standalone/AdsDef.h:327 | D S W |  |  |
 | notification.in-context | partial | unsupported | `AdsNotificationAttrib::nTransMode` | AdsLib/standalone/AdsDef.h:328 | D S |  | Names modes 5 and 6; modes 7 and 8 only as a number. |
@@ -135,6 +167,7 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | notification.loss | partial | unsupported | `log message` | AdsLib/standalone/AmsConnection.cpp:369 | S |  | A log line when its ring buffer is full; the program is not told. |
 | notification.invalidated | unsupported | unsupported |  |  | D |  | A sample without data reaches the callback like any other one, with cbSampleSize 0 (AdsLib/standalone/NotificationDispatcher.cpp). One with more data than the subscription is dropped with a log line |
 | notification.device-state | raw | unsupported | `AdsNotification(route, ADSIGRP_DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, attrib, callback, hUser)` | AdsLib/standalone/AdsDef.h:127, AdsLib/standalone/AdsDef.h:128, AdsLib/AdsNotificationOOI.h:16 | D S |  | Constants only; the caller decodes the value. |
+| notification.prune-unknown | unsupported | unsupported |  |  |  |  |  |
 | rpc.call | raw | offered | `AdsDevice::GetHandle("instance#method"), AdsDevice::ReadWriteReqEx2 with ADSIGRP_SYM_VALBYHND` | AdsLib/AdsDevice.cpp:70, AdsLib/AdsDevice.cpp:195 | D S |  | The caller packs the inputs and unpacks the answer; no upstream example or test. |
 | rpc.signature | unsupported | unsupported |  |  |  |  | It does not decode the type table. |
 | rpc.elementary | unsupported | unsupported |  |  |  |  |  |
@@ -151,14 +184,14 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | service.file-delete | supported | offered | `AdsFile::Delete, AdsFile::Rename` | AdsLib/AdsFile.cpp:89, AdsLib/AdsFile.cpp:154 | D S X C |  |  |
 | service.file-find | supported | offered | `AdsFile::Find` | AdsLib/AdsFile.cpp:101 | D S X C |  | Writes names to a stream, to a maximum depth. |
 | service.start-process | partial | unsupported | `adstool startprocess` | AdsTool/main.cpp:717 | D S |  | In the command line tool; the library has only the constant. |
-| service.registry | supported | unsupported | `RegistryAccess::Enumerate, Export, Import` | AdsLib/RegistryAccess.cpp:515, AdsLib/RegistryAccess.cpp:539, AdsLib/RegistryAccess.cpp:571 | D S |  |  |
+| service.registry | supported | unsupported | `RegistryAccess::Enumerate, Export, Import` | AdsLib/RegistryAccess.cpp:515, AdsLib/RegistryAccess.cpp:539, AdsLib/RegistryAccess.cpp:571 | D S |  | Lists, writes, exports and imports. Deletes keys only while it imports; no single value |
 | service.target-info | unsupported | unsupported |  |  | D |  |  |
 | service.system-state | supported | unsupported | `AdsDevice::SetState on port 10000, SysServAccess::Reconfig` | AdsTool/main.cpp:789, AdsLib/AdsDevice.cpp:133, AdsLib/SysServAccess.cpp:95 | D S |  |  |
 | service.license | partial | unsupported | `LicenseAccess` | AdsLib/LicenseAccess.cpp:104 | D S |  | Reads: online information, platform, system and volume identity. Does not handle licence files. |
-| service.rt-info | supported | unsupported | `RTimeAccess` | AdsLib/RTimeAccess.cpp:42 | D S |  |  |
+| service.rt-info | partial | unsupported | `RTimeAccess` | AdsLib/RTimeAccess.cpp:42 | D S |  | Settings of the processors and the latency, no load |
 | service.time | unsupported | unsupported |  |  | D |  |  |
 | service.plc-control | supported | unsupported | `AdsDevice::SetState` | AdsLib/AdsDevice.cpp:133, AdsLibTest/main.cpp:667 | D S |  |  |
-| service.router-info | unsupported | unsupported |  |  | D |  | RouterAccess only searches for PCI devices on port 1 (AdsLib/RouterAccess.cpp:73). |
+| service.router-info | unsupported | unsupported |  |  | D |  | Nothing of it; its search for PCI devices is service.pci-scan |
 | service.event-logger | unsupported | unsupported |  |  | D |  | A port constant only. |
 | service.io-devices | partial | unsupported | `ECatAccess::ListECatMasters, MasterDcStatAccess` | AdsLib/ECatAccess.cpp:72 | D S |  | EtherCAT masters and their distributed clock statistics only. |
 | service.file-manage | unsupported | unsupported |  |  | D |  | AdsFile has a flag to make the directory when it opens a file, ENSURE_DIR. |
@@ -172,6 +205,20 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | service.ethercat-master | partial | unsupported | `ECatAccess::CountECatSlaves, MasterDcStatAccess, ECatMasterAccess::ReadSlaves` | AdsLib/ECatAccess.cpp:171, AdsLib/MasterDcStatAccess.cpp:36, AdsLib/ECatAccess.cpp:283 | D S |  | The number of slaves (index group 0x2C), the statistics of the distributed clocks (0x2F) and the state of the slaves; no frame counters. |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  |  |
 | service.nc | unsupported | unsupported |  |  | D |  | A port constant only. |
+| service.restart-detection | supported | unsupported | `SysServAccess::Reconfig` | AdsLib/SysServAccess.cpp:95 | D S |  | Bits 8 to 11 of the flags, not the restart index |
+| service.restart-wait | supported | unsupported | `SysServAccess::Reconfig` | AdsLib/SysServAccess.cpp:95 | D S |  | To the config mode |
+| service.redundancy-state | unsupported | unsupported |  |  | D |  | Uses the counter in the flags only |
+| service.target-project | unsupported | unsupported |  |  | D |  |  |
+| service.system-log | unsupported | unsupported |  |  |  |  |  |
+| service.file-stat | unsupported | unsupported |  |  |  |  |  |
+| service.pci-scan | supported | unsupported | `RouterAccess::PciScan` | AdsLib/RouterAccess.cpp:73 | D S |  |  |
+| service.ethercat-dc-diagnosis | supported | unsupported | `MasterDcStatAccess` | AdsLib/MasterDcStatAccess.cpp:36 | D S |  |  |
+| service.ethercat-command | partial | unsupported | `ECatAccess::CountECatSlaves` | AdsLib/ECatAccess.cpp:171 | D S |  | One command, to count the slaves |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | unsupported | unsupported |  |  |  |  |  |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | raw | unsupported | `AdsDevice::SetState` | AdsLib/standalone/AdsDef.h:347 | S |  | A constant |
+| service.product-version | unsupported | unsupported |  |  | D |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |

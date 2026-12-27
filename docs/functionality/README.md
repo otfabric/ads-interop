@@ -41,6 +41,12 @@ Example, the sum commands of AdsLib: native implementation absent, low-level `Re
 
 What an adapter offers and what was tested is not in these files: `../../tests/features.tsv` ties the cases to the features, and `results.json` has the recorded outcomes, see [Outcomes](#outcomes). `wire.json` lists the features whose requests were recorded.
 
+## The union
+
+`FUNCTIONALITY.md` compares each implementation without an adapter with all references together: what it has to the same extent, what only it has, and what it lacks, with the references that have it. The lists come from `status`, so a corrected cell corrects them too.
+
+A feature that no reference has can still be here, with the project it is known from in `mechanism`.
+
 ## Outcomes
 
 `results.json` has one outcome for each case and each pair of a client and a server: 291 cases for 28 pairs are 8148. `make check` and `make record` fail when one is missing, there twice, or not of this matrix. The expected ones come from the lists of cases and the roles of the adapters, so an outcome that disappears is noticed whatever it was.

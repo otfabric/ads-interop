@@ -22,6 +22,11 @@ Client only. "low" is used where the source has at least the constant of the ind
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
+| transport.router-note | supported | unsupported | `event routerStateChange` | dist/ads-client.js:1619 | S |  |  |
+| transport.relative-net-id | unsupported | unsupported |  |  | D |  |  |
+| transport.secure-ads-login | unsupported | unsupported |  |  | D |  |  |
+| transport.unix-socket | unsupported | unsupported |  |  | D |  |  |
+| transport.fail-fast | unsupported | unsupported |  |  |  |  |  |
 | discovery.identify | unsupported | unsupported |  |  | D |  | No UDP socket and no route function |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  | No UDP socket and no route function |
 | discovery.add-route-udp | unsupported | unsupported |  |  | D |  | No UDP socket and no route function |
@@ -36,6 +41,12 @@ Client only. "low" is used where the source has at least the constant of the ind
 | discovery.remote-fingerprint | unsupported | unsupported |  |  | D |  | No route function |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  | No UDP socket and no route function |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  | No route function |
+| discovery.host-details | unsupported | unsupported |  |  | D |  |  |
+| discovery.nat-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.sub-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.route-fragment | unsupported | unsupported |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | unsupported |  |  | D |  |  |
+| discovery.connect-by-address | unsupported | unsupported |  |  |  |  |  |
 | command.device-info | supported | offered | `Client.readDeviceInfo` | dist/ads-client.js:4334 | D S X W C |  |  |
 | command.read | supported | offered | `Client.readRaw` | dist/ads-client.js:4772 | D S X W C |  |  |
 | command.write | supported | offered | `Client.writeRaw` | dist/ads-client.js:4828 | D S X W C |  |  |
@@ -46,6 +57,7 @@ Client only. "low" is used where the source has at least the constant of the ind
 | command.notification | supported | offered | `settings.callback of subscribe` | dist/ads-client.js:1536; dist/ads-client.js:1640 | D S X W C |  | A notification with an unknown handle makes the client delete that handle (setting deleteUnknownSubscriptions) |
 | command.read-write | supported | offered | `Client.readWriteRaw` | dist/ads-client.js:5248 | D S X W C |  |  |
 | command.device-state-by-index | raw | unsupported | `Client.readRaw` | dist/ads-commons.js:575; dist/ads-client.js:4772 | D S |  | A constant for the index group; the library itself uses it for a subscription |
+| command.error-texts | supported | unsupported | `ADS_ERROR` | dist/ads-commons.js:312 | D S |  |  |
 | symbol.upload-info | supported | unsupported | `Client.readPlcUploadInfo` | dist/ads-client.js:4380; dist/ads-client.js:4408; dist/ads-client.js:4423 | D S |  | Only as the fallback when 0xF00F answers 1793 or 1808 |
 | symbol.upload-info2 | supported | unsupported | `Client.readPlcUploadInfo` | dist/ads-client.js:4380 | D S W |  | Asks for 64 bytes; includes the encoding of the names |
 | symbol.upload | supported | offered | `Client.getSymbols, cacheSymbols` | dist/ads-client.js:4514; dist/ads-client.js:4600 | D S X W C |  |  |
@@ -74,6 +86,15 @@ Client only. "low" is used where the source has at least the constant of the ind
 | symbol.retain-data-area | raw | unsupported | `Client.readRaw, writeRaw, readWriteRaw` | dist/ads-commons.js:497; dist/ads-commons.js:499; dist/ads-client.js:4772 | D S |  | Constants only |
 | symbol.image-clear | raw | unsupported | `Client.writeRaw` | dist/ads-commons.js:545; dist/ads-commons.js:547; dist/ads-client.js:4828 | D S |  | Constants only |
 | symbol.image-exchange | unsupported | unsupported |  |  | D |  | No constant for 0xF060 |
+| symbol.json-dom | unsupported | unsupported |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | unsupported |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | unsupported |  |  |  |  |  |
+| symbol.pattern-search | unsupported | unsupported |  |  |  |  |  |
+| symbol.array-range | unsupported | unsupported |  |  |  |  |  |
+| symbol.write-partial | supported | unsupported | `writeValue with autoFill` | dist/ads-client.js:5573 | S |  | Two requests: what the PLC changes in between is lost |
+| symbol.extended-flags | supported | unsupported | `AdsSymbol.extendedFlags` | dist/ads-client.js:1994 | D S |  |  |
+| symbol.context | raw | unsupported | `AdsSymbol.flags` | dist/ads-commons.js:607 | D S |  | A constant; the flags as a number |
+| symbol.upload-chunked | unsupported | unsupported |  |  |  |  |  |
 | type-table.upload | supported | offered | `Client.getDataTypes, cacheDataTypes` | dist/ads-client.js:4643; dist/ads-client.js:4735 | D S X W C |  |  |
 | type-table.by-name | supported | unsupported | `Client.getDataType` | dist/ads-client.js:2386; dist/ads-client.js:3734 | D S W |  |  |
 | type-table.members | supported | offered | `AdsDataType.subItems` | dist/ads-client.js:2011; dist/ads-client.js:2452 | D S X C |  |  |
@@ -84,6 +105,11 @@ Client only. "low" is used where the source has at least the constant of the ind
 | type-table.inheritance | partial | unsupported | `AdsDataType.subItems, extendsType` | dist/ads-client.js:2011; dist/ads-client.js:2452 | S |  | Members of the base type as the device lists them; methods of a base type are not collected |
 | type-table.tmc | unsupported | unsupported |  |  |  |  |  |
 | type-table.string-encoding | supported | unsupported | `Client.readPlcUploadInfo: encodingCodePage, flags, flagsStr` | dist/ads-client.js:4380 | D S |  | The code page decides how the client reads names; STRING values go by the attribute TcEncoding |
+| type-table.base-types-tc2 | supported | unsupported | `getDataTypeDeclaration` | dist/ads-client.js:2472 | S |  |  |
+| type-table.enum-comments | supported | unsupported | `AdsDataType.enumInfos` | dist/ads-client.js:2333 | D S |  |  |
+| type-table.deref-item | partial | unsupported | `AdsDataType` | dist/ads-client.js:2314 | D S |  | Skips it, to read what follows |
+| type-table.refactor-info | unsupported | unsupported |  |  | D |  |  |
+| type-table.protection-levels | unsupported | unsupported |  |  | D |  |  |
 | type.bool | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | D S X C |  |  |
 | type.integers | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | D S X C |  | 64 bits as bigint |
 | type.reals | supported | offered | `Client.getDataType, readValue, writeValue` | dist/ads-commons.js:965; dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | D S X C |  |  |
@@ -107,6 +133,11 @@ Client only. "low" is used where the source has at least the constant of the ind
 | type.reference | partial | unsupported | `Client.readRawByPath, convertFromRaw` | dist/ads-commons.js:1244; dist/ads-client.js:5123; dist/ads-client.js:5759 | S |  | readValue gives the address; the target by name, converted with a type name from the caller |
 | type.function-block | supported | unsupported | `Client.getDataType, readValue, writeValue with autoFill` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S |  |  |
 | type.interface | partial | unsupported | `Client.getDataType, readValue, writeValue` | dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921 | S |  | The address as a number |
+| type.variant | unsupported | unsupported |  |  | D |  |  |
+| type.any-size-array | unsupported | unsupported |  |  | D |  |  |
+| type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
+| type.property | unverified | unsupported |  |  | D |  |  |
+| type.native-struct | unsupported | unsupported |  |  |  |  |  |
 | sum.read | supported | offered | `Client.readRawMulti` | dist/ads-client.js:4902 | D S X W K |  |  |
 | sum.write | supported | offered | `Client.writeRawMulti` | dist/ads-client.js:5021 | D S X W C |  |  |
 | sum.read-write | supported | offered | `Client.readWriteRawMulti` | dist/ads-client.js:5334 | D S X W C |  |  |
@@ -122,6 +153,7 @@ Client only. "low" is used where the source has at least the constant of the ind
 | sum.split | unsupported | unsupported |  |  | D |  |  |
 | sum.plc-specific | unsupported | unsupported |  |  | D |  | No constants for 0x4090 and 0x4091 |
 | sum.without-results | unsupported | unsupported |  |  | D |  | Nothing about the offset 0; readRawMulti sends the number of items |
+| sum.fallback | unsupported | unsupported |  |  |  |  |  |
 | notification.cyclic | supported | offered | `Client.subscribe with sendOnChange false` | dist/ads-client.js:1687; dist/ads-client.js:4200 | D S X W C |  |  |
 | notification.on-change | supported | offered | `Client.subscribe with sendOnChange true` | dist/ads-client.js:1687; dist/ads-client.js:4200 | D S X W C |  |  |
 | notification.in-context | unsupported | unsupported |  |  | D |  | Constants of modes 5 and 6 only; subscribe chooses between modes 3 and 4 (dist/ads-client.js:1687) |
@@ -135,6 +167,7 @@ Client only. "low" is used where the source has at least the constant of the ind
 | notification.loss | unsupported | unsupported |  |  |  |  |  |
 | notification.invalidated | unsupported | unsupported |  |  | D |  | A sample without data goes to the subscription like any other (dist/ads-client.js:1550) |
 | notification.device-state | supported | unsupported | `event plcRuntimeStateChange` | dist/ads-client.js:804; dist/ads-client.js:935 | D S |  | Subscribes by itself when it connects, not with rawClient |
+| notification.prune-unknown | supported | unsupported | `setting deleteUnknownSubscriptions` | dist/ads-client.js:1565 | S |  | On by default. It also deletes those of another program with the same AMS address |
 | rpc.call | supported | offered | `Client.invokeRpcMethod` | dist/ads-client.js:6444 | D S X C |  | With another target in targetOpts it converts the result and releases the handle at the default target |
 | rpc.signature | supported | unsupported | `Client.getDataType: rpcMethods` | dist/ads-client.js:2011; dist/ads-client.js:3734 | S |  |  |
 | rpc.elementary | supported | offered | `Client.invokeRpcMethod` | dist/ads-client.js:6444 | S X C |  |  |
@@ -158,7 +191,7 @@ Client only. "low" is used where the source has at least the constant of the ind
 | service.rt-info | unsupported | unsupported |  |  | D |  | A constant for the port only (dist/ads-commons.js:117) |
 | service.time | unsupported | unsupported |  |  | D |  |  |
 | service.plc-control | supported | unsupported | `Client.startPlc, stopPlc, resetPlc, restartPlc` | dist/ads-client.js:3393; dist/ads-client.js:3427; dist/ads-client.js:3461; dist/ads-client.js:3498 | D S |  |  |
-| service.router-info | partial | unsupported | `event routerStateChange` | dist/ads-client.js:1610 | D S |  | Only the state the local router sends; no request to port 1 |
+| service.router-info | unsupported | unsupported |  |  | D |  |  |
 | service.event-logger | unsupported | unsupported |  |  | D |  | Constants for the ports only (dist/ads-commons.js:105-115) |
 | service.io-devices | unsupported | unsupported |  |  | D |  | A constant for the port only (dist/ads-commons.js:121) |
 | service.file-manage | unsupported | unsupported |  |  | D |  |  |
@@ -172,6 +205,20 @@ Client only. "low" is used where the source has at least the constant of the ind
 | service.ethercat-master | unsupported | unsupported |  |  | D |  |  |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  |  |
 | service.nc | unsupported | unsupported |  |  | D |  | Constants for the ports only (dist/ads-commons.js) |
+| service.restart-detection | supported | unsupported | `event tcSystemStateChange` | dist/ads-client.js:902 | D S |  |  |
+| service.restart-wait | partial | unsupported | `restartTcSystem` | dist/ads-client.js:3537 | D S |  | Restarts it, and connects again when it noticed the restart |
+| service.redundancy-state | unsupported | unsupported |  |  | D |  |  |
+| service.target-project | unsupported | unsupported |  |  | D |  |  |
+| service.system-log | unsupported | unsupported |  |  |  |  |  |
+| service.file-stat | unsupported | unsupported |  |  |  |  |  |
+| service.pci-scan | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-command | unsupported | unsupported |  |  | D |  |  |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | unsupported | unsupported |  |  |  |  |  |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
+| service.product-version | unsupported | unsupported |  |  | D |  |  |
 | transaction.submit | unsupported | offered |  |  | X P |  | An extension of OT Fabric: the adapter calls the methods one by one |
 | transaction.status | unsupported | offered |  |  | X P |  | An extension of OT Fabric: the adapter calls the methods one by one |
 | transaction.cancel | unsupported | unsupported |  |  | X P |  | An extension of OT Fabric: the adapter calls the methods one by one |

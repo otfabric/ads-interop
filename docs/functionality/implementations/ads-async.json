@@ -121,6 +121,62 @@
     "status": "unsupported"
    }
   },
+  "transport.unidirectional-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.mqtt-tls": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.router-note": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.relative-net-id": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.secure-ads-login": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.unix-socket": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.fail-fast": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "discovery.identify": {
    "client": {
     "status": "partial",
@@ -203,6 +259,105 @@
    },
    "server": {
     "status": "unsupported"
+   }
+  },
+  "discovery.mqtt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.enable-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.test-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.remote-fingerprint": {
+   "client": {
+    "status": "unsupported",
+    "note": "No tag 18"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.list-routes-udp": {
+   "client": {
+    "status": "unsupported",
+    "note": "Commands 1 and 6 only (ads_async/service.py:50-52)"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The UDP service makes requests and reads answers only (ads_async/service.py:55-300)"
+   }
+  },
+  "discovery.add-secure-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.host-details": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.nat-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.sub-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.route-fragment": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.encrypted-credentials": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.connect-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "command.device-info": {
@@ -341,6 +496,30 @@
     "api": "ServerCircuit",
     "evidence": "ads_async/protocol.py:1460-1531",
     "note": "For 0xF003, 0xF009 and 0xF080; any other group gives 0x700"
+   }
+  },
+  "command.device-state-by-index": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, 2))",
+    "evidence": "ads_async/constants.py:183,190-191",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "command.error-texts": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsError",
+    "note": "Names, no texts",
+    "evidence": "ads_async/constants.py:202"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "symbol.upload-info": {
@@ -616,6 +795,169 @@
     "note": "Reads the bytes of %M, %I and %Q of a TmcDatabase; no bits, no sizes, no writing"
    }
   },
+  "symbol.handle-get-ex": {
+   "client": {
+    "status": "unsupported",
+    "note": "The request asks for 4 bytes (ads_async/structs.py:868-877)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.address-by-handle": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF012"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.value-by-handle-masked": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF018"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.json": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-size": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(IOIMAGE_RISIZE, IOIMAGE_ROSIZE, 0, 4))",
+    "evidence": "ads_async/constants.py:166-167,173-174",
+    "note": "Constants for the inputs and the outputs; none for 0x4025, 0x4035 and 0x4045"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.retain-data-area": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(PLC_DATA_AREA, offset, length))",
+    "evidence": "ads_async/constants.py:187",
+    "note": "A constant for the data area; none for the retain area"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "Database.index_groups",
+    "evidence": "ads_async/protocol.py:1444-1458; ads_async/symbols.py:423-446,528-535",
+    "note": "Reads the bytes of the data area; no writing and no retain area"
+   }
+  },
+  "symbol.image-clear": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.write_and_read(structs.AdsWriteRequest(IOIMAGE_CLEARI, IOIMAGE_CLEARO, ..))",
+    "evidence": "ads_async/constants.py:175-178",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-exchange": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(IOIMAGE_RWIOB, ..)",
+    "evidence": "ads_async/constants.py:179-180",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.json-dom": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.bit-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-watchdog": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.pattern-search": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.array-range": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.write-partial": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.extended-flags": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.context": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsSymbolEntry.flags",
+    "note": "A constant",
+    "evidence": "ads_async/constants.py:460"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload-chunked": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
   "type-table.upload": {
    "client": {
     "status": "raw",
@@ -702,6 +1044,55 @@
     "api": "symbols.TmcDatabase",
     "evidence": "ads_async/symbols.py:196-278,457-501",
     "note": "Symbols and members of a .tmc file for the server, with the package pytmc, which is optional. No description of types"
+   }
+  },
+  "type-table.string-encoding": {
+   "client": {
+    "status": "unsupported",
+    "note": "No decoder for the type table"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.base-types-tc2": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.enum-comments": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.deref-item": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.refactor-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.protection-levels": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
    }
   },
   "type.bool": {
@@ -1362,6 +1753,109 @@
     }
    }
   },
+  "type.variant": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.any-size-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.oversampling-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.property": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.native-struct": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "sum.read": {
    "client": {
     "status": "raw",
@@ -1530,6 +2024,40 @@
     "status": "not-applicable"
    }
   },
+  "sum.plc-specific": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constants for 0x4090 and 0x4091"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers 0x700"
+   }
+  },
+  "sum.without-results": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "ClientCircuit.index_group_read_write_request(SUMUP_READ, 0, items, length)",
+    "evidence": "ads_async/constants.py:125-129; ads_async/protocol.py:1053",
+    "note": "A constant, with this form in a comment"
+   },
+   "server": {
+    "status": "partial",
+    "access": "high",
+    "api": "ServerCircuit._read_write_sumup_read",
+    "evidence": "ads_async/protocol.py:1487-1525",
+    "note": "The data only when the offset is 0. As sum.read for an item that fails"
+   }
+  },
+  "sum.fallback": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "notification.cyclic": {
    "client": {
     "status": "supported",
@@ -1652,6 +2180,40 @@
   "notification.loss": {
    "client": {
     "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.invalidated": {
+   "client": {
+    "status": "unsupported",
+    "note": "A sample without data reaches the callback like any other one (ads_async/protocol.py:967-986)"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "notification.device-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AsyncioClientCircuit.add_notification_by_index(DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, 2)",
+    "evidence": "ads_async/asyncio/client.py:481-535; ads_async/constants.py:183,190",
+    "note": "Constants only; the sample is bytes"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Nothing sends a sample"
+   }
+  },
+  "notification.prune-unknown": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "prune_unknown_notifications",
+    "evidence": "ads_async/asyncio/client.py:684"
    },
    "server": {
     "status": "not-applicable"
@@ -1882,11 +2444,8 @@
   },
   "service.event-logger": {
    "client": {
-    "status": "partial",
-    "access": "high",
-    "api": "AsyncioClientCircuit.enable_log_system, AdsNotificationSample.as_log_message",
-    "evidence": "ads_async/asyncio/client.py:462-479; ads_async/structs.py:460-496,553-555",
-    "note": "The messages of port 100; nothing for port 110"
+    "status": "unsupported",
+    "note": "What it reads are the messages of port 100, service.system-log"
    },
    "server": {
     "status": "unsupported"
@@ -1896,275 +2455,6 @@
    "client": {
     "status": "unsupported",
     "note": "Has only the number of the port (ads_async/constants.py:42)"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transaction.submit": {
-   "client": {
-    "status": "unsupported",
-    "note": "Not part of the package"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transaction.status": {
-   "client": {
-    "status": "unsupported",
-    "note": "Not part of the package"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transaction.cancel": {
-   "client": {
-    "status": "unsupported",
-    "note": "Not part of the package"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transaction.receipt": {
-   "client": {
-    "status": "unsupported",
-    "note": "Not part of the package"
-   },
-   "server": {
-    "status": "not-applicable"
-   }
-  },
-  "transaction.generation": {
-   "client": {
-    "status": "unsupported",
-    "note": "Not part of the package"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.handle-get-ex": {
-   "client": {
-    "status": "unsupported",
-    "note": "The request asks for 4 bytes (ads_async/structs.py:868-877)"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.address-by-handle": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF012"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.value-by-handle-masked": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF018"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.json": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.image-size": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(IOIMAGE_RISIZE, IOIMAGE_ROSIZE, 0, 4))",
-    "evidence": "ads_async/constants.py:166-167,173-174",
-    "note": "Constants for the inputs and the outputs; none for 0x4025, 0x4035 and 0x4045"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.retain-data-area": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(PLC_DATA_AREA, offset, length))",
-    "evidence": "ads_async/constants.py:187",
-    "note": "A constant for the data area; none for the retain area"
-   },
-   "server": {
-    "status": "partial",
-    "access": "high",
-    "api": "Database.index_groups",
-    "evidence": "ads_async/protocol.py:1444-1458; ads_async/symbols.py:423-446,528-535",
-    "note": "Reads the bytes of the data area; no writing and no retain area"
-   }
-  },
-  "symbol.image-clear": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "AsyncioClientCircuit.write_and_read(structs.AdsWriteRequest(IOIMAGE_CLEARI, IOIMAGE_CLEARO, ..))",
-    "evidence": "ads_async/constants.py:175-178",
-    "note": "Constants only"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.image-exchange": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "ClientCircuit.index_group_read_write_request(IOIMAGE_RWIOB, ..)",
-    "evidence": "ads_async/constants.py:179-180",
-    "note": "A constant only"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "type-table.string-encoding": {
-   "client": {
-    "status": "unsupported",
-    "note": "No decoder for the type table"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "sum.plc-specific": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constants for 0x4090 and 0x4091"
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Answers 0x700"
-   }
-  },
-  "sum.without-results": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "ClientCircuit.index_group_read_write_request(SUMUP_READ, 0, items, length)",
-    "evidence": "ads_async/constants.py:125-129; ads_async/protocol.py:1053",
-    "note": "A constant, with this form in a comment"
-   },
-   "server": {
-    "status": "partial",
-    "access": "high",
-    "api": "ServerCircuit._read_write_sumup_read",
-    "evidence": "ads_async/protocol.py:1487-1525",
-    "note": "The data only when the offset is 0. As sum.read for an item that fails"
-   }
-  },
-  "notification.invalidated": {
-   "client": {
-    "status": "unsupported",
-    "note": "A sample without data reaches the callback like any other one (ads_async/protocol.py:967-986)"
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Nothing sends a sample"
-   }
-  },
-  "notification.device-state": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "AsyncioClientCircuit.add_notification_by_index(DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, 2)",
-    "evidence": "ads_async/asyncio/client.py:481-535; ads_async/constants.py:183,190",
-    "note": "Constants only; the sample is bytes"
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Nothing sends a sample"
-   }
-  },
-  "command.device-state-by-index": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "AsyncioClientCircuit.write_and_read(AdsReadRequest(DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, 2))",
-    "evidence": "ads_async/constants.py:183,190-191",
-    "note": "Constants only"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transport.unidirectional-route": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transport.mqtt-tls": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.mqtt": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.enable-route": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.test-route": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.remote-fingerprint": {
-   "client": {
-    "status": "unsupported",
-    "note": "No tag 18"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.list-routes-udp": {
-   "client": {
-    "status": "unsupported",
-    "note": "Commands 1 and 6 only (ads_async/service.py:50-52)"
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "The UDP service makes requests and reads answers only (ads_async/service.py:55-300)"
-   }
-  },
-  "discovery.add-secure-route": {
-   "client": {
-    "status": "unsupported"
    },
    "server": {
     "status": "unsupported"
@@ -2262,6 +2552,171 @@
    "client": {
     "status": "unsupported",
     "note": "Has only the number of the port (ads_async/constants.py:44)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.restart-detection": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-wait": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.redundancy-state": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.target-project": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-log": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "enable_log_system, as_log_message",
+    "note": "One field of the message has no known meaning",
+    "evidence": "ads_async/asyncio/client.py:462, ads_async/structs.py:553"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-stat": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "get_file_stat",
+    "note": "Below boot/, without the size",
+    "evidence": "ads_async/asyncio/client.py:790"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.pci-scan": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-dc-diagnosis": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-command": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-log-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.task-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.cpu-load": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.host-shutdown": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.product-version": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.submit": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the package"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.status": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the package"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.cancel": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the package"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.receipt": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the package"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.generation": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the package"
    },
    "server": {
     "status": "unsupported"

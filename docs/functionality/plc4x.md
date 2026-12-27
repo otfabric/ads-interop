@@ -20,6 +20,11 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | transport.mqtt | unsupported | unsupported |  |  | D |  | Only transport tcp |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  | Only transport tcp (AdsPlcDriver.java:79-81) |
+| transport.router-note | unsupported | unsupported |  |  |  |  |  |
+| transport.relative-net-id | unsupported | unsupported |  |  | D |  |  |
+| transport.secure-ads-login | unsupported | unsupported |  |  | D |  |  |
+| transport.unix-socket | unsupported | unsupported |  |  | D |  |  |
+| transport.fail-fast | unsupported | unsupported |  |  |  |  |  |
 | discovery.identify | partial | offered | `PlcDriver.discoveryRequestBuilder` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/discovery/AdsPlcDiscoverer.java:64-242 | D S X P |  | Only as an answer to the broadcast: one given device cannot be asked. Gives NetID, host name, TwinCAT version and fingerprint |
 | discovery.broadcast | supported | unsupported | `PlcDriver.discoveryRequestBuilder` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/discovery/AdsPlcDiscoverer.java:64-242 | D S |  | IPv4 interfaces with a broadcast address, local port 48899, always 5 s. The ADS port in the result is always 851 |
 | discovery.add-route-udp | raw | offered | `AdsDiscovery with ADD_OR_UPDATE_ROUTE_REQUEST` | protocols/ads/src/main/resources/protocols/ads/ads-discovery.mspec:115-129; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1466-1529 | D S X R |  | The driver's setupAmsRoute is private and never called; the caller sends the message on a socket of its own |
@@ -34,6 +39,12 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | discovery.remote-fingerprint | partial | unsupported | `PlcDiscoveryItem.getAttributes().get("fingerprint")` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/discovery/AdsPlcDiscoverer.java:109-110,140-141; protocols/ads/src/main/resources/protocols/ads/ads-discovery.mspec:93-96,109 | D S |  | From tag 18 of an answer to the broadcast only: one given device cannot be asked. Nothing for the index group 807 |
 | discovery.list-routes-udp | unverified | unsupported |  |  | D |  | Operation 8 exists as UNKNOWN_REQUEST. A comment guesses that it lists the routes (ads-discovery.mspec:123-128). Nothing sends it or reads routes |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.host-details | unsupported | unsupported |  |  | D |  |  |
+| discovery.nat-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.sub-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.route-fragment | unsupported | unsupported |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | unsupported |  |  | D |  |  |
+| discovery.connect-by-address | unsupported | unsupported |  |  |  |  |  |
 | command.device-info | partial | offered | `PlcConnection.ping` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:192-203,472-478 | D S X W P |  | Sent on connecting and as a ping. Name and version go to private fields; the generated AdsReadDeviceInfoResponse has them for a caller with its own transport |
 | command.read | supported | offered | `PlcConnection.readRequestBuilder, writeRequestBuilder with "{group}/{offset}:{TYPE}"` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:485-540,561-590; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/tag/DirectAdsTag.java:45-49 | D S X W C |  | As a value of a PLC type, not as bytes. A selection such as [0..3] does not decode. The ADS error code is lost (AdsTcpConnection.java:697-701) |
 | command.write | supported | offered | `PlcConnection.readRequestBuilder, writeRequestBuilder with "{group}/{offset}:{TYPE}"` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:708-804 | D S X W C |  | As a value of a PLC type. See type.string for a string by address |
@@ -44,6 +55,7 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | command.notification | supported | offered | `PlcSubscriptionHandle.register` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1030-1072 | D S W |  | A consumer set on the request is never called: nothing reads it |
 | command.read-write | raw | offered | `AdsReadWriteRequest` | protocols/ads/src/main/resources/protocols/ads/ads.mspec:275-292 | D S X W P |  | The driver uses it for sum commands and names only, not for a request of the caller. A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec) |
 | command.device-state-by-index | raw | unsupported | `AdsReadRequest with ReservedIndexGroups.ADSIGRP_DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, ADSIOFFS_DEVDATA_DEVSTATE` | protocols/ads/src/main/resources/protocols/ads/ads.mspec:695,737-738 | D S |  | Constants for the group and both offsets, without use; the caller needs a transport of its own (AdsTcpMessageCodec) |
+| command.error-texts | partial | unsupported | `ReturnCode` | plc4j/drivers/ads/src/main/generated/org/apache/plc4x/java/ads/readwrite/ReturnCode.java:48 | D S |  | Names, no texts |
 | symbol.upload-info | raw | unsupported | `AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_SYM_UPLOADINFO` | protocols/ads/src/main/resources/protocols/ads/ads.mspec:610 | D S |  | A constant; the driver uses 0xF00F |
 | symbol.upload-info2 | supported | unsupported | `on connecting (load-symbol-and-data-type-tables)` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:247-266; protocols/ads/src/main/resources/protocols/ads/ads.mspec:875-882 | D S W | Reads 24 of the 64 bytes. The .NET server refuses that with 0x705, and connecting fails | Read length 24; the counts are used internally |
 | symbol.upload | supported | offered | `PlcConnection.browseRequestBuilder` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:289-307,1079-1195 | D S | Connecting fails when the device lacks TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt, or refuses one of the notifications on it and on 0xF008. Seen with the .NET and ads-async servers | In one read on connecting. A symbol whose type is not in the type table is left out |
@@ -72,6 +84,15 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | symbol.retain-data-area | unsupported | unsupported |  |  | D |  | No constant for 0x4030 or 0x4040 |
 | symbol.image-clear | raw | unsupported | `AdsWriteRequest with ReservedIndexGroups.ADSIGRP_IOIMAGE_CLEARI, ADSIGRP_IOIMAGE_CLEARO` | protocols/ads/src/main/resources/protocols/ads/ads.mspec:662,664 | D S |  | A constant without use; the caller needs a transport of its own (AdsTcpMessageCodec) |
 | symbol.image-exchange | raw | unsupported | `AdsReadWriteRequest with ReservedIndexGroups.ADSIGRP_IOIMAGE_RWIOB` | protocols/ads/src/main/resources/protocols/ads/ads.mspec:666 | D S |  | A constant without use; the caller needs a transport of its own (AdsTcpMessageCodec) |
+| symbol.json-dom | raw | unsupported | `address <group>/<offset>` | plc4j/drivers/ads/src/main/generated/org/apache/plc4x/java/ads/readwrite/ReservedIndexGroups.java:148 | D S |  | A constant only |
+| symbol.bit-by-address | raw | unsupported | `address <group>/<offset>` | plc4j/drivers/ads/src/main/generated/org/apache/plc4x/java/ads/readwrite/ReservedIndexGroups.java:98 | D S |  | Constants only |
+| symbol.image-watchdog | raw | unsupported | `address <group>/<offset>` | plc4j/drivers/ads/src/main/generated/org/apache/plc4x/java/ads/readwrite/ReservedIndexGroups.java:142 | S |  | A constant only |
+| symbol.pattern-search | unsupported | unsupported |  |  |  |  |  |
+| symbol.array-range | supported | unsupported | `address with [1..4]` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/TagResolver.java:96 | S |  |  |
+| symbol.write-partial | unsupported | unsupported |  |  |  |  |  |
+| symbol.extended-flags | unsupported | unsupported |  |  | D |  |  |
+| symbol.context | unsupported | unsupported |  |  | D |  |  |
+| symbol.upload-chunked | unsupported | unsupported |  |  |  |  |  |
 | type-table.upload | supported | offered | `on connecting (load-symbol-and-data-type-tables)` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:268-287 | D S X W K | Connecting fails when the device lacks TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt, or refuses one of the notifications on it and on 0xF008. Seen with the .NET and ads-async servers | Used internally; shown to the caller by browse only |
 | type-table.by-name | raw | unsupported | `AdsReadWriteRequest or AdsReadRequest with ReservedIndexGroups.ADSIGRP_DT_INFOBYNAMEEX; AdsDataTypeTableEntry.staticParse` | protocols/ads/src/main/resources/protocols/ads/ads.mspec:620,938-1008 | D S |  | A constant and the generated entry; the driver never asks for one type |
 | type-table.members | supported | offered | `PlcBrowseItem.getChildren` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1079-1195 | D S X K |  | With group, offset and size as options. The name of the type is not given |
@@ -82,6 +103,11 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | type-table.inheritance | unsupported | unsupported |  |  |  |  | Nothing about base types in the driver or the mspec |
 | type-table.tmc | unsupported | unsupported |  |  |  |  |  |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  | Reads 24 bytes from 0xF00F, which have no flags (AdsTcpConnection.java:252; ads.mspec:875-882) |
+| type-table.base-types-tc2 | unsupported | unsupported |  |  |  |  |  |
+| type-table.enum-comments | unsupported | unsupported |  |  | D |  |  |
+| type-table.deref-item | unsupported | unsupported |  |  | D |  |  |
+| type-table.refactor-info | unsupported | unsupported |  |  | D |  |  |
+| type-table.protection-levels | unsupported | unsupported |  |  | D |  |  |
 | type.bool | supported | offered | `PlcConnection.readRequestBuilder, writeRequestBuilder` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235 | D S |  |  |
 | type.integers | supported | offered | `PlcConnection.readRequestBuilder, writeRequestBuilder` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235 | D S |  | LWORD by address needs the type table |
 | type.reals | supported | offered | `PlcConnection.readRequestBuilder, writeRequestBuilder` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235 | D S |  |  |
@@ -105,6 +131,11 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | type.reference | unsupported | unsupported |  |  |  |  | Taken as a structure without members: a read gives an empty one |
 | type.function-block | partial | unsupported | `PlcConnection.readRequestBuilder, writeRequestBuilder (PlcStruct)` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueDecoder.java:60-240; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/ValueEncoder.java:60-235 | S |  | As a structure. A write of the whole instance puts zeros over the hidden bytes |
 | type.interface | unsupported | unsupported |  |  |  |  | Taken as a structure without members: a read gives an empty one |
+| type.variant | unsupported | unsupported |  |  | D |  |  |
+| type.any-size-array | unsupported | unsupported |  |  | D |  |  |
+| type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
+| type.property | unsupported | unsupported |  |  | D |  |  |
+| type.native-struct | unsupported | unsupported |  |  |  |  |  |
 | sum.read | supported | offered | `PlcReadRequest with several tags` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:592-668 | D S X W K |  | 0xF080 |
 | sum.write | supported | offered | `PlcWriteRequest with several tags` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:806-864 | D S X W K |  | 0xF081 |
 | sum.read-write | raw | unsupported | `AdsReadWriteRequest with AdsMultiRequestItemReadWrite` | protocols/ads/src/main/resources/protocols/ads/ads.mspec:275-288,680; plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:1291-1335 | D S |  | The driver uses 0xF082 only for handles of a subscription. A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec) |
@@ -120,6 +151,7 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | sum.split | unsupported | unsupported |  |  | D |  | All tags of a request go into one sum command (AdsTcpConnection.java:592-668) |
 | sum.plc-specific | unsupported | unsupported |  |  | D |  | No constant for 0x4090 or 0x4091 |
 | sum.without-results | unsupported | unsupported |  |  | D |  | The driver always sends the number of items as the offset, and the mspec takes it for that (ads.mspec:285) |
+| sum.fallback | unsupported | unsupported |  |  |  |  |  |
 | notification.cyclic | supported | offered | `addCyclicTagAddress` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:900-907 | D S W | 100 ms goes out as 100 (recorded), where the .NET server reads units of 100 ns | The cycle time goes out in ms (recorded), as in ads-rs; AdsLib uses units of 100 ns |
 | notification.on-change | supported | offered | `addChangeOfStateTagAddress` | plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/AdsTcpConnection.java:900-907 | D S W | 100 ms goes out as 100 (recorded), where the .NET server reads units of 100 ns | The cycle time goes out in ms (recorded), as in ads-rs; AdsLib uses units of 100 ns |
 | notification.in-context | raw | unsupported | `AdsAddDeviceNotificationRequest with AdsTransMode` | protocols/ads/src/main/resources/protocols/ads/ads.mspec:1234-1242 | D S |  | A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec) |
@@ -133,6 +165,7 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | notification.loss | unsupported | unsupported |  |  |  |  |  |
 | notification.invalidated | unsupported | unsupported |  |  | D |  | Nothing looks for a sample without data (AdsTcpConnection.java:1045-1072) |
 | notification.device-state | raw | unsupported | `AdsAddDeviceNotificationRequest with ReservedIndexGroups.ADSIGRP_DEVICE_DATA` | protocols/ads/src/main/resources/protocols/ads/ads.mspec:695,737 | D S |  | Constants for the group and the offset, without use; the caller needs a transport of its own (AdsTcpMessageCodec) |
+| notification.prune-unknown | unsupported | unsupported |  |  |  |  |  |
 | rpc.call | unsupported | offered |  |  | D |  | The driver never uses a handle. A caller with its own transport could send the ReadWrite, without help from the library |
 | rpc.signature | raw | unsupported | `AdsMethodInfo, AdsMethodParam` | protocols/ads/src/main/resources/protocols/ads/ads.mspec:1021-1069 | S |  | Parsed in part and not used by the driver |
 | rpc.elementary | unsupported | unsupported |  |  |  |  |  |
@@ -170,6 +203,20 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | service.ethercat-master | unsupported | unsupported |  |  | D |  |  |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  | 0xF304 and 0xF305 are there as the sum commands of CANopen SDO (ads.mspec:707-708); nothing about the MDP |
 | service.nc | unsupported | unsupported |  |  | D |  |  |
+| service.restart-detection | unsupported | unsupported |  |  | D |  |  |
+| service.restart-wait | unsupported | unsupported |  |  | D |  |  |
+| service.redundancy-state | unsupported | unsupported |  |  | D |  |  |
+| service.target-project | unsupported | unsupported |  |  | D |  |  |
+| service.system-log | unsupported | unsupported |  |  |  |  |  |
+| service.file-stat | unsupported | unsupported |  |  |  |  |  |
+| service.pci-scan | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-command | unsupported | unsupported |  |  | D |  |  |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | raw | unsupported | `address <group>/<offset>` | plc4j/drivers/ads/src/main/generated/org/apache/plc4x/java/ads/readwrite/ReservedIndexGroups.java:186 | S |  | A constant only |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
+| service.product-version | unsupported | unsupported |  |  | D |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |

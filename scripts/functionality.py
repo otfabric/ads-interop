@@ -332,6 +332,29 @@ class Matrix:
         out += ["| %s | %s | %s |" % (title, share(c, len(ids)), share(s, len(ids))) for title, (c, s) in rows]
         return out
 
+    def union(self):
+        """How each implementation without an adapter compares with all references together."""
+        def rank(n, i, r):
+            return {"supported": 2, "partial": 1}.get(self.implementations[n]["features"][i][r]["status"], 0)
+        here, out = [n for n in self.names() if n in self.adapters], ["", "## Against all references together", "", UNION.rstrip("\n")]
+        for name in (n for n in self.names() if n not in self.adapters):
+            counts, lacks, exceeds = [], [], []
+            for r in ROLES:
+                rows = [(i, rank(name, i, r), max(rank(n, i, r) for n in here)) for i in self.features
+                        if self.features[i][1]["basis"] != "extension" and self.implementations[name]["features"][i][r]["status"] != "not-applicable"]
+                counts.append("| %s | %d | %d | %d | %d | %d |" % (r, sum(a == b > 0 for _, a, b in rows), sum(a > b for _, a, b in rows),
+                                                                  sum(0 < a < b for _, a, b in rows), sum(0 == a < b for _, a, b in rows), sum(a == b == 0 for _, a, b in rows)))
+                for i, a, b in rows:
+                    if a < b:
+                        best = ", ".join(n + (" (part)" if rank(n, i, r) == 1 else "") for n in here if rank(n, i, r))
+                        lacks.append("| %s | %s | %s | %s |" % (i, r, STATUS[self.implementations[name]["features"][i][r]["status"]], best))
+                exceeds.append("In the %s it has these, and no reference has them as whole: %s." % (r, ", ".join(i for i, a, b in rows if a > b) or "none"))
+            out += ["", "### " + name, "", "| Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |", "|---|---|---|---|---|---|"] + counts
+            out += ["", "| Lacks, whole or in part | Role | Here | References that have it |", "|---|---|---|---|"] + lacks
+            for line in exceeds:
+                out += ["", line]
+        return out
+
     # ---- pages
 
     def names(self):
@@ -356,6 +379,7 @@ class Matrix:
             stack = "its own" if d["wire"] == "own" else "the client uses that of %s" % d["wire"]
             out.append("| [%s](functionality/%s.md) | %s | %s | %s | %s |" % (n, n, d["version"], d["language"], stack, "yes" if n in self.adapters else "no"))
         out += self.coverage()
+        out += self.union()
         out += ["", "## Support", "", "Each cell is client / server."]
         for c in self.categories:
             out += ["", "### " + c["title"], "", "| Feature | Mechanism | Basis | %s |" % " | ".join(names), "|---|---|---|%s" % ("---|" * len(names))]
@@ -462,6 +486,9 @@ The basis of a feature is `documented` when a page or manual of Beckhoff describ
 TESTS = """Each line has the number of cases of this repository for the feature, and the pairs of independent implementations for which all of them that ran pass, as `server: clients`. `Same stack only` has the pairs that pass when no independent pair does, and `Answer only` those where the other side accepts the request and no case shows an effect. Same stack only shows that an implementation agrees with itself, and nothing more. A pair is not independent when both sides are from the same project, or one uses the protocol stack of the other. For the implementations without an adapter here, `client / server` says how their own repositories test them: the four levels against another implementation, `own` only against themselves.
 """
 
+
+UNION = """The union is what at least one reference provides, whole or in part. Raw access counts for nobody. Matching says that the feature is there to the same extent, not that it was tested: that is in [Tests](#tests).
+"""
 
 COVERAGE = """Three questions, each with an answer of its own. OT Fabric extensions are left out.
 
