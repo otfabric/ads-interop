@@ -51,15 +51,30 @@ In 0xF083 and 0xF082 the answer starts with an error and a length for each item.
 
 | Case | Server | Independent clients that pass |
 |---|---|---|
-| Mixed sizes, outputs between inputs, strings, a structure, a method without parameters | beckhoff-dotnet | ads-client |
+| Mixed sizes, outputs between inputs, strings, a structure, arrays, a VAR_IN_OUT, a method without parameters | beckhoff-dotnet | ads-client |
 
-So two independent implementations agree that the inputs follow one another in the order of the declaration, without padding, and that the result is the return value followed by the outputs, in the same way. Both are written for TwinCAT, but **no TwinCAT runtime was tested**, and Beckhoff publishes no layout.
+So two independent implementations agree that the inputs follow one another in the order of the declaration, without padding, and that the result is the return value followed by the outputs, in the same way. An array has all its elements there, and a VAR_IN_OUT has its value in both. Both are written for TwinCAT, but **no TwinCAT runtime was tested**, and Beckhoff publishes no layout.
 
 Seen with the server of beckhoff-dotnet, by sending bytes that no client here sends:
 
 - It calls the application when the input has the wrong layout or is longer than declared. With padding between the values, the method got wrong values and the answer was a success.
 - It calls the application before it looks at the length that the client asked for, and sends more than that.
 - When it cannot encode the result, the answer is ADS error 1, and the method did run. So an ADS error does not say that a method did not run.
+
+The documentation of ads-client 2 says that arrays do not work as parameters or as the return value. With `ARRAY` of an elementary type, as here, they do.
+
+## Unions, bits, VARIANTs and properties
+
+No server here can declare them. Seen with a server that has the fixture `shapes`:
+
+| | beckhoff-dotnet | ads-client |
+|---|---|---|
+| Union | reads all members, reads and writes one | the same |
+| Structure with bits | reads it, reads and writes one bit | reads and writes one bit; reading the structure of the fixture fails |
+| VARIANT | reads elementary types, a string, an array and an empty one; writes a string and an empty one | not |
+| Property of a function block | reads and writes it, and has it in the value of the function block | not: it reads the index group and offset of the entry |
+
+- **beckhoff-dotnet** finds no GUID for an elementary type when it writes a VARIANT, `Cannot determine the type GUID of 'INT'`, also when the table of the device has it.
 
 ## Transactions
 

@@ -1497,13 +1497,14 @@
   },
   "type.property": {
    "client": {
-    "status": "unverified",
+    "status": "unsupported",
+    "note": "Reads at the group and offset of the entry, which a property does not have",
     "aspects": {
      "describe": "unverified",
-     "read": "unverified",
-     "decode": "unverified",
-     "encode": "unverified",
-     "write": "unverified"
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
     }
    },
    "server": {
@@ -1919,8 +1920,11 @@
   },
   "rpc.array": {
    "client": {
-    "status": "unsupported",
-    "note": "README, Calling function block RPC methods: arrays as parameters or return value do not work, put them in a structure"
+    "status": "supported",
+    "access": "high",
+    "api": "Client.invokeRpcMethod",
+    "evidence": "dist/ads-client.js:6444",
+    "note": "The README says that arrays as parameters or return value do not work; an ARRAY of elementary values does here"
    },
    "server": {
     "status": "not-applicable"

@@ -238,7 +238,7 @@ static class ClientCommand
                 var (name, value) = (flags.Need("symbol"), flags.Json("value"));
                 return c =>
                 {
-                    var symbol = Symbols(c)[name];
+                    var symbol = Symbol(c, name);
                     ((IValueSymbol)symbol).WriteValue(Net(symbol.DataType!, value));
                     return new { };
                 };
@@ -247,7 +247,7 @@ static class ClientCommand
             case "read-value":
             {
                 var name = flags.Need("symbol");
-                return c => new { value = Value(Symbols(c)[name]) };
+                return c => new { value = Value(Symbol(c, name)) };
             }
             case "call":
             {
@@ -440,6 +440,17 @@ static class ClientCommand
 
     static ISymbolCollection<ISymbol> Symbols(AdsClient client) => Loader(client).Symbols;
 
+    /// <summary>A symbol of the list, or a member or an element of one.</summary>
+    static ISymbol Symbol(AdsClient client, string name)
+    {
+        var found = Find(Symbols(client), name) ?? Symbols(client)[name]; // which throws its own exception
+        // With the settings of Loader, the value of a VARIANT has no type.
+        return IsVariant(found.DataType) ? Find(SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.VirtualTree)).Symbols, name)! : found;
+    }
+
+    static ISymbol? Find(ISymbolCollection<ISymbol> symbols, string name) =>
+        new SymbolIterator(symbols, true).FirstOrDefault(s => s.InstancePath.Equals(name, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>The .NET value of the JSON one, for the package to encode: an array, an object of a class, or a number.</summary>
     static object Net(IDataType type, JsonElement v)
     {
@@ -452,6 +463,9 @@ static class ClientCommand
             case IEnumType e: return Net(e.BaseType!, v);
             case IAliasType l: return Net(l.BaseType!, v);
         }
+        // The package takes the type of a VARIANT from the .NET type of its value.
+        if (IsVariant(type))
+            return v.ValueKind == JsonValueKind.Null ? null! : Net(v.GetProperty("type").GetString()!, v.GetProperty("value"));
         var value = v.Deserialize(NetType(type), Fixture.Fields) ?? throw new InvalidDataException($"no value of {type.Name}");
         return type.Name switch
         {
@@ -462,6 +476,18 @@ static class ClientCommand
             "LTIME" => new LTIME((ulong)value),
             _ => value,
         };
+    }
+
+    /// <param name="type">Null when the device does not describe the type.</param>
+    static bool IsVariant(IDataType? type) => type?.Name is "VARIANT" or "VARIANTTYPE";
+
+    /// <summary>A value of an elementary type, a string, or an array with one dimension of the first.</summary>
+    static object Net(string type, JsonElement v)
+    {
+        if (Fixture.Primitives.TryGetValue(type, out var net)) return v.Deserialize(net)!;
+        if (type.StartsWith("STRING(", StringComparison.Ordinal)) return v.GetString()!;
+        return type.StartsWith("ARRAY [", StringComparison.Ordinal) && Fixture.Primitives.TryGetValue(type[(type.IndexOf("] OF ", StringComparison.Ordinal) + 5)..], out net)
+            ? v.Deserialize(net.MakeArrayType())! : throw new UsageException($"no value of {type} for a VARIANT");
     }
 
     static void Fill(Array array, IDataType element, JsonElement v, int[] at)
@@ -476,6 +502,7 @@ static class ClientCommand
         IEnumType e => NetType(e.BaseType!),
         IAliasType l => NetType(l.BaseType!),
         IStringType => typeof(string),
+        _ when type.Name == "BIT" => typeof(bool),
         IStructType when Fixture.Structures.TryGetValue(type.Name, out var structure) => structure,
         // The names of the package, when the device does not describe the type.
         _ when type.Name is "TOD" or "DT" => typeof(uint),
@@ -515,6 +542,7 @@ static class ClientCommand
         if (Fixture.Primitives.TryGetValue(type, out var net)) return v.Deserialize(net)!;
         switch (TypeOf(type, client))
         {
+            case IArrayType a: return Net(a, v);
             case IStructType s:
                 var data = new byte[s.ByteSize];
                 Encode(s, v, data);
@@ -554,7 +582,8 @@ static class ClientCommand
     {
         switch (symbol)
         {
-            case IStructInstance s: return s.MemberInstances.ToDictionary(m => m.InstanceName, Value);
+            case IUnionInstance u: return u.FieldInstances.ToDictionary(f => f.InstanceName, Value);
+            case IStructInstance s when !IsVariant(s.DataType): return s.MemberInstances.ToDictionary(m => m.InstanceName, Value);
             case IArrayInstance a: return Nested(a.Elements.Select(Value).ToArray(), ((IArrayType)a.DataType!).Dimensions.Select(d => d.ElementCount).ToArray());
         }
         return ((IValueSymbol)symbol).ReadValue() switch

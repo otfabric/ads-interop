@@ -17,6 +17,8 @@ A fixture describes the ADS device a server plays: `fixtures/<name>/fixture.json
 | `Interleaved` | Outputs declared between the inputs |
 | `Text` | Strings, with text that is not ASCII |
 | `Structure` | A structure in and out, behind a value of one byte |
+| `Lists` | An array in, one out, and one as the return value |
+| `Exchange` | A VAR_IN_OUT, `total`, which is an input and an output, in front of an output |
 | `Nothing` | No inputs, no outputs, no return value |
 
 `calls` lists the arguments a method accepts and its answer to them. A server refuses any other arguments with an ADS error. A function block is described as a structure here, without the hidden bytes that TwinCAT puts in front of the members.
@@ -26,6 +28,13 @@ A fixture describes the ADS device a server plays: `fixtures/<name>/fixture.json
 `files` is `baseline` with one symbol, for the cases that write files: see [FILES.md](FILES.md). The fixture has no files in it.
 
 `types` has every elementary type at a limit, to read and to write: `Types.lint` starts with the lowest LINT. It also has an enumeration on INT, arrays with a negative bound and with two dimensions, a structure in a structure, and an array of structures. `TwinCAT_SystemInfoVarList._AppInfo` has only the counter that some clients ask for when they connect. A server can leave the fixture out: `fixtures` in its capabilities says what it has.
+
+`shapes` is for the clients of the references only: **no server here can play it**, because none can declare these types, so no adapter has it in `fixtures`. A consumer plays it with its own server and has the adapters read and write it. `print-fixture shapes` prints it. It has:
+
+- `Shapes.union`, a union of four members. `value` has all of them, and they are the same bytes
+- `Shapes.bits`, a structure with members of the type BIT. BITs in a row share bytes, the first one in the lowest bit
+- VARIANTs. `value` has the type and the value, or is null for an empty one. The bytes are not in the fixture: Beckhoff documents no format for them
+- `Shapes.drive`, a function block with a property, `speed`. A property has a value of its own, and no bytes in the function block
 
 ## Rules
 

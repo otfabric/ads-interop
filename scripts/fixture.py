@@ -53,13 +53,34 @@ def layout(types, name):
         size, align = layout(types, element(bounds, inner))
         return size * (bounds[0][1] - bounds[0][0] + 1), align
     t = types[name]
+    if t["kind"] == "union":
+        sizes, aligns = zip(*(layout(types, m["type"]) for m in t["members"]))
+        return -(-max(sizes) // max(aligns)) * max(aligns), max(aligns)
     if t["kind"] not in STRUCTURES:
         return layout(types, t["base"])
     end, align = 0, 1
-    for member in t["members"]:
-        s, a = layout(types, member["type"])
-        end, align = -(-end // a) * a + s, max(align, a)
+    for member, offset, _ in placed(types, t):
+        size, a = (1, 1) if member["type"] == "BIT" else layout(types, member["type"])
+        end, align = offset + size, max(align, a)
     return -(-end // align) * align, align
+
+
+def placed(types, t):
+    """(member, offset, bit) of each member that has a place: a property has none.
+    BITs in a row share bytes, the first one in the lowest bit; bit is None for others."""
+    end, bits = 0, 0  # bits: how many follow end
+    for member in t["members"]:
+        if member.get("property"):
+            continue
+        if member["type"] == "BIT":
+            yield member, end + bits // 8, bits % 8
+            bits += 1
+            continue
+        end, bits = end + -(-bits // 8), 0
+        size, align = layout(types, member["type"])
+        end = -(-end // align) * align
+        yield member, end, None
+        end += size
 
 
 def encode(types, name, value):
@@ -79,15 +100,27 @@ def encode(types, name, value):
     t = types[name]
     if t["kind"] == "enum" and value not in t["values"].values():
         raise ValueError("%s has no value %r" % (name, value))
+    if t["kind"] == "union":
+        # Every member is the same memory, so all values have to say the same.
+        if list(value) != [m["name"] for m in t["members"]]:
+            raise ValueError("%s has other members" % name)
+        parts = [encode(types, m["type"], value[m["name"]]) for m in t["members"]]
+        whole = max(parts, key=len)
+        if any(not whole.startswith(p) for p in parts):
+            raise ValueError("%s: the members do not have the same bytes" % name)
+        return whole.ljust(layout(types, name)[0], b"\0")
     if t["kind"] not in STRUCTURES:
         return encode(types, t["base"], value)
     if list(value) != [m["name"] for m in t["members"]]:
         raise ValueError("%s has other members" % name)
-    out = b""
-    for member in t["members"]:
-        align = layout(types, member["type"])[1]
-        out = out.ljust(-(-len(out) // align) * align, b"\0") + encode(types, member["type"], value[member["name"]])
-    return out.ljust(layout(types, name)[0], b"\0")
+    out = bytearray(layout(types, name)[0])
+    for member, offset, bit in placed(types, t):
+        if bit is not None:
+            out[offset] |= bool(value[member["name"]]) << bit
+            continue
+        raw = encode(types, member["type"], value[member["name"]])
+        out[offset:offset + len(raw)] = raw
+    return bytes(out)
 
 
 def load(path):
@@ -99,8 +132,8 @@ def call_data(types, method, call):
     """(input, result) of a call: the inputs in the order of the declaration, and
     the return value followed by the outputs, one after the other without padding.
     Beckhoff publishes no layout; see docs/COMPATIBILITY.md for who agrees with it."""
-    inputs = [p for p in method["parameters"] if p["direction"] == "in"]
-    outputs = [p for p in method["parameters"] if p["direction"] == "out"]
+    inputs = [p for p in method["parameters"] if p["direction"] != "out"]
+    outputs = [p for p in method["parameters"] if p["direction"] != "in"]
     if set(call["arguments"]) != {p["name"] for p in inputs} or set(call["outputs"]) != {p["name"] for p in outputs}:
         raise ValueError("%s has other parameters" % method["name"])
     if method["returns"] is None and call["returnValue"] is not None:
@@ -129,12 +162,8 @@ def declared(doc, types):
     out = []
     for t in doc["types"]:
         if t["kind"] == "struct":
-            members, end = [], 0
-            for m in t["members"]:
-                size, align = layout(types, m["type"])
-                end = -(-end // align) * align
-                members.append({"name": m["name"], "type": m["type"], "size": size, "offset": end})
-                end += size
+            members = [{"name": m["name"], "type": m["type"], "size": layout(types, m["type"])[0], "offset": offset}
+                       for m, offset, _ in placed(types, t)]
             out.append({"name": t["name"], "size": layout(types, t["name"])[0], "members": members})
     return out
 
@@ -152,6 +181,10 @@ def check(path):
     if len(set(names)) != len(names):
         raise ValueError("duplicate symbol")
     for s in doc["symbols"]:
+        if s["type"] == "VARIANT":  # its bytes depend on its value, and a consumer has to know them
+            if s["value"] is not None:
+                encode(types, s["value"]["type"], s["value"]["value"])
+            continue
         if len(encode(types, s["type"], s["value"])) != layout(types, s["type"])[0]:
             raise ValueError("%s: wrong size" % s["name"])
     for t in doc["types"]:

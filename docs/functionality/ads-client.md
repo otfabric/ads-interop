@@ -136,7 +136,7 @@ Client only. "low" is used where the source has at least the constant of the ind
 | type.variant | unsupported | unsupported |  |  | D |  |  |
 | type.any-size-array | unsupported | unsupported |  |  | D |  |  |
 | type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
-| type.property | unverified | unsupported |  |  | D |  |  |
+| type.property | unsupported | unsupported |  |  | D |  | Reads at the group and offset of the entry, which a property does not have |
 | type.native-struct | unsupported | unsupported |  |  |  |  |  |
 | sum.read | supported | offered | `Client.readRawMulti` | dist/ads-client.js:4902 | D S X W K |  |  |
 | sum.write | supported | offered | `Client.writeRawMulti` | dist/ads-client.js:5021 | D S X W C |  |  |
@@ -174,7 +174,7 @@ Client only. "low" is used where the source has at least the constant of the ind
 | rpc.return | supported | offered | `Client.invokeRpcMethod: returnValue` | dist/ads-client.js:6444 | S X C |  |  |
 | rpc.outputs | supported | offered | `Client.invokeRpcMethod: outputs` | dist/ads-client.js:6444 | S X C |  |  |
 | rpc.struct | supported | offered | `Client.invokeRpcMethod` | dist/ads-client.js:6444 | S X C |  | Input, output and return value; upstream test RPC_StructParameters |
-| rpc.array | unsupported | unsupported |  |  |  |  | README, Calling function block RPC methods: arrays as parameters or return value do not work, put them in a structure |
+| rpc.array | supported | offered | `Client.invokeRpcMethod` | dist/ads-client.js:6444 | S X C |  | The README says that arrays as parameters or return value do not work; an ARRAY of elementary values does here |
 | rpc.string | supported | offered | `Client.invokeRpcMethod` | dist/ads-client.js:6444 | S X C |  |  |
 | rpc.in-out | unsupported | unsupported |  |  | D |  | Only inputs and outputs by their flags; nothing about TcRpcLengthIs (dist/ads-client.js:6444-6580) |
 | rpc.online-change | unsupported | unsupported |  |  |  |  |  |

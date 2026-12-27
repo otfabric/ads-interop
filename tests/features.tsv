@@ -75,6 +75,7 @@ rpc.elementary	method\.(mixed|interleaved)	both	.*
 rpc.return	method\.(mixed|interleaved)	both	.*
 rpc.outputs	method\.interleaved	both	.*
 rpc.struct	method\.structure	both	.*
+rpc.array	method\.lists	both	.*
 rpc.string	method\.text	both	.*
 service.file-open-close	file\.(read.*|write)|store\.(write.*|no-directory)	both	.*
 service.file-read-write	file\.(read|write)|store\.(write|shorter|append).*	both	.*

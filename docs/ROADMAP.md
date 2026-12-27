@@ -1,6 +1,6 @@
 # Roadmap
 
-Done: container contract 1.7, the fixtures `baseline`, `types`, `methods`, `files` and `transactions`, seven adapters, the [functionality matrix](FUNCTIONALITY.md), servers with sum commands, identification and routes over UDP, method calls, and a program for transactions ([TRANSACTIONS.md](TRANSACTIONS.md)), a server that keeps files ([FILES.md](FILES.md)), and Secure ADS with certificates.
+Done: container contract 1.9, the fixtures `baseline`, `types`, `methods`, `shapes`, `files` and `transactions`, seven adapters, the [functionality matrix](FUNCTIONALITY.md), servers with sum commands, identification and routes over UDP, method calls, and a program for transactions ([TRANSACTIONS.md](TRANSACTIONS.md)), a server that keeps files ([FILES.md](FILES.md)), and Secure ADS with certificates.
 
 ## Next
 
