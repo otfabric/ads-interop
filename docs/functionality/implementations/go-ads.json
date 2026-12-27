@@ -142,7 +142,12 @@
     "evidence": "server/options.go:111",
     "verification": "partial",
     "testEvidence": "interop/interop_test.go:145",
-    "note": "Experimental. A common CA and fingerprints, with the clients of .NET and AdsLib. No pre-shared key, no login."
+    "note": "Experimental. A common CA and fingerprints, with the clients of .NET and AdsLib. No pre-shared key, no login.",
+    "aspects": {
+     "common-ca": "supported",
+     "fingerprint": "supported",
+     "pre-shared-key": "unsupported"
+    }
    }
   },
   "transport.mqtt": {
@@ -595,7 +600,14 @@
     "evidence": "server/notify.go:71",
     "verification": "partial",
     "testEvidence": "interop/reference_test.go:274",
-    "note": "For its symbols by address or handle, and for the symbol version (0xF008); an index group with a handler gives 0x702. Two of the four transmission modes. The .NET client needs WithCompatibility(DotNetAddNotification)."
+    "note": "For its symbols by address or handle, and for the symbol version (0xF008); an index group with a handler gives 0x702. Two of the four transmission modes. The .NET client needs WithCompatibility(DotNetAddNotification).",
+    "aspects": {
+     "by-address": "supported",
+     "by-handle": "supported",
+     "symbol-version": "supported",
+     "group-of-the-application": "unsupported",
+     "sends-samples": "supported"
+    }
    }
   },
   "command.delete-notification": {
@@ -652,7 +664,13 @@
     "api": "server.HandleChange; services of its own",
     "evidence": "server/conn.go:541",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1131"
+    "testEvidence": "interop/interop_test.go:1131",
+    "aspects": {
+     "symbols": "supported",
+     "sums": "supported",
+     "files": "supported",
+     "group-of-the-application": "supported"
+    }
    }
   },
   "command.device-state-by-index": {
@@ -1040,7 +1058,12 @@
     "evidence": "server/table.go:19",
     "verification": "partial",
     "testEvidence": "interop/interop_test.go:1133",
-    "note": "0x4020 (%M) is the memory of its symbols, by bytes. HandleRead refuses 0x4020 and 0xF000-0xFFFF, so 0xF020-0xF035 cannot be served; 0x4021 (%MX) only with a handler."
+    "note": "0x4020 (%M) is the memory of its symbols, by bytes. HandleRead refuses 0x4020 and 0xF000-0xFFFF, so 0xF020-0xF035 cannot be served; 0x4021 (%MX) only with a handler.",
+    "aspects": {
+     "memory": "supported",
+     "inputs-and-outputs": "unsupported",
+     "bits": "unsupported"
+    }
    }
   },
   "symbol.handle-get-ex": {
@@ -1346,7 +1369,11 @@
     "api": "server.Server.AddTypes",
     "evidence": "server/table.go:170",
     "verification": "partial",
-    "testEvidence": "interop/interop_test.go:866"
+    "testEvidence": "interop/interop_test.go:866",
+    "aspects": {
+     "name-of-the-base": "supported",
+     "members-of-the-base": "partial"
+    }
    }
   },
   "type-table.tmc": {
@@ -1365,7 +1392,11 @@
     "api": "tmc.File.Types with server.AddTypes",
     "evidence": "server/table.go:170",
     "verification": "none",
-    "note": "The types of a file can be given to a server; symbols, methods and values by hand. No test does it."
+    "note": "The types of a file can be given to a server; symbols, methods and values by hand. No test does it.",
+    "aspects": {
+     "types": "supported",
+     "symbols": "unsupported"
+    }
    }
   },
   "type-table.string-encoding": {
@@ -1781,11 +1812,8 @@
     "verification": "none",
     "note": "Declared as an alias; the bounds are not checked.",
     "aspects": {
-     "describe": "supported",
-     "read": "supported",
-     "decode": "supported",
-     "encode": "partial",
-     "write": "partial"
+     "describe": "partial",
+     "bytes": "supported"
     }
    }
   },
@@ -2013,10 +2041,8 @@
     "note": "The type can be declared; a bit has no name of its own for clients.",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "partial",
-     "encode": "partial",
-     "write": "partial"
+     "read-one-bit": "unsupported",
+     "write-one-bit": "unsupported"
     }
    }
   },
@@ -2046,10 +2072,7 @@
     "note": "Bytes of a type that is declared.",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "supported",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "bytes": "supported"
     }
    }
   },
@@ -2080,10 +2103,8 @@
     "note": "Bytes; not writable through a typed client.",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "supported",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "bytes": "supported",
+     "target": "unsupported"
     }
    }
   },
@@ -2113,10 +2134,8 @@
     "note": "Bytes only.",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "supported",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "bytes": "supported",
+     "target": "unsupported"
     }
    }
   },
@@ -2147,10 +2166,8 @@
     "note": "The description with methods is independently verified through calls.",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "partial",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "bytes": "supported",
+     "methods": "supported"
     }
    }
   },
@@ -2180,11 +2197,8 @@
     "testEvidence": "server/safety_test.go:71",
     "note": "Bytes only.",
     "aspects": {
-     "describe": "supported",
-     "read": "supported",
-     "decode": "partial",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "describe": "unsupported",
+     "bytes": "supported"
     }
    }
   },
@@ -2589,7 +2603,12 @@
     "access": "high",
     "api": "client.Device.Subscribe",
     "evidence": "adscodec/codes.go:90",
-    "verification": "none"
+    "verification": "none",
+    "aspects": {
+     "modes-5-and-6": "supported",
+     "other-numbers": "supported",
+     "context-by-number": "unsupported"
+    }
    },
    "server": {
     "status": "unsupported",
@@ -3084,7 +3103,11 @@
     "evidence": "server/server.go:103",
     "verification": "own",
     "note": "A device at port 10000 next to the PLC, through a Router.",
-    "testEvidence": "server/server_test.go:410"
+    "testEvidence": "server/server_test.go:410",
+    "aspects": {
+     "state-change-of-a-device": "supported",
+     "port-10000": "supported"
+    }
    }
   },
   "service.license": {

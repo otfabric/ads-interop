@@ -63,7 +63,14 @@
      "title": "Secure ADS: TLS with self-signed certificates, certificates of a common CA, or a pre-shared key",
      "mechanism": "TCP 8016",
      "basis": "documented",
-     "source": "https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf"
+     "source": "https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf",
+     "aspects": {
+      "server": [
+       "common-ca",
+       "fingerprint",
+       "pre-shared-key"
+      ]
+     }
     },
     {
      "id": "transport.mqtt",
@@ -310,7 +317,16 @@
      "title": "AddDeviceNotification",
      "mechanism": "command 6",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440296075.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440296075.html",
+     "aspects": {
+      "server": [
+       "by-address",
+       "by-handle",
+       "symbol-version",
+       "group-of-the-application",
+       "sends-samples"
+      ]
+     }
     },
     {
      "id": "command.delete-notification",
@@ -331,7 +347,15 @@
      "title": "ReadWrite in one request",
      "mechanism": "command 9",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440300683.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440300683.html",
+     "aspects": {
+      "server": [
+       "symbols",
+       "sums",
+       "files",
+       "group-of-the-application"
+      ]
+     }
     },
     {
      "id": "command.device-state-by-index",
@@ -487,7 +511,14 @@
      "title": "PLC memory by address: %M, %I, %Q",
      "mechanism": "0x4020 and 0x4021 for %M; 0xF020, 0xF021, 0xF030 and 0xF031 for %I and %Q",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html",
+     "aspects": {
+      "server": [
+       "memory",
+       "inputs-and-outputs",
+       "bits"
+      ]
+     }
     },
     {
      "id": "symbol.handle-get-ex",
@@ -662,13 +693,25 @@
      "id": "type-table.inheritance",
      "title": "Members and methods that a type inherits",
      "mechanism": "entry of 0xF00E",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "name-of-the-base",
+       "members-of-the-base"
+      ]
+     }
     },
     {
      "id": "type-table.tmc",
      "title": "Types and symbols from a .tmc file",
      "mechanism": "file",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "types",
+       "symbols"
+      ]
+     }
     },
     {
      "id": "type-table.string-encoding",
@@ -786,7 +829,13 @@
      "id": "type.subrange",
      "title": "Subranges",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes"
+      ]
+     }
     },
     {
      "id": "type.struct",
@@ -829,37 +878,77 @@
      "title": "BIT members of a structure",
      "mechanism": "type table, flag 0x20",
      "basis": "header",
-     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123",
+     "aspects": {
+      "server": [
+       "describe",
+       "read-one-bit",
+       "write-one-bit"
+      ]
+     }
     },
     {
      "id": "type.union",
      "title": "Unions",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes"
+      ]
+     }
     },
     {
      "id": "type.pointer",
      "title": "Pointers and PVOID",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes",
+       "target"
+      ]
+     }
     },
     {
      "id": "type.reference",
      "title": "References",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes",
+       "target"
+      ]
+     }
     },
     {
      "id": "type.function-block",
      "title": "Instances of function blocks",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes",
+       "methods"
+      ]
+     }
     },
     {
      "id": "type.interface",
      "title": "Interfaces",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes"
+      ]
+     }
     },
     {
      "id": "type.variant",
@@ -1044,7 +1133,14 @@
      "title": "Modes in the context of the PLC task",
      "mechanism": "transmission modes 5 (cyclic) and 6 (on change)",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/9408259851.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/9408259851.html",
+     "aspects": {
+      "client": [
+       "modes-5-and-6",
+       "other-numbers",
+       "context-by-number"
+      ]
+     }
     },
     {
      "id": "notification.max-delay",
@@ -1253,7 +1349,13 @@
      "title": "State of the system service: run mode and config mode",
      "mechanism": "port 10000, command 5 with state 2 (RESET) or 16 (RECONFIG)",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tf3710_tc3_interface_for_labview/9988164363.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tf3710_tc3_interface_for_labview/9988164363.html",
+     "aspects": {
+      "server": [
+       "state-change-of-a-device",
+       "port-10000"
+      ]
+     }
     },
     {
      "id": "service.license",

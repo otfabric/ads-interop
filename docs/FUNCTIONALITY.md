@@ -82,229 +82,250 @@ All references together, of 209 features:
 
 ## Against all references together
 
-The union is what at least one reference provides, whole or in part. Raw access counts for nobody. Matching says that the feature is there to the same extent, not that it was tested: that is in [Tests](#tests).
+The union is what at least one reference provides, whole or in part. Where they have different parts of a feature, each part is compared on its own: the union has all of them, and an implementation that lacks one does not match. Raw access counts for nobody. Matching says that the feature is there to the same extent, not that it was tested: that is in [Tests](#tests).
 
 ### adsctl
 
 | Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |
 |---|---|---|---|---|---|
-| client | 74 | 8 | 17 | 67 | 43 |
-| server | 50 | 19 | 1 | 35 | 85 |
+| client | 70 | 8 | 21 | 68 | 42 |
+| server | 43 | 21 | 6 | 35 | 85 |
 
-| Lacks, whole or in part | Role | Here | References that have it |
-|---|---|---|---|
-| transport.pipelining | client | no | ads-async, ads-client, adslib, beckhoff-dotnet, pyads (part) |
-| transport.local-router | client | no | ads-client, ads-rs, adslib (part), beckhoff-dotnet, pyads (part) |
-| transport.own-router | client | no | adslib, beckhoff-dotnet, pyads |
-| transport.secure-ads | client | part | adslib, beckhoff-dotnet (part) |
-| transport.router-note | client | no | ads-client, beckhoff-dotnet |
-| transport.relative-net-id | client | no | adslib |
-| transport.secure-ads-login | client | no | adslib, beckhoff-dotnet |
-| transport.unix-socket | client | no | beckhoff-dotnet |
-| transport.fail-fast | client | no | beckhoff-dotnet |
-| discovery.remote-fingerprint | client | part | ads-rs, adslib, plc4x (part) |
-| discovery.host-details | client | part | ads-rs (part), adslib (part), beckhoff-dotnet |
-| discovery.nat-route | client | no | beckhoff-dotnet (part) |
-| command.read-write | client | no | ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, pyads |
-| command.error-texts | client | part | ads-async (part), ads-client, ads-rs, adslib (part), beckhoff-dotnet, plc4x (part), pyads |
-| symbol.upload-info | client | no | ads-client, adslib, beckhoff-dotnet |
-| symbol.info-by-name | client | no | ads-rs |
-| symbol.value-by-name | client | no | ads-client (part), beckhoff-dotnet (part) |
-| symbol.version-changed | client | part | ads-client, beckhoff-dotnet, plc4x (part) |
-| symbol.bit | client | part | ads-async (part), ads-client (part), ads-rs, adslib (part), beckhoff-dotnet (part), pyads (part) |
-| symbol.dereference | client | part | ads-async, ads-client (part), ads-rs, adslib (part), beckhoff-dotnet, pyads (part) |
-| symbol.attributes | client | no | ads-async (part), ads-client, adslib (part), beckhoff-dotnet, plc4x (part), pyads (part) |
-| symbol.flags | client | part | ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet (part), plc4x (part), pyads (part) |
-| symbol.static-address | client | raw | adslib (part), pyads (part) |
-| symbol.handle-get-ex | client | no | ads-client |
-| symbol.retain-data-area | client | no | adslib (part), pyads (part) |
-| symbol.pattern-search | client | part | beckhoff-dotnet |
-| symbol.array-range | client | no | plc4x |
-| symbol.write-partial | client | no | ads-client |
-| symbol.extended-flags | client | no | ads-client, beckhoff-dotnet |
-| symbol.context | client | no | beckhoff-dotnet |
-| type-table.upload | client | part | ads-client, ads-rs, beckhoff-dotnet, plc4x |
-| type-table.by-name | client | no | ads-client, beckhoff-dotnet |
-| type-table.members | client | part | ads-client, ads-rs, beckhoff-dotnet, plc4x |
-| type-table.enum-values | client | part | ads-client (part), beckhoff-dotnet |
-| type-table.attributes | client | no | ads-client, beckhoff-dotnet |
-| type-table.guid | client | no | ads-client, beckhoff-dotnet |
-| type-table.inheritance | client | no | ads-client (part), beckhoff-dotnet |
-| type-table.string-encoding | client | no | ads-client, beckhoff-dotnet |
-| type-table.base-types-tc2 | client | no | ads-client |
-| type-table.enum-comments | client | no | ads-client |
-| type-table.deref-item | client | no | ads-client (part) |
-| type-table.refactor-info | client | no | beckhoff-dotnet (part) |
-| type-table.protection-levels | client | no | beckhoff-dotnet (part) |
-| type.bit-member | client | part | ads-client, ads-rs (part), beckhoff-dotnet |
-| type.function-block | client | part | ads-async (part), ads-client, ads-rs (part), adslib (part), beckhoff-dotnet, plc4x (part), pyads (part) |
-| type.variant | client | no | beckhoff-dotnet |
-| type.oversampling-array | client | no | beckhoff-dotnet |
-| type.property | client | no | beckhoff-dotnet (part), pyads (part) |
-| type.native-struct | client | no | adslib (part), beckhoff-dotnet, pyads (part) |
-| sum.read-write | client | no | ads-client, ads-rs, beckhoff-dotnet |
-| sum.read-ex | client | no | ads-rs, beckhoff-dotnet |
-| sum.read-ex2 | client | no | beckhoff-dotnet |
-| sum.add-notification | client | no | ads-rs, beckhoff-dotnet |
-| sum.delete-notification | client | no | ads-rs, beckhoff-dotnet |
-| sum.handle-get | client | part | ads-client, beckhoff-dotnet |
-| sum.handle-release | client | part | ads-client, beckhoff-dotnet |
-| sum.handle-read | client | no | beckhoff-dotnet |
-| sum.split | client | no | pyads |
-| sum.plc-specific | client | no | beckhoff-dotnet |
-| sum.fallback | client | no | beckhoff-dotnet |
-| notification.in-context | client | no | ads-async (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
-| notification.invalidated | client | part | beckhoff-dotnet |
-| notification.device-state | client | no | ads-client, beckhoff-dotnet |
-| notification.prune-unknown | client | no | ads-async, ads-client |
-| rpc.array | client | no | beckhoff-dotnet (part) |
-| rpc.in-out | client | no | beckhoff-dotnet (part) |
-| service.start-process | client | no | adslib (part) |
-| service.registry | client | no | adslib |
-| service.license | client | no | adslib (part) |
-| service.rt-info | client | no | adslib (part) |
-| service.io-devices | client | no | adslib (part) |
-| service.file-manage | client | no | ads-async (part) |
-| service.shared-cores | client | no | adslib |
-| service.ethercat-master | client | no | adslib (part) |
-| service.ipc-diagnostics | client | no | beckhoff-dotnet (part) |
-| service.restart-detection | client | no | ads-client, adslib, beckhoff-dotnet |
-| service.restart-wait | client | no | ads-client (part), adslib, beckhoff-dotnet |
-| service.redundancy-state | client | no | beckhoff-dotnet |
-| service.target-project | client | no | ads-rs (part) |
-| service.system-log | client | no | ads-async |
-| service.file-stat | client | no | ads-async (part) |
-| service.pci-scan | client | no | adslib |
-| service.ethercat-dc-diagnosis | client | no | adslib |
-| service.ethercat-command | client | no | adslib (part) |
-| transport.local-router | server | no | beckhoff-dotnet |
-| transport.own-router | server | part | beckhoff-dotnet |
-| transport.secure-ads-login | server | no | beckhoff-dotnet |
-| transport.unix-socket | server | no | beckhoff-dotnet |
-| discovery.add-route-udp | server | no | ads-rs (part) |
-| discovery.list-routes-ads | server | no | beckhoff-dotnet |
-| symbol.attributes | server | no | ads-async (part), pyads (part) |
-| symbol.retain-data-area | server | no | ads-async (part), beckhoff-dotnet (part), pyads (part) |
-| type-table.attributes | server | no | beckhoff-dotnet (part) |
-| type-table.methods | server | no | beckhoff-dotnet |
-| type-table.inheritance | server | no | beckhoff-dotnet (part) |
-| type-table.tmc | server | no | ads-async (part) |
-| type-table.string-encoding | server | no | beckhoff-dotnet (part) |
-| type.time | server | no | ads-async (part), beckhoff-dotnet, pyads (part) |
-| type.date | server | no | ads-async (part), beckhoff-dotnet, pyads (part) |
-| type.ldate | server | no | beckhoff-dotnet, pyads (part) |
-| type.bit-member | server | no | ads-async (part), beckhoff-dotnet (part) |
-| type.union | server | no | pyads (part) |
-| type.pointer | server | no | beckhoff-dotnet (part), pyads (part) |
-| type.reference | server | no | beckhoff-dotnet (part), pyads (part) |
-| type.interface | server | no | pyads (part) |
-| sum.add-notification | server | no | ads-rs (part) |
-| sum.delete-notification | server | no | ads-rs |
-| sum.without-results | server | no | ads-async (part) |
-| rpc.call | server | no | beckhoff-dotnet |
-| rpc.signature | server | no | beckhoff-dotnet |
-| rpc.elementary | server | no | beckhoff-dotnet |
-| rpc.return | server | no | beckhoff-dotnet |
-| rpc.outputs | server | no | beckhoff-dotnet |
-| rpc.struct | server | no | beckhoff-dotnet (part) |
-| rpc.string | server | no | beckhoff-dotnet |
-| rpc.in-out | server | no | beckhoff-dotnet (part) |
-| service.file-open-close | server | no | ads-rs (part) |
-| service.file-read-write | server | no | ads-rs (part) |
-| service.file-delete | server | no | ads-rs (part) |
-| service.target-info | server | no | beckhoff-dotnet (part) |
+| Lacks, whole or in part | Role | Here | Missing parts | References that have them |
+|---|---|---|---|---|
+| transport.pipelining | client | no |  | ads-async, ads-client, adslib, beckhoff-dotnet, pyads (part) |
+| transport.local-router | client | no |  | ads-client, ads-rs, adslib (part), beckhoff-dotnet, pyads (part) |
+| transport.own-router | client | no |  | adslib, beckhoff-dotnet, pyads |
+| transport.secure-ads | client | part |  | adslib, beckhoff-dotnet (part) |
+| transport.router-note | client | no |  | ads-client, beckhoff-dotnet |
+| transport.relative-net-id | client | no |  | adslib |
+| transport.secure-ads-login | client | no |  | adslib, beckhoff-dotnet |
+| transport.unix-socket | client | no |  | beckhoff-dotnet |
+| transport.fail-fast | client | no |  | beckhoff-dotnet |
+| discovery.remote-fingerprint | client | part |  | ads-rs, adslib, plc4x (part) |
+| discovery.host-details | client | part |  | ads-rs (part), adslib (part), beckhoff-dotnet |
+| discovery.nat-route | client | no |  | beckhoff-dotnet (part) |
+| command.read-write | client | no |  | ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet, pyads |
+| command.error-texts | client | part |  | ads-async (part), ads-client, ads-rs, adslib (part), beckhoff-dotnet, plc4x (part), pyads |
+| symbol.upload-info | client | no |  | ads-client, adslib, beckhoff-dotnet |
+| symbol.info-by-name | client | no |  | ads-rs |
+| symbol.value-by-name | client | no |  | ads-client (part), beckhoff-dotnet (part) |
+| symbol.version-changed | client | part |  | ads-client, beckhoff-dotnet, plc4x (part) |
+| symbol.bit | client | part |  | ads-async (part), ads-client (part), ads-rs, adslib (part), beckhoff-dotnet (part), pyads (part) |
+| symbol.dereference | client | part |  | ads-async, ads-client (part), ads-rs, adslib (part), beckhoff-dotnet, pyads (part) |
+| symbol.attributes | client | no |  | ads-async (part), ads-client, adslib (part), beckhoff-dotnet, plc4x (part), pyads (part) |
+| symbol.flags | client | part |  | ads-async, ads-client, ads-rs, adslib, beckhoff-dotnet (part), plc4x (part), pyads (part) |
+| symbol.static-address | client | raw |  | adslib (part), pyads (part) |
+| symbol.handle-get-ex | client | no |  | ads-client |
+| symbol.retain-data-area | client | no |  | adslib (part), pyads (part) |
+| symbol.pattern-search | client | part |  | beckhoff-dotnet |
+| symbol.array-range | client | no |  | plc4x |
+| symbol.write-partial | client | no |  | ads-client |
+| symbol.extended-flags | client | no |  | ads-client, beckhoff-dotnet |
+| symbol.context | client | no |  | beckhoff-dotnet |
+| type-table.upload | client | part |  | ads-client, ads-rs, beckhoff-dotnet, plc4x |
+| type-table.by-name | client | no |  | ads-client, beckhoff-dotnet |
+| type-table.members | client | part |  | ads-client, ads-rs, beckhoff-dotnet, plc4x |
+| type-table.enum-values | client | part |  | ads-client (part), beckhoff-dotnet |
+| type-table.attributes | client | no |  | ads-client, beckhoff-dotnet |
+| type-table.guid | client | no |  | ads-client, beckhoff-dotnet |
+| type-table.inheritance | client | no |  | ads-client (part), beckhoff-dotnet |
+| type-table.string-encoding | client | no |  | ads-client, beckhoff-dotnet |
+| type-table.base-types-tc2 | client | no |  | ads-client |
+| type-table.enum-comments | client | no |  | ads-client |
+| type-table.deref-item | client | no |  | ads-client (part) |
+| type-table.refactor-info | client | no |  | beckhoff-dotnet (part) |
+| type-table.protection-levels | client | no |  | beckhoff-dotnet (part) |
+| type.bit-member | client | part | decode, encode | ads-client, beckhoff-dotnet |
+| type.union | client | part | encode, write | ads-client (part), ads-rs (part), adslib (part), beckhoff-dotnet (part), plc4x (part), pyads |
+| type.pointer | client | part | encode, write | ads-client (part), ads-rs (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
+| type.reference | client | part | encode, write | ads-rs (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
+| type.function-block | client | part | decode, encode, write | ads-client, ads-rs (part), adslib (part), beckhoff-dotnet, plc4x (part), pyads (part) |
+| type.interface | client | part | encode, write | ads-client (part), ads-rs (part), pyads |
+| type.variant | client | no | describe, read, decode, encode, write | beckhoff-dotnet |
+| type.any-size-array | client | no | describe | beckhoff-dotnet |
+| type.oversampling-array | client | no | describe, read, decode, encode, write | beckhoff-dotnet |
+| type.property | client | no | describe, read, decode | beckhoff-dotnet (part), pyads (part) |
+| type.native-struct | client | no | read, decode, encode, write | adslib (part), beckhoff-dotnet, pyads (part) |
+| sum.read-write | client | no |  | ads-client, ads-rs, beckhoff-dotnet |
+| sum.read-ex | client | no |  | ads-rs, beckhoff-dotnet |
+| sum.read-ex2 | client | no |  | beckhoff-dotnet |
+| sum.add-notification | client | no |  | ads-rs, beckhoff-dotnet |
+| sum.delete-notification | client | no |  | ads-rs, beckhoff-dotnet |
+| sum.handle-get | client | part |  | ads-client, beckhoff-dotnet |
+| sum.handle-release | client | part |  | ads-client, beckhoff-dotnet |
+| sum.handle-read | client | no |  | beckhoff-dotnet |
+| sum.split | client | no |  | pyads |
+| sum.plc-specific | client | no |  | beckhoff-dotnet |
+| sum.fallback | client | no |  | beckhoff-dotnet |
+| notification.in-context | client | no | modes-5-and-6, other-numbers, context-by-number | ads-async (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
+| notification.invalidated | client | part |  | beckhoff-dotnet |
+| notification.device-state | client | no |  | ads-client, beckhoff-dotnet |
+| notification.prune-unknown | client | no |  | ads-async, ads-client |
+| rpc.array | client | no |  | beckhoff-dotnet (part) |
+| rpc.in-out | client | no |  | beckhoff-dotnet (part) |
+| service.start-process | client | no |  | adslib (part) |
+| service.registry | client | no |  | adslib |
+| service.license | client | no |  | adslib (part) |
+| service.rt-info | client | no |  | adslib (part) |
+| service.io-devices | client | no |  | adslib (part) |
+| service.file-manage | client | no |  | ads-async (part) |
+| service.shared-cores | client | no |  | adslib |
+| service.ethercat-master | client | no |  | adslib (part) |
+| service.ipc-diagnostics | client | no |  | beckhoff-dotnet (part) |
+| service.restart-detection | client | no |  | ads-client, adslib, beckhoff-dotnet |
+| service.restart-wait | client | no |  | ads-client (part), adslib, beckhoff-dotnet |
+| service.redundancy-state | client | no |  | beckhoff-dotnet |
+| service.target-project | client | no |  | ads-rs (part) |
+| service.system-log | client | no |  | ads-async |
+| service.file-stat | client | no |  | ads-async (part) |
+| service.pci-scan | client | no |  | adslib |
+| service.ethercat-dc-diagnosis | client | no |  | adslib |
+| service.ethercat-command | client | no |  | adslib (part) |
+| transport.local-router | server | no |  | beckhoff-dotnet |
+| transport.own-router | server | part |  | beckhoff-dotnet |
+| transport.secure-ads-login | server | no |  | beckhoff-dotnet |
+| transport.unix-socket | server | no |  | beckhoff-dotnet |
+| discovery.add-route-udp | server | no |  | ads-rs (part) |
+| discovery.list-routes-ads | server | no |  | beckhoff-dotnet |
+| command.add-notification | server | part | group-of-the-application | beckhoff-dotnet (part) |
+| command.read-write | server | part | files, group-of-the-application | ads-rs (part), beckhoff-dotnet (part) |
+| symbol.attributes | server | no |  | ads-async (part), pyads (part) |
+| symbol.static-address | server | part | inputs-and-outputs | ads-async (part), beckhoff-dotnet (part), pyads (part) |
+| symbol.retain-data-area | server | no |  | ads-async (part), beckhoff-dotnet (part), pyads (part) |
+| type-table.attributes | server | no |  | beckhoff-dotnet (part) |
+| type-table.methods | server | no |  | beckhoff-dotnet |
+| type-table.inheritance | server | no | name-of-the-base | beckhoff-dotnet (part) |
+| type-table.tmc | server | no | symbols | ads-async (part) |
+| type-table.string-encoding | server | no |  | beckhoff-dotnet (part) |
+| type.time | server | no |  | ads-async (part), beckhoff-dotnet, pyads (part) |
+| type.date | server | no |  | ads-async (part), beckhoff-dotnet, pyads (part) |
+| type.ldate | server | no |  | beckhoff-dotnet, pyads (part) |
+| type.bit-member | server | no | describe, read-one-bit | ads-async (part), beckhoff-dotnet (part) |
+| type.union | server | no | bytes | pyads (part) |
+| type.pointer | server | no | describe, bytes | beckhoff-dotnet (part), pyads (part) |
+| type.reference | server | no | describe, bytes | beckhoff-dotnet (part), pyads (part) |
+| type.function-block | server | part | describe, methods | beckhoff-dotnet (part) |
+| type.interface | server | no | bytes | pyads (part) |
+| sum.add-notification | server | no |  | ads-rs (part) |
+| sum.delete-notification | server | no |  | ads-rs |
+| sum.without-results | server | no |  | ads-async (part) |
+| rpc.call | server | no |  | beckhoff-dotnet |
+| rpc.signature | server | no |  | beckhoff-dotnet |
+| rpc.elementary | server | no |  | beckhoff-dotnet |
+| rpc.return | server | no |  | beckhoff-dotnet |
+| rpc.outputs | server | no |  | beckhoff-dotnet |
+| rpc.struct | server | no |  | beckhoff-dotnet (part) |
+| rpc.string | server | no |  | beckhoff-dotnet |
+| rpc.in-out | server | no |  | beckhoff-dotnet (part) |
+| service.file-open-close | server | no |  | ads-rs (part) |
+| service.file-read-write | server | no |  | ads-rs (part) |
+| service.file-delete | server | no |  | ads-rs (part) |
+| service.target-info | server | no |  | beckhoff-dotnet (part) |
+| service.system-state | server | part | port-10000 | ads-rs (part) |
 
-In the client it has these, and no reference has them as whole: discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, symbol.online-change, type.ldate, notification.loss, rpc.online-change, service.target-info.
+In the client it has these, or parts of them, and no reference has: discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, symbol.online-change, type.ldate, notification.loss, rpc.online-change, service.target-info.
 
-In the server it has these, and no reference has them as whole: discovery.identify, discovery.broadcast, command.notification, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.flags, sum.read, sum.read-ex2, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, notification.max-delay, notification.multi-sample, notification.cleanup, service.plc-control.
+In the server it has these, or parts of them, and no reference has: transport.secure-ads, discovery.identify, discovery.broadcast, command.notification, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.flags, type.subrange, sum.read, sum.read-ex2, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, notification.max-delay, notification.multi-sample, notification.cleanup, service.plc-control.
 
 ### go-ads
 
 | Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |
 |---|---|---|---|---|---|
-| client | 95 | 10 | 12 | 50 | 42 |
-| server | 65 | 33 | 1 | 11 | 80 |
+| client | 89 | 10 | 18 | 51 | 41 |
+| server | 58 | 36 | 5 | 11 | 80 |
 
-| Lacks, whole or in part | Role | Here | References that have it |
-|---|---|---|---|
-| transport.local-router | client | no | ads-client, ads-rs, adslib (part), beckhoff-dotnet, pyads (part) |
-| transport.own-router | client | no | adslib, beckhoff-dotnet, pyads |
-| transport.secure-ads | client | part | adslib, beckhoff-dotnet (part) |
-| transport.router-note | client | no | ads-client, beckhoff-dotnet |
-| transport.relative-net-id | client | no | adslib |
-| transport.secure-ads-login | client | no | adslib, beckhoff-dotnet |
-| transport.unix-socket | client | no | beckhoff-dotnet |
-| discovery.remote-fingerprint | client | part | ads-rs, adslib, plc4x (part) |
-| discovery.host-details | client | part | ads-rs (part), adslib (part), beckhoff-dotnet |
-| discovery.nat-route | client | no | beckhoff-dotnet (part) |
-| command.error-texts | client | part | ads-async (part), ads-client, ads-rs, adslib (part), beckhoff-dotnet, plc4x (part), pyads |
-| symbol.upload-info | client | raw | ads-client, adslib, beckhoff-dotnet |
-| symbol.info-by-name | client | raw | ads-rs |
-| symbol.bit | client | part | ads-async (part), ads-client (part), ads-rs, adslib (part), beckhoff-dotnet (part), pyads (part) |
-| symbol.dereference | client | part | ads-async, ads-client (part), ads-rs, adslib (part), beckhoff-dotnet, pyads (part) |
-| symbol.static-address | client | raw | adslib (part), pyads (part) |
-| symbol.handle-get-ex | client | no | ads-client |
-| symbol.retain-data-area | client | no | adslib (part), pyads (part) |
-| symbol.pattern-search | client | no | beckhoff-dotnet |
-| symbol.array-range | client | no | plc4x |
-| symbol.write-partial | client | no | ads-client |
-| symbol.extended-flags | client | no | ads-client, beckhoff-dotnet |
-| symbol.context | client | raw | beckhoff-dotnet |
-| type-table.string-encoding | client | no | ads-client, beckhoff-dotnet |
-| type-table.base-types-tc2 | client | part | ads-client |
-| type-table.enum-comments | client | no | ads-client |
-| type-table.deref-item | client | no | ads-client (part) |
-| type-table.refactor-info | client | no | beckhoff-dotnet (part) |
-| type-table.protection-levels | client | no | beckhoff-dotnet (part) |
-| type.bit-member | client | part | ads-client, ads-rs (part), beckhoff-dotnet |
-| type.function-block | client | part | ads-async (part), ads-client, ads-rs (part), adslib (part), beckhoff-dotnet, plc4x (part), pyads (part) |
-| type.variant | client | no | beckhoff-dotnet |
-| type.oversampling-array | client | no | beckhoff-dotnet |
-| type.native-struct | client | no | adslib (part), beckhoff-dotnet, pyads (part) |
-| sum.add-notification | client | no | ads-rs, beckhoff-dotnet |
-| sum.delete-notification | client | no | ads-rs, beckhoff-dotnet |
-| sum.split | client | part | pyads |
-| sum.plc-specific | client | no | beckhoff-dotnet |
-| sum.fallback | client | no | beckhoff-dotnet |
-| notification.by-symbol | client | part | ads-async (part), ads-client, adslib (part), beckhoff-dotnet, plc4x (part), pyads |
-| notification.device-state | client | raw | ads-client, beckhoff-dotnet |
-| notification.prune-unknown | client | no | ads-async, ads-client |
-| rpc.array | client | no | beckhoff-dotnet (part) |
-| rpc.in-out | client | no | beckhoff-dotnet (part) |
-| service.start-process | client | no | adslib (part) |
-| service.registry | client | no | adslib |
-| service.license | client | no | adslib (part) |
-| service.rt-info | client | no | adslib (part) |
-| service.io-devices | client | no | adslib (part) |
-| service.file-manage | client | no | ads-async (part) |
-| service.shared-cores | client | no | adslib |
-| service.ethercat-master | client | no | adslib (part) |
-| service.ipc-diagnostics | client | no | beckhoff-dotnet (part) |
-| service.restart-detection | client | part | ads-client, adslib, beckhoff-dotnet |
-| service.restart-wait | client | no | ads-client (part), adslib, beckhoff-dotnet |
-| service.redundancy-state | client | raw | beckhoff-dotnet |
-| service.target-project | client | no | ads-rs (part) |
-| service.system-log | client | no | ads-async |
-| service.file-stat | client | no | ads-async (part) |
-| service.pci-scan | client | no | adslib |
-| service.ethercat-dc-diagnosis | client | no | adslib |
-| service.ethercat-command | client | no | adslib (part) |
-| transport.local-router | server | no | beckhoff-dotnet |
-| transport.own-router | server | part | beckhoff-dotnet |
-| transport.secure-ads-login | server | no | beckhoff-dotnet |
-| transport.unix-socket | server | no | beckhoff-dotnet |
-| discovery.list-routes-ads | server | raw | beckhoff-dotnet |
-| symbol.retain-data-area | server | no | ads-async (part), beckhoff-dotnet (part), pyads (part) |
-| type-table.string-encoding | server | no | beckhoff-dotnet (part) |
-| sum.add-notification | server | no | ads-rs (part) |
-| sum.delete-notification | server | no | ads-rs |
-| sum.without-results | server | no | ads-async (part) |
-| rpc.in-out | server | no | beckhoff-dotnet (part) |
-| service.target-info | server | no | beckhoff-dotnet (part) |
+| Lacks, whole or in part | Role | Here | Missing parts | References that have them |
+|---|---|---|---|---|
+| transport.local-router | client | no |  | ads-client, ads-rs, adslib (part), beckhoff-dotnet, pyads (part) |
+| transport.own-router | client | no |  | adslib, beckhoff-dotnet, pyads |
+| transport.secure-ads | client | part |  | adslib, beckhoff-dotnet (part) |
+| transport.router-note | client | no |  | ads-client, beckhoff-dotnet |
+| transport.relative-net-id | client | no |  | adslib |
+| transport.secure-ads-login | client | no |  | adslib, beckhoff-dotnet |
+| transport.unix-socket | client | no |  | beckhoff-dotnet |
+| discovery.remote-fingerprint | client | part |  | ads-rs, adslib, plc4x (part) |
+| discovery.host-details | client | part |  | ads-rs (part), adslib (part), beckhoff-dotnet |
+| discovery.nat-route | client | no |  | beckhoff-dotnet (part) |
+| command.error-texts | client | part |  | ads-async (part), ads-client, ads-rs, adslib (part), beckhoff-dotnet, plc4x (part), pyads |
+| symbol.upload-info | client | raw |  | ads-client, adslib, beckhoff-dotnet |
+| symbol.info-by-name | client | raw |  | ads-rs |
+| symbol.bit | client | part |  | ads-async (part), ads-client (part), ads-rs, adslib (part), beckhoff-dotnet (part), pyads (part) |
+| symbol.dereference | client | part |  | ads-async, ads-client (part), ads-rs, adslib (part), beckhoff-dotnet, pyads (part) |
+| symbol.static-address | client | raw |  | adslib (part), pyads (part) |
+| symbol.handle-get-ex | client | no |  | ads-client |
+| symbol.retain-data-area | client | no |  | adslib (part), pyads (part) |
+| symbol.pattern-search | client | no |  | beckhoff-dotnet |
+| symbol.array-range | client | no |  | plc4x |
+| symbol.write-partial | client | no |  | ads-client |
+| symbol.extended-flags | client | no |  | ads-client, beckhoff-dotnet |
+| symbol.context | client | raw |  | beckhoff-dotnet |
+| type-table.string-encoding | client | no |  | ads-client, beckhoff-dotnet |
+| type-table.base-types-tc2 | client | part |  | ads-client |
+| type-table.enum-comments | client | no |  | ads-client |
+| type-table.deref-item | client | no |  | ads-client (part) |
+| type-table.refactor-info | client | no |  | beckhoff-dotnet (part) |
+| type-table.protection-levels | client | no |  | beckhoff-dotnet (part) |
+| type.bit-member | client | part | decode, encode | ads-client, beckhoff-dotnet |
+| type.union | client | part | encode, write | ads-async (part), ads-client (part), ads-rs (part), adslib (part), beckhoff-dotnet (part), plc4x (part), pyads |
+| type.pointer | client | part | encode, write | ads-async (part), ads-client (part), ads-rs (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
+| type.reference | client | part | encode, write | ads-rs (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
+| type.function-block | client | part | decode, encode, write | ads-async (part), ads-client, ads-rs (part), adslib (part), beckhoff-dotnet, plc4x (part), pyads (part) |
+| type.interface | client | part | encode, write | ads-client (part), ads-rs (part), adslib (part), pyads |
+| type.variant | client | no | describe, read, decode, encode, write | beckhoff-dotnet |
+| type.any-size-array | client | no | describe | beckhoff-dotnet |
+| type.oversampling-array | client | no | describe, read, decode, encode, write | beckhoff-dotnet |
+| type.property | client | part | read, decode | pyads (part) |
+| type.native-struct | client | no | read, decode, encode, write | adslib (part), beckhoff-dotnet, pyads (part) |
+| sum.add-notification | client | no |  | ads-rs, beckhoff-dotnet |
+| sum.delete-notification | client | no |  | ads-rs, beckhoff-dotnet |
+| sum.split | client | part |  | pyads |
+| sum.plc-specific | client | no |  | beckhoff-dotnet |
+| sum.fallback | client | no |  | beckhoff-dotnet |
+| notification.in-context | client | part | context-by-number | beckhoff-dotnet (part) |
+| notification.by-symbol | client | part |  | ads-async (part), ads-client, adslib (part), beckhoff-dotnet, plc4x (part), pyads |
+| notification.device-state | client | raw |  | ads-client, beckhoff-dotnet |
+| notification.prune-unknown | client | no |  | ads-async, ads-client |
+| rpc.array | client | no |  | beckhoff-dotnet (part) |
+| rpc.in-out | client | no |  | beckhoff-dotnet (part) |
+| service.start-process | client | no |  | adslib (part) |
+| service.registry | client | no |  | adslib |
+| service.license | client | no |  | adslib (part) |
+| service.rt-info | client | no |  | adslib (part) |
+| service.io-devices | client | no |  | adslib (part) |
+| service.file-manage | client | no |  | ads-async (part) |
+| service.shared-cores | client | no |  | adslib |
+| service.ethercat-master | client | no |  | adslib (part) |
+| service.ipc-diagnostics | client | no |  | beckhoff-dotnet (part) |
+| service.restart-detection | client | part |  | ads-client, adslib, beckhoff-dotnet |
+| service.restart-wait | client | no |  | ads-client (part), adslib, beckhoff-dotnet |
+| service.redundancy-state | client | raw |  | beckhoff-dotnet |
+| service.target-project | client | no |  | ads-rs (part) |
+| service.system-log | client | no |  | ads-async |
+| service.file-stat | client | no |  | ads-async (part) |
+| service.pci-scan | client | no |  | adslib |
+| service.ethercat-dc-diagnosis | client | no |  | adslib |
+| service.ethercat-command | client | no |  | adslib (part) |
+| transport.local-router | server | no |  | beckhoff-dotnet |
+| transport.own-router | server | part |  | beckhoff-dotnet |
+| transport.secure-ads-login | server | no |  | beckhoff-dotnet |
+| transport.unix-socket | server | no |  | beckhoff-dotnet |
+| discovery.list-routes-ads | server | raw |  | beckhoff-dotnet |
+| command.add-notification | server | part | group-of-the-application | beckhoff-dotnet (part) |
+| symbol.static-address | server | part | inputs-and-outputs | ads-async (part), beckhoff-dotnet (part), pyads (part) |
+| symbol.retain-data-area | server | no |  | ads-async (part), beckhoff-dotnet (part), pyads (part) |
+| type-table.tmc | server | part | symbols | ads-async (part) |
+| type-table.string-encoding | server | no |  | beckhoff-dotnet (part) |
+| type.bit-member | server | part | read-one-bit | ads-async (part) |
+| sum.add-notification | server | no |  | ads-rs (part) |
+| sum.delete-notification | server | no |  | ads-rs |
+| sum.without-results | server | no |  | ads-async (part) |
+| rpc.in-out | server | no |  | beckhoff-dotnet (part) |
+| service.target-info | server | no |  | beckhoff-dotnet (part) |
 
-In the client it has these, and no reference has them as whole: discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, symbol.value-by-name, symbol.online-change, type-table.tmc, type.ldate, notification.loss, rpc.online-change, service.target-info.
+In the client it has these, or parts of them, and no reference has: discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, symbol.value-by-name, symbol.online-change, type-table.tmc, type.ldate, notification.loss, rpc.online-change, service.target-info.
 
-In the server it has these, and no reference has them as whole: discovery.identify, discovery.broadcast, discovery.add-route-udp, discovery.temporary-route, command.notification, command.read-write, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.attributes, symbol.flags, type-table.attributes, type-table.guid, sum.read, sum.read-ex2, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, notification.max-delay, notification.multi-sample, notification.cleanup, notification.loss, notification.invalidated, rpc.struct, service.file-open-close, service.file-read-write, service.file-delete, service.file-find, service.system-state, service.plc-control.
+In the server it has these, or parts of them, and no reference has: transport.secure-ads, discovery.identify, discovery.broadcast, discovery.add-route-udp, discovery.temporary-route, command.notification, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.attributes, symbol.flags, type-table.attributes, type-table.guid, type-table.inheritance, type.subrange, type.union, sum.read, sum.read-ex2, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, notification.max-delay, notification.multi-sample, notification.cleanup, notification.loss, notification.invalidated, rpc.struct, service.file-open-close, service.file-read-write, service.file-delete, service.file-find, service.system-state, service.plc-control.
 
 ## Support
 

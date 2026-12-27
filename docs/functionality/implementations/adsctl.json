@@ -131,7 +131,12 @@
     "evidence": "cmd/tls.go:183",
     "verification": "partial",
     "testEvidence": "interop/secure_test.go:177",
-    "note": "Experimental. With the clients of .NET and AdsLib."
+    "note": "Experimental. With the clients of .NET and AdsLib.",
+    "aspects": {
+     "common-ca": "supported",
+     "fingerprint": "supported",
+     "pre-shared-key": "unsupported"
+    }
    }
   },
   "transport.mqtt": {
@@ -547,7 +552,14 @@
     "evidence": "cmd/serve.go:334",
     "verification": "partial",
     "testEvidence": "interop/interop_test.go:408",
-    "note": "As go-ads: its symbols, two modes. The .NET client needs --compat dotnet-add-notification."
+    "note": "As go-ads: its symbols, two modes. The .NET client needs --compat dotnet-add-notification.",
+    "aspects": {
+     "by-address": "supported",
+     "by-handle": "supported",
+     "symbol-version": "supported",
+     "group-of-the-application": "unsupported",
+     "sends-samples": "supported"
+    }
    }
   },
   "command.delete-notification": {
@@ -599,7 +611,13 @@
     "evidence": "cmd/serve.go:334",
     "verification": "partial",
     "testEvidence": "interop/interop_test.go:402",
-    "note": "The services of go-ads only, no index groups of your own."
+    "note": "The services of go-ads only, no index groups of your own.",
+    "aspects": {
+     "symbols": "supported",
+     "sums": "supported",
+     "files": "unsupported",
+     "group-of-the-application": "unsupported"
+    }
    }
   },
   "command.device-state-by-index": {
@@ -958,7 +976,12 @@
     "evidence": "cmd/serve.go:298",
     "verification": "partial",
     "testEvidence": "interop/interop_test.go:410",
-    "note": "0x4020 is the memory of the symbols, in their order; no other area."
+    "note": "0x4020 is the memory of the symbols, in their order; no other area.",
+    "aspects": {
+     "memory": "supported",
+     "inputs-and-outputs": "unsupported",
+     "bits": "unsupported"
+    }
    }
   },
   "symbol.handle-get-ex": {
@@ -1634,11 +1657,8 @@
     "verification": "none",
     "note": "The bounds have no meaning.",
     "aspects": {
-     "describe": "supported",
-     "read": "supported",
-     "decode": "supported",
-     "encode": "partial",
-     "write": "partial"
+     "describe": "partial",
+     "bytes": "supported"
     }
    }
   },
@@ -1979,10 +1999,8 @@
     "note": "Bytes under a type name, not described.",
     "aspects": {
      "describe": "unsupported",
-     "read": "supported",
-     "decode": "unsupported",
-     "encode": "unsupported",
-     "write": "partial"
+     "bytes": "supported",
+     "methods": "unsupported"
     }
    }
   },
@@ -2806,7 +2824,11 @@
     "api": "adsctl serve --address <netid>:10000 --allow-control",
     "evidence": "cmd/serve.go:303",
     "verification": "none",
-    "note": "serve has no system service at port 10000."
+    "note": "serve has no system service at port 10000.",
+    "aspects": {
+     "state-change-of-a-device": "supported",
+     "port-10000": "unsupported"
+    }
    }
   },
   "service.license": {

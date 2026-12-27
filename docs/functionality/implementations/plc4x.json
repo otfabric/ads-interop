@@ -1754,7 +1754,12 @@
     "access": "low",
     "api": "AdsAddDeviceNotificationRequest with AdsTransMode",
     "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:1234-1242",
-    "note": "A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+    "note": "A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)",
+    "aspects": {
+     "modes-5-and-6": "raw",
+     "other-numbers": "raw",
+     "context-by-number": "unsupported"
+    }
    },
    "server": {
     "status": "not-applicable"

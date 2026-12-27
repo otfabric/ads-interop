@@ -450,7 +450,14 @@
     "api": "ServerCircuit._add_notification",
     "evidence": "ads_async/protocol.py:1378-1391",
     "note": "By handle only; gives a handle, and never sends a sample",
-    "deviation": "Accepts a notification and never sends a sample"
+    "deviation": "Accepts a notification and never sends a sample",
+    "aspects": {
+     "by-address": "unsupported",
+     "by-handle": "supported",
+     "symbol-version": "unsupported",
+     "group-of-the-application": "unsupported",
+     "sends-samples": "unsupported"
+    }
    }
   },
   "command.delete-notification": {
@@ -495,7 +502,13 @@
     "access": "high",
     "api": "ServerCircuit",
     "evidence": "ads_async/protocol.py:1460-1531",
-    "note": "For 0xF003, 0xF009 and 0xF080; any other group gives 0x700"
+    "note": "For 0xF003, 0xF009 and 0xF080; any other group gives 0x700",
+    "aspects": {
+     "symbols": "supported",
+     "sums": "partial",
+     "files": "unsupported",
+     "group-of-the-application": "unsupported"
+    }
    }
   },
   "command.device-state-by-index": {
@@ -792,7 +805,12 @@
     "access": "high",
     "api": "Database.index_groups",
     "evidence": "ads_async/protocol.py:1444-1458; ads_async/symbols.py:423-446,510-517",
-    "note": "Reads the bytes of %M, %I and %Q of a TmcDatabase; no bits, no sizes, no writing"
+    "note": "Reads the bytes of %M, %I and %Q of a TmcDatabase; no bits, no sizes, no writing",
+    "aspects": {
+     "memory": "partial",
+     "inputs-and-outputs": "partial",
+     "bits": "unsupported"
+    }
    }
   },
   "symbol.handle-get-ex": {
@@ -1043,7 +1061,11 @@
     "access": "high",
     "api": "symbols.TmcDatabase",
     "evidence": "ads_async/symbols.py:196-278,457-501",
-    "note": "Symbols and members of a .tmc file for the server, with the package pytmc, which is optional. No description of types"
+    "note": "Symbols and members of a .tmc file for the server, with the package pytmc, which is optional. No description of types",
+    "aspects": {
+     "types": "unsupported",
+     "symbols": "supported"
+    }
    }
   },
   "type-table.string-encoding": {
@@ -1613,11 +1635,9 @@
     "evidence": "ads_async/symbols.py:45-61,128-132,154-157,203-209",
     "note": "Can be read. write_bits applies & to a bytearray, which fails",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "supported",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "describe": "unsupported",
+     "read-one-bit": "supported",
+     "write-one-bit": "unsupported"
     }
    }
   },
@@ -1721,11 +1741,9 @@
     "evidence": "ads_async/symbols.py:239-278,304-342,564-582",
     "note": "As type.struct",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "partial",
-     "encode": "supported",
-     "write": "unsupported"
+     "describe": "unsupported",
+     "bytes": "supported",
+     "methods": "unsupported"
     }
    }
   },
@@ -2088,7 +2106,12 @@
     "access": "high",
     "api": "mode=AdsTransmissionMode.SERVERCYCLE2, SERVERONCHA2",
     "evidence": "ads_async/constants.py:423-424",
-    "note": "The modes 5 and 6"
+    "note": "The modes 5 and 6",
+    "aspects": {
+     "modes-5-and-6": "supported",
+     "other-numbers": "unsupported",
+     "context-by-number": "unsupported"
+    }
    },
    "server": {
     "status": "unsupported",

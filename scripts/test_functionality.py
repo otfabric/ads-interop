@@ -112,9 +112,41 @@ class Case(unittest.TestCase):
         page = "\n".join(self.matrix(docs, {}, adapters=("x", "y")).union())
         self.assertIn("| client | 1 | 0 | 1 | 0 | 0 |", page)
         self.assertIn("| server | 0 | 0 | 0 | 0 | 2 |", page)  # raw counts for nobody
-        self.assertIn("| a.one | client | part | x, y |", page)
+        self.assertIn("| a.one | client | part |  | x, y |", page)
         docs[2] = implementation("own")
-        self.assertIn("In the server it has these, and no reference has them as whole: a.one.", "\n".join(self.matrix(docs, {}, adapters=("x", "y")).union()))
+        self.assertIn("In the server it has these, or parts of them, and no reference has: a.one.", "\n".join(self.matrix(docs, {}, adapters=("x", "y")).union()))
+
+    def test_union_of_parts(self):
+        """x describes, y reads: together they have both, and one that only describes does not match."""
+        def cell(*there):
+            return {"client": {**YES, "status": "partial", "note": "n", "aspects": {a: "supported" if a in there else "unsupported" for a in ASPECTS}}, "server": NO}
+        for own, how, counts in ((["describe"], ("part", ["read"]), "0 | 0 | 1 | 0 | 0"), (["describe", "read"], ("matches", []), "1 | 0 | 0 | 0 | 0"),
+                                 (["describe", "read", "write"], ("exceeds", []), "0 | 1 | 0 | 0 | 0"), ([], ("lacks", ["describe", "read"]), "0 | 0 | 0 | 1 | 0"),
+                                 (["write"], ("part", ["describe", "read"]), "0 | 0 | 1 | 0 | 0")):
+            docs = [implementation(n, **{"a.one": {"client": NO, "server": NO}, "b.int": c}) for n, c in (("x", cell("describe")), ("y", cell("read")), ("own", cell(*own)))]
+            m = self.matrix(docs, {}, adapters=("x", "y"))
+            self.assertEqual(m.against("own", "b.int", "client", ["x", "y"]), how)
+            *numbers, nobody = counts.split(" | ")
+            self.assertIn("| client | %s | %d |" % (" | ".join(numbers), int(nobody) + 1), "\n".join(m.union()))  # and a.one, which nobody has
+        self.assertIn("| b.int | client | part | describe, read | x (part), y (part) |", "\n".join(m.union()))
+
+    def test_incomparable(self):
+        part = {**YES, "status": "partial", "note": "n"}
+        docs = [implementation("x", **{"a.one": {"client": part, "server": YES}}), implementation("y"), implementation("own", **{"a.one": {"client": part, "server": {"status": "not-applicable"}}})]
+        cases = {"one.a": {"y > x": "pass"}, "two": {}}
+        docs[1]["features"]["a.one"] = {"client": part, "server": YES}
+        m = self.matrix(docs, cases, adapters=("x", "y"))
+        self.assertEqual(m.problems(), ["a.one of the client is partial for own and for the references: it needs aspects", "a.one of the server is not-applicable for own, and a reference has it"])
+        self.assertIn("| server | 0 | 0 | 0 | 1 | 1 |", "\n".join(m.union()))  # not left out
+        # Parts of a feature of its own.
+        m.features["a.one"][1]["aspects"] = {"client": ["left", "right"]}
+        self.assertTrue(any("needs the aspects left, right" in p for p in m.problems()))
+        docs[0]["features"]["a.one"] = {"client": {**part, "aspects": {"left": "supported", "right": "unsupported"}}, "server": YES}
+        for d in (docs[1], docs[2]):
+            d["features"]["a.one"] = {"client": {**part, "aspects": {"left": "unsupported", "right": "supported"}}, "server": YES}
+        m.implementations = {d["implementation"]: d for d in docs}
+        self.assertEqual(m.problems(), [])
+        self.assertEqual(m.against("own", "a.one", "client", ["x", "y"]), ("part", ["left"]))
 
     def test_lost_coverage(self):
         m = self.matrix([implementation(n) for n in "xyz"], self.CASES)

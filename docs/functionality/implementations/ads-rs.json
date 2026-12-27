@@ -468,7 +468,14 @@
     "access": "high",
     "api": "do_add_notif",
     "evidence": "src/test/mod.rs:415-433",
-    "note": "One at a time, always with the handle 132; 0x4020 only; ignores mode and times"
+    "note": "One at a time, always with the handle 132; 0x4020 only; ignores mode and times",
+    "aspects": {
+     "by-address": "partial",
+     "by-handle": "unsupported",
+     "symbol-version": "unsupported",
+     "group-of-the-application": "unsupported",
+     "sends-samples": "supported"
+    }
    }
   },
   "command.delete-notification": {
@@ -513,7 +520,13 @@
     "access": "high",
     "api": "do_read_write",
     "evidence": "src/test/mod.rs:272-413",
-    "note": "For the sum commands, files and one symbol"
+    "note": "For the sum commands, files and one symbol",
+    "aspects": {
+     "symbols": "partial",
+     "sums": "supported",
+     "files": "supported",
+     "group-of-the-application": "unsupported"
+    }
    }
   },
   "command.device-state-by-index": {
@@ -782,7 +795,12 @@
     "access": "high",
     "api": "do_read, do_write",
     "evidence": "src/test/mod.rs:229,259",
-    "note": "0x4020 only"
+    "note": "0x4020 only",
+    "aspects": {
+     "memory": "supported",
+     "inputs-and-outputs": "unsupported",
+     "bits": "unsupported"
+    }
    }
   },
   "symbol.handle-get-ex": {
@@ -2367,7 +2385,11 @@
     "access": "high",
     "api": "do_write_control",
     "evidence": "src/test/mod.rs:194-211",
-    "note": "Any port is the same device"
+    "note": "Any port is the same device",
+    "aspects": {
+     "state-change-of-a-device": "supported",
+     "port-10000": "partial"
+    }
    }
   },
   "service.license": {

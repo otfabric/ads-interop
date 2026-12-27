@@ -128,7 +128,12 @@
     "access": "high",
     "api": "AmsTcpIpRouter.ServerTls",
     "evidence": "T:TwinCAT.Ads.TcpRouter.AdsSecureServer; P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls",
-    "note": "Shared CA only, and a certificate of the CA replaces the route. Run by `make secure`; the readme of the package contradicts itself on Secure ADS"
+    "note": "Shared CA only, and a certificate of the CA replaces the route. Run by `make secure`; the readme of the package contradicts itself on Secure ADS",
+    "aspects": {
+     "common-ca": "supported",
+     "fingerprint": "unsupported",
+     "pre-shared-key": "unsupported"
+    }
    }
   },
   "transport.mqtt": {
@@ -554,7 +559,14 @@
     "access": "high",
     "api": "AdsSymbolicServer.OnAddDeviceNotificationAsync",
     "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnAddDeviceNotificationAsync",
-    "note": "By handle (0xF005) only; index group and offset, and the symbol version, get 0x701"
+    "note": "By handle (0xF005) only; index group and offset, and the symbol version, get 0x701. An application that overrides the method can answer them, and sends the samples itself",
+    "aspects": {
+     "by-address": "unsupported",
+     "by-handle": "supported",
+     "symbol-version": "unsupported",
+     "group-of-the-application": "partial",
+     "sends-samples": "supported"
+    }
    }
   },
   "command.delete-notification": {
@@ -599,7 +611,13 @@
     "access": "high",
     "api": "AdsSymbolicServer.OnReadWriteAsync",
     "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadWriteAsync",
-    "note": "For the index groups of symbols, types and methods; others need OnReadWriteIgIoAsync overridden"
+    "note": "For the index groups of symbols, types and methods; others need OnReadWriteIgIoAsync overridden",
+    "aspects": {
+     "symbols": "supported",
+     "sums": "unsupported",
+     "files": "unsupported",
+     "group-of-the-application": "supported"
+    }
    }
   },
   "command.device-state-by-index": {
@@ -898,7 +916,12 @@
     "access": "high",
     "api": "DataArea(name, indexGroup, indexOffset, size)",
     "evidence": "M:TwinCAT.Ads.Server.TypeSystem.DataArea.#ctor",
-    "note": "An area may have any index group; only at the start of a declared symbol, no bits (0x4021: 0x701, seen)"
+    "note": "An area may have any index group; only at the start of a declared symbol, no bits (0x4021: 0x701, seen)",
+    "aspects": {
+     "memory": "partial",
+     "inputs-and-outputs": "partial",
+     "bits": "unsupported"
+    }
    }
   },
   "symbol.handle-get-ex": {
@@ -1204,7 +1227,11 @@
     "access": "high",
     "api": "StructType(name, baseType, fields)",
     "evidence": "M:TwinCAT.Ads.TypeSystem.StructType.#ctor",
-    "note": "The name of the base type is encoded. From the assembly; no fixture has it and it was not run"
+    "note": "The name of the base type is encoded. From the assembly; no fixture has it and it was not run",
+    "aspects": {
+     "name-of-the-base": "supported",
+     "members-of-the-base": "unverified"
+    }
    }
   },
   "type-table.tmc": {
@@ -1792,11 +1819,9 @@
     "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.BitMappingType.#ctor",
     "note": "Can be declared in a structure; whether a single bit can be read or written was not run",
     "aspects": {
-     "describe": "partial",
-     "read": "unverified",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "unverified"
+     "describe": "supported",
+     "read-one-bit": "unverified",
+     "write-one-bit": "unverified"
     }
    }
   },
@@ -1850,10 +1875,8 @@
     "note": "An address without a target behind it. From the assembly; no fixture has it and it was not run",
     "aspects": {
      "describe": "supported",
-     "read": "partial",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "bytes": "unverified",
+     "target": "unsupported"
     }
    }
   },
@@ -1880,10 +1903,8 @@
     "note": "What a read of it gives was not run",
     "aspects": {
      "describe": "supported",
-     "read": "unverified",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "unverified"
+     "bytes": "unverified",
+     "target": "unverified"
     }
    }
   },
@@ -1910,10 +1931,8 @@
     "note": "Declared as a structure with methods",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "supported"
+     "bytes": "unverified",
+     "methods": "supported"
     }
    }
   },
@@ -2287,7 +2306,12 @@
     "access": "high",
     "api": "NotificationSettings(AdsTransMode.CyclicInContext or OnChangeInContext, ..)",
     "evidence": "M:TwinCAT.Ads.NotificationSettings.#ctor; F:TwinCAT.Ads.AdsTransMode.CyclicInContext; F:TwinCAT.Ads.AdsTransMode.OnChangeInContext",
-    "note": "Modes 5 and 6; none for 7 and 8, but 16 to 31 for a given context. Not run"
+    "note": "Modes 5 and 6; none for 7 and 8, but 16 to 31 for a given context. Not run",
+    "aspects": {
+     "modes-5-and-6": "supported",
+     "other-numbers": "unsupported",
+     "context-by-number": "supported"
+    }
    },
    "server": {
     "status": "unsupported",

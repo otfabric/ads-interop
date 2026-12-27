@@ -1713,7 +1713,12 @@
     "access": "high",
     "api": "AdsNotificationAttrib::nTransMode",
     "evidence": "AdsLib/standalone/AdsDef.h:328",
-    "note": "Names modes 5 and 6; modes 7 and 8 only as a number."
+    "note": "Names modes 5 and 6; modes 7 and 8 only as a number.",
+    "aspects": {
+     "modes-5-and-6": "supported",
+     "other-numbers": "supported",
+     "context-by-number": "unsupported"
+    }
    },
    "server": {
     "status": "not-applicable"

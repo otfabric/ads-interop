@@ -440,7 +440,14 @@
     "access": "high",
     "api": "AdvancedHandler",
     "evidence": "src/pyads/testserver/advanced_handler.py:426",
-    "note": "By index group and offset only, not by handle. Two variables can get the same notification handle."
+    "note": "By index group and offset only, not by handle. Two variables can get the same notification handle.",
+    "aspects": {
+     "by-address": "supported",
+     "by-handle": "unsupported",
+     "symbol-version": "unverified",
+     "group-of-the-application": "unsupported",
+     "sends-samples": "supported"
+    }
    }
   },
   "command.delete-notification": {
@@ -482,7 +489,13 @@
     "access": "high",
     "api": "AdvancedHandler",
     "evidence": "src/pyads/testserver/advanced_handler.py:312",
-    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection."
+    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection.",
+    "aspects": {
+     "symbols": "supported",
+     "sums": "partial",
+     "files": "unsupported",
+     "group-of-the-application": "unsupported"
+    }
    }
   },
   "command.device-state-by-index": {
@@ -772,7 +785,12 @@
     "access": "high",
     "api": "PLCVariable(index_group, index_offset)",
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
-    "note": "Only at the first byte of a variable."
+    "note": "Only at the first byte of a variable.",
+    "aspects": {
+     "memory": "partial",
+     "inputs-and-outputs": "partial",
+     "bits": "unsupported"
+    }
    }
   },
   "symbol.handle-get-ex": {
@@ -1374,11 +1392,8 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported"
     }
    }
   },
@@ -1607,11 +1622,8 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported"
     }
    }
   },
@@ -1637,11 +1649,9 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported",
+     "target": "unsupported"
     }
    }
   },
@@ -1667,11 +1677,9 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported",
+     "target": "unsupported"
     }
    }
   },
@@ -1697,11 +1705,9 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported",
+     "methods": "unsupported"
     }
    }
   },
@@ -1727,11 +1733,8 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported"
     }
    }
   },
@@ -2045,7 +2048,12 @@
     "access": "high",
     "api": "NotificationAttrib(trans_mode)",
     "evidence": "src/pyads/structs.py:166",
-    "note": "Any number is passed on; the modes have no names."
+    "note": "Any number is passed on; the modes have no names.",
+    "aspects": {
+     "modes-5-and-6": "unsupported",
+     "other-numbers": "supported",
+     "context-by-number": "unsupported"
+    }
    },
    "server": {
     "status": "unsupported",
