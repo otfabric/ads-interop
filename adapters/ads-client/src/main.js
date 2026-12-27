@@ -13,7 +13,7 @@ const OPERATIONS = ['device-info', 'state', 'read', 'write', 'read-raw', 'write-
   'write-control', 'read-write', 'write-value', 'read-by-name', 'symbol-info', 'types', 'symbol-version', 'subscribe', 'sum-handles'];
 // Of the contract, and not of the library: it has nothing for them, or numbers only.
 const UNSUPPORTED = ['identify', 'add-route', 'sum-read-ex', 'sum-read-ex2', 'sum-notify', 'file-read', 'file-write', 'file-delete', 'file-list', 'file-append', 'file-rename', 'system-state'];
-const COMMON = ['host', 'port', 'target-netid', 'target-port', 'local-netid', 'timeout-ms'];
+const COMMON = ['host', 'port', 'target-netid', 'target-port', 'local-netid', 'timeout-ms', 'local-router'];
 const OWN = {
   read: ['symbol', 'length'],
   write: ['symbol', 'data'],
@@ -304,6 +304,14 @@ function parse(op, f, timeout) {
   }
 }
 
+function localRouter(f) {
+  for (const name of ['host', 'port', 'local-netid']) if (f.optional(name) !== undefined) throw new Usage(`--local-router does not go with --${name}`);
+  const at = f.need('local-router');
+  const [, host, port] = /^([0-9.]+):([0-9]+)$/.exec(at) ?? [];
+  if (!host || port < 1 || port > 65535) throw new Usage(`--local-router ${at} is not IP:PORT, which is all the library has`);
+  return { routerAddress: host, routerTcpPort: Number(port) };
+}
+
 async function client(args) {
   const op = args[0] ?? '';
   const fail = (status, code, adsError, message) => {
@@ -317,10 +325,13 @@ async function client(args) {
   const settings = {
     targetAmsNetId: f.netId('target-netid'),
     targetAdsPort: f.number('target-port', 1, 65535),
-    routerAddress: f.need('host'),
-    routerTcpPort: f.number('port', 1, 65535, 48898),
-    localAmsNetId: f.netId('local-netid'),
-    localAdsPort: 40000,
+    // Without an address of its own the library asks the router for one.
+    ...(f.optional('local-router') !== undefined ? localRouter(f) : {
+      routerAddress: f.need('host'),
+      routerTcpPort: f.number('port', 1, 65535, 48898),
+      localAmsNetId: f.netId('local-netid'),
+      localAdsPort: 40000,
+    }),
     timeoutDelay: timeout,
     autoReconnect: false,
     hideConsoleWarnings: true,
@@ -361,7 +372,7 @@ async function main(args) {
       print({
         schemaVersion: '1.0', adapter: ADAPTER, adapterVersion: build.adapterVersion, protocol: 'ads',
         upstream: { name: 'ads-client', version: build.upstreamVersion, revision: build.upstreamRevision, license: 'MIT', independentEngine: true },
-        roles: { server: false, client: true }, clientOperations: OPERATIONS,
+        roles: { server: false, client: true }, clientOperations: OPERATIONS, localRouter: { client: ['tcp'] },
       });
       return 0;
     case 'print-fixture':

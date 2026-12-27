@@ -17,8 +17,8 @@ namespace AdsInterop;
 /// does the protocol: symbol and type upload, handles, access by address and
 /// notifications. This class only keeps the bytes of the values.
 /// </summary>
-sealed class FixtureServer(Fixture fixture, IConfiguration configuration)
-    : AdsSymbolicServer(fixture.AdsPort, fixture.DeviceName, configuration, NullLoggerFactory.Instance)
+sealed class FixtureServer(Fixture fixture, IConfiguration configuration, ushort? port = null)
+    : AdsSymbolicServer(port ?? fixture.AdsPort, fixture.DeviceName, configuration, NullLoggerFactory.Instance)
 {
     readonly Dictionary<string, byte[]> _values = fixture.Symbols.ToDictionary(s => s.Name, s => s.Data, StringComparer.OrdinalIgnoreCase);
     readonly Lock _lock = new();
@@ -150,12 +150,21 @@ static class ServerCommand
         try { fixture = Fixture.Load(Fixture.PathOf(flags.Get("fixture") ?? "baseline")); }
         catch (Exception e) { Console.Error.WriteLine($"invalid fixture: {e.Message}"); return 2; }
 
+        var program = flags.Get("local-router") is { } at ? LocalRouter.Parse(at) : null;
+        if (program != null && (tls != null || routes.Count > 0 || flags.Get("port") != null || flags.Get("local-socket") != null))
+            throw new UsageException("--local-router goes with --fixture and --ads-port only: the router has the rest");
+        var own = flags.Get("ads-port") == null ? null : (ushort?)flags.Number("ads-port", null, 1, 65535);
+        if (own != null && program == null) throw new UsageException("--ads-port goes with --local-router");
+        var channel = flags.Get("local-socket") is { } path ? LocalRouter.Parse("unix:" + path) : null;
+
         using var stop = new CancellationTokenSource();
         void Stop(PosixSignalContext c) { c.Cancel = true; stop.Cancel(); }
         using var term = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Stop);
         using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Stop);
 
-        var configuration = Program.RouterConfiguration(fixture.NetId, port, routes, tls);
+        if (program != null) return await Registered(fixture, program.Program(), own ?? (ushort)fixture.AdsPort, stop);
+
+        var configuration = Program.RouterConfiguration(fixture.NetId, port, routes, tls, channel);
         var router = new AmsTcpIpRouter(configuration, tls == null ? NullLoggerFactory.Instance : new Connections());
         var routing = router.StartAsync(stop.Token);
         var server = new FixtureServer(fixture, configuration);
@@ -185,6 +194,33 @@ static class ServerCommand
             File.WriteAllText(ReadyFile, "");
             Program.Print(new { @event = "ready", adapter = Program.Adapter, fixture = fixture.Name, netId = fixture.NetId, adsPort = fixture.AdsPort, port });
             await Task.WhenAny(serving, system, routing);
+        }
+        catch (OperationCanceledException) { }
+        File.Delete(ReadyFile);
+        if (!stop.IsCancellationRequested) { Console.Error.WriteLine("the server stopped by itself"); return 1; }
+        Program.Print(new { @event = "stopped" });
+        return 0;
+    }
+
+    /// <summary>The device alone, as a program at the router of its machine.</summary>
+    static async Task<int> Registered(Fixture fixture, IConfiguration configuration, ushort port, CancellationTokenSource stop)
+    {
+        var server = new FixtureServer(fixture, configuration, port);
+        var connected = new TaskCompletionSource();
+        server.ServerConnectionStateChanged += (_, e) => { if (e.State == ServerConnectionState.Connected) connected.TrySetResult(); };
+        try
+        {
+            var serving = server.ConnectServerAndWaitAsync(stop.Token);
+            await Task.WhenAny(connected.Task, serving);
+            if (!connected.Task.IsCompletedSuccessfully)
+            {
+                Console.Error.WriteLine($"cannot register: {serving.Exception?.InnerException?.Message}");
+                return 1;
+            }
+            server.StartProgram(stop.Token);
+            File.WriteAllText(ReadyFile, "");
+            Program.Print(new { @event = "ready", adapter = Program.Adapter, fixture = fixture.Name, netId = server.ServerAddress?.NetId.ToString(), adsPort = port, port = (int?)null });
+            await serving;
         }
         catch (OperationCanceledException) { }
         File.Delete(ReadyFile);

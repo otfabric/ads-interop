@@ -46,6 +46,23 @@ class Judge(unittest.TestCase):
         error = {"code": "ads-error", "adsError": 1808, "message": "no"}
         self.assertIsNone(selftest.mismatch((1, None, 1808), "read", "a", 1, answer(error=error)))
 
+    def judged(self, difference, status, stdout, want=(0, {}, None), operation="write"):
+        results = selftest.Results("smoke")
+        reproduced = selftest.judge(results, "x.y", {"client": "a", "server": "b"}, 0, want, difference, operation, status, stdout)
+        return results.rows[0]["outcome"], reproduced
+
+    def test_judge(self):
+        """Every suite takes an answer for right only when all of it is, also where it differs in a known way."""
+        good = answer({}, operation="write")
+        self.assertEqual(self.judged(None, 0, good), ("pass", False))
+        for status, out in [(0, ""), (0, answer({})), (0, good.replace('"a"', '"b"')), (1, good), (0, answer({"data": "01"}, operation="write"))]:
+            self.assertEqual(self.judged(None, status, out), ("fail", False), out)
+        known = ["a", "b", "x", "timeout", "why", "https://example.com"]
+        late = answer(error={"code": "timeout", "adsError": None, "message": "no"}, operation="write")
+        self.assertEqual(self.judged(known, 4, late), ("known-difference", True))
+        for status, out in [(0, late), (1, late), (4, ""), (4, late.replace('"write"', '"read"')), (4, late.replace('"a"', '"b"')), (0, good)]:
+            self.assertEqual(self.judged(known, status, out), ("fail", False), out)
+
     def test_mismatch(self):
         error = {"code": "ads-error", "adsError": 1808, "message": "no"}
         for want, status, out in [

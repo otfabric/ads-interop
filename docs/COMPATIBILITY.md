@@ -111,8 +111,23 @@ A pair of one project is no independent evidence. The test target has a state an
 - A refusal only counts when it was seen, and for the right reason: what the router says about the connection it rejected, what the test target got, and why the .NET client refuses. AdsLib gives an error code and no reason.
 - Without TLS there is no answer on this port. A client with a certificate of another CA gets none, and no client accepts a server of another CA.
 - **`adslib-ignores-the-name`**: with a shared CA, AdsLib accepts any certificate of that CA for any address. That is written down in [TlsSocket.cpp](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/TlsSocket.cpp): devices are mostly addressed by IP, and the CA is taken as enough. The .NET client refuses it. The [manual of Secure ADS](https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf) has TwinCAT compare the name, unless a route says `IgnoreCn`. So whoever has a certificate of the CA can take the place of any device for a client of AdsLib.
+- No server here accepts a login with a user and a password. The clients of beckhoff-dotnet and adslib have one.
 - The .NET router lets a client in by its certificate and does not look at its routes, nor whether the NetID belongs to the certificate.
 - No TwinCAT runtime was tested.
+
+## Programs at a local router
+
+`make smoke` runs the programs of three adapters at the router of beckhoff-dotnet, in the same network and with the same volume. Each reads the state, writes a value, reads it back and subscribes to it: once with the device that belongs to the router, and once with one that registered as they did.
+
+| Client | TCP | Unix socket |
+|---|---|---|
+| beckhoff-dotnet | passes | passes |
+| ads-client | passes | the library has none |
+| ads-rs | passes, except the subscription | the library has none |
+
+- ads-rs drops the notifications for the reason it has without a router: `dotnet-server-notification-length`.
+- So two implementations agree with Beckhoff's .NET router on the messages of a registration, over TCP. The socket was only used by the .NET packages themselves, which is no independent evidence.
+- It is the router of the package TcpRouter, and no TwinCAT router was tested.
 
 ## Notification times
 
