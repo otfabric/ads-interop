@@ -63,7 +63,14 @@
      "title": "Secure ADS: TLS with self-signed certificates, certificates of a common CA, or a pre-shared key",
      "mechanism": "TCP 8016",
      "basis": "documented",
-     "source": "https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf"
+     "source": "https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf",
+     "aspects": {
+      "server": [
+       "common-ca",
+       "fingerprint",
+       "pre-shared-key"
+      ]
+     }
     },
     {
      "id": "transport.mqtt",
@@ -85,6 +92,39 @@
      "mechanism": "TLS to the broker",
      "basis": "documented",
      "source": "https://infosys.beckhoff.com/content/1033/tc3_grundlagen/17769091979.html"
+    },
+    {
+     "id": "transport.router-note",
+     "title": "State of the local router: started, stopped, removed",
+     "mechanism": "AMS/TCP command 0x1001",
+     "basis": "observed"
+    },
+    {
+     "id": "transport.relative-net-id",
+     "title": "NetID 0.0.0.0.x.y, completed with that of the system",
+     "mechanism": "library",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/AdsDef.cpp"
+    },
+    {
+     "id": "transport.secure-ads-login",
+     "title": "Secure ADS: a user and a password make the target add a route for a self-signed certificate",
+     "mechanism": "user and password in the connect information, flags 0x1F0",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/TlsConfig.h"
+    },
+    {
+     "id": "transport.unix-socket",
+     "title": "Local router over a Unix domain socket",
+     "mechanism": "the messages of the local router on tcsyssrv.ams.sock",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "transport.fail-fast",
+     "title": "Requests end at once for a time after a lost connection, instead of each waiting for its limit",
+     "mechanism": "library",
+     "basis": "observed"
     }
    ]
   },
@@ -179,7 +219,7 @@
     {
      "id": "discovery.list-routes-udp",
      "title": "Reads the routes over UDP",
-     "mechanism": "UDP 48899, service ReadRoutes; its number was not found",
+     "mechanism": "UDP 48899, service ReadRoutes; the development branch of PLC4X takes service 8 for it",
      "basis": "header",
      "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
     },
@@ -189,6 +229,47 @@
      "mechanism": "port 10000, index group 801 with the TLS flag",
      "basis": "header",
      "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.host-details",
+     "title": "Description, full host name and fingerprint in the answer of the discovery",
+     "mechanism": "UDP 48899, service 1, tags 6, 18 and 20",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.nat-route",
+     "title": "A route to a system whose NetID differs from the one used here",
+     "mechanism": "index group 801, flag and NetID at the end",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.sub-route",
+     "title": "More NetIDs behind one route",
+     "mechanism": "index group 806, or a list in the request of 801",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.route-fragment",
+     "title": "Largest fragment of a route",
+     "mechanism": "index group 801, field of the request; tag 16 over UDP",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.encrypted-credentials",
+     "title": "User and password of a new route encrypted",
+     "mechanism": "UDP 48899, service 6, tags 14 and 15",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "discovery.connect-by-address",
+     "title": "Connects with the IP address only: asks for the NetID, and adds a route when one is missing",
+     "mechanism": "library; known from RuneRoven/go-ads",
+     "basis": "observed"
     }
    ]
   },
@@ -236,7 +317,16 @@
      "title": "AddDeviceNotification",
      "mechanism": "command 6",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440296075.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440296075.html",
+     "aspects": {
+      "server": [
+       "by-address",
+       "by-handle",
+       "symbol-version",
+       "group-of-the-application",
+       "sends-samples"
+      ]
+     }
     },
     {
      "id": "command.delete-notification",
@@ -257,7 +347,15 @@
      "title": "ReadWrite in one request",
      "mechanism": "command 9",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440300683.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tcadscommon/12440300683.html",
+     "aspects": {
+      "server": [
+       "symbols",
+       "sums",
+       "files",
+       "group-of-the-application"
+      ]
+     }
     },
     {
      "id": "command.device-state-by-index",
@@ -265,6 +363,13 @@
      "mechanism": "0xF100, offsets 0 and 2",
      "basis": "documented",
      "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    },
+    {
+     "id": "command.error-texts",
+     "title": "A text for the ADS return codes",
+     "mechanism": "library",
+     "basis": "documented",
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/374277003.html"
     }
    ]
   },
@@ -406,7 +511,14 @@
      "title": "PLC memory by address: %M, %I, %Q",
      "mechanism": "0x4020 and 0x4021 for %M; 0xF020, 0xF021, 0xF030 and 0xF031 for %I and %Q",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html",
+     "aspects": {
+      "server": [
+       "memory",
+       "inputs-and-outputs",
+       "bits"
+      ]
+     }
     },
     {
      "id": "symbol.handle-get-ex",
@@ -463,6 +575,64 @@
      "mechanism": "ReadWrite to 0xF060",
      "basis": "documented",
      "source": "https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html"
+    },
+    {
+     "id": "symbol.json-dom",
+     "title": "One JSON document in the device: read, set, delete, length",
+     "mechanism": "0xF071 to 0xF074",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "symbol.bit-by-address",
+     "title": "A bit of the inputs, outputs or the data area, with a byte offset",
+     "mechanism": "one index group for each bit: 0xF028, 0xF038 and 0x4048 onwards",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "symbol.image-watchdog",
+     "title": "Outputs that become safe when the client stops",
+     "mechanism": "0xF064, offset 1",
+     "basis": "observed"
+    },
+    {
+     "id": "symbol.pattern-search",
+     "title": "Finds symbols by a pattern",
+     "mechanism": "library",
+     "basis": "observed"
+    },
+    {
+     "id": "symbol.array-range",
+     "title": "A range of the elements of an array in one request",
+     "mechanism": "library",
+     "basis": "observed"
+    },
+    {
+     "id": "symbol.write-partial",
+     "title": "Writes some members of a structure and keeps the others",
+     "mechanism": "library: read, change, write",
+     "basis": "observed"
+    },
+    {
+     "id": "symbol.extended-flags",
+     "title": "More flags of a symbol: a pointer of the PLC, VARIANT and others",
+     "mechanism": "the end of an entry of 0xF009 and 0xF00B, with flag 0x8000",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "symbol.context",
+     "title": "The task that a symbol belongs to",
+     "mechanism": "bits 8 to 11 of the symbol flags",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/AdsDef.h"
+    },
+    {
+     "id": "symbol.upload-chunked",
+     "title": "Reads the symbols or types in parts",
+     "mechanism": "0xF00B and 0xF00E with an offset; known from RuneRoven/go-ads",
+     "basis": "observed"
     }
    ]
   },
@@ -523,13 +693,25 @@
      "id": "type-table.inheritance",
      "title": "Members and methods that a type inherits",
      "mechanism": "entry of 0xF00E",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "name-of-the-base",
+       "members-of-the-base"
+      ]
+     }
     },
     {
      "id": "type-table.tmc",
      "title": "Types and symbols from a .tmc file",
      "mechanism": "file",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "types",
+       "symbols"
+      ]
+     }
     },
     {
      "id": "type-table.string-encoding",
@@ -537,6 +719,40 @@
      "mechanism": "flags in the answer of 0xF00F",
      "basis": "header",
      "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123"
+    },
+    {
+     "id": "type-table.base-types-tc2",
+     "title": "Knows the elementary types that the table of TwinCAT 2 leaves out",
+     "mechanism": "library",
+     "basis": "observed"
+    },
+    {
+     "id": "type-table.enum-comments",
+     "title": "Comment and attributes of each enumeration value",
+     "mechanism": "the end of a type entry, flag 0x20000000",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "type-table.deref-item",
+     "title": "The type behind a pointer or reference",
+     "mechanism": "type entry, flag 0x10000000",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "type-table.refactor-info",
+     "title": "Earlier names of a renamed symbol or member",
+     "mechanism": "type entry, flag 0x01000000",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "type-table.protection-levels",
+     "title": "Rights of the levels of software protection",
+     "mechanism": "type entry, flag 0x00040000",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
     }
    ]
   },
@@ -613,7 +829,13 @@
      "id": "type.subrange",
      "title": "Subranges",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes"
+      ]
+     }
     },
     {
      "id": "type.struct",
@@ -656,36 +878,110 @@
      "title": "BIT members of a structure",
      "mechanism": "type table, flag 0x20",
      "basis": "header",
-     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123",
+     "aspects": {
+      "server": [
+       "describe",
+       "read-one-bit",
+       "write-one-bit"
+      ]
+     }
     },
     {
      "id": "type.union",
      "title": "Unions",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes"
+      ]
+     }
     },
     {
      "id": "type.pointer",
      "title": "Pointers and PVOID",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes",
+       "target"
+      ]
+     }
     },
     {
      "id": "type.reference",
      "title": "References",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes",
+       "target"
+      ]
+     }
     },
     {
      "id": "type.function-block",
      "title": "Instances of function blocks",
      "mechanism": "type table",
-     "basis": "observed"
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes",
+       "methods"
+      ]
+     }
     },
     {
      "id": "type.interface",
      "title": "Interfaces",
      "mechanism": "type table",
+     "basis": "observed",
+     "aspects": {
+      "server": [
+       "describe",
+       "bytes"
+      ]
+     }
+    },
+    {
+     "id": "type.variant",
+     "title": "VARIANT",
+     "mechanism": "the name with $ at the end: 24 bytes, then the value",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123"
+    },
+    {
+     "id": "type.any-size-array",
+     "title": "Arrays whose length another variable has",
+     "mechanism": "type table, flag 0x00100000; attribute TcArrayLengthIs",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "type.oversampling-array",
+     "title": "Arrays with one more element that stands for all samples",
+     "mechanism": "type table, flag 0x00000010",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "type.property",
+     "title": "Properties of a function block",
+     "mechanism": "type table, flag 0x40; read by handle, group 0xF019 in the symbol",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "type.native-struct",
+     "title": "A structure of the PLC as a structure or class of the language",
+     "mechanism": "library",
      "basis": "observed"
     }
    ],
@@ -805,6 +1101,12 @@
      "mechanism": "0xF080 with offset 0",
      "basis": "header",
      "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/standalone/AdsDef.h"
+    },
+    {
+     "id": "sum.fallback",
+     "title": "Single requests when the device has no sum commands",
+     "mechanism": "library",
+     "basis": "observed"
     }
    ]
   },
@@ -831,7 +1133,14 @@
      "title": "Modes in the context of the PLC task",
      "mechanism": "transmission modes 5 (cyclic) and 6 (on change)",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/9408259851.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_ads.net/9408259851.html",
+     "aspects": {
+      "client": [
+       "modes-5-and-6",
+       "other-numbers",
+       "context-by-number"
+      ]
+     }
     },
     {
      "id": "notification.max-delay",
@@ -898,6 +1207,12 @@
      "mechanism": "0xF100, offset 0",
      "basis": "documented",
      "source": "https://infosys.beckhoff.com/content/1033/tcadsdll2/12470795403.html"
+    },
+    {
+     "id": "notification.prune-unknown",
+     "title": "Deletes notifications that nobody here asked for",
+     "mechanism": "command 7 for the handle of an unknown sample",
+     "basis": "observed"
     }
    ]
   },
@@ -1034,7 +1349,13 @@
      "title": "State of the system service: run mode and config mode",
      "mechanism": "port 10000, command 5 with state 2 (RESET) or 16 (RECONFIG)",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tf3710_tc3_interface_for_labview/9988164363.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tf3710_tc3_interface_for_labview/9988164363.html",
+     "aspects": {
+      "server": [
+       "state-change-of-a-device",
+       "port-10000"
+      ]
+     }
     },
     {
      "id": "service.license",
@@ -1161,6 +1482,98 @@
      "mechanism": "port 500, index groups 0x1000 to 0x7300 + ID and 0xA000 + ID",
      "basis": "documented",
      "source": "https://infosys.beckhoff.com/content/1033/tc3_ads_intro/713061899.html"
+    },
+    {
+     "id": "service.restart-detection",
+     "title": "Notices that TwinCAT was started again",
+     "mechanism": "port 10000, 0xF0 (240): a counter that changes",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SysServAccess.cpp"
+    },
+    {
+     "id": "service.restart-wait",
+     "title": "Restarts TwinCAT and waits until it runs",
+     "mechanism": "port 10000: WriteControl, then 0xF0 until the counter changed",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SysServAccess.cpp"
+    },
+    {
+     "id": "service.redundancy-state",
+     "title": "State of a redundant controller",
+     "mechanism": "port 10000, 0xF0: the flags",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "service.target-project",
+     "title": "Platform and name of the project on the target",
+     "mechanism": "port 10000, 0x2BC (700), offsets 4 and 7",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "service.system-log",
+     "title": "Live messages of the TwinCAT logger",
+     "mechanism": "port 100, notification of group 1, offset 65535",
+     "basis": "observed"
+    },
+    {
+     "id": "service.file-stat",
+     "title": "Attributes and times of one file",
+     "mechanism": "port 10000, 0x86 (134)",
+     "basis": "observed"
+    },
+    {
+     "id": "service.pci-scan",
+     "title": "Finds PCI devices of the target",
+     "mechanism": "port 1, group 5, offset 3",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/RouterAccess.cpp"
+    },
+    {
+     "id": "service.ethercat-dc-diagnosis",
+     "title": "Statistics of the distributed clocks of an EtherCAT master",
+     "mechanism": "port 0xFFFF, group 0x2F",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/MasterDcStatAccess.cpp"
+    },
+    {
+     "id": "service.ethercat-command",
+     "title": "One EtherCAT command through the master",
+     "mechanism": "port 0xFFFF, group 0x2C",
+     "basis": "header",
+     "source": "https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/ECatAccess.cpp"
+    },
+    {
+     "id": "service.system-log-write",
+     "title": "Writes a line to the log of TwinCAT",
+     "mechanism": "port 100, command 8 without an answer; known from tcads-rs only",
+     "basis": "observed"
+    },
+    {
+     "id": "service.task-data",
+     "title": "Load of a task, and how often it took too long",
+     "mechanism": "port of the task, 0xF200, offsets 0 and 0x100; known from RuneRoven/go-ads and tc-otel",
+     "basis": "observed"
+    },
+    {
+     "id": "service.cpu-load",
+     "title": "Load of the real-time system and its limit",
+     "mechanism": "port 200, group 1, offsets 6, 7 and 0xF; known from RuneRoven/go-ads and tc-otel",
+     "basis": "observed"
+    },
+    {
+     "id": "service.host-shutdown",
+     "title": "Shuts down or restarts the computer",
+     "mechanism": "port 10000, WriteControl with state 12",
+     "basis": "observed"
+    },
+    {
+     "id": "service.product-version",
+     "title": "Version of the TwinCAT that is installed",
+     "mechanism": "port 10000, 0xA0 (160)",
+     "basis": "header",
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
     }
    ]
   },

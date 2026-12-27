@@ -20,6 +20,11 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | transport.mqtt | unsupported | – |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | – |  |  | D |  | No command or flag. |
 | transport.mqtt-tls | unsupported | – |  |  | D |  | No command or flag. |
+| transport.router-note | unsupported | – |  |  |  |  |  |
+| transport.relative-net-id | unsupported | – |  |  | D |  |  |
+| transport.secure-ads-login | unsupported | – |  |  | D |  |  |
+| transport.unix-socket | unsupported | – |  |  | D |  |  |
+| transport.fail-fast | unsupported | – |  |  |  |  |  |
 | discovery.identify | supported | – | `adsctl discover <address>` | cmd/discover.go:61 | D S X C |  |  |
 | discovery.broadcast | supported | – | `adsctl discover [--broadcast]` | cmd/discover.go:80 | D S X O |  | On loopback only. |
 | discovery.add-route-udp | supported | – | `adsctl route add-with-password` | cmd/route.go:278 | D S X R |  | ads-rs keeps no route. Password in clear only. |
@@ -34,6 +39,12 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | discovery.remote-fingerprint | partial | – | `adsctl discover (fingerprint in the JSON output)` | cmd/discover.go:32 | D S |  | Only what the device itself sends in the discovery answer; no test of adsctl has one. |
 | discovery.list-routes-udp | unsupported | – |  |  | D |  | adsctl route list works over ADS. |
 | discovery.add-secure-route | unsupported | – |  |  | D |  | No command or flag. |
+| discovery.host-details | partial | – | `adsctl discover` | cmd/discover.go:28 | D S |  | The fingerprint only |
+| discovery.nat-route | unsupported | – |  |  | D |  |  |
+| discovery.sub-route | unsupported | – |  |  | D |  |  |
+| discovery.route-fragment | unsupported | – |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | – |  |  | D |  |  |
+| discovery.connect-by-address | unsupported | – |  |  |  |  |  |
 | command.device-info | supported | – | `adsctl info` | cmd/device.go:157 | D S X C |  |  |
 | command.read | supported | – | `adsctl read --group --offset` | cmd/device.go:386 | D S X C |  |  |
 | command.write | supported | – | `adsctl write --group --offset` | cmd/device.go:529 | D S X O |  | Against another implementation only by name, and by address in a sum write. |
@@ -44,6 +55,7 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | command.notification | supported | – | `adsctl watch` | cmd/watch.go:326 | D S X C |  |  |
 | command.read-write | unsupported | – |  |  | D |  | No command with your own index group and data (LIMITATIONS.md). Handles, sums and calls use it. |
 | command.device-state-by-index | unsupported | – |  |  | D |  | adsctl state uses the command ReadState. |
+| command.error-texts | partial | – | `every command` | cmd/root.go:57 | D S |  | Those of go-ads |
 | symbol.upload-info | unsupported | – |  |  | D |  | go-ads uses 0xF00F. |
 | symbol.upload-info2 | supported | – | `adsctl symbols` | cmd/device.go:307 | D S X C |  |  |
 | symbol.upload | supported | – | `adsctl symbols [text]` | cmd/device.go:297 | D S X C |  |  |
@@ -72,6 +84,15 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | symbol.retain-data-area | unsupported | – |  |  | D |  | No command or flag. |
 | symbol.image-clear | unsupported | – |  |  | D |  | No command or flag. |
 | symbol.image-exchange | unsupported | – |  |  | D |  | No command or flag. |
+| symbol.json-dom | unsupported | – |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | – |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | – |  |  |  |  |  |
+| symbol.pattern-search | partial | – | `adsctl symbols <text>` | cmd/device.go:300 | S |  | A part of the name, no pattern |
+| symbol.array-range | unsupported | – |  |  |  |  |  |
+| symbol.write-partial | unsupported | – |  |  |  |  |  |
+| symbol.extended-flags | unsupported | – |  |  | D |  |  |
+| symbol.context | unsupported | – |  |  | D |  |  |
+| symbol.upload-chunked | unsupported | – |  |  |  |  |  |
 | type-table.upload | partial | – | `used by read, write, watch, sum, methods, call` | cmd/types.go:87 | D S X P |  | No command lists the types or shows one (LIMITATIONS.md). |
 | type-table.by-name | unsupported | – |  |  | D |  | Always the whole table. |
 | type-table.members | partial | – | `adsctl read (JSON of a value)` | cmd/types.go:254 | D S X P |  | Names in values only; types and offsets are not shown. |
@@ -82,6 +103,11 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | type-table.inheritance | unsupported | – |  |  |  |  |  |
 | type-table.tmc | unsupported | – |  |  |  |  | go-ads has package tmc; no command uses it. |
 | type-table.string-encoding | unsupported | – |  |  | D |  | go-ads does not decode the flags; STRING is always read as Latin-1. |
+| type-table.base-types-tc2 | unsupported | – |  |  |  |  |  |
+| type-table.enum-comments | unsupported | – |  |  | D |  |  |
+| type-table.deref-item | unsupported | – |  |  | D |  |  |
+| type-table.refactor-info | unsupported | – |  |  | D |  |  |
+| type-table.protection-levels | unsupported | – |  |  | D |  |  |
 | type.bool | supported | – | `adsctl read, write, watch, sum` | cmd/value.go:80 | D S X C |  | describe is a type name only. Read and written as a member of a structure at the .NET server; alone own. |
 | type.integers | supported | – | `adsctl read, write, watch, sum` | cmd/value.go:80 | D S X C |  | DINT and INT read and written at the .NET server; the others own. |
 | type.reals | supported | – | `adsctl read, write, watch, sum` | cmd/value.go:80 | D S X C |  | LREAL in a structure at the .NET server; REAL own. |
@@ -105,6 +131,11 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | type.reference | partial | – | `adsctl read; write --hex` | cmd/types.go:254 | S X O |  | As a pointer. |
 | type.function-block | partial | – | `adsctl read, methods; write --hex` | cmd/types.go:254 | S X O |  | One without a description is shown as bytes. A write by value is refused. Its methods were listed from the .NET server. |
 | type.interface | partial | – | `adsctl read; write --hex` | cmd/types.go:254 | S |  | Bytes in hex. No test here. |
+| type.variant | unsupported | – |  |  | D |  |  |
+| type.any-size-array | unsupported | – |  |  | D |  |  |
+| type.oversampling-array | unsupported | – |  |  | D |  |  |
+| type.property | unsupported | – |  |  | D |  |  |
+| type.native-struct | unsupported | – |  |  |  |  |  |
 | sum.read | supported | – | `adsctl sum read` | cmd/sum.go:198 | D S X C |  |  |
 | sum.write | supported | – | `adsctl sum write` | cmd/sum.go:290 | D S X C |  | By address at ads-rs. |
 | sum.read-write | unsupported | – |  |  | D |  | No command of its own; sum write uses it to open names. |
@@ -120,6 +151,7 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | sum.split | unsupported | – |  |  | D |  | More than 500 items is an error. |
 | sum.plc-specific | unsupported | – |  |  | D |  | No command or flag. |
 | sum.without-results | unsupported | – |  |  | D |  | go-ads always asks for the results. |
+| sum.fallback | unsupported | – |  |  |  |  |  |
 | notification.cyclic | supported | – | `adsctl watch --cyclic` | cmd/watch.go:136 | D S X O |  |  |
 | notification.on-change | supported | – | `adsctl watch` | cmd/watch.go:135 | D S X C |  | The first value; a later change only own. |
 | notification.in-context | unsupported | – |  |  | D |  | No flag. |
@@ -133,6 +165,7 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | notification.loss | supported | – | `adsctl watch, --fail-on-overflow` | cmd/watch.go:309 | S X O |  | Samples dropped by adsctl. |
 | notification.invalidated | partial | – | `adsctl watch --reconnect` | cmd/source.go:128 | D S X O |  | With --reconnect. Without it, the sample without data is printed as a value of no bytes. |
 | notification.device-state | unsupported | – |  |  | D |  | adsctl watch takes names only. |
+| notification.prune-unknown | unsupported | – |  |  |  |  |  |
 | rpc.call | supported | – | `adsctl call` | cmd/method.go:366 | D S X C |  | Experimental; no TwinCAT device was tried. |
 | rpc.signature | supported | – | `adsctl methods` | cmd/method.go:206 | S X C |  |  |
 | rpc.elementary | supported | – | `adsctl call` | cmd/method.go:283 | S X C |  |  |
@@ -170,6 +203,20 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | service.ethercat-master | unsupported | – |  |  | D |  | No command. |
 | service.ipc-diagnostics | unsupported | – |  |  | D |  | No command. |
 | service.nc | unsupported | – |  |  | D |  | No command. |
+| service.restart-detection | unsupported | – |  |  | D |  |  |
+| service.restart-wait | unsupported | – |  |  | D |  |  |
+| service.redundancy-state | unsupported | – |  |  | D |  |  |
+| service.target-project | unsupported | – |  |  | D |  |  |
+| service.system-log | unsupported | – |  |  |  |  |  |
+| service.file-stat | unsupported | – |  |  |  |  |  |
+| service.pci-scan | unsupported | – |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | – |  |  | D |  |  |
+| service.ethercat-command | unsupported | – |  |  | D |  |  |
+| service.system-log-write | unsupported | – |  |  |  |  |  |
+| service.task-data | unsupported | – |  |  |  |  |  |
+| service.cpu-load | unsupported | – |  |  |  |  |  |
+| service.host-shutdown | unsupported | – |  |  |  |  |  |
+| service.product-version | unsupported | – |  |  | D |  |  |
 | transaction.submit | unsupported | – |  |  |  |  | go-ads has it in an internal package only. |
 | transaction.status | unsupported | – |  |  |  |  | go-ads has it in an internal package only. |
 | transaction.cancel | unsupported | – |  |  |  |  | go-ads has it in an internal package only. |
@@ -190,6 +237,9 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | transport.mqtt | unsupported | – |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | – |  |  | D |  | Not in serve. |
 | transport.mqtt-tls | unsupported | – |  |  | D |  | Not in serve. |
+| transport.router-note | unsupported | – |  |  |  |  |  |
+| transport.secure-ads-login | unsupported | – |  |  | D |  |  |
+| transport.unix-socket | unsupported | – |  |  | D |  |  |
 | discovery.identify | supported | – | `adsctl serve --discovery` | cmd/serve.go:462 | D S X C |  |  |
 | discovery.broadcast | supported | – | `adsctl serve --discovery` | cmd/serve.go:462 | D S |  | Answers a broadcast as any request; no test sends serve one. |
 | discovery.add-route-udp | unsupported | – |  |  | D |  | serve refuses it on purpose. |
@@ -204,6 +254,11 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | discovery.remote-fingerprint | unsupported | – |  |  | D |  | serve --discovery sends none. |
 | discovery.list-routes-udp | unsupported | – |  |  | D |  | Not in serve. |
 | discovery.add-secure-route | unsupported | – |  |  | D |  | Not in serve. |
+| discovery.host-details | unsupported | – |  |  | D |  |  |
+| discovery.nat-route | unsupported | – |  |  | D |  |  |
+| discovery.sub-route | unsupported | – |  |  | D |  |  |
+| discovery.route-fragment | unsupported | – |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | – |  |  | D |  |  |
 | command.device-info | supported | – | `adsctl serve --name, version in --config` | cmd/serve.go:323 | D S X O |  | No foreign client asks serve for it. |
 | command.read | supported | – | `adsctl serve` | cmd/serve.go:298 | D S X C |  | Its symbols only; the foreign reads by address are items of a sum read. |
 | command.write | supported | – | `adsctl serve, rw` | cmd/serve.go:105 | D S X C |  |  |
@@ -242,6 +297,12 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | symbol.retain-data-area | unsupported | – |  |  | D |  | Not in serve. |
 | symbol.image-clear | unsupported | – |  |  | D |  | Not in serve. |
 | symbol.image-exchange | unsupported | – |  |  | D |  | Not in serve. |
+| symbol.json-dom | unsupported | – |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | – |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | – |  |  |  |  |  |
+| symbol.extended-flags | unsupported | – |  |  | D |  |  |
+| symbol.context | unsupported | – |  |  | D |  |  |
+| symbol.upload-chunked | unsupported | – |  |  |  |  |  |
 | type-table.upload | supported | – | `adsctl serve --config types` | cmd/serve.go:290 | D S X O |  |  |
 | type-table.by-name | supported | – | `adsctl serve` | cmd/serve.go:290 | D S |  | From go-ads; not tested here. |
 | type-table.members | supported | – | `adsctl serve --config types` | cmd/layout.go:158 | D S X O |  | Default alignment only; no attribute pack_mode. |
@@ -252,6 +313,10 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | type-table.inheritance | unsupported | – |  |  |  |  |  |
 | type-table.tmc | unsupported | – |  |  |  |  | --config is its own JSON format; it does not read a .tmc file. |
 | type-table.string-encoding | unsupported | – |  |  | D |  | go-ads sends zeros there. |
+| type-table.enum-comments | unsupported | – |  |  | D |  |  |
+| type-table.deref-item | unsupported | – |  |  | D |  |  |
+| type-table.refactor-info | unsupported | – |  |  | D |  |  |
+| type-table.protection-levels | unsupported | – |  |  | D |  |  |
 | type.bool | supported | – | `adsctl serve --symbol, --config` | cmd/layout.go:85 | D S X C |  | read in a structure independently verified. |
 | type.integers | supported | – | `adsctl serve --symbol, --config` | cmd/layout.go:85 | D S X C |  | DINT and INT. |
 | type.reals | supported | – | `adsctl serve --symbol, --config` | cmd/layout.go:85 | D S X C |  | REAL read independently verified. |
@@ -275,6 +340,10 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | type.reference | unsupported | – |  |  |  |  | --config has no references. |
 | type.function-block | partial | – | `adsctl serve --config hex` | cmd/serve.go:111 | S X O |  | Bytes under a type name, not described. |
 | type.interface | unsupported | – |  |  |  |  |  |
+| type.variant | unsupported | – |  |  | D |  |  |
+| type.any-size-array | unsupported | – |  |  | D |  |  |
+| type.oversampling-array | unsupported | – |  |  | D |  |  |
+| type.property | unsupported | – |  |  | D |  |  |
 | sum.read | supported | – | `adsctl serve` | cmd/serve.go:334 | D S X C |  |  |
 | sum.write | supported | – | `adsctl serve` | cmd/serve.go:334 | D S X C |  |  |
 | sum.read-write | supported | – | `adsctl serve` | cmd/serve.go:334 | D S X O |  |  |
@@ -336,6 +405,18 @@ Read at revision `46bdadaa7c350dc7bbde4bd98cf0e49bfc0d9457`.
 | service.ethercat-master | unsupported | – |  |  | D |  | Not in serve. |
 | service.ipc-diagnostics | unsupported | – |  |  | D |  | Not in serve. |
 | service.nc | unsupported | – |  |  | D |  | Not in serve. |
+| service.redundancy-state | unsupported | – |  |  | D |  |  |
+| service.target-project | unsupported | – |  |  | D |  |  |
+| service.system-log | unsupported | – |  |  |  |  |  |
+| service.file-stat | unsupported | – |  |  |  |  |  |
+| service.pci-scan | unsupported | – |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | – |  |  | D |  |  |
+| service.ethercat-command | unsupported | – |  |  | D |  |  |
+| service.system-log-write | unsupported | – |  |  |  |  |  |
+| service.task-data | unsupported | – |  |  |  |  |  |
+| service.cpu-load | unsupported | – |  |  |  |  |  |
+| service.host-shutdown | unsupported | – |  |  |  |  |  |
+| service.product-version | unsupported | – |  |  | D |  |  |
 | transaction.submit | unsupported | – |  |  |  |  |  |
 | transaction.status | unsupported | – |  |  |  |  |  |
 | transaction.cancel | unsupported | – |  |  |  |  |  |

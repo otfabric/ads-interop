@@ -126,6 +126,49 @@
     "status": "not-applicable"
    }
   },
+  "transport.router-note": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "event routerStateChange",
+    "evidence": "dist/ads-client.js:1619"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.relative-net-id": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.secure-ads-login": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.unix-socket": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.fail-fast": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "discovery.identify": {
    "client": {
     "status": "unsupported",
@@ -252,6 +295,54 @@
     "status": "not-applicable"
    }
   },
+  "discovery.host-details": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.nat-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.sub-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.route-fragment": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.encrypted-credentials": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.connect-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "command.device-info": {
    "client": {
     "status": "supported",
@@ -359,6 +450,17 @@
     "api": "Client.readRaw",
     "evidence": "dist/ads-commons.js:575; dist/ads-client.js:4772",
     "note": "A constant for the index group; the library itself uses it for a subscription"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.error-texts": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ADS_ERROR",
+    "evidence": "dist/ads-commons.js:312"
    },
    "server": {
     "status": "not-applicable"
@@ -675,6 +777,89 @@
     "status": "not-applicable"
    }
   },
+  "symbol.json-dom": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.bit-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.image-watchdog": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.pattern-search": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.array-range": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.write-partial": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "writeValue with autoFill",
+    "note": "Two requests: what the PLC changes in between is lost",
+    "evidence": "dist/ads-client.js:5573"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.extended-flags": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbol.extendedFlags",
+    "evidence": "dist/ads-client.js:1994"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.context": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsSymbol.flags",
+    "note": "A constant; the flags as a number",
+    "evidence": "dist/ads-commons.js:607"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.upload-chunked": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "type-table.upload": {
    "client": {
     "status": "supported",
@@ -780,6 +965,56 @@
     "api": "Client.readPlcUploadInfo: encodingCodePage, flags, flagsStr",
     "evidence": "dist/ads-client.js:4380",
     "note": "The code page decides how the client reads names; STRING values go by the attribute TcEncoding"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.base-types-tc2": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "getDataTypeDeclaration",
+    "evidence": "dist/ads-client.js:2472"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.enum-comments": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsDataType.enumInfos",
+    "evidence": "dist/ads-client.js:2333"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.deref-item": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsDataType",
+    "note": "Skips it, to read what follows",
+    "evidence": "dist/ads-client.js:2314"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.refactor-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.protection-levels": {
+   "client": {
+    "status": "unsupported"
    },
    "server": {
     "status": "not-applicable"
@@ -1215,6 +1450,81 @@
     "status": "not-applicable"
    }
   },
+  "type.variant": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.any-size-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.oversampling-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.property": {
+   "client": {
+    "status": "unverified",
+    "aspects": {
+     "describe": "unverified",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.native-struct": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "sum.read": {
    "client": {
     "status": "supported",
@@ -1377,6 +1687,14 @@
     "status": "not-applicable"
    }
   },
+  "sum.fallback": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "notification.cyclic": {
    "client": {
     "status": "supported",
@@ -1514,6 +1832,18 @@
     "api": "event plcRuntimeStateChange",
     "evidence": "dist/ads-client.js:804; dist/ads-client.js:935",
     "note": "Subscribes by itself when it connects, not with rawClient"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.prune-unknown": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "setting deleteUnknownSubscriptions",
+    "note": "On by default. It also deletes those of another program with the same AMS address",
+    "evidence": "dist/ads-client.js:1565"
    },
    "server": {
     "status": "not-applicable"
@@ -1739,11 +2069,7 @@
   },
   "service.router-info": {
    "client": {
-    "status": "partial",
-    "access": "high",
-    "api": "event routerStateChange",
-    "evidence": "dist/ads-client.js:1610",
-    "note": "Only the state the local router sends; no request to port 1"
+    "status": "unsupported"
    },
    "server": {
     "status": "not-applicable"
@@ -1854,6 +2180,125 @@
    "client": {
     "status": "unsupported",
     "note": "Constants for the ports only (dist/ads-commons.js)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-detection": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "event tcSystemStateChange",
+    "evidence": "dist/ads-client.js:902"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-wait": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "restartTcSystem",
+    "note": "Restarts it, and connects again when it noticed the restart",
+    "evidence": "dist/ads-client.js:3537"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.redundancy-state": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.target-project": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.system-log": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-stat": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.pci-scan": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.ethercat-dc-diagnosis": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.ethercat-command": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.system-log-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.task-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.cpu-load": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.host-shutdown": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.product-version": {
+   "client": {
+    "status": "unsupported"
    },
    "server": {
     "status": "not-applicable"

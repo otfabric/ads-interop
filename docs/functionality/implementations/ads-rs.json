@@ -118,6 +118,66 @@
     "status": "unsupported"
    }
   },
+  "transport.unidirectional-route": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::ROUTE_LIST",
+    "evidence": "examples/adstool.rs:378-405",
+    "note": "The example adstool shows the flag 0x80 of a route that exists. udp::add_route cannot set it"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.mqtt-tls": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.router-note": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.relative-net-id": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.secure-ads-login": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.unix-socket": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.fail-fast": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "discovery.identify": {
    "client": {
     "status": "supported",
@@ -214,6 +274,112 @@
     "status": "unsupported"
    }
   },
+  "discovery.mqtt": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.enable-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.test-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.remote-fingerprint": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "udp::get_info, SysInfo::fingerprint",
+    "evidence": "src/udp.rs:48,241,245-296",
+    "note": "From tag 18 of the UDP answer; empty when the answer has none. Nothing for the index group 807"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.list-routes-udp": {
+   "client": {
+    "status": "unsupported",
+    "note": "ServiceId has only 1 and 6 (src/udp.rs:27-32)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.add-secure-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has the constant for 801, and nothing for TLS"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.host-details": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "udp::get_info",
+    "note": "The fingerprint only",
+    "evidence": "src/udp.rs:245"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.nat-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.sub-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.route-fragment": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.encrypted-credentials": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.connect-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "command.device-info": {
    "client": {
     "status": "supported",
@@ -302,7 +468,14 @@
     "access": "high",
     "api": "do_add_notif",
     "evidence": "src/test/mod.rs:415-433",
-    "note": "One at a time, always with the handle 132; 0x4020 only; ignores mode and times"
+    "note": "One at a time, always with the handle 132; 0x4020 only; ignores mode and times",
+    "aspects": {
+     "by-address": "partial",
+     "by-handle": "unsupported",
+     "symbol-version": "unsupported",
+     "group-of-the-application": "unsupported",
+     "sends-samples": "supported"
+    }
    }
   },
   "command.delete-notification": {
@@ -347,7 +520,36 @@
     "access": "high",
     "api": "do_read_write",
     "evidence": "src/test/mod.rs:272-413",
-    "note": "For the sum commands, files and one symbol"
+    "note": "For the sum commands, files and one symbol",
+    "aspects": {
+     "symbols": "partial",
+     "sums": "supported",
+     "files": "supported",
+     "group-of-the-application": "unsupported"
+    }
+   }
+  },
+  "command.device-state-by-index": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::DEVICE_DATA",
+    "evidence": "src/index.rs:90",
+    "note": "A constant for the index group; none for the offsets"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "command.error-texts": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "errors::Error",
+    "evidence": "src/errors.rs:87"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "symbol.upload-info": {
@@ -593,7 +795,167 @@
     "access": "high",
     "api": "do_read, do_write",
     "evidence": "src/test/mod.rs:229,259",
-    "note": "0x4020 only"
+    "note": "0x4020 only",
+    "aspects": {
+     "memory": "supported",
+     "inputs-and-outputs": "unsupported",
+     "bits": "unsupported"
+    }
+   }
+  },
+  "symbol.handle-get-ex": {
+   "client": {
+    "status": "unsupported",
+    "note": "Handle::new reads 4 bytes (src/symbol.rs:24-29)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.address-by-handle": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF012"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.value-by-handle-masked": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF018"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.json": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-size": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read with index::PLC_SIZE_M, PLC_SIZE_RB, PLC_SIZE_DB, IO_SIZE_I, IO_SIZE_Q",
+    "evidence": "src/index.rs:15,19,23,55,62",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.retain-data-area": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::read, write with index::PLC_RW_RB, PLC_RW_DB",
+    "evidence": "src/index.rs:17,21",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-clear": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write with index::IO_CLEAR_I, IO_CLEAR_O",
+    "evidence": "src/index.rs:64-65",
+    "note": "Constants only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-exchange": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::write_read with index::IO_RW_IOB",
+    "evidence": "src/index.rs:66",
+    "note": "A constant only"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.json-dom": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.bit-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-watchdog": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.pattern-search": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.array-range": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.write-partial": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.extended-flags": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.context": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload-chunked": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
    }
   },
   "type-table.upload": {
@@ -678,6 +1040,55 @@
    },
    "server": {
     "status": "not-applicable"
+   }
+  },
+  "type-table.string-encoding": {
+   "client": {
+    "status": "unsupported",
+    "note": "get_symbol_info reads the 64 bytes of 0xF00F and uses the two sizes only (src/symbol.rs:198-203)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.base-types-tc2": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.enum-comments": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.deref-item": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.refactor-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.protection-levels": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
    }
   },
   "type.bool": {
@@ -1301,6 +1712,109 @@
     }
    }
   },
+  "type.variant": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.any-size-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.oversampling-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.property": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.native-struct": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "sum.read": {
    "client": {
     "status": "raw",
@@ -1487,6 +2001,32 @@
     "status": "not-applicable"
    }
   },
+  "sum.plc-specific": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constants for 0x4090 and 0x4091"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.without-results": {
+   "client": {
+    "status": "unsupported",
+    "note": "Has the constant for 0xF080, and nothing about the offset 0 (src/index.rs:68-70)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "sum.fallback": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "notification.cyclic": {
    "client": {
     "status": "supported",
@@ -1604,6 +2144,35 @@
    "client": {
     "status": "unsupported",
     "note": "The channel has no limit; a notification that is not valid is dropped without a sign (src/client.rs:238,503-514)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.invalidated": {
+   "client": {
+    "status": "unsupported",
+    "note": "A sample without data reaches the caller like any other one (src/notif.rs:82-94)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.device-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device::add_notification with index::DEVICE_DATA",
+    "evidence": "src/index.rs:90; src/client.rs:786-802",
+    "note": "A constant for the index group; none for the offset"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "notification.prune-unknown": {
+   "client": {
+    "status": "unsupported"
    },
    "server": {
     "status": "not-applicable"
@@ -1816,7 +2385,11 @@
     "access": "high",
     "api": "do_write_control",
     "evidence": "src/test/mod.rs:194-211",
-    "note": "Any port is the same device"
+    "note": "Any port is the same device",
+    "aspects": {
+     "state-change-of-a-device": "supported",
+     "port-10000": "partial"
+    }
    }
   },
   "service.license": {
@@ -1886,268 +2459,6 @@
    "client": {
     "status": "unsupported",
     "note": "Has only the number of the port (src/ports.rs:24)"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transaction.submit": {
-   "client": {
-    "status": "unsupported",
-    "note": "Not part of the crate"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transaction.status": {
-   "client": {
-    "status": "unsupported",
-    "note": "Not part of the crate"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transaction.cancel": {
-   "client": {
-    "status": "unsupported",
-    "note": "Not part of the crate"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transaction.receipt": {
-   "client": {
-    "status": "unsupported",
-    "note": "Not part of the crate"
-   },
-   "server": {
-    "status": "not-applicable"
-   }
-  },
-  "transaction.generation": {
-   "client": {
-    "status": "unsupported",
-    "note": "Not part of the crate"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.handle-get-ex": {
-   "client": {
-    "status": "unsupported",
-    "note": "Handle::new reads 4 bytes (src/symbol.rs:24-29)"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.address-by-handle": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF012"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.value-by-handle-masked": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF018"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.json": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.image-size": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "Device::read with index::PLC_SIZE_M, PLC_SIZE_RB, PLC_SIZE_DB, IO_SIZE_I, IO_SIZE_Q",
-    "evidence": "src/index.rs:15,19,23,55,62",
-    "note": "Constants only"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.retain-data-area": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "Device::read, write with index::PLC_RW_RB, PLC_RW_DB",
-    "evidence": "src/index.rs:17,21",
-    "note": "Constants only"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.image-clear": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "Device::write with index::IO_CLEAR_I, IO_CLEAR_O",
-    "evidence": "src/index.rs:64-65",
-    "note": "Constants only"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "symbol.image-exchange": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "Device::write_read with index::IO_RW_IOB",
-    "evidence": "src/index.rs:66",
-    "note": "A constant only"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "type-table.string-encoding": {
-   "client": {
-    "status": "unsupported",
-    "note": "get_symbol_info reads the 64 bytes of 0xF00F and uses the two sizes only (src/symbol.rs:198-203)"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "sum.plc-specific": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constants for 0x4090 and 0x4091"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "sum.without-results": {
-   "client": {
-    "status": "unsupported",
-    "note": "Has the constant for 0xF080, and nothing about the offset 0 (src/index.rs:68-70)"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "notification.invalidated": {
-   "client": {
-    "status": "unsupported",
-    "note": "A sample without data reaches the caller like any other one (src/notif.rs:82-94)"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "notification.device-state": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "Device::add_notification with index::DEVICE_DATA",
-    "evidence": "src/index.rs:90; src/client.rs:786-802",
-    "note": "A constant for the index group; none for the offset"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "command.device-state-by-index": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "Device::read with index::DEVICE_DATA",
-    "evidence": "src/index.rs:90",
-    "note": "A constant for the index group; none for the offsets"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transport.unidirectional-route": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "Device::read with index::ROUTE_LIST",
-    "evidence": "examples/adstool.rs:378-405",
-    "note": "The example adstool shows the flag 0x80 of a route that exists. udp::add_route cannot set it"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "transport.mqtt-tls": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.mqtt": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.enable-route": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.test-route": {
-   "client": {
-    "status": "unsupported"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.remote-fingerprint": {
-   "client": {
-    "status": "supported",
-    "access": "high",
-    "api": "udp::get_info, SysInfo::fingerprint",
-    "evidence": "src/udp.rs:48,241,245-296",
-    "note": "From tag 18 of the UDP answer; empty when the answer has none. Nothing for the index group 807"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.list-routes-udp": {
-   "client": {
-    "status": "unsupported",
-    "note": "ServiceId has only 1 and 6 (src/udp.rs:27-32)"
-   },
-   "server": {
-    "status": "unsupported"
-   }
-  },
-  "discovery.add-secure-route": {
-   "client": {
-    "status": "unsupported",
-    "note": "Has the constant for 801, and nothing for TLS"
    },
    "server": {
     "status": "unsupported"
@@ -2239,6 +2550,167 @@
    "client": {
     "status": "unsupported",
     "note": "Has only the numbers of the ports (src/ports.rs:26-29)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.restart-detection": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-wait": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.redundancy-state": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.target-project": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Device::read with index::TARGET_DESC",
+    "note": "In the example adstool",
+    "evidence": "examples/adstool.rs:442"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-log": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-stat": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.pci-scan": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-dc-diagnosis": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-command": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-log-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.task-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.cpu-load": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.host-shutdown": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.product-version": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.submit": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the crate"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.status": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the crate"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.cancel": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the crate"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.receipt": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the crate"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transaction.generation": {
+   "client": {
+    "status": "unsupported",
+    "note": "Not part of the crate"
    },
    "server": {
     "status": "unsupported"

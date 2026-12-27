@@ -30,7 +30,7 @@
 | `status` | `supported`: the library provides it. `partial`: a subset, which `note` describes. `raw`: no function for it, and the public low-level function in `api` can carry it. `unsupported`: confirmed absent. `unverified`: not established. `not-applicable`: the role does not exist, or the feature has no meaning for it |
 | `access` | `high`: a function for it. `low`: only by sending the bytes through a public low-level function; the caller makes the protocol data. Then `status` is `raw`, unless the feature is that low-level command itself |
 | `api`, `evidence` | The function, and `file:line` in the pinned source. Needed for `supported`, `partial` and `raw` |
-| `aspects` | For the features of a category with `aspects`. `describe`: gives the description of the type. `read`: gets the bytes. `decode`, `encode`: converts them. `write`: writes a value of the type |
+| `aspects` | The parts of a feature, each with a `status` of its own. For the clients of a category with `aspects`, `describe`: gives the description of the type. `read`: gets the bytes. `decode`, `encode`: converts them. `write`: writes a value of the type. A feature can also have `aspects` of its own for a role, in `features.json` |
 | `deviation` | The feature is there, and what it does differs from the documentation or the other implementations: a server that lets the client wait instead of answering an ADS error, for example. That is not `unsupported` |
 | `verification`, `testEvidence` | For an implementation without an adapter here: how far its own repository tested it, and where. With another implementation: `behaviour`, `partial`, `deviations` or `exchange`, see [Levels](#levels). With itself: `own`. Not at all: `none` |
 | `adapterCode` | `true` when the adapter here makes the cases of the feature pass, not the library |
@@ -40,6 +40,14 @@
 Example, the sum commands of AdsLib: native implementation absent, low-level `ReadWrite` available, so `raw`. The adapter packs nothing itself and reports the operation as unsupported.
 
 What an adapter offers and what was tested is not in these files: `../../tests/features.tsv` ties the cases to the features, and `results.json` has the recorded outcomes, see [Outcomes](#outcomes). `wire.json` lists the features whose requests were recorded.
+
+## The union
+
+`FUNCTIONALITY.md` compares each implementation without an adapter with all references together: what it has to the same extent, what only it has, and what it lacks, with the references that have it. The lists come from `status`, so a corrected cell corrects them too.
+
+Where a feature has `aspects`, each of them is compared on its own, and the union has the best that any reference has of each. So a reference that describes properties and another that reads them give a union with both, and who only describes them has a part of it. `make functionality-check` wants `aspects` for a feature that is `partial` for a reference and for the implementation, when no reference has all of it: two parts could be different ones. It also refuses `not-applicable` for what a reference has in the same role.
+
+A feature that no reference has can still be here, with the project it is known from in `mechanism`.
 
 ## Outcomes
 

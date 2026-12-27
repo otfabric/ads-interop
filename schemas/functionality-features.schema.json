@@ -88,6 +88,32 @@
                   "description": "What was tried on a TwinCAT runtime; absent when nothing was.",
                   "type": "string",
                   "minLength": 1
+                },
+                "aspects": {
+                  "description": "What a feature consists of in a role, when implementations have different parts of it.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "client": {
+                      "type": "array",
+                      "minItems": 2,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      }
+                    },
+                    "server": {
+                      "type": "array",
+                      "minItems": 2,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      }
+                    }
+                  }
                 }
               }
             }

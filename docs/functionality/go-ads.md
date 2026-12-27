@@ -20,6 +20,11 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | transport.mqtt | unsupported | – |  |  | D |  | After v1.0.0, in a module of its own. |
 | transport.unidirectional-route | unsupported | – |  |  | D |  | No constant for the attribute. |
 | transport.mqtt-tls | unsupported | – |  |  | D |  | No MQTT. |
+| transport.router-note | unsupported | – |  |  |  |  |  |
+| transport.relative-net-id | unsupported | – |  |  | D |  |  |
+| transport.secure-ads-login | unsupported | – |  |  | D |  |  |
+| transport.unix-socket | unsupported | – |  |  | D |  |  |
+| transport.fail-fast | supported | – | `Session.Client` | client/session.go:255 | S X O |  | A session that is not connected refuses the request at once, and connects again in the background |
 | discovery.identify | supported | – | `discovery.Identify` | discovery/discovery.go:132 | D S X C |  |  |
 | discovery.broadcast | supported | – | `discovery.Search, discovery.Broadcasts` | discovery/discovery.go:160 | D S X O |  | On loopback; never a real broadcast on a network. IPv4 only. |
 | discovery.add-route-udp | supported | – | `discovery.AddRoute` | discovery/route.go:51 | D S X R |  | ads-rs checks the user and keeps no route, so installing one is not shown. The password goes in clear; the encrypted form is not implemented. |
@@ -34,6 +39,12 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | discovery.remote-fingerprint | partial | – | `discovery.Device.Fingerprint` | discovery/discovery.go:112 | D S X O |  | Only tag 18 of the discovery answer, as text: the fingerprint of the device that answers. Tested with a made answer after one that PLC4X recorded. Index group 807 is missing. |
 | discovery.list-routes-udp | unsupported | – |  |  | D |  | Services 1 and 6 only. Over ADS: client.Device.Routes. |
 | discovery.add-secure-route | unsupported | – |  |  | D |  | RouteEntry has the flag for a temporary route only and no TLS settings. |
+| discovery.host-details | partial | – | `discovery.Identify` | discovery/discovery.go:132 | D S |  | The fingerprint only |
+| discovery.nat-route | unsupported | – |  |  | D |  |  |
+| discovery.sub-route | unsupported | – |  |  | D |  |  |
+| discovery.route-fragment | unsupported | – |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | – |  |  | D |  |  |
+| discovery.connect-by-address | unsupported | – |  |  |  |  |  |
 | command.device-info | supported | – | `client.Device.Info` | client/device.go:41 | D S X C |  |  |
 | command.read | supported | – | `client.Device.Read` | client/device.go:81 | D S X C |  |  |
 | command.write | supported | – | `client.Device.Write` | client/device.go:94 | D S X C |  |  |
@@ -44,6 +55,7 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | command.notification | supported | – | `client.Subscription` | client/subscription.go:194 | D S X C |  | The .NET server needs WithCompatibility(DotNetNotificationLength). |
 | command.read-write | supported | – | `client.Device.ReadWrite` | client/device.go:101 | D S X C |  | Exercised through Open; a raw call only in own tests. |
 | command.device-state-by-index | unsupported | – |  |  | D |  | No constant for 0xF100; Device.State uses the command ReadState. |
+| command.error-texts | partial | – | `adscodec.ReturnCode.String` | adscodec/codes.go:96 | D S X O |  | 26 codes |
 | symbol.upload-info | raw | – | `client.Device.Read(adscodec.GroupUploadInfo)` | adscodec/codes.go:36 | D S X O |  | No function; the client uses 0xF00F. |
 | symbol.upload-info2 | supported | – | `client.Device.Symbols, client.Device.Types` | client/symbol.go:46 | D S X C |  | Only the counts and sizes of symbols and types are used. No fallback to 0xF00C on a device without 0xF00F. |
 | symbol.upload | supported | – | `client.Device.Symbols` | client/symbol.go:24 | D S X C |  | In one read, which has to fit one frame (16 MiB by default). |
@@ -72,6 +84,15 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | symbol.retain-data-area | unsupported | – |  |  | D |  | Only as raw Device.Read, Write and ReadWrite; no constants, no codec. |
 | symbol.image-clear | unsupported | – |  |  | D |  | No constants. |
 | symbol.image-exchange | unsupported | – |  |  | D |  | No constant for 0xF060. |
+| symbol.json-dom | unsupported | – |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | – |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | – |  |  |  |  |  |
+| symbol.pattern-search | unsupported | – |  |  |  |  |  |
+| symbol.array-range | unsupported | – |  |  |  |  |  |
+| symbol.write-partial | unsupported | – |  |  |  |  |  |
+| symbol.extended-flags | unsupported | – |  |  | D |  |  |
+| symbol.context | raw | – | `adscodec.Symbol.Flags` | adscodec/symbol.go:22 | D S |  | The flags as a number, no name for the bits |
+| symbol.upload-chunked | unsupported | – |  |  |  |  |  |
 | type-table.upload | supported | – | `client.Device.Types` | client/types.go:122 | D S X C |  |  |
 | type-table.by-name | supported | – | `client.Device.Type` | client/symbol.go:98 | D S X C |  | A Session uses it to check a definition. |
 | type-table.members | supported | – | `adscodec.DataType.Members` | adscodec/datatype.go:34 | D S X C |  |  |
@@ -82,6 +103,11 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | type-table.inheritance | supported | – | `client.Types` | adscodec/inherit.go:28 | S X O |  | Members of both, whether the device lists them all or only its own. Which of the two TwinCAT does was not seen. Inherited methods only if the device lists them. |
 | type-table.tmc | supported | – | `tmc.Parse` | tmc/tmc.go:93 | S X O |  | With three real project files; never compared with the type table of a device with the same build. |
 | type-table.string-encoding | unsupported | – |  |  | D |  | The answer is read, and what follows its first 24 bytes is not decoded: the code page and the flags. A STRING is UTF-8 only by the attribute TcEncoding, so the text of a project with the setting "UTF8 Encoding for STRING" is read as Latin-1. |
+| type-table.base-types-tc2 | partial | – | `adscodec.Types.Resolve` | adscodec/types.go:138 | S |  | `INT16` only, the one name that recorded tables use |
+| type-table.enum-comments | unsupported | – |  |  | D |  |  |
+| type-table.deref-item | unsupported | – |  |  | D |  |  |
+| type-table.refactor-info | unsupported | – |  |  | D |  |  |
+| type-table.protection-levels | unsupported | – |  |  | D |  |  |
 | type.bool | supported | – | `adscodec.EncodeValue, client.Device.ReadValue` | adscodec/value.go:47 | D S X C |  |  |
 | type.integers | supported | – | `adscodec.EncodeValue, client.Device.ReadValue` | adscodec/value.go:48 | D S X C |  | Every type at both of its limits. |
 | type.reals | supported | – | `adscodec.EncodeValue, client.Device.ReadValue` | adscodec/value.go:53 | D S X C |  |  |
@@ -105,6 +131,11 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | type.reference | partial | – | `client.TypedHandle, adscodec.Types.Decode` | adscodec/datatype.go:371 | S X O |  | The address as a number; a write is refused on purpose. |
 | type.function-block | partial | – | `client.TypedHandle, adscodec.Types.Decode` | adscodec/types.go:546 | S X P |  | Its description with methods and members is independently verified. Values: one with members as a structure (own), one without as bytes. A write is refused: members one by one. |
 | type.interface | partial | – | `client.TypedHandle, adscodec.Types.Decode` | adscodec/types.go:361 | S X O |  | Bytes, not even an address; a write is refused. |
+| type.variant | unsupported | – |  |  | D |  |  |
+| type.any-size-array | unsupported | – |  |  | D |  |  |
+| type.oversampling-array | unsupported | – |  |  | D |  | Refused in the parameters of a method, not recognised elsewhere |
+| type.property | partial | – | `Types.Lookup, TypeFlagProperty` | adscodec/datatype.go:16 | D S |  | Describes it. Reading one by its handle is not tested |
+| type.native-struct | unsupported | – |  |  |  |  | Values are any and map[string]any |
 | sum.read | supported | – | `client.Device.SumRead` | client/sum.go:28 | D S X C |  |  |
 | sum.write | supported | – | `client.Device.SumWrite` | client/sum.go:101 | D S X C |  |  |
 | sum.read-write | supported | – | `client.Device.SumReadWrite` | client/sum.go:120 | D S X C |  |  |
@@ -120,6 +151,7 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | sum.split | partial | – | `client.Device.SumReadAll` | client/sum.go:43 | D S X O |  | Reads only: a part of a split write could succeed. |
 | sum.plc-specific | unsupported | – |  |  | D |  | No constants. |
 | sum.without-results | unsupported | – |  |  | D |  | Always sends the number of items as the offset and expects the results. |
+| sum.fallback | unsupported | – |  |  |  |  | On purpose: the error is returned |
 | notification.cyclic | supported | – | `client.SubscribeRequest.Mode adscodec.TransCyclic` | client/subscription.go:37 | D S X C |  |  |
 | notification.on-change | supported | – | `client.SubscribeRequest` | client/subscription.go:37 | D S X C |  |  |
 | notification.in-context | partial | – | `client.Device.Subscribe` | adscodec/codes.go:90 | D S |  | The modes are sent. No server here takes them. |
@@ -133,6 +165,7 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | notification.loss | supported | – | `client.Subscription.Lost, client.Sample.Lost, client.FailOnOverflow` | client/subscription.go:495 | S X O |  | Samples dropped by the client. What a device leaves out cannot be seen. |
 | notification.invalidated | supported | – | `client.Session.Subscribe` | client/session.go:423 | D S X O |  | A Session subscribes again. A Subscription of a Client hands over a sample without data. |
 | notification.device-state | raw | – | `client.Device.Subscribe` | client/subscription.go:95 | D S |  | With the index group 0xF100; no constant for it, and the sample is bytes. |
+| notification.prune-unknown | unsupported | – |  |  |  |  |  |
 | rpc.call | supported | – | `client.Device.OpenMethod, client.MethodHandle.Call, client.Device.CallMethod` | client/method.go:174 | D S X C |  | Experimental. The layout is that of the .NET server; no TwinCAT device was tried. |
 | rpc.signature | supported | – | `client.Types.Method, client.MethodHandle.Method` | client/types.go:64 | S X C |  |  |
 | rpc.elementary | supported | – | `adscodec.MethodCodec` | adscodec/method.go:276 | S X C |  | BOOL, SINT, INT, UDINT, DINT, LREAL, BYTE of the fixture. |
@@ -170,6 +203,20 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | service.ethercat-master | unsupported | – |  |  | D |  | Only as raw Device.Read, Write and ReadWrite; no constants, no codec. |
 | service.ipc-diagnostics | unsupported | – |  |  | D |  | Only as raw Device.Read, Write and ReadWrite; no constants, no codec. |
 | service.nc | unsupported | – |  |  | D |  | Only as raw Device.Read, Write and ReadWrite; no constants, no codec. |
+| service.restart-detection | partial | – | `SystemService.State` | client/file.go:38 | D S |  | Gives the counter; nothing compares it |
+| service.restart-wait | unsupported | – |  |  | D |  |  |
+| service.redundancy-state | raw | – | `adscodec.SystemState.Flags` | adscodec/file.go:218 | D S |  | The flags as a number, no names |
+| service.target-project | unsupported | – |  |  | D |  |  |
+| service.system-log | unsupported | – |  |  |  |  |  |
+| service.file-stat | unsupported | – |  |  |  |  | Files.Stat uses the search, 133 |
+| service.pci-scan | unsupported | – |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | – |  |  | D |  |  |
+| service.ethercat-command | unsupported | – |  |  | D |  |  |
+| service.system-log-write | unsupported | – |  |  |  |  |  |
+| service.task-data | unsupported | – |  |  |  |  |  |
+| service.cpu-load | unsupported | – |  |  |  |  |  |
+| service.host-shutdown | raw | – | `Device.WriteControl` | client/device.go:68 | S |  | No function of its own |
+| service.product-version | unsupported | – |  |  | D |  |  |
 | transaction.submit | unsupported | – |  |  |  |  | In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it. |
 | transaction.status | unsupported | – |  |  |  |  | In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it. |
 | transaction.cancel | unsupported | – |  |  |  |  | In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it. |
@@ -190,6 +237,9 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | transport.mqtt | unsupported | – |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | – |  |  | D |  | server.WithRoute has no such attribute. |
 | transport.mqtt-tls | unsupported | – |  |  | D |  | No MQTT. |
+| transport.router-note | unsupported | – |  |  |  |  |  |
+| transport.secure-ads-login | unsupported | – |  |  | D |  | Answers a login with the error 4 |
+| transport.unix-socket | unsupported | – |  |  | D |  |  |
 | discovery.identify | supported | – | `discovery.Responder` | discovery/responder.go:62 | D S X C |  | Answers host name and TwinCAT version only, no OS version or fingerprint. AdsLib, ads-rs and ads-async understand it. |
 | discovery.broadcast | supported | – | `discovery.Responder` | discovery/responder.go:144 | D S X O |  | On loopback only. |
 | discovery.add-route-udp | supported | – | `discovery.NewResponder with a RouteHandler` | discovery/responder.go:166 | D S X R |  | The handler decides. The route is not added to a server.Server, whose routes are fixed when it is made. |
@@ -204,6 +254,11 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | discovery.remote-fingerprint | unsupported | – |  |  | D |  | discovery.Info has no fingerprint. |
 | discovery.list-routes-udp | unsupported | – |  |  | D |  | The responder answers services 1 and 6 only. |
 | discovery.add-secure-route | unsupported | – |  |  | D |  | ParseRouteEntry decodes no TLS settings. |
+| discovery.host-details | unsupported | – |  |  | D |  |  |
+| discovery.nat-route | unsupported | – |  |  | D |  |  |
+| discovery.sub-route | unsupported | – |  |  | D |  |  |
+| discovery.route-fragment | unsupported | – |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | – |  |  | D |  |  |
 | command.device-info | supported | – | `server.WithInfo` | server/options.go:86 | D S X C |  |  |
 | command.read | supported | – | `server.AddSymbol; server.HandleRead for other index groups` | server/conn.go:427 | D S X C |  |  |
 | command.write | supported | – | `server.Symbol.Writable; server.HandleChange for other index groups` | server/conn.go:480 | D S X C |  |  |
@@ -242,6 +297,12 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | symbol.retain-data-area | unsupported | – |  |  | D |  | Only as raw handlers of the application; no codec. |
 | symbol.image-clear | unsupported | – |  |  | D |  | Not answered. The server refuses handlers for 0xF000-0xFFFF. |
 | symbol.image-exchange | unsupported | – |  |  | D |  | Not answered. The server refuses handlers for 0xF000-0xFFFF. |
+| symbol.json-dom | unsupported | – |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | – |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | – |  |  |  |  |  |
+| symbol.extended-flags | unsupported | – |  |  | D |  |  |
+| symbol.context | unsupported | – |  |  | D |  |  |
+| symbol.upload-chunked | unsupported | – |  |  |  |  |  |
 | type-table.upload | supported | – | `server.AddTypes` | server/conn.go:456 | D S X C |  |  |
 | type-table.by-name | supported | – | `server.Server` | server/conn.go:543 | D S X C |  |  |
 | type-table.members | supported | – | `server.AddTypes` | server/table.go:170 | D S X C |  |  |
@@ -252,6 +313,10 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | type-table.inheritance | partial | – | `server.Server.AddTypes` | server/table.go:170 | S X P |  | The application says whether an entry has the members of its base. .NET and ads-client read the whole form alike. |
 | type-table.tmc | partial | – | `tmc.File.Types with server.AddTypes` | server/table.go:170 | S |  | The types of a file can be given to a server; symbols, methods and values by hand. No test does it. |
 | type-table.string-encoding | unsupported | – |  |  | D |  | Sends zeros there. |
+| type-table.enum-comments | unsupported | – |  |  | D |  |  |
+| type-table.deref-item | unsupported | – |  |  | D |  |  |
+| type-table.refactor-info | unsupported | – |  |  | D |  |  |
+| type-table.protection-levels | unsupported | – |  |  | D |  |  |
 | type.bool | supported | – | `server.AddSymbol` | server/table.go:69 | D S X C |  | read and describe independently verified; written only by own clients. |
 | type.integers | supported | – | `server.AddSymbol` | server/table.go:69 | D S X C |  | read, and write of a DINT, independently verified. |
 | type.reals | supported | – | `server.AddSymbol` | server/table.go:69 | D S X C |  | read independently verified; write own. |
@@ -275,6 +340,10 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | type.reference | partial | – | `server.AddTypes, server.AddSymbol` | server/table.go:170 | S |  | Bytes only. |
 | type.function-block | partial | – | `server.AddTypes, server.AddSymbol` | server/table.go:170 | S X P |  | The description with methods is independently verified through calls. |
 | type.interface | partial | – | `server.AddTypes, server.AddSymbol` | server/table.go:170 | S X O |  | Bytes only. |
+| type.variant | unsupported | – |  |  | D |  |  |
+| type.any-size-array | unsupported | – |  |  | D |  |  |
+| type.oversampling-array | unsupported | – |  |  | D |  |  |
+| type.property | unsupported | – |  |  | D |  |  |
 | sum.read | supported | – | `server.Server` | server/sum.go:83 | D S X C |  |  |
 | sum.write | supported | – | `server.Server` | server/sum.go:83 | D S X C |  |  |
 | sum.read-write | supported | – | `server.Server` | server/sum.go:83 | D S X C |  |  |
@@ -336,6 +405,18 @@ Read at revision `e497e260ca4a3f8b37c0e4f92bc220527d1a5646`.
 | service.ethercat-master | unsupported | – |  |  | D |  | Only as raw handlers of the application; no codec. |
 | service.ipc-diagnostics | unsupported | – |  |  | D |  | Not answered. The server refuses handlers for 0xF000-0xFFFF. |
 | service.nc | unsupported | – |  |  | D |  | Only as raw handlers of the application; no codec. |
+| service.redundancy-state | unsupported | – |  |  | D |  |  |
+| service.target-project | unsupported | – |  |  | D |  |  |
+| service.system-log | unsupported | – |  |  |  |  |  |
+| service.file-stat | unsupported | – |  |  |  |  |  |
+| service.pci-scan | unsupported | – |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | – |  |  | D |  |  |
+| service.ethercat-command | unsupported | – |  |  | D |  |  |
+| service.system-log-write | unsupported | – |  |  |  |  |  |
+| service.task-data | unsupported | – |  |  |  |  |  |
+| service.cpu-load | unsupported | – |  |  |  |  |  |
+| service.host-shutdown | unsupported | – |  |  |  |  |  |
+| service.product-version | unsupported | – |  |  | D |  |  |
 | transaction.submit | unsupported | – |  |  |  |  | The reference server is internal, for tests. |
 | transaction.status | unsupported | – |  |  |  |  | The reference server is internal, for tests. |
 | transaction.cancel | unsupported | – |  |  |  |  | The reference server is internal, for tests. |

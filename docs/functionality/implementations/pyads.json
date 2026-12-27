@@ -139,6 +139,46 @@
     "status": "unsupported"
    }
   },
+  "transport.router-note": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.relative-net-id": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.secure-ads-login": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.unix-socket": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.fail-fast": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "discovery.identify": {
    "client": {
     "status": "partial",
@@ -262,6 +302,54 @@
     "status": "unsupported"
    }
   },
+  "discovery.host-details": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.nat-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.sub-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.route-fragment": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.encrypted-credentials": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.connect-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "command.device-info": {
    "client": {
     "status": "supported",
@@ -352,7 +440,14 @@
     "access": "high",
     "api": "AdvancedHandler",
     "evidence": "src/pyads/testserver/advanced_handler.py:426",
-    "note": "By index group and offset only, not by handle. Two variables can get the same notification handle."
+    "note": "By index group and offset only, not by handle. Two variables can get the same notification handle.",
+    "aspects": {
+     "by-address": "supported",
+     "by-handle": "unsupported",
+     "symbol-version": "unverified",
+     "group-of-the-application": "unsupported",
+     "sends-samples": "supported"
+    }
    }
   },
   "command.delete-notification": {
@@ -394,7 +489,13 @@
     "access": "high",
     "api": "AdvancedHandler",
     "evidence": "src/pyads/testserver/advanced_handler.py:312",
-    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection."
+    "deviation": "An unknown one gets no answer instead of an ADS error, nor does a later request on that connection.",
+    "aspects": {
+     "symbols": "supported",
+     "sums": "partial",
+     "files": "unsupported",
+     "group-of-the-application": "unsupported"
+    }
    }
   },
   "command.device-state-by-index": {
@@ -407,6 +508,18 @@
    },
    "server": {
     "status": "unsupported"
+   }
+  },
+  "command.error-texts": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ERROR_CODES",
+    "note": "The codes of the NC too",
+    "evidence": "src/pyads/errorcodes.py:10"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "symbol.upload-info": {
@@ -672,7 +785,12 @@
     "access": "high",
     "api": "PLCVariable(index_group, index_offset)",
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
-    "note": "Only at the first byte of a variable."
+    "note": "Only at the first byte of a variable.",
+    "aspects": {
+     "memory": "partial",
+     "inputs-and-outputs": "partial",
+     "bits": "unsupported"
+    }
    }
   },
   "symbol.handle-get-ex": {
@@ -757,6 +875,78 @@
     "status": "unsupported"
    }
   },
+  "symbol.json-dom": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.bit-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-watchdog": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.pattern-search": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.array-range": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.write-partial": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.extended-flags": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.context": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload-chunked": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
   "type-table.upload": {
    "client": {
     "status": "raw",
@@ -834,6 +1024,46 @@
    }
   },
   "type-table.string-encoding": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.base-types-tc2": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.enum-comments": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.deref-item": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.refactor-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.protection-levels": {
    "client": {
     "status": "unsupported"
    },
@@ -1162,11 +1392,8 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported"
     }
    }
   },
@@ -1395,11 +1622,8 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported"
     }
    }
   },
@@ -1425,11 +1649,9 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported",
+     "target": "unsupported"
     }
    }
   },
@@ -1455,11 +1677,9 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported",
+     "target": "unsupported"
     }
    }
   },
@@ -1485,11 +1705,9 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported",
+     "methods": "unsupported"
     }
    }
   },
@@ -1515,12 +1733,120 @@
     "evidence": "src/pyads/testserver/advanced_handler.py:33",
     "note": "The bytes of the caller with a type name; no type table.",
     "aspects": {
-     "describe": "partial",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "describe": "unsupported",
+     "bytes": "supported"
     }
+   }
+  },
+  "type.variant": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.any-size-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.oversampling-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.property": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Connection.read_by_name",
+    "note": "Reads one with the attribute monitoring := 'call'",
+    "evidence": "src/pyads/constants.py:257",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "supported",
+     "decode": "partial",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.native-struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "structure_def",
+    "note": "A list of the members, written by hand",
+    "evidence": "src/pyads/connection.py:394",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "sum.read": {
@@ -1683,6 +2009,14 @@
     "note": "It takes the offset as the number of items."
    }
   },
+  "sum.fallback": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "notification.cyclic": {
    "client": {
     "status": "supported",
@@ -1714,7 +2048,12 @@
     "access": "high",
     "api": "NotificationAttrib(trans_mode)",
     "evidence": "src/pyads/structs.py:166",
-    "note": "Any number is passed on; the modes have no names."
+    "note": "Any number is passed on; the modes have no names.",
+    "aspects": {
+     "modes-5-and-6": "unsupported",
+     "other-numbers": "supported",
+     "context-by-number": "unsupported"
+    }
    },
    "server": {
     "status": "unsupported",
@@ -1838,6 +2177,14 @@
    "server": {
     "status": "unsupported",
     "note": "Nothing is sent on the wire."
+   }
+  },
+  "notification.prune-unknown": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "rpc.call": {
@@ -2153,6 +2500,122 @@
    "client": {
     "status": "unsupported",
     "note": "A port constant and the texts of the NC errors only."
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.restart-detection": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-wait": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.redundancy-state": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.target-project": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-log": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-stat": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.pci-scan": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-dc-diagnosis": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-command": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-log-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.task-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.cpu-load": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.host-shutdown": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Connection.write_control",
+    "note": "A constant",
+    "evidence": "src/pyads/constants.py:312"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.product-version": {
+   "client": {
+    "status": "unsupported"
    },
    "server": {
     "status": "unsupported"

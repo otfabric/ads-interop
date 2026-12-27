@@ -48,7 +48,7 @@
     "access": "high",
     "api": "AdsDevice::SetTimeout",
     "evidence": "AdsLib/AdsDevice.cpp:144",
-    "note": "Applies to the answer (default 5000 ms). Setting up the TCP connection has no limit of its own."
+    "note": "The connection has a limit of its own, 20 s for all addresses together"
    },
    "server": {
     "status": "not-applicable"
@@ -124,6 +124,53 @@
    }
   },
   "transport.mqtt-tls": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.router-note": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.relative-net-id": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "makeAbsolute",
+    "note": "For the NetIDs of I/O devices",
+    "evidence": "AdsLib/AdsDef.cpp:56"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.secure-ads-login": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "TlsConfig.username, TlsConfig.password",
+    "evidence": "AdsLib/TlsConfig.h:67, AdsLib/standalone/TlsSocket.cpp:514"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.unix-socket": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.fail-fast": {
    "client": {
     "status": "unsupported"
    },
@@ -256,6 +303,58 @@
     "status": "not-applicable"
    }
   },
+  "discovery.host-details": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsTool netid, bhf::ads::GetRemoteFingerprint",
+    "note": "The fingerprint only",
+    "evidence": "AdsLib/AdsLib.cpp:212"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.nat-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.sub-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.route-fragment": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.encrypted-credentials": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.connect-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "command.device-info": {
    "client": {
     "status": "supported",
@@ -364,6 +463,18 @@
     "api": "AdsDevice::ReadReqEx2 with ADSIGRP_DEVICE_DATA",
     "evidence": "AdsLib/standalone/AdsDef.h:127, AdsLib/standalone/AdsDef.h:128, AdsLib/standalone/AdsDef.h:129",
     "note": "Constants only; GetState uses command 4."
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.error-texts": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "adserr constants",
+    "note": "Names, no texts",
+    "evidence": "AdsLib/standalone/AdsDef.h:159"
    },
    "server": {
     "status": "not-applicable"
@@ -678,6 +789,82 @@
     "status": "not-applicable"
    }
   },
+  "symbol.json-dom": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.bit-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.image-watchdog": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.pattern-search": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.array-range": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.write-partial": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.extended-flags": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.context": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsSymbolEntry.flags",
+    "note": "A constant; the flags as a number",
+    "evidence": "AdsLib/standalone/AdsDef.h:451"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.upload-chunked": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "type-table.upload": {
    "client": {
     "status": "raw",
@@ -755,6 +942,46 @@
    }
   },
   "type-table.string-encoding": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.base-types-tc2": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.enum-comments": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.deref-item": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.refactor-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.protection-levels": {
    "client": {
     "status": "unsupported"
    },
@@ -1199,6 +1426,85 @@
     "status": "not-applicable"
    }
   },
+  "type.variant": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.any-size-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.oversampling-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.property": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.native-struct": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsVariable<T>",
+    "note": "The memory of a C++ structure as it is",
+    "evidence": "AdsLib/AdsVariable.h:10",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "sum.read": {
    "client": {
     "status": "raw",
@@ -1371,6 +1677,14 @@
     "status": "not-applicable"
    }
   },
+  "sum.fallback": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "notification.cyclic": {
    "client": {
     "status": "supported",
@@ -1399,7 +1713,12 @@
     "access": "high",
     "api": "AdsNotificationAttrib::nTransMode",
     "evidence": "AdsLib/standalone/AdsDef.h:328",
-    "note": "Names modes 5 and 6; modes 7 and 8 only as a number."
+    "note": "Names modes 5 and 6; modes 7 and 8 only as a number.",
+    "aspects": {
+     "modes-5-and-6": "supported",
+     "other-numbers": "supported",
+     "context-by-number": "unsupported"
+    }
    },
    "server": {
     "status": "not-applicable"
@@ -1509,6 +1828,14 @@
     "api": "AdsNotification(route, ADSIGRP_DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, attrib, callback, hUser)",
     "evidence": "AdsLib/standalone/AdsDef.h:127, AdsLib/standalone/AdsDef.h:128, AdsLib/AdsNotificationOOI.h:16",
     "note": "Constants only; the caller decodes the value."
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.prune-unknown": {
+   "client": {
+    "status": "unsupported"
    },
    "server": {
     "status": "not-applicable"
@@ -1669,7 +1996,8 @@
     "status": "supported",
     "access": "high",
     "api": "RegistryAccess::Enumerate, Export, Import",
-    "evidence": "AdsLib/RegistryAccess.cpp:515, AdsLib/RegistryAccess.cpp:539, AdsLib/RegistryAccess.cpp:571"
+    "evidence": "AdsLib/RegistryAccess.cpp:515, AdsLib/RegistryAccess.cpp:539, AdsLib/RegistryAccess.cpp:571",
+    "note": "Lists, writes, exports and imports. Deletes keys only while it imports; no single value"
    },
    "server": {
     "status": "not-applicable"
@@ -1708,10 +2036,11 @@
   },
   "service.rt-info": {
    "client": {
-    "status": "supported",
+    "status": "partial",
     "access": "high",
     "api": "RTimeAccess",
-    "evidence": "AdsLib/RTimeAccess.cpp:42"
+    "evidence": "AdsLib/RTimeAccess.cpp:42",
+    "note": "Settings of the processors and the latency, no load"
    },
    "server": {
     "status": "not-applicable"
@@ -1739,7 +2068,7 @@
   "service.router-info": {
    "client": {
     "status": "unsupported",
-    "note": "RouterAccess only searches for PCI devices on port 1 (AdsLib/RouterAccess.cpp:73)."
+    "note": "Nothing of it; its search for PCI devices is service.pci-scan"
    },
    "server": {
     "status": "not-applicable"
@@ -1866,6 +2195,141 @@
    "client": {
     "status": "unsupported",
     "note": "A port constant only."
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-detection": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SysServAccess::Reconfig",
+    "note": "Bits 8 to 11 of the flags, not the restart index",
+    "evidence": "AdsLib/SysServAccess.cpp:95"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-wait": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SysServAccess::Reconfig",
+    "note": "To the config mode",
+    "evidence": "AdsLib/SysServAccess.cpp:95"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.redundancy-state": {
+   "client": {
+    "status": "unsupported",
+    "note": "Uses the counter in the flags only"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.target-project": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.system-log": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-stat": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.pci-scan": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "RouterAccess::PciScan",
+    "evidence": "AdsLib/RouterAccess.cpp:73"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.ethercat-dc-diagnosis": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "MasterDcStatAccess",
+    "evidence": "AdsLib/MasterDcStatAccess.cpp:36"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.ethercat-command": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "ECatAccess::CountECatSlaves",
+    "note": "One command, to count the slaves",
+    "evidence": "AdsLib/ECatAccess.cpp:171"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.system-log-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.task-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.cpu-load": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.host-shutdown": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsDevice::SetState",
+    "note": "A constant",
+    "evidence": "AdsLib/standalone/AdsDef.h:347"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.product-version": {
+   "client": {
+    "status": "unsupported"
    },
    "server": {
     "status": "not-applicable"

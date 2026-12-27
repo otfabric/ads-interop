@@ -124,6 +124,46 @@
     "status": "not-applicable"
    }
   },
+  "transport.router-note": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.relative-net-id": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.secure-ads-login": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.unix-socket": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.fail-fast": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "discovery.identify": {
    "client": {
     "status": "partial",
@@ -264,6 +304,54 @@
     "status": "not-applicable"
    }
   },
+  "discovery.host-details": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.nat-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.sub-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.route-fragment": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.encrypted-credentials": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "discovery.connect-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "command.device-info": {
    "client": {
     "status": "partial",
@@ -377,6 +465,18 @@
     "api": "AdsReadRequest with ReservedIndexGroups.ADSIGRP_DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE, ADSIOFFS_DEVDATA_DEVSTATE",
     "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:695,737-738",
     "note": "Constants for the group and both offsets, without use; the caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "command.error-texts": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "ReturnCode",
+    "note": "Names, no texts",
+    "evidence": "plc4j/drivers/ads/src/main/generated/org/apache/plc4x/java/ads/readwrite/ReturnCode.java:48"
    },
    "server": {
     "status": "not-applicable"
@@ -708,6 +808,93 @@
     "status": "not-applicable"
    }
   },
+  "symbol.json-dom": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "address <group>/<offset>",
+    "note": "A constant only",
+    "evidence": "plc4j/drivers/ads/src/main/generated/org/apache/plc4x/java/ads/readwrite/ReservedIndexGroups.java:148"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.bit-by-address": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "address <group>/<offset>",
+    "note": "Constants only",
+    "evidence": "plc4j/drivers/ads/src/main/generated/org/apache/plc4x/java/ads/readwrite/ReservedIndexGroups.java:98"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.image-watchdog": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "address <group>/<offset>",
+    "note": "A constant only",
+    "evidence": "plc4j/drivers/ads/src/main/generated/org/apache/plc4x/java/ads/readwrite/ReservedIndexGroups.java:142"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.pattern-search": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.array-range": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "address with [1..4]",
+    "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/resolution/TagResolver.java:96"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.write-partial": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.extended-flags": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.context": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.upload-chunked": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "type-table.upload": {
    "client": {
     "status": "supported",
@@ -814,6 +1001,46 @@
    "client": {
     "status": "unsupported",
     "note": "Reads 24 bytes from 0xF00F, which have no flags (AdsTcpConnection.java:252; ads.mspec:875-882)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.base-types-tc2": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.enum-comments": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.deref-item": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.refactor-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.protection-levels": {
+   "client": {
+    "status": "unsupported"
    },
    "server": {
     "status": "not-applicable"
@@ -1243,6 +1470,81 @@
     "status": "not-applicable"
    }
   },
+  "type.variant": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.any-size-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.oversampling-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.property": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type.native-struct": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "sum.read": {
    "client": {
     "status": "supported",
@@ -1412,6 +1714,14 @@
     "status": "not-applicable"
    }
   },
+  "sum.fallback": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "notification.cyclic": {
    "client": {
     "status": "supported",
@@ -1444,7 +1754,12 @@
     "access": "low",
     "api": "AdsAddDeviceNotificationRequest with AdsTransMode",
     "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:1234-1242",
-    "note": "A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)"
+    "note": "A generated message that the driver never sends; the caller needs a transport and codec of its own (AdsTcpMessageCodec)",
+    "aspects": {
+     "modes-5-and-6": "raw",
+     "other-numbers": "raw",
+     "context-by-number": "unsupported"
+    }
    },
    "server": {
     "status": "not-applicable"
@@ -1551,6 +1866,14 @@
     "api": "AdsAddDeviceNotificationRequest with ReservedIndexGroups.ADSIGRP_DEVICE_DATA",
     "evidence": "protocols/ads/src/main/resources/protocols/ads/ads.mspec:695,737",
     "note": "Constants for the group and the offset, without use; the caller needs a transport of its own (AdsTcpMessageCodec)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "notification.prune-unknown": {
+   "client": {
+    "status": "unsupported"
    },
    "server": {
     "status": "not-applicable"
@@ -1868,6 +2191,122 @@
    }
   },
   "service.nc": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-detection": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-wait": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.redundancy-state": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.target-project": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.system-log": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.file-stat": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.pci-scan": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.ethercat-dc-diagnosis": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.ethercat-command": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.system-log-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.task-data": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "address <group>/<offset>",
+    "note": "A constant only",
+    "evidence": "plc4j/drivers/ads/src/main/generated/org/apache/plc4x/java/ads/readwrite/ReservedIndexGroups.java:186"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.cpu-load": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.host-shutdown": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.product-version": {
    "client": {
     "status": "unsupported"
    },

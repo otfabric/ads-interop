@@ -142,7 +142,12 @@
     "evidence": "server/options.go:111",
     "verification": "partial",
     "testEvidence": "interop/interop_test.go:145",
-    "note": "Experimental. A common CA and fingerprints, with the clients of .NET and AdsLib. No pre-shared key, no login."
+    "note": "Experimental. A common CA and fingerprints, with the clients of .NET and AdsLib. No pre-shared key, no login.",
+    "aspects": {
+     "common-ca": "supported",
+     "fingerprint": "supported",
+     "pre-shared-key": "unsupported"
+    }
    }
   },
   "transport.mqtt": {
@@ -152,6 +157,73 @@
    },
    "server": {
     "status": "unsupported"
+   }
+  },
+  "transport.unidirectional-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for the attribute."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "server.WithRoute has no such attribute."
+   }
+  },
+  "transport.mqtt-tls": {
+   "client": {
+    "status": "unsupported",
+    "note": "No MQTT."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "No MQTT."
+   }
+  },
+  "transport.router-note": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.relative-net-id": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.secure-ads-login": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers a login with the error 4"
+   }
+  },
+  "transport.unix-socket": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transport.fail-fast": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "Session.Client",
+    "note": "A session that is not connected refuses the request at once, and connects again in the background",
+    "verification": "own",
+    "evidence": "client/session.go:255",
+    "testEvidence": "client/session_test.go:284"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "discovery.identify": {
@@ -303,6 +375,124 @@
     "note": "The application keeps the table."
    }
   },
+  "discovery.mqtt": {
+   "client": {
+    "status": "unsupported",
+    "note": "No MQTT."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "No MQTT."
+   }
+  },
+  "discovery.enable-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Only as raw handlers of the application; no codec."
+   }
+  },
+  "discovery.test-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Only as raw handlers of the application; no codec."
+   }
+  },
+  "discovery.remote-fingerprint": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "discovery.Device.Fingerprint",
+    "evidence": "discovery/discovery.go:112",
+    "verification": "own",
+    "testEvidence": "discovery/discovery_test.go:99-107",
+    "note": "Only tag 18 of the discovery answer, as text: the fingerprint of the device that answers. Tested with a made answer after one that PLC4X recorded. Index group 807 is missing."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "discovery.Info has no fingerprint."
+   }
+  },
+  "discovery.list-routes-udp": {
+   "client": {
+    "status": "unsupported",
+    "note": "Services 1 and 6 only. Over ADS: client.Device.Routes."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The responder answers services 1 and 6 only."
+   }
+  },
+  "discovery.add-secure-route": {
+   "client": {
+    "status": "unsupported",
+    "note": "RouteEntry has the flag for a temporary route only and no TLS settings."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "ParseRouteEntry decodes no TLS settings."
+   }
+  },
+  "discovery.host-details": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "discovery.Identify",
+    "note": "The fingerprint only",
+    "evidence": "discovery/discovery.go:132",
+    "verification": "none"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.nat-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.sub-route": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.route-fragment": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.encrypted-credentials": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.connect-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "command.device-info": {
    "client": {
     "status": "supported",
@@ -410,7 +600,14 @@
     "evidence": "server/notify.go:71",
     "verification": "partial",
     "testEvidence": "interop/reference_test.go:274",
-    "note": "For its symbols by address or handle, and for the symbol version (0xF008); an index group with a handler gives 0x702. Two of the four transmission modes. The .NET client needs WithCompatibility(DotNetAddNotification)."
+    "note": "For its symbols by address or handle, and for the symbol version (0xF008); an index group with a handler gives 0x702. Two of the four transmission modes. The .NET client needs WithCompatibility(DotNetAddNotification).",
+    "aspects": {
+     "by-address": "supported",
+     "by-handle": "supported",
+     "symbol-version": "supported",
+     "group-of-the-application": "unsupported",
+     "sends-samples": "supported"
+    }
    }
   },
   "command.delete-notification": {
@@ -467,7 +664,37 @@
     "api": "server.HandleChange; services of its own",
     "evidence": "server/conn.go:541",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1131"
+    "testEvidence": "interop/interop_test.go:1131",
+    "aspects": {
+     "symbols": "supported",
+     "sums": "supported",
+     "files": "supported",
+     "group-of-the-application": "supported"
+    }
+   }
+  },
+  "command.device-state-by-index": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF100; Device.State uses the command ReadState."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
+   }
+  },
+  "command.error-texts": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "adscodec.ReturnCode.String",
+    "note": "26 codes",
+    "verification": "own",
+    "evidence": "adscodec/codes.go:96",
+    "testEvidence": "adscodec/adscodec_test.go:126"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "symbol.upload-info": {
@@ -831,7 +1058,168 @@
     "evidence": "server/table.go:19",
     "verification": "partial",
     "testEvidence": "interop/interop_test.go:1133",
-    "note": "0x4020 (%M) is the memory of its symbols, by bytes. HandleRead refuses 0x4020 and 0xF000-0xFFFF, so 0xF020-0xF035 cannot be served; 0x4021 (%MX) only with a handler."
+    "note": "0x4020 (%M) is the memory of its symbols, by bytes. HandleRead refuses 0x4020 and 0xF000-0xFFFF, so 0xF020-0xF035 cannot be served; 0x4021 (%MX) only with a handler.",
+    "aspects": {
+     "memory": "supported",
+     "inputs-and-outputs": "unsupported",
+     "bits": "unsupported"
+    }
+   }
+  },
+  "symbol.handle-get-ex": {
+   "client": {
+    "status": "unsupported",
+    "note": "Asks for the 4 bytes of the handle only; size and type come from 0xF009."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Answers with the 4 bytes of the handle, whatever the read length."
+   }
+  },
+  "symbol.address-by-handle": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF012. client.Handle.Symbol has the address, from 0xF009 by name when it was opened."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
+   }
+  },
+  "symbol.value-by-handle-masked": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF018."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
+   }
+  },
+  "symbol.json": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF070."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
+   }
+  },
+  "symbol.image-size": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constants."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Only as raw handlers of the application; no codec. Not for 0xF025 and 0xF035: The server refuses handlers for 0xF000-0xFFFF."
+   }
+  },
+  "symbol.retain-data-area": {
+   "client": {
+    "status": "unsupported",
+    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Only as raw handlers of the application; no codec."
+   }
+  },
+  "symbol.image-clear": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constants."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
+   }
+  },
+  "symbol.image-exchange": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constant for 0xF060."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
+   }
+  },
+  "symbol.json-dom": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.bit-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-watchdog": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.pattern-search": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.array-range": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.write-partial": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.extended-flags": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.context": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "adscodec.Symbol.Flags",
+    "note": "The flags as a number, no name for the bits",
+    "evidence": "adscodec/symbol.go:22"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.upload-chunked": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
    }
   },
   "type-table.upload": {
@@ -981,7 +1369,11 @@
     "api": "server.Server.AddTypes",
     "evidence": "server/table.go:170",
     "verification": "partial",
-    "testEvidence": "interop/interop_test.go:866"
+    "testEvidence": "interop/interop_test.go:866",
+    "aspects": {
+     "name-of-the-base": "supported",
+     "members-of-the-base": "partial"
+    }
    }
   },
   "type-table.tmc": {
@@ -1000,7 +1392,66 @@
     "api": "tmc.File.Types with server.AddTypes",
     "evidence": "server/table.go:170",
     "verification": "none",
-    "note": "The types of a file can be given to a server; symbols, methods and values by hand. No test does it."
+    "note": "The types of a file can be given to a server; symbols, methods and values by hand. No test does it.",
+    "aspects": {
+     "types": "supported",
+     "symbols": "unsupported"
+    }
+   }
+  },
+  "type-table.string-encoding": {
+   "client": {
+    "status": "unsupported",
+    "note": "The answer is read, and what follows its first 24 bytes is not decoded: the code page and the flags. A STRING is UTF-8 only by the attribute TcEncoding, so the text of a project with the setting \"UTF8 Encoding for STRING\" is read as Latin-1."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Sends zeros there."
+   }
+  },
+  "type-table.base-types-tc2": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "adscodec.Types.Resolve",
+    "note": "`INT16` only, the one name that recorded tables use",
+    "evidence": "adscodec/types.go:138",
+    "verification": "none"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.enum-comments": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.deref-item": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.refactor-info": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.protection-levels": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
    }
   },
   "type.bool": {
@@ -1361,11 +1812,8 @@
     "verification": "none",
     "note": "Declared as an alias; the bounds are not checked.",
     "aspects": {
-     "describe": "supported",
-     "read": "supported",
-     "decode": "supported",
-     "encode": "partial",
-     "write": "partial"
+     "describe": "partial",
+     "bytes": "supported"
     }
    }
   },
@@ -1593,10 +2041,8 @@
     "note": "The type can be declared; a bit has no name of its own for clients.",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "partial",
-     "encode": "partial",
-     "write": "partial"
+     "read-one-bit": "unsupported",
+     "write-one-bit": "unsupported"
     }
    }
   },
@@ -1626,10 +2072,7 @@
     "note": "Bytes of a type that is declared.",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "supported",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "bytes": "supported"
     }
    }
   },
@@ -1660,10 +2103,8 @@
     "note": "Bytes; not writable through a typed client.",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "supported",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "bytes": "supported",
+     "target": "unsupported"
     }
    }
   },
@@ -1693,10 +2134,8 @@
     "note": "Bytes only.",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "supported",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "bytes": "supported",
+     "target": "unsupported"
     }
    }
   },
@@ -1727,10 +2166,8 @@
     "note": "The description with methods is independently verified through calls.",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "partial",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "bytes": "supported",
+     "methods": "supported"
     }
    }
   },
@@ -1760,12 +2197,119 @@
     "testEvidence": "server/safety_test.go:71",
     "note": "Bytes only.",
     "aspects": {
-     "describe": "supported",
-     "read": "supported",
-     "decode": "partial",
+     "describe": "unsupported",
+     "bytes": "supported"
+    }
+   }
+  },
+  "type.variant": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
      "encode": "unsupported",
      "write": "unsupported"
     }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.any-size-array": {
+   "client": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.oversampling-array": {
+   "client": {
+    "status": "unsupported",
+    "note": "Refused in the parameters of a method, not recognised elsewhere",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.property": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Types.Lookup, TypeFlagProperty",
+    "note": "Describes it. Reading one by its handle is not tested",
+    "evidence": "adscodec/datatype.go:16",
+    "verification": "none",
+    "aspects": {
+     "describe": "supported",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.native-struct": {
+   "client": {
+    "status": "unsupported",
+    "note": "Values are any and map[string]any",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "sum.read": {
@@ -1987,6 +2531,35 @@
     "status": "not-applicable"
    }
   },
+  "sum.plc-specific": {
+   "client": {
+    "status": "unsupported",
+    "note": "No constants."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Only as raw handlers of the application; no codec."
+   }
+  },
+  "sum.without-results": {
+   "client": {
+    "status": "unsupported",
+    "note": "Always sends the number of items as the offset and expects the results."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "Offset 0 is refused as malformed."
+   }
+  },
+  "sum.fallback": {
+   "client": {
+    "status": "unsupported",
+    "note": "On purpose: the error is returned"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "notification.cyclic": {
    "client": {
     "status": "supported",
@@ -2030,7 +2603,12 @@
     "access": "high",
     "api": "client.Device.Subscribe",
     "evidence": "adscodec/codes.go:90",
-    "verification": "none"
+    "verification": "none",
+    "aspects": {
+     "modes-5-and-6": "supported",
+     "other-numbers": "supported",
+     "context-by-number": "unsupported"
+    }
    },
    "server": {
     "status": "unsupported",
@@ -2180,6 +2758,46 @@
     "verification": "own",
     "testEvidence": "server/server_test.go:790",
     "note": "Counted on the server; the client is not told."
+   }
+  },
+  "notification.invalidated": {
+   "client": {
+    "status": "supported",
+    "note": "A Session subscribes again. A Subscription of a Client hands over a sample without data.",
+    "access": "high",
+    "api": "client.Session.Subscribe",
+    "evidence": "client/session.go:423",
+    "verification": "own",
+    "testEvidence": "client/session_test.go:515"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "server.Router.Remove",
+    "evidence": "server/router.go:106",
+    "verification": "own",
+    "testEvidence": "server/router_test.go:234"
+   }
+  },
+  "notification.device-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "client.Device.Subscribe",
+    "evidence": "client/subscription.go:95",
+    "note": "With the index group 0xF100; no constant for it, and the sample is bytes."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "0x702: only its symbols can be subscribed to."
+   }
+  },
+  "notification.prune-unknown": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "rpc.call": {
@@ -2485,7 +3103,11 @@
     "evidence": "server/server.go:103",
     "verification": "own",
     "note": "A device at port 10000 next to the PLC, through a Router.",
-    "testEvidence": "server/server_test.go:410"
+    "testEvidence": "server/server_test.go:410",
+    "aspects": {
+     "state-change-of-a-device": "supported",
+     "port-10000": "supported"
+    }
    }
   },
   "service.license": {
@@ -2565,293 +3187,6 @@
    "server": {
     "status": "unsupported",
     "note": "Only as raw handlers of the application; no codec."
-   }
-  },
-  "transaction.submit": {
-   "client": {
-    "status": "unsupported",
-    "note": "In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "The reference server is internal, for tests."
-   }
-  },
-  "transaction.status": {
-   "client": {
-    "status": "unsupported",
-    "note": "In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "The reference server is internal, for tests."
-   }
-  },
-  "transaction.cancel": {
-   "client": {
-    "status": "unsupported",
-    "note": "In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "The reference server is internal, for tests."
-   }
-  },
-  "transaction.receipt": {
-   "client": {
-    "status": "unsupported",
-    "note": "In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "The reference server is internal, for tests."
-   }
-  },
-  "transaction.generation": {
-   "client": {
-    "status": "unsupported",
-    "note": "In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "The reference server is internal, for tests."
-   }
-  },
-  "symbol.handle-get-ex": {
-   "client": {
-    "status": "unsupported",
-    "note": "Asks for the 4 bytes of the handle only; size and type come from 0xF009."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Answers with the 4 bytes of the handle, whatever the read length."
-   }
-  },
-  "symbol.address-by-handle": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF012. client.Handle.Symbol has the address, from 0xF009 by name when it was opened."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
-   }
-  },
-  "symbol.value-by-handle-masked": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF018."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
-   }
-  },
-  "symbol.json": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF070."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
-   }
-  },
-  "symbol.image-size": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constants."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec. Not for 0xF025 and 0xF035: The server refuses handlers for 0xF000-0xFFFF."
-   }
-  },
-  "symbol.retain-data-area": {
-   "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
-   }
-  },
-  "symbol.image-clear": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constants."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
-   }
-  },
-  "symbol.image-exchange": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF060."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
-   }
-  },
-  "type-table.string-encoding": {
-   "client": {
-    "status": "unsupported",
-    "note": "The answer is read, and what follows its first 24 bytes is not decoded: the code page and the flags. A STRING is UTF-8 only by the attribute TcEncoding, so the text of a project with the setting \"UTF8 Encoding for STRING\" is read as Latin-1."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Sends zeros there."
-   }
-  },
-  "sum.plc-specific": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constants."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
-   }
-  },
-  "sum.without-results": {
-   "client": {
-    "status": "unsupported",
-    "note": "Always sends the number of items as the offset and expects the results."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Offset 0 is refused as malformed."
-   }
-  },
-  "notification.invalidated": {
-   "client": {
-    "status": "supported",
-    "note": "A Session subscribes again. A Subscription of a Client hands over a sample without data.",
-    "access": "high",
-    "api": "client.Session.Subscribe",
-    "evidence": "client/session.go:423",
-    "verification": "own",
-    "testEvidence": "client/session_test.go:515"
-   },
-   "server": {
-    "status": "supported",
-    "access": "high",
-    "api": "server.Router.Remove",
-    "evidence": "server/router.go:106",
-    "verification": "own",
-    "testEvidence": "server/router_test.go:234"
-   }
-  },
-  "notification.device-state": {
-   "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "client.Device.Subscribe",
-    "evidence": "client/subscription.go:95",
-    "note": "With the index group 0xF100; no constant for it, and the sample is bytes."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "0x702: only its symbols can be subscribed to."
-   }
-  },
-  "command.device-state-by-index": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF100; Device.State uses the command ReadState."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
-   }
-  },
-  "transport.unidirectional-route": {
-   "client": {
-    "status": "unsupported",
-    "note": "No constant for the attribute."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "server.WithRoute has no such attribute."
-   }
-  },
-  "transport.mqtt-tls": {
-   "client": {
-    "status": "unsupported",
-    "note": "No MQTT."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "No MQTT."
-   }
-  },
-  "discovery.mqtt": {
-   "client": {
-    "status": "unsupported",
-    "note": "No MQTT."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "No MQTT."
-   }
-  },
-  "discovery.enable-route": {
-   "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
-   }
-  },
-  "discovery.test-route": {
-   "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
-   }
-  },
-  "discovery.remote-fingerprint": {
-   "client": {
-    "status": "partial",
-    "access": "high",
-    "api": "discovery.Device.Fingerprint",
-    "evidence": "discovery/discovery.go:112",
-    "verification": "own",
-    "testEvidence": "discovery/discovery_test.go:99-107",
-    "note": "Only tag 18 of the discovery answer, as text: the fingerprint of the device that answers. Tested with a made answer after one that PLC4X recorded. Index group 807 is missing."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "discovery.Info has no fingerprint."
-   }
-  },
-  "discovery.list-routes-udp": {
-   "client": {
-    "status": "unsupported",
-    "note": "Services 1 and 6 only. Over ADS: client.Device.Routes."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "The responder answers services 1 and 6 only."
-   }
-  },
-  "discovery.add-secure-route": {
-   "client": {
-    "status": "unsupported",
-    "note": "RouteEntry has the flag for a temporary route only and no TLS settings."
-   },
-   "server": {
-    "status": "unsupported",
-    "note": "ParseRouteEntry decodes no TLS settings."
    }
   },
   "service.file-manage": {
@@ -2967,6 +3302,182 @@
    "server": {
     "status": "unsupported",
     "note": "Only as raw handlers of the application; no codec."
+   }
+  },
+  "service.restart-detection": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "SystemService.State",
+    "note": "Gives the counter; nothing compares it",
+    "evidence": "client/file.go:38",
+    "verification": "none"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-wait": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.redundancy-state": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "adscodec.SystemState.Flags",
+    "note": "The flags as a number, no names",
+    "evidence": "adscodec/file.go:218"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.target-project": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-log": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-stat": {
+   "client": {
+    "status": "unsupported",
+    "note": "Files.Stat uses the search, 133"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.pci-scan": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-dc-diagnosis": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-command": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-log-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.task-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.cpu-load": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.host-shutdown": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "Device.WriteControl",
+    "note": "No function of its own",
+    "evidence": "client/device.go:68"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.product-version": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "transaction.submit": {
+   "client": {
+    "status": "unsupported",
+    "note": "In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The reference server is internal, for tests."
+   }
+  },
+  "transaction.status": {
+   "client": {
+    "status": "unsupported",
+    "note": "In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The reference server is internal, for tests."
+   }
+  },
+  "transaction.cancel": {
+   "client": {
+    "status": "unsupported",
+    "note": "In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The reference server is internal, for tests."
+   }
+  },
+  "transaction.receipt": {
+   "client": {
+    "status": "unsupported",
+    "note": "In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The reference server is internal, for tests."
+   }
+  },
+  "transaction.generation": {
+   "client": {
+    "status": "unsupported",
+    "note": "In internal/transaction, which other modules cannot import (docs/TRANSACTIONS.md). It is an API when a TwinCAT device confirmed it."
+   },
+   "server": {
+    "status": "unsupported",
+    "note": "The reference server is internal, for tests."
    }
   }
  }

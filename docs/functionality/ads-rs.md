@@ -20,6 +20,11 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | raw | unsupported | `Device::read with index::ROUTE_LIST` | examples/adstool.rs:378-405 | D S |  | The example adstool shows the flag 0x80 of a route that exists. udp::add_route cannot set it |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
+| transport.router-note | unsupported | unsupported |  |  |  |  |  |
+| transport.relative-net-id | unsupported | unsupported |  |  | D |  |  |
+| transport.secure-ads-login | unsupported | unsupported |  |  | D |  |  |
+| transport.unix-socket | unsupported | unsupported |  |  | D |  |  |
+| transport.fail-fast | unsupported | unsupported |  |  |  |  |  |
 | discovery.identify | supported | offered | `udp::get_info, udp::get_netid` | src/udp.rs:224-228,245-296 | D S X O |  | Gives NetID, name, TwinCAT version, OS version and fingerprint. Always waits up to 3 s; the invoke ID of the answer must be 0 |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  | Message::send_receive takes the first answer only, and does not set SO_BROADCAST (src/udp.rs:174-187) |
 | discovery.add-route-udp | supported | offered | `udp::add_route` | src/udp.rs:201-221 | D S X O |  |  |
@@ -34,6 +39,12 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | discovery.remote-fingerprint | supported | unsupported | `udp::get_info, SysInfo::fingerprint` | src/udp.rs:48,241,245-296 | D S |  | From tag 18 of the UDP answer; empty when the answer has none. Nothing for the index group 807 |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  | ServiceId has only 1 and 6 (src/udp.rs:27-32) |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  | Has the constant for 801, and nothing for TLS |
+| discovery.host-details | partial | unsupported | `udp::get_info` | src/udp.rs:245 | D S |  | The fingerprint only |
+| discovery.nat-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.sub-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.route-fragment | unsupported | unsupported |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | unsupported |  |  | D |  |  |
+| discovery.connect-by-address | unsupported | unsupported |  |  |  |  |  |
 | command.device-info | supported | offered | `Device::get_info` | src/client.rs:529-544 | D S X W C |  |  |
 | command.read | supported | offered | `Device::read, read_exact, read_value` | src/client.rs:548-585 | D S X W C |  |  |
 | command.write | supported | offered | `Device::write, write_value` | src/client.rs:640-657 | D S X W C |  |  |
@@ -44,6 +55,7 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | command.notification | supported | offered | `Client::get_notification_channel, Notification::samples` | src/client.rs:271-273,503-514; src/notif.rs:69-152 | D S W |  | Drops a notification without an error when its lengths do not agree |
 | command.read-write | supported | offered | `Device::write_read, write_read_exact` | src/client.rs:692-715 | D S X W C |  |  |
 | command.device-state-by-index | raw | unsupported | `Device::read with index::DEVICE_DATA` | src/index.rs:90 | D S |  | A constant for the index group; none for the offsets |
+| command.error-texts | supported | unsupported | `errors::Error` | src/errors.rs:87 | D S |  |  |
 | symbol.upload-info | raw | unsupported | `Device::read with index::SYM_UPLOAD_INFO` | src/index.rs:44 | D S |  | A constant only |
 | symbol.upload-info2 | supported | unsupported | `symbol::get_symbol_info` | src/symbol.rs:198-203 | D S W |  | The sizes are used and not returned. Asks for exactly 64 bytes; a shorter answer is an error |
 | symbol.upload | supported | offered | `symbol::get_symbol_info, symbol::decode_symbol_info` | src/symbol.rs:198-214,301-333 | D S X W C |  |  |
@@ -72,6 +84,15 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | symbol.retain-data-area | raw | unsupported | `Device::read, write with index::PLC_RW_RB, PLC_RW_DB` | src/index.rs:17,21 | D S |  | Constants only |
 | symbol.image-clear | raw | unsupported | `Device::write with index::IO_CLEAR_I, IO_CLEAR_O` | src/index.rs:64-65 | D S |  | Constants only |
 | symbol.image-exchange | raw | unsupported | `Device::write_read with index::IO_RW_IOB` | src/index.rs:66 | D S |  | A constant only |
+| symbol.json-dom | unsupported | unsupported |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | unsupported |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | unsupported |  |  |  |  |  |
+| symbol.pattern-search | unsupported | unsupported |  |  |  |  |  |
+| symbol.array-range | unsupported | unsupported |  |  |  |  |  |
+| symbol.write-partial | unsupported | unsupported |  |  |  |  |  |
+| symbol.extended-flags | unsupported | unsupported |  |  | D |  |  |
+| symbol.context | unsupported | unsupported |  |  | D |  |  |
+| symbol.upload-chunked | unsupported | unsupported |  |  |  |  |  |
 | type-table.upload | supported | offered | `symbol::get_symbol_info` | src/symbol.rs:205-207,223-299 | D S X W C |  |  |
 | type-table.by-name | unsupported | unsupported |  |  | D |  | No constant for 0xF011 |
 | type-table.members | supported | offered | `symbol::Type::fields` | src/symbol.rs:145,174-192,265-277 | D S X P |  |  |
@@ -82,6 +103,11 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | type-table.inheritance | unsupported | unsupported |  |  |  |  | The name of the base type is read and then dropped: Type has no field for it (src/symbol.rs:250-251,270) |
 | type-table.tmc | unsupported | unsupported |  |  |  |  |  |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  | get_symbol_info reads the 64 bytes of 0xF00F and uses the two sizes only (src/symbol.rs:198-203) |
+| type-table.base-types-tc2 | unsupported | unsupported |  |  |  |  |  |
+| type-table.enum-comments | unsupported | unsupported |  |  | D |  |  |
+| type-table.deref-item | unsupported | unsupported |  |  | D |  |  |
+| type-table.refactor-info | unsupported | unsupported |  |  | D |  |  |
+| type-table.protection-levels | unsupported | unsupported |  |  | D |  |  |
 | type.bool | partial | unsupported | `Handle::read_value, Handle::write_value; Device::read_value, write_value` | src/symbol.rs:54-63; src/client.rs:580-585,654-657 | D S |  | bool can be written; zerocopy does not read one, so the caller reads a u8 |
 | type.integers | supported | unsupported | `Handle::read_value, Handle::write_value; Device::read_value, write_value` | src/symbol.rs:54-63; src/client.rs:580-585,654-657 | D S |  | Little endian on a little-endian host only, unless the types of zerocopy::byteorder are used |
 | type.reals | supported | unsupported | `Handle::read_value, Handle::write_value; Device::read_value, write_value` | src/symbol.rs:54-63; src/client.rs:580-585,654-657 | D S |  | As type.integers |
@@ -105,6 +131,11 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | type.reference | partial | unsupported | `symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller` | src/symbol.rs:54-63,90-192,198 | S |  | The number only, and the target only in the name of the type |
 | type.function-block | partial | unsupported | `symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller` | src/symbol.rs:54-63,90-192,198 | S |  | The caller declares a Rust type with the same bytes; the crate does not choose it from the type of the device. Methods and the base type are not described |
 | type.interface | partial | unsupported | `symbol::get_symbol_info; Handle::read_value, write_value with a type of the caller` | src/symbol.rs:54-63,90-192,198 | S |  | The number only |
+| type.variant | unsupported | unsupported |  |  | D |  |  |
+| type.any-size-array | unsupported | unsupported |  |  | D |  |  |
+| type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
+| type.property | unsupported | unsupported |  |  | D |  |  |
+| type.native-struct | unsupported | unsupported |  |  |  |  |  |
 | sum.read | raw | unsupported | `Device::write_read with index::SUMUP_READ` | src/index.rs:70 | D S |  | read_multi uses 0xF083 instead (src/client.rs:621) |
 | sum.write | supported | offered | `Device::write_multi` | src/client.rs:666-687 | D S X W K |  |  |
 | sum.read-write | supported | offered | `Device::write_read_multi` | src/client.rs:725-751,1241-1287 | D S X W O |  |  |
@@ -120,6 +151,7 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | sum.split | unsupported | unsupported |  |  | D |  | One command, whatever the number of items (src/client.rs:613-637) |
 | sum.plc-specific | unsupported | unsupported |  |  | D |  | No constants for 0x4090 and 0x4091 |
 | sum.without-results | unsupported | unsupported |  |  | D |  | Has the constant for 0xF080, and nothing about the offset 0 (src/index.rs:68-70) |
+| sum.fallback | unsupported | unsupported |  |  |  |  |  |
 | notification.cyclic | supported | offered | `TransmissionMode::ServerCycle` | src/notif.rs:41-42 | D S W | Sends the cycle time in ms, where AdsDef.h and the other clients have units of 100 ns: a cycle of 500 ms becomes one of a few ms with the .NET server |  |
 | notification.on-change | supported | offered | `TransmissionMode::ServerOnChange` | src/notif.rs:43-44 | D S W |  |  |
 | notification.in-context | unsupported | unsupported |  |  | D |  | The enumeration has 0, 3 and 4 only (src/notif.rs:38-51) |
@@ -133,6 +165,7 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | notification.loss | unsupported | unsupported |  |  |  |  | The channel has no limit; a notification that is not valid is dropped without a sign (src/client.rs:238,503-514) |
 | notification.invalidated | unsupported | unsupported |  |  | D |  | A sample without data reaches the caller like any other one (src/notif.rs:82-94) |
 | notification.device-state | raw | unsupported | `Device::add_notification with index::DEVICE_DATA` | src/index.rs:90; src/client.rs:786-802 | D S |  | A constant for the index group; none for the offset |
+| notification.prune-unknown | unsupported | unsupported |  |  |  |  |  |
 | rpc.call | raw | offered | `Handle::new("Main.block#Method"), then Device::write_read(index::RW_SYMVAL_BYHANDLE, handle.raw(), ..)` | src/symbol.rs:24-34; src/client.rs:692-705 | D S |  | The caller encodes the inputs and decodes the result |
 | rpc.signature | unsupported | unsupported |  |  |  |  | Method infos are skipped (src/symbol.rs:282) |
 | rpc.elementary | unsupported | unsupported |  |  |  |  | No encoder for parameters; only bytes, see rpc.call |
@@ -170,6 +203,20 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | service.ethercat-master | unsupported | unsupported |  |  | D |  |  |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  |  |
 | service.nc | unsupported | unsupported |  |  | D |  | Has only the numbers of the ports (src/ports.rs:26-29) |
+| service.restart-detection | unsupported | unsupported |  |  | D |  |  |
+| service.restart-wait | unsupported | unsupported |  |  | D |  |  |
+| service.redundancy-state | unsupported | unsupported |  |  | D |  |  |
+| service.target-project | partial | unsupported | `Device::read with index::TARGET_DESC` | examples/adstool.rs:442 | D S |  | In the example adstool |
+| service.system-log | unsupported | unsupported |  |  |  |  |  |
+| service.file-stat | unsupported | unsupported |  |  |  |  |  |
+| service.pci-scan | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-command | unsupported | unsupported |  |  | D |  |  |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | unsupported | unsupported |  |  |  |  |  |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
+| service.product-version | unsupported | unsupported |  |  | D |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  | Not part of the crate |
 | transaction.status | unsupported | unsupported |  |  |  |  | Not part of the crate |
 | transaction.cancel | unsupported | unsupported |  |  |  |  | Not part of the crate |
@@ -189,6 +236,9 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
+| transport.router-note | unsupported | unsupported |  |  |  |  |  |
+| transport.secure-ads-login | unsupported | unsupported |  |  | D |  |  |
+| transport.unix-socket | unsupported | unsupported |  |  | D |  |  |
 | discovery.identify | partial | offered | `test_udp::udp_replier` | src/test/test_udp.rs:13-33 | D S X P |  | A loop in a test, with fixed values |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-route-udp | partial | offered | `test_udp::udp_replier` | src/test/test_udp.rs:24-27 | D S X R |  | A loop in a test: accepts the route name "route" and checks no user |
@@ -203,6 +253,11 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | discovery.remote-fingerprint | unsupported | unsupported |  |  | D |  |  |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.host-details | unsupported | unsupported |  |  | D |  |  |
+| discovery.nat-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.sub-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.route-fragment | unsupported | unsupported |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | unsupported |  |  | D |  |  |
 | command.device-info | supported | unsupported | `do_devinfo` | src/test/mod.rs:171-182 | D S W |  | Fixed values: Nice device, 7.1.4024 |
 | command.read | partial | offered | `do_read` | src/test/mod.rs:213-238 | D S X W P |  | 1024 bytes in 0x4020, and the handle 77. An error is in the AMS header, without a result field |
 | command.write | partial | offered | `do_write` | src/test/mod.rs:240-270 | D S X W P |  | As command.read |
@@ -239,6 +294,12 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | symbol.retain-data-area | unsupported | unsupported |  |  | D |  |  |
 | symbol.image-clear | unsupported | unsupported |  |  | D |  |  |
 | symbol.image-exchange | unsupported | unsupported |  |  | D |  |  |
+| symbol.json-dom | unsupported | unsupported |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | unsupported |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | unsupported |  |  |  |  |  |
+| symbol.extended-flags | unsupported | unsupported |  |  | D |  |  |
+| symbol.context | unsupported | unsupported |  |  | D |  |  |
+| symbol.upload-chunked | unsupported | unsupported |  |  |  |  |  |
 | type-table.upload | unsupported | unsupported |  |  | D |  |  |
 | type-table.by-name | unsupported | unsupported |  |  | D |  |  |
 | type-table.members | unsupported | unsupported |  |  | D |  |  |
@@ -248,6 +309,10 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | type-table.methods | unsupported | unsupported |  |  | D |  |  |
 | type-table.inheritance | unsupported | unsupported |  |  |  |  |  |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  |  |
+| type-table.enum-comments | unsupported | unsupported |  |  | D |  |  |
+| type-table.deref-item | unsupported | unsupported |  |  | D |  |  |
+| type-table.refactor-info | unsupported | unsupported |  |  | D |  |  |
+| type-table.protection-levels | unsupported | unsupported |  |  | D |  |  |
 | type.bool | unsupported | unsupported |  |  | D |  | The test device has bytes without types |
 | type.integers | unsupported | unsupported |  |  | D |  | The test device has bytes without types |
 | type.reals | unsupported | unsupported |  |  | D |  | The test device has bytes without types |
@@ -271,6 +336,10 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | type.reference | unsupported | unsupported |  |  |  |  | The test device has bytes without types |
 | type.function-block | unsupported | unsupported |  |  |  |  | The test device has bytes without types |
 | type.interface | unsupported | unsupported |  |  |  |  | The test device has bytes without types |
+| type.variant | unsupported | unsupported |  |  | D |  |  |
+| type.any-size-array | unsupported | unsupported |  |  | D |  |  |
+| type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
+| type.property | unsupported | unsupported |  |  | D |  |  |
 | sum.read | unsupported | offered |  |  | D |  |  |
 | sum.write | supported | offered | `do_read_write` | src/test/mod.rs:299-310 | D S X W C |  |  |
 | sum.read-write | supported | offered | `do_read_write` | src/test/mod.rs:311-332 | D S X W C |  |  |
@@ -330,6 +399,18 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | service.ethercat-master | unsupported | unsupported |  |  | D |  |  |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  |  |
 | service.nc | unsupported | unsupported |  |  | D |  |  |
+| service.redundancy-state | unsupported | unsupported |  |  | D |  |  |
+| service.target-project | unsupported | unsupported |  |  | D |  |  |
+| service.system-log | unsupported | unsupported |  |  |  |  |  |
+| service.file-stat | unsupported | unsupported |  |  |  |  |  |
+| service.pci-scan | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-command | unsupported | unsupported |  |  | D |  |  |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | unsupported | unsupported |  |  |  |  |  |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
+| service.product-version | unsupported | unsupported |  |  | D |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |

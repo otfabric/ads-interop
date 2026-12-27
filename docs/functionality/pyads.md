@@ -22,6 +22,11 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
+| transport.router-note | unsupported | unsupported |  |  |  |  |  |
+| transport.relative-net-id | unsupported | unsupported |  |  | D |  |  |
+| transport.secure-ads-login | unsupported | unsupported |  |  | D |  |  |
+| transport.unix-socket | unsupported | unsupported |  |  | D |  |  |
+| transport.fail-fast | unsupported | unsupported |  |  |  |  |  |
 | discovery.identify | partial | offered | `pyads_ex.adsGetNetIdForPLC` | src/pyads/pyads_ex.py:383 | D S X P |  | Own Python code, not AdsLib. Returns the AMS NetID only. |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  | The UDP socket is not opened for broadcast. |
 | discovery.add-route-udp | partial | offered | `add_route_to_plc` | src/pyads/ads.py:178, src/pyads/pyads_ex.py:290 | D S X K | A refusal in the layout that ads-rs has raises RuntimeError | Own Python code, not AdsLib. A refusal is recognised only in the layout of its own test, 00 04 07; see src/pyads/pyads_ex.py:377. |
@@ -36,6 +41,12 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | discovery.remote-fingerprint | unsupported | unsupported |  |  | D |  |  |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.host-details | unsupported | unsupported |  |  | D |  |  |
+| discovery.nat-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.sub-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.route-fragment | unsupported | unsupported |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | unsupported |  |  | D |  |  |
+| discovery.connect-by-address | unsupported | unsupported |  |  |  |  |  |
 | command.device-info | supported | offered | `Connection.read_device_info` | src/pyads/connection.py:274 | D S X W C |  |  |
 | command.read | supported | offered | `Connection.read` | src/pyads/connection.py:347 | D S X W C |  |  |
 | command.write | supported | offered | `Connection.write` | src/pyads/connection.py:286 | D S X W C |  |  |
@@ -46,6 +57,7 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | command.notification | supported | offered | `callback of Connection.add_device_notification` | src/pyads/pyads_ex.py:1342 | D S X W C |  |  |
 | command.read-write | supported | offered | `Connection.read_write` | src/pyads/connection.py:306 | D S X W C |  |  |
 | command.device-state-by-index | raw | unsupported | `Connection.read with ADSIGRP_DEVICE_DATA` | src/pyads/constants.py:268, src/pyads/constants.py:269, src/pyads/constants.py:270 | D S |  | Constants only; read_state uses command 4. |
+| command.error-texts | supported | unsupported | `ERROR_CODES` | src/pyads/errorcodes.py:10 | D S |  | The codes of the NC too |
 | symbol.upload-info | unsupported | unsupported |  |  | D |  | It uses the second form. |
 | symbol.upload-info2 | partial | unsupported | `Connection.get_all_symbols` | src/pyads/connection.py:450 | D S W |  | Reads the number and size of the symbols, not of the types. |
 | symbol.upload | supported | offered | `Connection.get_all_symbols` | src/pyads/connection.py:442 | D S X W C |  |  |
@@ -74,6 +86,15 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | symbol.retain-data-area | partial | unsupported | `Connection.read, Connection.write with INDEXGROUP_RETAIN or INDEXGROUP_DATA` | src/pyads/constants.py:228, src/pyads/constants.py:232, tests/test_connection_class.py:142 | D S |  | The caller gives the offset and the type. |
 | symbol.image-clear | raw | unsupported | `Connection.write with ADSIGRP_IOIMAGE_CLEARI or ADSIGRP_IOIMAGE_CLEARO` | src/pyads/constants.py:262, src/pyads/constants.py:263 | D S |  | Constants only. |
 | symbol.image-exchange | unsupported | unsupported |  |  | D |  |  |
+| symbol.json-dom | unsupported | unsupported |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | unsupported |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | unsupported |  |  |  |  |  |
+| symbol.pattern-search | unsupported | unsupported |  |  |  |  |  |
+| symbol.array-range | unsupported | unsupported |  |  |  |  |  |
+| symbol.write-partial | unsupported | unsupported |  |  |  |  |  |
+| symbol.extended-flags | unsupported | unsupported |  |  | D |  |  |
+| symbol.context | unsupported | unsupported |  |  | D |  |  |
+| symbol.upload-chunked | unsupported | unsupported |  |  |  |  |  |
 | type-table.upload | raw | unsupported | `Connection.read with ADSIGRP_SYM_DT_UPLOAD` | src/pyads/constants.py:253 | D S |  | A constant only; the table is not decoded. |
 | type-table.by-name | unsupported | unsupported |  |  | D |  |  |
 | type-table.members | unsupported | offered |  |  | D |  |  |
@@ -84,6 +105,11 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | type-table.inheritance | unsupported | unsupported |  |  |  |  |  |
 | type-table.tmc | unsupported | unsupported |  |  |  |  |  |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  |  |
+| type-table.base-types-tc2 | unsupported | unsupported |  |  |  |  |  |
+| type-table.enum-comments | unsupported | unsupported |  |  | D |  |  |
+| type-table.deref-item | unsupported | unsupported |  |  | D |  |  |
+| type-table.refactor-info | unsupported | unsupported |  |  | D |  |  |
+| type-table.protection-levels | unsupported | unsupported |  |  | D |  |  |
 | type.bool | supported | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307 | D S X C |  |  |
 | type.integers | partial | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307 | D S X K |  | LWORD is not found by name: read_list_by_name finds it by the number of its type, or the caller gives PLCTYPE_ULINT. |
 | type.reals | supported | offered | `Connection.read_by_name, write_by_name, AdsSymbol.read, write` | src/pyads/connection.py:518, src/pyads/connection.py:669, src/pyads/symbol.py:307 | D S X C |  |  |
@@ -107,6 +133,11 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | type.reference | partial | unsupported | `Connection.read_by_name with a type` | src/pyads/connection.py:518 | S |  | By name: the device gives the value referred to. The caller gives the type. |
 | type.function-block | partial | unsupported | `Connection.read_structure_by_name, write_structure_by_name` | src/pyads/connection.py:621, src/pyads/connection.py:772, src/pyads/ads.py:281 | S |  | The caller describes the layout (structure_def, packed, so padding is a member); nothing comes from the device. A property with monitoring by call (0xF019) is read by handle. |
 | type.interface | raw | unsupported | `Connection.read, Connection.write with an array of c_ubyte` | src/pyads/connection.py:347, src/pyads/connection.py:286 | S |  | Bytes only. |
+| type.variant | unsupported | unsupported |  |  | D |  |  |
+| type.any-size-array | unsupported | unsupported |  |  | D |  |  |
+| type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
+| type.property | partial | unsupported | `Connection.read_by_name` | src/pyads/constants.py:257 | D S |  | Reads one with the attribute monitoring := 'call' |
+| type.native-struct | partial | unsupported | `structure_def` | src/pyads/connection.py:394 | S |  | A list of the members, written by hand |
 | sum.read | supported | offered | `Connection.read_list_by_name` | src/pyads/connection.py:560, src/pyads/pyads_ex.py:941 | D S X W K |  |  |
 | sum.write | supported | offered | `Connection.write_list_by_name` | src/pyads/connection.py:700, src/pyads/pyads_ex.py:1073 | D S X W C |  |  |
 | sum.read-write | unsupported | unsupported |  |  | D |  | No constant or function; only raw bytes through read_write. |
@@ -122,6 +153,7 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | sum.split | supported | unsupported | `ads_sub_commands of read_list_by_name and write_list_by_name` | src/pyads/connection.py:611, src/pyads/constants.py:31 | D S |  |  |
 | sum.plc-specific | unsupported | unsupported |  |  | D |  |  |
 | sum.without-results | unsupported | unsupported |  |  | D |  | adsSumReadBytes always sends the number of items as offset. |
+| sum.fallback | unsupported | unsupported |  |  |  |  |  |
 | notification.cyclic | supported | offered | `NotificationAttrib(trans_mode=ADSTRANS_SERVERCYCLE)` | src/pyads/structs.py:151 | D S X W C |  |  |
 | notification.on-change | supported | offered | `NotificationAttrib` | src/pyads/structs.py:151 | D S X W C |  | The default mode. |
 | notification.in-context | partial | unsupported | `NotificationAttrib(trans_mode)` | src/pyads/structs.py:166 | D S |  | Any number is passed on; the modes have no names. |
@@ -135,6 +167,7 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | notification.loss | partial | unsupported | `log message of AdsLib` | adslib/AdsLib/standalone/AmsConnection.cpp:298 | S |  | A log line when the ring buffer of AdsLib is full; the program is not told. |
 | notification.invalidated | unsupported | unsupported |  |  | D |  | AdsLib drops a sample of another size than the subscription with a log line. |
 | notification.device-state | raw | unsupported | `Connection.add_device_notification((ADSIGRP_DEVICE_DATA, ADSIOFFS_DEVDATA_ADSSTATE), attr, callback)` | src/pyads/constants.py:268, src/pyads/constants.py:269, src/pyads/connection.py:818 | D S |  | Constants only, no example. |
+| notification.prune-unknown | unsupported | unsupported |  |  |  |  |  |
 | rpc.call | raw | offered | `Connection.get_handle("instance#method"), Connection.read_write with ADSIGRP_SYM_VALBYHND` | src/pyads/connection.py:496, src/pyads/connection.py:306 | D S |  | The caller packs the inputs and unpacks the answer; no upstream example or test. |
 | rpc.signature | unsupported | unsupported |  |  |  |  |  |
 | rpc.elementary | raw | unsupported | `Connection.read_write with ADSIGRP_SYM_VALBYHND` | src/pyads/connection.py:306 | S |  | One input of a PLCTYPE; more than one only as bytes of the caller. |
@@ -172,6 +205,20 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | service.ethercat-master | unsupported | unsupported |  |  | D |  |  |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  |  |
 | service.nc | unsupported | unsupported |  |  | D |  | A port constant and the texts of the NC errors only. |
+| service.restart-detection | unsupported | unsupported |  |  | D |  |  |
+| service.restart-wait | unsupported | unsupported |  |  | D |  |  |
+| service.redundancy-state | unsupported | unsupported |  |  | D |  |  |
+| service.target-project | unsupported | unsupported |  |  | D |  |  |
+| service.system-log | unsupported | unsupported |  |  |  |  |  |
+| service.file-stat | unsupported | unsupported |  |  |  |  |  |
+| service.pci-scan | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-command | unsupported | unsupported |  |  | D |  |  |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | unsupported | unsupported |  |  |  |  |  |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | raw | unsupported | `Connection.write_control` | src/pyads/constants.py:312 | S |  | A constant |
+| service.product-version | unsupported | unsupported |  |  | D |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |
@@ -192,6 +239,9 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
+| transport.router-note | unsupported | unsupported |  |  |  |  |  |
+| transport.secure-ads-login | unsupported | unsupported |  |  | D |  |  |
+| transport.unix-socket | unsupported | unsupported |  |  | D |  |  |
 | discovery.identify | unsupported | unsupported |  |  | D |  | TCP only. |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-route-udp | unsupported | unsupported |  |  | D |  |  |
@@ -206,6 +256,11 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | discovery.remote-fingerprint | unsupported | unsupported |  |  | D |  |  |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.host-details | unsupported | unsupported |  |  | D |  |  |
+| discovery.nat-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.sub-route | unsupported | unsupported |  |  | D |  |  |
+| discovery.route-fragment | unsupported | unsupported |  |  | D |  |  |
+| discovery.encrypted-credentials | unsupported | unsupported |  |  | D |  |  |
 | command.device-info | partial | unsupported | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:228 | D S W | An answer 5 bytes shorter than documented | A fixed name and version; 11 bytes for the name instead of 16. |
 | command.read | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:243 | D S X W K | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
 | command.write | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:281 | D S X W K | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. | A write replaces the value, so it can change the size. |
@@ -243,6 +298,12 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | symbol.retain-data-area | partial | unsupported | `PLCVariable(index_group, index_offset)` | src/pyads/testserver/advanced_handler.py:33 | D S |  | Only at the first byte of a variable that the caller adds there. |
 | symbol.image-clear | unsupported | unsupported |  |  | D |  |  |
 | symbol.image-exchange | unsupported | unsupported |  |  | D |  |  |
+| symbol.json-dom | unsupported | unsupported |  |  | D |  |  |
+| symbol.bit-by-address | unsupported | unsupported |  |  | D |  |  |
+| symbol.image-watchdog | unsupported | unsupported |  |  |  |  |  |
+| symbol.extended-flags | unsupported | unsupported |  |  | D |  |  |
+| symbol.context | unsupported | unsupported |  |  | D |  |  |
+| symbol.upload-chunked | unsupported | unsupported |  |  |  |  |  |
 | type-table.upload | unsupported | unsupported |  |  | D |  |  |
 | type-table.by-name | unsupported | unsupported |  |  | D |  |  |
 | type-table.members | unsupported | unsupported |  |  | D |  |  |
@@ -252,6 +313,10 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | type-table.methods | unsupported | unsupported |  |  | D |  |  |
 | type-table.inheritance | unsupported | unsupported |  |  |  |  |  |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  |  |
+| type-table.enum-comments | unsupported | unsupported |  |  | D |  |  |
+| type-table.deref-item | unsupported | unsupported |  |  | D |  |  |
+| type-table.refactor-info | unsupported | unsupported |  |  | D |  |  |
+| type-table.protection-levels | unsupported | unsupported |  |  | D |  |  |
 | type.bool | partial | unsupported | `PLCVariable` | src/pyads/testserver/advanced_handler.py:33 | D S |  | The type name in 0xF009, not in the symbol upload. |
 | type.integers | partial | unsupported | `PLCVariable` | src/pyads/testserver/advanced_handler.py:33 | D S |  | The type name in 0xF009, not in the symbol upload. |
 | type.reals | partial | unsupported | `PLCVariable` | src/pyads/testserver/advanced_handler.py:33 | D S |  | The type name in 0xF009, not in the symbol upload. |
@@ -275,6 +340,10 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | type.reference | partial | unsupported | `PLCVariable` | src/pyads/testserver/advanced_handler.py:33 | S |  | The bytes of the caller with a type name; no type table. |
 | type.function-block | partial | unsupported | `PLCVariable` | src/pyads/testserver/advanced_handler.py:33 | S |  | The bytes of the caller with a type name; no type table. |
 | type.interface | partial | unsupported | `PLCVariable` | src/pyads/testserver/advanced_handler.py:33 | S |  | The bytes of the caller with a type name; no type table. |
+| type.variant | unsupported | unsupported |  |  | D |  |  |
+| type.any-size-array | unsupported | unsupported |  |  | D |  |  |
+| type.oversampling-array | unsupported | unsupported |  |  | D |  |  |
+| type.property | unsupported | unsupported |  |  | D |  |  |
 | sum.read | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:381 | D S X W K |  | Values are not cut to the length asked for. |
 | sum.write | partial | offered | `AdvancedHandler` | src/pyads/testserver/advanced_handler.py:357 | D S X W K | An unknown one gets no answer instead of an ADS error, nor does a later request on that connection. |  |
 | sum.read-write | unsupported | unsupported |  |  | D |  |  |
@@ -335,6 +404,18 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | service.ethercat-master | unsupported | unsupported |  |  | D |  |  |
 | service.ipc-diagnostics | unsupported | unsupported |  |  | D |  |  |
 | service.nc | unsupported | unsupported |  |  | D |  |  |
+| service.redundancy-state | unsupported | unsupported |  |  | D |  |  |
+| service.target-project | unsupported | unsupported |  |  | D |  |  |
+| service.system-log | unsupported | unsupported |  |  |  |  |  |
+| service.file-stat | unsupported | unsupported |  |  |  |  |  |
+| service.pci-scan | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-dc-diagnosis | unsupported | unsupported |  |  | D |  |  |
+| service.ethercat-command | unsupported | unsupported |  |  | D |  |  |
+| service.system-log-write | unsupported | unsupported |  |  |  |  |  |
+| service.task-data | unsupported | unsupported |  |  |  |  |  |
+| service.cpu-load | unsupported | unsupported |  |  |  |  |  |
+| service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
+| service.product-version | unsupported | unsupported |  |  | D |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |

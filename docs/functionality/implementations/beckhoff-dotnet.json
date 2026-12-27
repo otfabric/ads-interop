@@ -121,20 +121,25 @@
     "access": "high",
     "api": "Route with TlsConfig in AmsTcpIpRouter",
     "evidence": "T:TwinCAT.Ads.TcpRouter.AdsSecureClient; T:TwinCAT.Ads.Configuration.TlsConfig",
-    "note": "Shared CA and self-signed certificates; no shared key (PSK). Run with both by `make secure`; the package readme still says there is no Secure ADS"
+    "note": "Shared CA and self-signed certificates; no shared key (PSK). Run with both by `make secure`; the readme of the package contradicts itself on Secure ADS"
    },
    "server": {
     "status": "partial",
     "access": "high",
     "api": "AmsTcpIpRouter.ServerTls",
     "evidence": "T:TwinCAT.Ads.TcpRouter.AdsSecureServer; P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls",
-    "note": "Shared CA only, and a certificate of the CA replaces the route. Run by `make secure`; the package readme still says there is no Secure ADS"
+    "note": "Shared CA only, and a certificate of the CA replaces the route. Run by `make secure`; the readme of the package contradicts itself on Secure ADS",
+    "aspects": {
+     "common-ca": "supported",
+     "fingerprint": "unsupported",
+     "pre-shared-key": "unsupported"
+    }
    }
   },
   "transport.mqtt": {
    "client": {
     "status": "unsupported",
-    "note": "Only the configuration class MqttConfig; the router of these packages does not use it"
+    "note": "Not in these packages. Beckhoff has a package of its own for it, Beckhoff.TwinCAT.Ads.AdsOverMqtt, which was not read"
    },
    "server": {
     "status": "unsupported",
@@ -157,11 +162,71 @@
   "transport.mqtt-tls": {
    "client": {
     "status": "unsupported",
-    "note": "Settings in MqttConfig only, and nothing speaks MQTT"
+    "note": "Not in these packages. Beckhoff has a package of its own for it, Beckhoff.TwinCAT.Ads.AdsOverMqtt, which was not read"
    },
    "server": {
     "status": "unsupported",
     "note": "Settings in MqttConfig only, and nothing speaks MQTT"
+   }
+  },
+  "transport.router-note": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "event RouterStateChanged",
+    "evidence": "E:TwinCAT.Ads.AdsClient.RouterStateChanged"
+   },
+   "server": {
+    "status": "unverified",
+    "note": "Whether its router sends the message was not established"
+   }
+  },
+  "transport.relative-net-id": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "transport.secure-ads-login": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "TlsConfig with credentials",
+    "evidence": "P:TwinCAT.Ads.Configuration.TlsConfig.User; T:TwinCAT.Tls.TlsConnectInfo"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "AmsTcpIpRouter.ServerTls",
+    "note": "The readme describes that a login registers a route; not run here",
+    "evidence": "P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls; T:TwinCAT.Tls.TlsConnectInfoFlags"
+   }
+  },
+  "transport.unix-socket": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ChannelPortType.UnixSocket",
+    "evidence": "F:TwinCAT.Ads.ChannelPortType.UnixSocket"
+   },
+   "server": {
+    "status": "supported",
+    "access": "high",
+    "api": "ChannelPortType.UnixSocket",
+    "evidence": "F:TwinCAT.Ads.ChannelPortType.UnixSocket; M:TwinCAT.Ams.AmsConfiguration.GetUnixSocketPath"
+   }
+  },
+  "transport.fail-fast": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "FailFastHandlerInterceptor",
+    "evidence": "T:TwinCAT.Ads.FailFastHandlerInterceptor; P:TwinCAT.Ads.SessionSettings.ResurrectionTime"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "discovery.identify": {
@@ -344,6 +409,73 @@
     "note": "SystemServiceServer has nothing for it"
    }
   },
+  "discovery.host-details": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "GetTagDescriptionValue, GetTagFQDNNameValue",
+    "evidence": "M:TwinCAT.Ads.Native.UdpDiscoveryInfoExtension.GetTagDescriptionValue(TwinCAT.Ads.Native.UdpDiscoveryInfo); M:TwinCAT.Ads.Native.UdpDiscoveryInfoExtension.GetTagFQDNNameValue(TwinCAT.Ads.Native.UdpDiscoveryInfo)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.nat-route": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "RouteConfig.RemoteNetId",
+    "note": "In the configuration of its own router, and as a structure for the request",
+    "evidence": "P:TwinCAT.Ads.Configuration.RouteConfig.RemoteNetId; F:TwinCAT.Ads.Native.AdsSysAddRemoteRequest.remoteNetId"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.sub-route": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "note": "The index group and the structure only",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.ADDSUBROUTE; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte})"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.route-fragment": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "note": "The structure only",
+    "evidence": "F:TwinCAT.Ads.Native.AdsSysAddRemoteRequest.nMaxFragment; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte})"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.encrypted-credentials": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "UdpDiscoveryTagFactory.CreatePassword",
+    "note": "The tags only. Key and padding are not published",
+    "evidence": "M:TwinCAT.Ads.Native.UdpDiscoveryTagFactory.CreatePassword(System.Security.SecureString,System.Boolean); M:TwinCAT.Ads.Native.UdpDiscoveryTagFactory.CreateUserName(System.String,System.Boolean)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "discovery.connect-by-address": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "command.device-info": {
    "client": {
     "status": "supported",
@@ -427,7 +559,14 @@
     "access": "high",
     "api": "AdsSymbolicServer.OnAddDeviceNotificationAsync",
     "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnAddDeviceNotificationAsync",
-    "note": "By handle (0xF005) only; index group and offset, and the symbol version, get 0x701"
+    "note": "By handle (0xF005) only; index group and offset, and the symbol version, get 0x701. An application that overrides the method can answer them, and sends the samples itself",
+    "aspects": {
+     "by-address": "unsupported",
+     "by-handle": "supported",
+     "symbol-version": "unsupported",
+     "group-of-the-application": "partial",
+     "sends-samples": "supported"
+    }
    }
   },
   "command.delete-notification": {
@@ -472,7 +611,13 @@
     "access": "high",
     "api": "AdsSymbolicServer.OnReadWriteAsync",
     "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadWriteAsync",
-    "note": "For the index groups of symbols, types and methods; others need OnReadWriteIgIoAsync overridden"
+    "note": "For the index groups of symbols, types and methods; others need OnReadWriteIgIoAsync overridden",
+    "aspects": {
+     "symbols": "supported",
+     "sums": "unsupported",
+     "files": "unsupported",
+     "group-of-the-application": "supported"
+    }
    }
   },
   "command.device-state-by-index": {
@@ -485,6 +630,17 @@
    },
    "server": {
     "status": "unsupported"
+   }
+  },
+  "command.error-texts": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsErrorCode",
+    "evidence": "T:TwinCAT.Ads.AdsErrorCode"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "symbol.upload-info": {
@@ -760,13 +916,21 @@
     "access": "high",
     "api": "DataArea(name, indexGroup, indexOffset, size)",
     "evidence": "M:TwinCAT.Ads.Server.TypeSystem.DataArea.#ctor",
-    "note": "An area may have any index group; only at the start of a declared symbol, no bits (0x4021: 0x701, seen)"
+    "note": "An area may have any index group; only at the start of a declared symbol, no bits (0x4021: 0x701, seen)",
+    "aspects": {
+     "memory": "partial",
+     "inputs-and-outputs": "partial",
+     "bits": "unsupported"
+    }
    }
   },
   "symbol.handle-get-ex": {
    "client": {
-    "status": "unsupported",
-    "note": "Reads 4 bytes; ReadSymbol gives size and type"
+    "status": "raw",
+    "note": "The functions read 4 bytes. The layout of the long answer is in the documentation of the constant",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.SymbolHandleByName; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte})"
    },
    "server": {
     "status": "unsupported",
@@ -775,8 +939,11 @@
   },
   "symbol.address-by-handle": {
    "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF012"
+    "status": "raw",
+    "note": "A constant only",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.Ads.IndexGroupSymbolAccess.AddressByHandle; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte})"
    },
    "server": {
     "status": "unsupported"
@@ -784,8 +951,11 @@
   },
   "symbol.value-by-handle-masked": {
    "client": {
-    "status": "unsupported",
-    "note": "No constant for 0xF018"
+    "status": "raw",
+    "note": "A constant only",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "evidence": "F:TwinCAT.Ads.IndexGroupSymbolAccess.ValueByHandleMasked; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte})"
    },
    "server": {
     "status": "unsupported"
@@ -853,6 +1023,95 @@
    },
    "server": {
     "status": "unsupported"
+   }
+  },
+  "symbol.json-dom": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "note": "The constants, with the format in their documentation",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.JsonDomAccessGet; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte})"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.bit-by-address": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.ReadWrite",
+    "note": "Constants only",
+    "evidence": "F:TwinCAT.Ads.AdsReservedIndexGroup.IOImageRWIB; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte})"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.image-watchdog": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "symbol.pattern-search": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SymbolIterator.FromPattern",
+    "evidence": "M:TwinCAT.TypeSystem.SymbolIterator`1.FromPattern(System.Collections.Generic.IEnumerable{`0},System.String)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.array-range": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.write-partial": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "symbol.extended-flags": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolEntry.ExtendedFlags",
+    "evidence": "P:TwinCAT.Ads.Internal.AdsSymbolEntry.ExtendedFlags"
+   },
+   "server": {
+    "status": "unverified"
+   }
+  },
+  "symbol.context": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ISymbolFlagProvider.ContextMask",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.ISymbolFlagProvider.ContextMask"
+   },
+   "server": {
+    "status": "unverified"
+   }
+  },
+  "symbol.upload-chunked": {
+   "client": {
+    "status": "unverified"
+   },
+   "server": {
+    "status": "unverified"
    }
   },
   "type-table.upload": {
@@ -968,7 +1227,11 @@
     "access": "high",
     "api": "StructType(name, baseType, fields)",
     "evidence": "M:TwinCAT.Ads.TypeSystem.StructType.#ctor",
-    "note": "The name of the base type is encoded. From the assembly; no fixture has it and it was not run"
+    "note": "The name of the base type is encoded. From the assembly; no fixture has it and it was not run",
+    "aspects": {
+     "name-of-the-base": "supported",
+     "members-of-the-base": "unverified"
+    }
    }
   },
   "type-table.tmc": {
@@ -993,6 +1256,56 @@
     "api": "AdsSymbolicServer.OnReadUploadInfo2Async",
     "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnReadUploadInfo2Async; P:TwinCAT.Ads.Server.AdsSymbolicServer.InstancePathEncoding",
     "note": "Sends the code page of the names and the flag for 64 bits, the latter from its own process; never the flag for UTF-8 STRING data"
+   }
+  },
+  "type-table.base-types-tc2": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "type-table.enum-comments": {
+   "client": {
+    "status": "unverified",
+    "note": "The flag is there; whether the comments can be read was not established"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.deref-item": {
+   "client": {
+    "status": "unverified",
+    "note": "The flag is there; whether the data can be read was not established"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.refactor-info": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsRefactorInfo",
+    "note": "In an internal class of the package",
+    "evidence": "P:TwinCAT.Ads.Internal.AdsRefactorInfo.Name"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "type-table.protection-levels": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "AdsSoftwareProtection",
+    "note": "In an internal class of the package",
+    "evidence": "T:TwinCAT.Ads.Internal.AdsSoftwareProtection"
+   },
+   "server": {
+    "status": "unsupported"
    }
   },
   "type.bool": {
@@ -1506,11 +1819,9 @@
     "evidence": "M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddType; M:TwinCAT.Ads.Server.TypeSystem.IAddSymbolicInformation.AddSymbol; M:TwinCAT.Ads.TypeSystem.BitMappingType.#ctor",
     "note": "Can be declared in a structure; whether a single bit can be read or written was not run",
     "aspects": {
-     "describe": "partial",
-     "read": "unverified",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "unverified"
+     "describe": "supported",
+     "read-one-bit": "unverified",
+     "write-one-bit": "unverified"
     }
    }
   },
@@ -1564,10 +1875,8 @@
     "note": "An address without a target behind it. From the assembly; no fixture has it and it was not run",
     "aspects": {
      "describe": "supported",
-     "read": "partial",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "partial"
+     "bytes": "unverified",
+     "target": "unsupported"
     }
    }
   },
@@ -1594,10 +1903,8 @@
     "note": "What a read of it gives was not run",
     "aspects": {
      "describe": "supported",
-     "read": "unverified",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "unverified"
+     "bytes": "unverified",
+     "target": "unverified"
     }
    }
   },
@@ -1624,10 +1931,8 @@
     "note": "Declared as a structure with methods",
     "aspects": {
      "describe": "supported",
-     "read": "supported",
-     "decode": "not-applicable",
-     "encode": "not-applicable",
-     "write": "supported"
+     "bytes": "unverified",
+     "methods": "supported"
     }
    }
   },
@@ -1656,6 +1961,123 @@
      "encode": "unsupported",
      "write": "unsupported"
     }
+   }
+  },
+  "type.variant": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "VariantMarshaler",
+    "evidence": "T:TwinCAT.Ads.TypeSystem.VariantMarshaler",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.any-size-array": {
+   "client": {
+    "status": "unverified",
+    "note": "Recognised (AdsDataTypeEntry.IsAnySizeArray); the rest was not established",
+    "aspects": {
+     "describe": "partial",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.oversampling-array": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "IArrayInstance, ArrayIndexType.Oversample",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.ArrayInstance.IsOversampled; F:TwinCAT.TypeSystem.ArrayIndexType.Oversample",
+    "aspects": {
+     "describe": "supported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.property": {
+   "client": {
+    "status": "partial",
+    "access": "high",
+    "api": "Instance.IsProperty",
+    "note": "Describes it; reading and writing were not established",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.Instance.IsProperty",
+    "aspects": {
+     "describe": "supported",
+     "read": "unverified",
+     "decode": "unverified",
+     "encode": "unverified",
+     "write": "unverified"
+    }
+   },
+   "server": {
+    "status": "unsupported",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "unsupported",
+     "decode": "unsupported",
+     "encode": "unsupported",
+     "write": "unsupported"
+    }
+   }
+  },
+  "type.native-struct": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "ReadAny, WriteAny",
+    "evidence": "M:TwinCAT.Ads.AdsClient.ReadAny``1(System.String)",
+    "aspects": {
+     "describe": "unsupported",
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
+    }
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "sum.read": {
@@ -1838,6 +2260,17 @@
     "status": "unsupported"
    }
   },
+  "sum.fallback": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SumFallbackMode",
+    "evidence": "T:TwinCAT.Ads.SumCommand.SumFallbackMode"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "notification.cyclic": {
    "client": {
     "status": "supported",
@@ -1873,7 +2306,12 @@
     "access": "high",
     "api": "NotificationSettings(AdsTransMode.CyclicInContext or OnChangeInContext, ..)",
     "evidence": "M:TwinCAT.Ads.NotificationSettings.#ctor; F:TwinCAT.Ads.AdsTransMode.CyclicInContext; F:TwinCAT.Ads.AdsTransMode.OnChangeInContext",
-    "note": "Modes 5 and 6; none for 7 and 8, but 16 to 31 for a given context. Not run"
+    "note": "Modes 5 and 6; none for 7 and 8, but 16 to 31 for a given context. Not run",
+    "aspects": {
+     "modes-5-and-6": "supported",
+     "other-numbers": "unsupported",
+     "context-by-number": "supported"
+    }
    },
    "server": {
     "status": "unsupported",
@@ -2014,6 +2452,14 @@
    "server": {
     "status": "unsupported",
     "note": "Notifications by handle only"
+   }
+  },
+  "notification.prune-unknown": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
    }
   },
   "rpc.call": {
@@ -2326,15 +2772,12 @@
   },
   "service.router-info": {
    "client": {
-    "status": "partial",
-    "access": "high",
-    "api": "event RouterStateChanged",
-    "evidence": "E:TwinCAT.Ads.AdsClient.RouterStateChanged",
-    "note": "Only the state the local router sends; no request to port 1"
+    "status": "unsupported",
+    "note": "The structures of the answer are in the package, without a function"
    },
    "server": {
-    "status": "unsupported",
-    "note": "The router does not answer port 1"
+    "status": "unverified",
+    "note": "The readme names a server for port 1 in the package SystemServer; the adapter does not start it"
    }
   },
   "service.event-logger": {
@@ -2476,6 +2919,139 @@
    "client": {
     "status": "unsupported",
     "note": "Constants for the ports only (F:TwinCAT.Ads.AmsPort.R0_NC)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.restart-detection": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SystemServiceExtension.WaitUntilRestartedAsync",
+    "evidence": "M:TwinCAT.SystemService.SystemServiceExtension.WaitUntilRestartedAsync(TwinCAT.Ads.IAdsConnection,System.TimeSpan,System.TimeSpan,System.Threading.CancellationToken)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.restart-wait": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "SystemServiceExtension.RestartTwinCATAsync",
+    "evidence": "M:TwinCAT.SystemService.SystemServiceExtension.RestartTwinCATAsync(TwinCAT.Ads.IAdsConnection,TwinCAT.Ads.AdsStateCommand,System.TimeSpan,System.TimeSpan,System.Boolean,System.Threading.CancellationToken)"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
+  "service.redundancy-state": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSysServStateFlags",
+    "evidence": "T:TwinCAT.SystemService.AdsSysServStateFlags"
+   },
+   "server": {
+    "status": "unverified"
+   }
+  },
+  "service.target-project": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read",
+    "note": "Constants only",
+    "evidence": "F:TwinCAT.SystemService.TargetInfoOffset.ProjectName; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte})"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-log": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.file-stat": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.pci-scan": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-dc-diagnosis": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.ethercat-command": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.system-log-write": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.task-data": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.cpu-load": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.host-shutdown": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.WriteControl",
+    "note": "The state is there, no function of its own",
+    "evidence": "M:TwinCAT.Ads.AdsClient.WriteControl(TwinCAT.Ads.StateInfo)"
+   },
+   "server": {
+    "status": "unsupported"
+   }
+  },
+  "service.product-version": {
+   "client": {
+    "status": "raw",
+    "access": "low",
+    "api": "AdsClient.Read",
+    "note": "A constant only",
+    "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.PRODUCT_VERSION; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte})"
    },
    "server": {
     "status": "unsupported"
