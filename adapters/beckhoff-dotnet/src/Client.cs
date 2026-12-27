@@ -60,7 +60,8 @@ static class ClientCommand
 
         using var stop = new CancellationTokenSource();
         var configuration = Program.RouterConfiguration(local, port, [(target.NetId.ToString(), address)], tls);
-        var router = new AmsTcpIpRouter(configuration, NullLoggerFactory.Instance);
+        var connections = new Connections();
+        var router = new AmsTcpIpRouter(configuration, tls == null ? NullLoggerFactory.Instance : connections);
         var routing = router.StartAsync(stop.Token);
         while (!router.IsRunning && !routing.IsCompleted) await Task.Delay(10);
         try
@@ -76,14 +77,17 @@ static class ClientCommand
             if (Unreachable(address, port, timeout) is { } reason) return Fail(op, 6, "connect-failed", null, reason);
             return e.ErrorCode switch
             {
-                AdsErrorCode.ClientSyncTimeOut => Fail(op, 4, "timeout", null, e.Message),
-                _ => Fail(op, 1, "ads-error", (uint)e.ErrorCode, e.Message),
+                AdsErrorCode.ClientSyncTimeOut => Fail(op, 4, "timeout", null, Why(e)),
+                _ => Fail(op, 1, "ads-error", (uint)e.ErrorCode, Why(e)),
             };
         }
         catch (UnsupportedException e) { return Fail(op, 3, "unsupported", null, e.Message); }
-        catch (TimeoutException e) { return Fail(op, 4, "timeout", null, e.Message); }
+        catch (TimeoutException e) { return Fail(op, 4, "timeout", null, Why(e)); }
         catch (Exception e) { return Fail(op, 5, "protocol-error", null, $"{e.GetType().Name}: {e.Message}"); }
         finally { stop.Cancel(); }
+
+        // With TLS, the router alone knows why there is no connection.
+        string Why(Exception e) => connections.Failure is { } reason ? $"{e.Message} Secure ADS: {reason}" : e.Message;
     }
 
     /// <summary>

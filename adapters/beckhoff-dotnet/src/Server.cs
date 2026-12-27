@@ -156,7 +156,7 @@ static class ServerCommand
         using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Stop);
 
         var configuration = Program.RouterConfiguration(fixture.NetId, port, routes, tls);
-        var router = new AmsTcpIpRouter(configuration, NullLoggerFactory.Instance);
+        var router = new AmsTcpIpRouter(configuration, tls == null ? NullLoggerFactory.Instance : new Connections());
         var routing = router.StartAsync(stop.Token);
         var server = new FixtureServer(fixture, configuration);
         var connected = new TaskCompletionSource();

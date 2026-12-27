@@ -26,7 +26,7 @@ It serves the ADS device a [fixture](FIXTURES.md) describes on TCP port 48898, o
 - A server that declares `identify` or `add-route` answers them on UDP port 48899. It adds a route for the user `Administrator` with the password `1` and answers another user with the ADS error 1796 (0x704). The routes only change the answer: they let no client in. It does not answer a datagram whose tags do not fit it or are not as many as it says.
 - `--route NETID=IP` lets a client in: its AMS NetID and its IPv4 address. A router drops the requests of a client it has no route for, so the client sees a timeout or a closed connection. A server without an AMS router checks the flag and answers every client.
 - A server is ready when `/run/ads-interop/ready` exists; the health check of the image tests for it.
-- stdout has one JSON line when it is ready, `{"event":"ready",...}`, and one when it was told to stop, `{"event":"stopped"}`.
+- stdout has one JSON line when it is ready, `{"event":"ready",...}`, and one when it was told to stop, `{"event":"stopped"}`. With [Secure ADS](#secure-ads) there is one for each connection too.
 - An invalid or unknown fixture exits with 2.
 - A server that declares `call` has the program of [TRANSACTIONS.md](TRANSACTIONS.md) with the fixture `transactions`. Another server with that fixture has its symbols at most.
 
@@ -107,6 +107,7 @@ An adapter with `secureAds` in its [capabilities](CAPABILITIES.md) has ADS over 
 - The files are mounted by the caller, and readable for user 10001. `scripts/certificates.py` makes a set. No image has a key in it.
 - A server with TLS lets in who has a certificate of the CA. It starts without routes, and `--route` changes nothing: that is how the router of beckhoff-dotnet works.
 - What the client compares is the choice of its library. The client of beckhoff-dotnet looks for `--host` in the certificate, and that of adslib does not: see [COMPATIBILITY.md](COMPATIBILITY.md#secure-ads).
+- A server prints one line for each connection: `{"event":"connection","accepted":...,"netId":...,"certificate":...,"reason":...}`. The reason is that of the library, for one it did not accept.
 - `identify` and `add-route` use UDP and have no TLS.
 
 `tls-target` is what a library has for its own unit tests, and **no device**: it answers ReadState with 5 (Run) and 0, for any port, and nothing else. It takes any certificate and any NetID, so it shows how a client behaves and never that somebody was refused for a reason. It makes a certificate for each run. stdout has `{"event":"ready","fingerprint":...,"netId":...}`, then for each connection `{"event":"connection",...}` with what the client sent. `--error` is the error code in its answer to the identification, and `--ams-allowed 0` leaves out the flag that allows ADS.

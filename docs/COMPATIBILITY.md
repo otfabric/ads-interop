@@ -100,13 +100,15 @@ The files of that server are written in this repository, from Beckhoff's documen
 
 | Client | Server | Trust | Passes | Known differences |
 |---|---|---|---|---|
-| beckhoff-dotnet | beckhoff-dotnet | shared CA | 68 | 0 |
-| adslib | beckhoff-dotnet | shared CA | 49 | 21 |
+| beckhoff-dotnet | beckhoff-dotnet | shared CA | 69 | 0 |
+| adslib | beckhoff-dotnet | shared CA | 50 | 21 |
 | beckhoff-dotnet | adslib, test target | fingerprint | 5 | 0 |
 | adslib | adslib, test target | fingerprint | 5 | 0 |
 
 A pair of one project is no independent evidence. The test target has a state and nothing else, and takes any certificate: it is what Beckhoff wrote for the unit tests of AdsLib, and shows only what a client does. What a server refuses is shown by the .NET router alone.
 
+- Each case of `baseline` has the outcome that it has without TLS, and the run fails when one has another. The four pairs are fixed: an adapter that no longer declares its part fails the run.
+- A refusal only counts when it was seen, and for the right reason: what the router says about the connection it rejected, what the test target got, and why the .NET client refuses. AdsLib gives an error code and no reason.
 - Without TLS there is no answer on this port. A client with a certificate of another CA gets none, and no client accepts a server of another CA.
 - **`adslib-ignores-the-name`**: with a shared CA, AdsLib accepts any certificate of that CA for any address. That is written down in [TlsSocket.cpp](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/TlsSocket.cpp): devices are mostly addressed by IP, and the CA is taken as enough. The .NET client refuses it. The [manual of Secure ADS](https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf) has TwinCAT compare the name, unless a route says `IgnoreCn`. So whoever has a certificate of the CA can take the place of any device for a client of AdsLib.
 - The .NET router lets a client in by its certificate and does not look at its routes, nor whether the NetID belongs to the certificate.

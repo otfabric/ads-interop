@@ -9,7 +9,8 @@ Secure ADS with certificates, with contract 1.7.
 - **`beckhoff-dotnet` has Secure ADS as a server and a client**, with the router of Beckhoff's package TcpRouter: TLS on port 8016, with certificates of a common CA.
 - **`adslib` is built with OpenSSL** and is a client for it, with a common CA or the fingerprint of the server.
 - **A new command `tls-target` of `adslib`** starts the target that Beckhoff wrote for the unit tests of AdsLib. It has the state of a device only, takes any certificate, and can answer with TLS 1.2, 1.3 or an error. Its sources are unchanged; a small header of ours stands in for their test library.
-- **`make secure`** runs the cases of the fixture `baseline` over TLS, with what has to be refused, and `scripts/certificates.py` makes the certificates.
+- **The server of `beckhoff-dotnet` prints each connection with TLS**: whom its router accepted, or why it rejected it.
+- **`make secure`** runs the cases of the fixture `baseline` over TLS, with what has to be refused and for which reason, and `scripts/certificates.py` makes the certificates.
 - **`secureAds` in the capabilities** lists the modes.
 
 For consumers: nothing changes without the new flags. The image of adslib has OpenSSL now, and its server for tests is no device. AdsLib does not compare the name in the certificate when it trusts a CA, which is a known difference: `docs/COMPATIBILITY.md`. The versions of all implementations are those of v0.7.0. No library here has a pre-shared key. No TwinCAT runtime was tested.

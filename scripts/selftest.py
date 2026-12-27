@@ -522,32 +522,134 @@ def matrix(adapters):
 
 # ---- secure ------------------------------------------------------------------
 
-def refusals(net, results, client, server, n, tls):
-    """Who is not trusted gets nothing. A client says so with any error, but never with an answer."""
+# Who is tested with whom, whatever the adapters say they can: one that no longer
+# says so has to fail here and not to shrink the test.
+SECURE_PAIRS = {
+    "shared-ca": [("beckhoff-dotnet", "beckhoff-dotnet"), ("adslib", "beckhoff-dotnet")],
+    "fingerprint": [("beckhoff-dotnet", "adslib"), ("adslib", "adslib")],  # with the test target
+}
+# Case: (certificate of the server, flags of the client).
+SHARED_CA = {
+    "secure.trusted": ("server", []),
+    "secure.client-of-another-ca": ("server", ["--tls-cert", "/tls/other-client.pem"]),
+    "secure.server-of-another-ca": ("other-server", []),
+    "secure.name-of-the-server": ("client", []),
+    "secure.without-tls": ("server", ["--tls-cert", None, "--tls-ca", None, "--port", "8016"]),
+}
+# Case: (flags of the target, whether the client expects another fingerprint).
+FINGERPRINT = {
+    "fingerprint.tls-1.2": ([], False),
+    "fingerprint.tls-1.3": (["--tls-version", "1.3"], False),
+    "fingerprint.another": ([], True),
+    "fingerprint.unknown-certificate": (["--error", "3"], False),
+    "fingerprint.not-allowed": (["--ams-allowed", "0"], False),
+}
+# What the server has to say about a refused connection, for "*" or one client.
+ROUTER_SAYS = {
+    ("secure.client-of-another-ca", "*"): r"Secure ADS connection of '%(netid)s' .* refused with 'UnknownCert': certificate 'CN=client' not trusted",
+    ("secure.server-of-another-ca", "adslib"): r"TLS handshake failed .*alert unknown ca",
+    ("secure.without-tls", "*"): r"TLS handshake failed \(Cannot determine the frame size",
+}
+# What the client says when it is the one that refuses, or is told a reason. AdsLib
+# gives an error code only: what it does is seen at the other side.
+CLIENT_SAYS = {
+    ("secure.server-of-another-ca", "beckhoff-dotnet"): r"TLS handshake with .* failed \(the target certificate 'CN=server' is not trusted",
+    ("secure.name-of-the-server", "beckhoff-dotnet"): r"TLS handshake with .* failed \(the target certificate 'CN=client' doesn't match the host name",
+    ("fingerprint.another", "beckhoff-dotnet"): r"TLS handshake with .* failed \(fingerprint mismatch",
+    ("fingerprint.unknown-certificate", "beckhoff-dotnet"): r"refused the connection: unknown certificate",
+    ("fingerprint.not-allowed", "beckhoff-dotnet"): r"doesn't allow AMS communication",
+}
+REFUSED = (1, 4, 5)  # not 6: with that, there was no connection to refuse
+
+
+def judge_client(rid, client, status, doc, answered):
+    """Why what a client says is not what it has to be, or None."""
+    if answered:
+        if status or doc["result"] != {"adsState": DOC["adsState"], "deviceState": DOC["deviceState"]}:
+            return "it has no answer"
+        return None
+    if status not in REFUSED or doc["ok"] is not False:
+        return "it is not refused"
+    says = CLIENT_SAYS.get((rid, client))
+    if says and not re.search(says, doc["error"]["message"]):
+        return "it does not say %r" % says
+    return None
+
+
+def judge_router(rid, client, netid, events, answered):
+    """What is missing or wrong in the events of a server of the shared CA, or None."""
+    accepted = [e for e in events if e["accepted"]]
+    if answered:
+        good = [e for e in accepted if (e["netId"], e["certificate"]) == (netid, "CN=client")]
+        return None if len(good) == len(accepted) == 1 else "no connection, or another one, was accepted"
+    if accepted:
+        return "a connection was accepted"
+    if not events:
+        return "no connection was seen"
+    says = ROUTER_SAYS.get((rid, client)) or ROUTER_SAYS.get((rid, "*"))
+    if says:
+        says %= {"netid": re.escape(netid)} if "%(" in says else {}
+        if not any(re.search(says, e["reason"] or "") for e in events):
+            return "no connection was rejected with %r" % says
+    elif (rid, client) not in CLIENT_SAYS:
+        return "nothing shows why this client is refused"
+    return None
+
+
+def judge_target(rid, netid, events):
+    """What is missing or wrong in the events of a test target, or None. A client that failed looks whether the port
+    is open: that is a connection without TLS, and shows nothing."""
+    tries = [e for e in events if e["clientCertificate"] and e["tlsVersion"]]
+    known = [e for e in events if e["identified"]]
+    requests = sum(e["requests"] for e in events)
+    if not tries:
+        return "no TLS connection with a certificate was seen"
+    version = "1.3" if rid == "fingerprint.tls-1.3" else "1.2"
+    if any(e["tlsVersion"] != version for e in tries):
+        return "a connection has another version than TLS %s" % version
+    if rid == "fingerprint.another":
+        return "the client told who it is, or sent a request" if known or requests else None
+    if not known:
+        return "the client did not tell who it is"
+    if any((e["netId"], e["flags"]) != (netid, 0x10) for e in known):  # 0x10: its certificate is self-signed
+        return "the client told that it is another one"
+    if rid.startswith("fingerprint.tls-"):
+        return None if requests == 1 and [e["source"] for e in known] == [netid] else "not one request from the client"
+    return "a refused client sent a request" if requests else None
+
+
+def observed(name, judge, limit=15):
+    """(events, what is wrong) of a server: waits until nothing is missing in what it says about its connections."""
+    deadline = time.monotonic() + limit
+    while True:
+        events = [e for e in map(json.loads, docker("logs", name).stdout.splitlines()) if e["event"] == "connection"]
+        bad = judge(events)
+        if not bad or time.monotonic() > deadline:
+            return events, bad
+        time.sleep(0.1)
+
+
+def shared_ca(net, results, client, server, n, tls):
+    """Who is trusted has an answer, and who is not has none, for the reason that the case is about."""
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
     roles = {"client": client, "server": server}
-    for rid, own, args in (
-            ("secure.client-of-another-ca", "server", ["--tls-cert", "/tls/other-client.pem"]),
-            ("secure.server-of-another-ca", "other-server", []),
-            ("secure.name-of-the-server", "client", []),
-            ("secure.without-tls", "server", ["--tls-cert", None, "--tls-ca", None, "--port", "8016"])):
+    for rid, (own, args) in SHARED_CA.items():
         start = time.monotonic()
         name = start_server(net, server, server_ip, [ip], "--tls-cert", "/tls/%s.pem" % own, "--tls-ca", "/tls/ca.pem", tls=tls)
         peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, tls)
         p = peer.run(server_ip, "state", args)
-        said = p.stdout.strip()[:300]
-        ok = p.returncode in (1, 4, 5, 6) and json.loads(p.stdout)["ok"] is False
         difference = next((k for k in table("secure-differences.tsv", 5) if k[:3] == [client, server, rid]), None)
-        if not difference:
-            results.add(rid, roles, "pass" if ok else "fail", start, None if ok else "exit %d: %s" % (p.returncode, said))
-        else:  # what happens instead is always that the client gets its answer
-            answered = p.returncode == 0 and json.loads(p.stdout)["ok"] is True
+        answered = rid == "secure.trusted" or difference is not None  # the difference is always that the client has its answer
+        events, bad = observed(name, lambda e: judge_router(rid, client, net_id(ip), e, answered))
+        bad = judge_client(rid, client, p.returncode, json.loads(p.stdout), answered) or bad
+        if bad:
+            bad = "%s%s; exit %d: %s; server: %s" % ("tests/secure-differences.tsv says it is answered: " if difference else "", bad, p.returncode, p.stdout.strip()[:400], events)
+        if difference:
             waiver = "%s.%s" % (difference[3], client)
-            results.waivers[waiver] = {"id": waiver, "scope": "client@" + client, "evidence": difference[4], "reproduced": answered}
-            if answered:
-                results.add(rid, roles, "known-difference", start, "answered", waiver)
-            else:
-                results.add(rid, roles, "fail", start, "tests/secure-differences.tsv says it is answered: exit %d: %s" % (p.returncode, said))
+            results.waivers[waiver] = {"id": waiver, "scope": "client@" + client, "evidence": difference[4], "reproduced": not bad}
+            results.add(rid, roles, "fail" if bad else "known-difference", start, bad or "answered", None if bad else waiver)
+        else:
+            results.add(rid, roles, "fail" if bad else "pass", start, bad)
         peer.stop()
         docker("rm", "-f", name, check=False)
 
@@ -556,10 +658,7 @@ def fingerprints(net, results, client, target, n, tls):
     """A client against the test target of a library, which has only the state."""
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
     roles = {"client": client, "server": target}
-    for rid, args, change, answered in (
-            ("fingerprint.tls-1.2", [], False, True), ("fingerprint.tls-1.3", ["--tls-version", "1.3"], False, True),
-            ("fingerprint.another", [], True, False), ("fingerprint.unknown-certificate", ["--error", "3"], False, False),
-            ("fingerprint.not-allowed", ["--ams-allowed", "0"], False, False)):
+    for rid, (args, change) in FINGERPRINT.items():
         start = time.monotonic()
         name = start_server(net, target, server_ip, [], *args, command="tls-target")
         ready = json.loads(docker("logs", name).stdout.splitlines()[0])
@@ -567,27 +666,50 @@ def fingerprints(net, results, client, target, n, tls):
         peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, tls)
         p = peer.run(server_ip, "state", ["--target-netid", ready["netId"], "--target-port", "851", "--tls-ca", None,
                                           "--tls-fingerprint", ("0" if pin[0] != "0" else "1") + pin[1:] if change else pin])
-        time.sleep(0.5)
-        seen = [json.loads(line) for line in docker("logs", name).stdout.splitlines()[1:]]
-        doc = json.loads(p.stdout)
-        if answered:
-            ok = p.returncode == 0 and doc["result"] == {"adsState": 5, "deviceState": 0} and seen and seen[0]["requests"] == 1 and seen[0]["clientCertificate"] \
-                and seen[0]["netId"] == net_id(ip) and seen[0]["tlsVersion"] == rid[-3:]
-        else:
-            ok = p.returncode in (1, 4, 5, 6) and not any(s["requests"] for s in seen)
-        results.add(rid, roles, "pass" if ok else "fail", start, None if ok else "exit %d: %s, target: %s" % (p.returncode, p.stdout.strip()[:300], seen))
+        events, bad = observed(name, lambda e: judge_target(rid, net_id(ip), e))
+        bad = judge_client(rid, client, p.returncode, json.loads(p.stdout), rid.startswith("fingerprint.tls-")) or bad
+        results.add(rid, roles, "fail" if bad else "pass", start,
+                    "%s; exit %d: %s; target: %s" % (bad, p.returncode, p.stdout.strip()[:400], events) if bad else None)
         peer.stop()
         docker("rm", "-f", name, check=False)
 
 
+def advertised(caps):
+    """The pairs of SECURE_PAIRS as the adapters declare them."""
+    able = lambda role, mode: [a for a in caps if mode in caps[a].get("secureAds", {}).get(role, [])]  # noqa: E731
+    return {"shared-ca": {(c, s) for s in able("server", "shared-ca") for c in able("client", "shared-ca")},
+            "fingerprint": {(c, s) for s in able("testTarget", "fingerprint") for c in able("client", "fingerprint")}}
+
+
+def secure_problems(rows, caps, cases, differences, recorded):
+    """What keeps the results from being complete: pairs, cases and known differences that are missing or too many, and
+    cases with another outcome than without TLS (recorded: {case: {"client > server": outcome}})."""
+    for mode, pairs in advertised(caps).items():
+        for p in sorted(pairs ^ set(SECURE_PAIRS[mode])):
+            yield "%s > %s, %s: %s" % (*p, mode, "declared, and not in SECURE_PAIRS" if p in pairs else "no longer declared")
+    of = lambda r: (r["roles"]["client"], r["roles"]["server"])  # noqa: E731
+    ours = {p for pairs in SECURE_PAIRS.values() for p in pairs}
+    yield from ("%s: a pair that is not in SECURE_PAIRS" % r["id"] for r in rows if of(r) not in ours)
+    for mode, wanted in (("shared-ca", [*cases, *SHARED_CA]), ("fingerprint", list(FINGERPRINT))):
+        yield from functionality.incomplete([r for r in rows if of(r) in SECURE_PAIRS[mode]], wanted, SECURE_PAIRS[mode])
+    found = {(*k.split(" > "), rid): o for rid, v in functionality.digest({"implementations": [], "results": rows})["cases"].items() for k, o in v.items()}
+    for client, server, rid, *_ in differences:
+        if found.get((client, server, rid)) != "known-difference":
+            yield "%s, %s > %s: a known difference that was not seen" % (rid, client, server)
+    for (c, s, rid), outcome in sorted(found.items()):
+        if rid in cases and outcome != recorded.get(rid, {}).get("%s > %s" % (c, s)):
+            yield "%s, %s > %s: %s, and %s without TLS" % (rid, c, s, outcome, recorded.get(rid, {}).get("%s > %s" % (c, s)))
+
+
 def secure(adapters):
+    needed = {a for pairs in SECURE_PAIRS.values() for p in pairs for a in p}
+    if needed - set(adapters):
+        raise SystemExit("secure needs %s" % ", ".join(sorted(needed)))
     caps = {a: capabilities(a) for a in adapters}
-    has = lambda a, role, mode: mode in caps[a].get("secureAds", {}).get(role, [])  # noqa: E731
     results = Results("secure")
-    known = table("known-differences.tsv", 6)
-    cases = table("cases.tsv", 4)
-    pairs = [(c, s) for s in adapters if has(s, "server", "shared-ca") for c in adapters if has(c, "client", "shared-ca")]
-    targets = [(c, s) for s in adapters if has(s, "testTarget", "fingerprint") for c in adapters if has(c, "client", "fingerprint")]
+    known, cases = table("known-differences.tsv", 6), table("cases.tsv", 4)
+    recorded = json.loads((ROOT / "docs" / "functionality" / "results.json").read_text())["cases"]
+    pairs, targets = SECURE_PAIRS["shared-ca"], SECURE_PAIRS["fingerprint"]
     (ROOT / "reports").mkdir(exist_ok=True)
     with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool, \
             tempfile.TemporaryDirectory(dir=ROOT / "reports") as tls:
@@ -596,15 +718,15 @@ def secure(adapters):
         jobs, n = {}, 0
         for c, s in pairs:
             jobs[pool.submit(pair, net, results, caps, c, s, n, cases, known, BASELINE, tls)] = (c, s)
-            jobs[pool.submit(refusals, net, results, c, s, n + 1, tls)] = (c, s)
+            jobs[pool.submit(shared_ca, net, results, c, s, n + 1, tls)] = (c, s)
             n += 2
         for c, s in targets:
             jobs[pool.submit(fingerprints, net, results, c, s, n, tls)] = (c, s)
             n += 1
-        for job in concurrent.futures.as_completed(jobs):
-            if job.exception():
-                c, s = jobs[job]
-                results.add("harness", {"client": c, "server": s}, "infra-error", time.monotonic(), str(job.exception()))
+        broken = [(jobs[job], str(job.exception())) for job in concurrent.futures.as_completed(jobs) if job.exception()]
+    problems = list(secure_problems(results.rows, caps, [c[0] for c in cases], table("secure-differences.tsv", 5), recorded))
+    for (c, s), why in broken + [(("all", "all"), p) for p in problems]:
+        results.add("harness", {"client": c, "server": s}, "infra-error", time.monotonic(), why)
     return results.finish(caps, floor=20 * len(pairs) + 5 * len(targets))
 
 
