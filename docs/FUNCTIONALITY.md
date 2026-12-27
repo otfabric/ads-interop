@@ -62,7 +62,7 @@ Three questions, each with an answer of its own. OT Fabric extensions are left o
 | ads-rs | server | 35 of 184 (19 %) | 11 | 0 | 19 of 35 (54 %) | 5 of 35 (14 %) | 5 | 2 | 4 |
 | adslib | client | 89 of 209 (42 %) | 49 | 28 | 42 of 89 (47 %) | 18 of 89 (20 %) | 1 | 1 | 1 |
 | beckhoff-dotnet | client | 125 of 209 (59 %) | 104 | 49 | 58 of 125 (46 %) | 8 of 125 (6 %) | 2 | 6 | 0 |
-| beckhoff-dotnet | server | 72 of 188 (38 %) | 52 | 0 | 44 of 72 (61 %) | 33 of 72 (45 %) | 3 | 6 | 1 |
+| beckhoff-dotnet | server | 71 of 188 (37 %) | 51 | 0 | 44 of 71 (61 %) | 33 of 71 (46 %) | 3 | 6 | 1 |
 | plc4x | client | 52 of 209 (24 %) | 35 | 48 | 36 of 52 (69 %) | 7 of 52 (13 %) | 2 | 4 | 0 |
 | pyads | client | 70 of 209 (33 %) | 37 | 18 | 42 of 70 (60 %) | 24 of 70 (34 %) | 3 | 11 | 0 |
 | pyads | server | 44 of 187 (23 %) | 0 | 0 | 12 of 44 (27 %) | 0 of 44 (0 %) | 3 | 9 | 0 |
@@ -75,7 +75,7 @@ All references together, of 209 features:
 
 | | Client | Server |
 |---|---|---|
-| At least one reference provides it | 161 of 209 (77 %) | 98 of 209 (46 %) |
+| At least one reference provides it | 161 of 209 (77 %) | 97 of 209 (46 %) |
 | At least one adapter offers it | 64 of 209 (30 %) | 60 of 209 (28 %) |
 | Two independent references agree on it | 52 of 209 (24 %) | 52 of 209 (24 %) |
 | A TwinCAT runtime agrees | 0 of 209 (0 %) | 0 of 209 (0 %) |
@@ -89,7 +89,7 @@ The union is what at least one reference provides, whole or in part. Where they 
 | Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |
 |---|---|---|---|---|---|
 | client | 70 | 8 | 21 | 68 | 42 |
-| server | 43 | 21 | 6 | 35 | 85 |
+| server | 43 | 21 | 6 | 34 | 86 |
 
 | Lacks, whole or in part | Role | Here | Missing parts | References that have them |
 |---|---|---|---|---|
@@ -184,7 +184,6 @@ The union is what at least one reference provides, whole or in part. Where they 
 | service.ethercat-command | client | no |  | adslib (part) |
 | transport.local-router | server | no |  | beckhoff-dotnet |
 | transport.own-router | server | part |  | beckhoff-dotnet |
-| transport.secure-ads-login | server | no |  | beckhoff-dotnet |
 | transport.unix-socket | server | no |  | beckhoff-dotnet |
 | discovery.add-route-udp | server | no |  | ads-rs (part) |
 | discovery.list-routes-ads | server | no |  | beckhoff-dotnet |
@@ -233,7 +232,7 @@ In the server it has these, or parts of them, and no reference has: transport.se
 | Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |
 |---|---|---|---|---|---|
 | client | 89 | 10 | 18 | 51 | 41 |
-| server | 58 | 36 | 5 | 11 | 80 |
+| server | 58 | 36 | 5 | 10 | 81 |
 
 | Lacks, whole or in part | Role | Here | Missing parts | References that have them |
 |---|---|---|---|---|
@@ -308,7 +307,6 @@ In the server it has these, or parts of them, and no reference has: transport.se
 | service.ethercat-command | client | no |  | adslib (part) |
 | transport.local-router | server | no |  | beckhoff-dotnet |
 | transport.own-router | server | part |  | beckhoff-dotnet |
-| transport.secure-ads-login | server | no |  | beckhoff-dotnet |
 | transport.unix-socket | server | no |  | beckhoff-dotnet |
 | discovery.list-routes-ads | server | raw |  | beckhoff-dotnet |
 | command.add-notification | server | part | group-of-the-application | beckhoff-dotnet (part) |
@@ -349,7 +347,7 @@ Each cell is client / server.
 | **mqtt-tls**<br>ADS over MQTT with TLS: certificates or a pre-shared key | TLS to the broker | [documented](https://infosys.beckhoff.com/content/1033/tc3_grundlagen/17769091979.html) | no / no | no / – | no / no | no / – | no / no | no / – | no / no | no / no | no / no |
 | **router-note**<br>State of the local router: started, stopped, removed | AMS/TCP command 0x1001 | observed | no / no | yes / – | no / no | no / – | yes / ? | no / – | no / no | no / no | no / no |
 | **relative-net-id**<br>NetID 0.0.0.0.x.y, completed with that of the system | library | [header](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/AdsDef.cpp) | no / – | no / – | no / – | yes / – | no / – | no / – | no / – | no / – | no / – |
-| **secure-ads-login**<br>Secure ADS: a user and a password make the target add a route for a self-signed certificate | user and password in the connect information, flags 0x1F0 | [header](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/TlsConfig.h) | no / no | no / – | no / no | yes / – | yes / yes | no / – | no / no | no / no | no / no |
+| **secure-ads-login**<br>Secure ADS: a user and a password make the target add a route for a self-signed certificate | user and password in the connect information, flags 0x1F0 | [header](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/TlsConfig.h) | no / no | no / – | no / no | yes / – | yes / ? | no / – | no / no | no / no | no / no |
 | **unix-socket**<br>Local router over a Unix domain socket | the messages of the local router on tcsyssrv.ams.sock | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | yes / yes | no / – | no / no | no / no | no / no |
 | **fail-fast**<br>Requests end at once for a time after a lost connection, instead of each waiting for its limit | library | observed | no / – | no / – | no / – | no / – | yes / – | no / – | no / – | no / – | yes / – |
 

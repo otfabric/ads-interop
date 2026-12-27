@@ -1,13 +1,14 @@
 # Container contract
 
-Version: **1.7** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`; 1.5 added the operations from `write-control` to `file-list`, the fixture `types` and `fixtures` in the capabilities; 1.6 added `file-append`, `file-rename`, `system-state` and the fixture `files`; 1.7 added Secure ADS: the `--tls-` flags, `tls-target` and `secureAds` in the capabilities.
+Version: **1.8** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`; 1.5 added the operations from `write-control` to `file-list`, the fixture `types` and `fixtures` in the capabilities; 1.6 added `file-append`, `file-rename`, `system-state` and the fixture `files`; 1.7 added Secure ADS: the `--tls-` flags, `tls-target` and `secureAds` in the capabilities; 1.8 added programs at a local router, and the login of Secure ADS.
 
 Every adapter image has the same commands, documents and exit codes, so a consumer depends on this document and not on an adapter. `make smoke` checks it for every adapter.
 
 ## Commands
 
 ```text
-ads-interop server [--fixture NAME] [--port N] [--route NETID=IP]... [--tls-cert FILE --tls-ca FILE]
+ads-interop server [--fixture NAME] [--port N] [--route NETID=IP]... [--tls-cert FILE --tls-ca FILE] [--local-socket PATH]
+ads-interop server --local-router ADDRESS [--fixture NAME] [--ads-port N]
 ads-interop client <operation> --host HOST [flags]
 ads-interop tls-target [--port N] [--tls-version 1.2|1.3] [--error N] [--ams-allowed 0|1]
 ads-interop print-capabilities
@@ -103,6 +104,7 @@ An adapter with `secureAds` in its [capabilities](CAPABILITIES.md) has ADS over 
 | `--tls-cert` | client, server | PEM file with the certificate and its private key; required for the others |
 | `--tls-ca` | client, server | PEM file with the CA that signed the certificate of the other side |
 | `--tls-fingerprint` | client | SHA-256 of the certificate of the server, 64 hexadecimal digits, in place of `--tls-ca` |
+| `--tls-user`, `--tls-password` | client | Go together, and with `--tls-fingerprint`: the login that makes a router add a route for the certificate. For an adapter with `login` in `secureAds` |
 
 - The files are mounted by the caller, and readable for user 10001. `scripts/certificates.py` makes a set. No image has a key in it.
 - A server with TLS lets in who has a certificate of the CA. It starts without routes, and `--route` changes nothing: that is how the router of beckhoff-dotnet works.
@@ -111,6 +113,20 @@ An adapter with `secureAds` in its [capabilities](CAPABILITIES.md) has ADS over 
 - `identify` and `add-route` use UDP and have no TLS.
 
 `tls-target` is what a library has for its own unit tests, and **no device**: it answers ReadState with 5 (Run) and 0, for any port, and nothing else. It takes any certificate and any NetID, so it shows how a client behaves and never that somebody was refused for a reason. It makes a certificate for each run. stdout has `{"event":"ready","fingerprint":...,"netId":...}`, then for each connection `{"event":"connection",...}` with what the client sent. `--error` is the error code in its answer to the identification, and `--ams-allowed 0` leaves out the flag that allows ADS.
+
+## Programs at a local router
+
+A program on the computer of an AMS router needs no route: it asks that router for a port. An adapter with `localRouter` in its [capabilities](CAPABILITIES.md) does so (`client`, `server`), or is such a router (`router`), over `tcp` or a `unix` socket. Another adapter refuses the flags with 2.
+
+| Flag | Of | Meaning |
+|---|---|---|
+| `--local-router` | client | The router: `IP:PORT`, or `unix:` and a path. In place of `--host`, `--port`, `--local-netid` and the `--tls-` flags |
+| `--local-router` | server | Serves the device of the fixture as a program at that router. Goes with `--fixture` and `--ads-port` only |
+| `--ads-port` | server | The AMS port to ask for; that of the fixture without it |
+| `--local-socket` | server | Its own router takes programs at this path, in place of 127.0.0.1:48900 |
+
+- The device then has the NetID of the router, whatever its fixture says. The line `ready` has the address it got.
+- To make a container a program of the computer of another one, start it with `--network container:NAME`, and for a socket with the same volume on `/run/ads-interop`.
 
 ## Output
 

@@ -39,7 +39,8 @@ static class ClientCommand
             "sum-read" or "sum-read-ex" or "sum-read-ex2" or "sum-write" or "sum-read-write" or "sum-notify" => ["items"],
             _ => [],
         };
-        var flags = new Flags(args.Skip(1), [.. own, "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms", "tls-cert", "tls-ca", "tls-fingerprint"]);
+        var flags = new Flags(args.Skip(1), [.. own, "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms", "tls-cert", "tls-ca", "tls-fingerprint", "tls-user", "tls-password", "local-router"]);
+        if (flags.Get("local-router") is { } at) return Registered(op, flags, LocalRouter.Parse(at));
         var host = flags.Need("host");
         var tls = Tls.Of(flags, incoming: false);
         var port = (int)flags.Number("port", tls == null ? 48898u : 8016, 1, 65535);
@@ -88,6 +89,30 @@ static class ClientCommand
 
         // With TLS, the router alone knows why there is no connection.
         string Why(Exception e) => connections.Failure is { } reason ? $"{e.Message} Secure ADS: {reason}" : e.Message;
+    }
+
+    /// <summary>A program at the router of its machine: the package asks that one for a port.</summary>
+    static int Registered(string op, Flags flags, LocalRouter router)
+    {
+        foreach (var name in new[] { "host", "port", "local-netid", "tls-cert", "tls-ca", "tls-fingerprint", "tls-user" })
+            if (flags.Get(name) != null) throw new UsageException($"--local-router does not go with --{name}");
+        var target = new AmsAddress(AmsNetId.Parse(flags.NetId("target-netid")), (int)flags.Number("target-port", null, 1, 65535));
+        var timeout = (int)flags.Number("timeout-ms", 5000, 1, 600000);
+        var run = Parse(op, flags, timeout);
+        try
+        {
+            using var client = new AdsClient(null, new AdsClientSettings(timeout), router.Program(), NullLoggerFactory.Instance);
+            client.Connect(target);
+            var result = run(client);
+            Program.Print(new { schemaVersion = "1.0", adapter = Program.Adapter, operation = op, ok = true, result, error = (object?)null });
+            return 0;
+        }
+        catch (AdsErrorException e) when (e.ErrorCode == AdsErrorCode.ClientSyncTimeOut) { return Fail(op, 4, "timeout", null, e.Message); }
+        catch (AdsErrorException e) { return Fail(op, 1, "ads-error", (uint)e.ErrorCode, e.Message); }
+        catch (UnsupportedException e) { return Fail(op, 3, "unsupported", null, e.Message); }
+        catch (TimeoutException e) { return Fail(op, 4, "timeout", null, e.Message); }
+        catch (Exception e) when (e is SocketException || e.InnerException is SocketException) { return Fail(op, 6, "connect-failed", null, e.Message); }
+        catch (Exception e) { return Fail(op, 5, "protocol-error", null, $"{e.GetType().Name}: {e.Message}"); }
     }
 
     /// <summary>
@@ -406,8 +431,12 @@ static class ClientCommand
     }
 
     // PlcOpenTypes: with TimeSpan and DateTime a value could lose digits.
-    static ISymbolLoader Loader(AdsClient client) =>
-        SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.Flat, ValueCreationModes.Primitives | ValueCreationModes.PlcOpenTypes, ValueAccessMode.SymbolicByHandle));
+    static ISymbolLoader Loader(AdsClient client)
+    {
+        // The package asks the device how it encodes a STRING when somebody wants to know, and the first loader does not.
+        _ = client.DefaultValueEncoding;
+        return SymbolLoaderFactory.Create(client, new SymbolLoaderSettings(SymbolsLoadMode.Flat, ValueCreationModes.Primitives | ValueCreationModes.PlcOpenTypes, ValueAccessMode.SymbolicByHandle));
+    }
 
     static ISymbolCollection<ISymbol> Symbols(AdsClient client) => Loader(client).Symbols;
 

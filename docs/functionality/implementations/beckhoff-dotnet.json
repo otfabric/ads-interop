@@ -197,11 +197,8 @@
     "evidence": "P:TwinCAT.Ads.Configuration.TlsConfig.User; T:TwinCAT.Tls.TlsConnectInfo"
    },
    "server": {
-    "status": "supported",
-    "access": "high",
-    "api": "AmsTcpIpRouter.ServerTls",
-    "note": "The readme describes that a login registers a route; not run here",
-    "evidence": "P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls; T:TwinCAT.Tls.TlsConnectInfoFlags"
+    "status": "unverified",
+    "note": "The readme describes that a login registers a route. ServerTls takes a shared CA only, and a login that it accepts was not seen here"
    }
   },
   "transport.unix-socket": {
@@ -1248,7 +1245,7 @@
     "access": "high",
     "api": "AdsClient.DefaultValueEncoding, PlatformPointerSize",
     "evidence": "P:TwinCAT.Ads.AdsClient.DefaultValueEncoding; P:TwinCAT.Ads.AdsClient.PlatformPointerSize; P:TwinCAT.Ads.Internal.SymbolUploadInfo.IsStringDataUtf8Encoded",
-    "note": "Reads the flags from 0xF00F before the first handle or symbol"
+    "note": "Reads the flags from 0xF00F when a program asks for the encoding, not before the first symbols it loads: the adapter asks for it first"
    },
    "server": {
     "status": "partial",

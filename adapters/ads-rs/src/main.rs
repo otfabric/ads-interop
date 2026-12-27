@@ -503,7 +503,7 @@ fn client(args: &[String]) -> i32 {
     if !OPERATIONS.contains(&op) {
         usage(&format!("unknown operation {op}"));
     }
-    let mut known = vec!["host", "port", "target-netid", "target-port", "local-netid", "timeout-ms"];
+    let mut known = vec!["host", "port", "target-netid", "target-port", "local-netid", "timeout-ms", "local-router"];
     known.extend_from_slice(match op {
         "read" => &["symbol", "length"],
         "write" | "notify" => &["symbol", "data"],
@@ -522,11 +522,16 @@ fn client(args: &[String]) -> i32 {
         _ => &[],
     });
     let f = Flags::parse(&args[1..], &known);
-    let host = f.need("host").to_string();
-    let port = f.number("port", Some(48898), 1, 65535) as u16;
+    // The crate asks a router for a port when it is told to; over TCP only.
+    let router = f.0.get("local-router").map(|s| s.parse::<std::net::SocketAddrV4>().unwrap_or_else(|_| usage(&format!("--local-router {s} is not IP:PORT, which is all the crate has"))));
+    if router.is_some() && (["host", "port", "local-netid"].iter().any(|n| f.0.contains_key(*n)) || matches!(op, "identify" | "add-route")) {
+        usage("--local-router goes with neither --host, --port and --local-netid nor UDP");
+    }
+    let host = router.map_or_else(|| f.need("host").to_string(), |r| r.ip().to_string());
+    let port = router.map_or_else(|| f.number("port", Some(48898), 1, 65535) as u16, |r| r.port());
     let target = AmsAddr::new(f.net_id("target-netid"), f.number("target-port", None, 1, 65535) as u16);
-    // The crate does not open a port on a router: any free source port will do.
-    let source = AmsAddr::new(f.net_id("local-netid"), 40000);
+    // Without a router any free source port will do.
+    let source = if router.is_some() { None } else { Some(AmsAddr::new(f.net_id("local-netid"), 40000)) };
     let timeout = Duration::from_millis(f.number("timeout-ms", Some(5000), 1, 600_000) as u64);
     if let Some(reason) = lacking(op, &f) {
         return fail(3, "unsupported", None, reason.into());
@@ -535,14 +540,14 @@ fn client(args: &[String]) -> i32 {
     let run = if udp { None } else { Some(parse(op, &f, timeout)) };
 
     let result = (|| {
-        let Some(run) = &run else { return datagram(op, &f, &host, source.netid()) };
+        let Some(run) = &run else { return datagram(op, &f, &host, source.expect("no router").netid()) };
         let addr = (host.as_str(), port)
             .to_socket_addrs()
             .map_err(Failure::Connect)?
             .find(|a| a.is_ipv4())
             .ok_or_else(|| Failure::Connect(std::io::ErrorKind::NotFound.into()))?;
         // The only I/O of Client::new with a given source is the connect.
-        let client = Client::new(addr, Timeouts::new(timeout), Source::Addr(source)).map_err(|e| match e {
+        let client = Client::new(addr, Timeouts::new(timeout), source.map_or(Source::Request, Source::Addr)).map_err(|e| match e {
             Error::Io(_, io) => Failure::Connect(io),
             e => Failure::Ads(e),
         })?;
@@ -582,7 +587,7 @@ fn main() {
                 "upstream": {"name": "ads (ads-rs)", "version": upstream, "revision": env!("UPSTREAM_REVISION"),
                     "license": "MIT OR Apache-2.0", "independentEngine": true},
                 "roles": {"server": true, "client": true}, "clientOperations": OPERATIONS,
-                "serverOperations": SERVER_OPERATIONS, "fixtures": ["baseline"]}));
+                "serverOperations": SERVER_OPERATIONS, "fixtures": ["baseline"], "localRouter": {"client": ["tcp"]}}));
             0
         }
         "print-fixture" => {

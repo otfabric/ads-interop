@@ -2,6 +2,21 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.9.0
+
+Programs at a local router, with contract 1.8.
+
+- **`--local-router`** makes the client of `beckhoff-dotnet`, `ads-rs` and `ads-client`, and the server of `beckhoff-dotnet`, a program at the AMS router of its computer: they ask it for a port and need no route. `--ads-port` says which one a server wants.
+- **The router of `beckhoff-dotnet` takes such programs** on 127.0.0.1:48900, as before, or on a Unix socket with `--local-socket`.
+- **`make smoke` runs all of them** at that router: state, write, read and subscription, over TCP and the socket.
+- **`--tls-user` and `--tls-password`** for the clients of `adslib` and `beckhoff-dotnet`: the login of Secure ADS that makes a router add a route. No server here accepts one.
+- **`localRouter`, and `login` in `secureAds`**, in the capabilities.
+- **The client of `beckhoff-dotnet` asks a device how it stores a `STRING`** before it loads symbols. The first ones were read as Windows-1252, also from a device that has UTF-8.
+
+For consumers: nothing changes without the new flags, except the text of a `STRING` from a device that says it has UTF-8. The versions of all implementations are those of v0.8.0. No TwinCAT runtime was tested.
+
+---
+
 ## v0.8.0
 
 Secure ADS with certificates, with contract 1.7.

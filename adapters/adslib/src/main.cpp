@@ -365,7 +365,7 @@ static bhf::ads::TlsConfig tlsOf(const Flags &f)
 	bhf::ads::TlsConfig tls;
 	const bool ca = f.has("tls-ca"), pin = f.has("tls-fingerprint");
 	if (!f.has("tls-cert")) {
-		if (ca || pin)
+		if (ca || pin || f.has("tls-user") || f.has("tls-password"))
 			throw Usage("--tls-cert is required for TLS");
 		return tls;
 	}
@@ -374,6 +374,12 @@ static bhf::ads::TlsConfig tlsOf(const Flags &f)
 	tls.certFile = f.need("tls-cert");
 	tls.mode = ca ? bhf::ads::TlsConfig::Mode::SHARED_CA : bhf::ads::TlsConfig::Mode::SELF_SIGNED;
 	(ca ? tls.caFile : tls.fingerprint) = f.need(ca ? "tls-ca" : "tls-fingerprint");
+	if (f.has("tls-user") != f.has("tls-password") || (ca && f.has("tls-user")))
+		throw Usage("--tls-user and --tls-password go together, and with --tls-fingerprint");
+	if (f.has("tls-user")) {
+		tls.username = f.need("tls-user");
+		tls.password = f.need("tls-password");
+	}
 	return tls;
 }
 
@@ -630,7 +636,7 @@ static int client(int argc, char **argv)
 	if (!known)
 		throw Usage("unknown operation " + op);
 
-	std::set<std::string> flags{ "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms", "tls-cert", "tls-ca", "tls-fingerprint" };
+	std::set<std::string> flags{ "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms", "tls-cert", "tls-ca", "tls-fingerprint", "tls-user", "tls-password" };
 	static const std::map<std::string, std::set<std::string>> OWN = {
 		{ "read", { "symbol", "length" } },
 		{ "write", { "symbol", "data" } },
@@ -722,7 +728,7 @@ static int run(int argc, char **argv)
 			std::cout << comma << quote(o);
 			comma = ",";
 		}
-		std::cout << "],\"secureAds\":{\"client\":[\"shared-ca\",\"fingerprint\"],\"testTarget\":[\"fingerprint\"]}}\n";
+		std::cout << "],\"secureAds\":{\"client\":[\"shared-ca\",\"fingerprint\"],\"testTarget\":[\"fingerprint\"],\"login\":[\"client\"]}}\n";
 		return 0;
 	}
 	throw Usage("unknown command " + command);

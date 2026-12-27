@@ -39,6 +39,20 @@
       "additionalProperties": false,
       "patternProperties": {
         "^(client|server|testTarget)$": {"type": "array", "uniqueItems": true, "items": {"enum": ["shared-ca", "fingerprint"]}}
+      },
+      "properties": {
+        "login": {
+          "description": "The roles that have a login with a user and a password, which adds a route; since contract 1.8.",
+          "type": "array", "uniqueItems": true, "items": {"enum": ["client", "server"]}
+        }
+      }
+    },
+    "localRouter": {
+      "description": "Programs at the AMS router of their machine, and routers for them, with the channels they have; since contract 1.8. Without it, there is none.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(client|server|router)$": {"type": "array", "uniqueItems": true, "items": {"enum": ["tcp", "unix"]}}
       }
     },
     "fixtures": {

@@ -7,6 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using TwinCAT.Ads;
+using TwinCAT.Ams;
 
 namespace AdsInterop;
 
@@ -43,7 +44,7 @@ static class Program
         {
             switch (args.Length == 0 ? "server" : args[0])
             {
-                case "server": return await ServerCommand.Run(new Flags(args.Skip(1), "fixture", "port", "route", "tls-cert", "tls-ca"));
+                case "server": return await ServerCommand.Run(new Flags(args.Skip(1), "fixture", "port", "route", "tls-cert", "tls-ca", "local-router", "local-socket", "ads-port"));
                 case "client": return await ClientCommand.Run(args.Skip(1).ToArray());
                 case "print-capabilities": Capabilities(); return 0;
                 case "print-fixture":
@@ -73,11 +74,12 @@ static class Program
         clientOperations = Operations,
         serverOperations = ServerOperations,
         fixtures = Fixtures,
-        secureAds = new { client = new[] { "shared-ca", "fingerprint" }, server = new[] { "shared-ca" } },
+        secureAds = new { client = new[] { "shared-ca", "fingerprint" }, server = new[] { "shared-ca" }, login = new[] { "client" } },
+        localRouter = new { client = new[] { "tcp", "unix" }, server = new[] { "tcp", "unix" }, router = new[] { "tcp", "unix" } },
     });
 
     /// <summary>The configuration of the in-process AMS router, which both roles need.</summary>
-    public static IConfiguration RouterConfiguration(string netId, int port, IEnumerable<(string NetId, IPAddress Address)> routes, Tls? tls = null)
+    public static IConfiguration RouterConfiguration(string netId, int port, IEnumerable<(string NetId, IPAddress Address)> routes, Tls? tls = null, LocalRouter? channel = null)
     {
         var values = new Dictionary<string, string?>
         {
@@ -88,6 +90,7 @@ static class Program
             ["AmsRouter:LoopbackIP"] = "127.0.0.1",
             ["AmsRouter:LoopbackPort"] = "48900",
         };
+        channel?.Configure(values);
         foreach (var (route, i) in routes.Select((r, i) => (r, i)))
         {
             values[$"AmsRouter:RemoteConnections:{i}:Name"] = $"route{i}";
@@ -105,22 +108,56 @@ static class Program
             values[$"{at}:Key"] = tls.Cert;
             if (tls.Ca != null) values[$"{at}:CA:0"] = tls.Ca;
             if (tls.Fingerprint != null) { values[$"{at}:SelfSigned"] = "true"; values[$"{at}:Fingerprint"] = tls.Fingerprint; }
+            if (tls.User != null) { values[$"{at}:User"] = tls.User; values[$"{at}:Password"] = tls.Password; }
         }
         return new ConfigurationBuilder().AddInMemoryCollection(values).Build();
     }
 }
 
 /// <summary>Settings of Secure ADS. The file of the certificate has its key as well.</summary>
-sealed record Tls(string Cert, string? Ca, string? Fingerprint, bool Incoming)
+sealed record Tls(string Cert, string? Ca, string? Fingerprint, bool Incoming, string? User, string? Password)
 {
     /// <summary>Null when no flag asks for TLS.</summary>
     public static Tls? Of(Flags flags, bool incoming)
     {
         var (cert, ca, pin) = (flags.Get("tls-cert"), flags.Get("tls-ca"), flags.Get("tls-fingerprint"));
-        if (cert == null) return ca == null && pin == null ? null : throw new UsageException("--tls-cert is required for TLS");
+        var (user, password) = (flags.Get("tls-user"), flags.Get("tls-password"));
+        if (cert == null) return (ca ?? pin ?? user ?? password) == null ? null : throw new UsageException("--tls-cert is required for TLS");
         if ((ca == null) == (pin == null)) throw new UsageException("--tls-cert needs --tls-ca, or --tls-fingerprint in a client");
         foreach (var file in new[] { cert, ca }) if (file != null && !File.Exists(file)) throw new UsageException($"{file} does not exist");
-        return new Tls(cert, ca, pin, incoming);
+        if ((user == null) != (password == null) || user != null && pin == null) throw new UsageException("--tls-user and --tls-password go together, and with --tls-fingerprint");
+        return new Tls(cert, ca, pin, incoming, user, password);
+    }
+}
+
+/// <summary>Where a router takes the programs of its machine: a TCP endpoint or a socket.</summary>
+sealed record LocalRouter(IPEndPoint? Tcp, string? Socket)
+{
+    public static LocalRouter Parse(string s)
+    {
+        if (s.StartsWith("unix:/", StringComparison.Ordinal)) return new LocalRouter(null, s[5..]);
+        return IPEndPoint.TryParse(s, out var tcp) && tcp.Port != 0 ? new LocalRouter(tcp, null) : throw new UsageException($"{s} is neither IP:PORT nor unix:PATH");
+    }
+
+    public void Configure(Dictionary<string, string?> values)
+    {
+        if (Tcp != null)
+        {
+            values["AmsRouter:ChannelPortType"] = "Loopback";
+            values["AmsRouter:LoopbackIP"] = Tcp.Address.ToString();
+            values["AmsRouter:LoopbackPort"] = Tcp.Port.ToString();
+            return;
+        }
+        AmsConfiguration.UnixDomainSocketPath = Socket;
+        values["AmsRouter:ChannelPortType"] = "UnixSocket";
+    }
+
+    /// <summary>The settings of a program at such a router. It has no NetID of its own.</summary>
+    public IConfiguration Program()
+    {
+        var values = new Dictionary<string, string?> { ["AmsRouter:ChannelProtocol"] = "Ads" };
+        Configure(values);
+        return new ConfigurationBuilder().AddInMemoryCollection(values).Build();
     }
 }
 

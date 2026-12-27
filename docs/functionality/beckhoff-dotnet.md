@@ -102,7 +102,7 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | type-table.methods | supported | unsupported | `IInterfaceType.RpcMethods, IRpcMethod.Parameters` | P:TwinCAT.Ads.TypeSystem.StructType.RpcMethods; P:TwinCAT.TypeSystem.IRpcMethod.Parameters | D S |  |  |
 | type-table.inheritance | supported | unsupported | `IInterfaceType.BaseType, AllMembers, InterfaceImplementations` | P:TwinCAT.TypeSystem.IInterfaceType.BaseType; P:TwinCAT.TypeSystem.IInterfaceType.AllMembers | S |  |  |
 | type-table.tmc | unsupported | unsupported |  |  |  |  |  |
-| type-table.string-encoding | supported | unsupported | `AdsClient.DefaultValueEncoding, PlatformPointerSize` | P:TwinCAT.Ads.AdsClient.DefaultValueEncoding; P:TwinCAT.Ads.AdsClient.PlatformPointerSize; P:TwinCAT.Ads.Internal.SymbolUploadInfo.IsStringDataUtf8Encoded | D S |  | Reads the flags from 0xF00F before the first handle or symbol |
+| type-table.string-encoding | supported | unsupported | `AdsClient.DefaultValueEncoding, PlatformPointerSize` | P:TwinCAT.Ads.AdsClient.DefaultValueEncoding; P:TwinCAT.Ads.AdsClient.PlatformPointerSize; P:TwinCAT.Ads.Internal.SymbolUploadInfo.IsStringDataUtf8Encoded | D S |  | Reads the flags from 0xF00F when a program asks for the encoding, not before the first symbols it loads: the adapter asks for it first |
 | type-table.base-types-tc2 | unsupported | unsupported |  |  |  |  |  |
 | type-table.enum-comments | unverified | unsupported |  |  | D |  | The flag is there; whether the comments can be read was not established |
 | type-table.deref-item | unverified | unsupported |  |  | D |  | The flag is there; whether the data can be read was not established |
@@ -238,7 +238,7 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  | A setting of RouteConfig that the router of TcpRouter does not use |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  | Settings in MqttConfig only, and nothing speaks MQTT |
 | transport.router-note | unverified | unsupported |  |  |  |  | Whether its router sends the message was not established |
-| transport.secure-ads-login | supported | unsupported | `AmsTcpIpRouter.ServerTls` | P:TwinCAT.Ads.TcpRouter.AmsTcpIpRouter.ServerTls; T:TwinCAT.Tls.TlsConnectInfoFlags | D S |  | The readme describes that a login registers a route; not run here |
+| transport.secure-ads-login | unverified | unsupported |  |  | D |  | The readme describes that a login registers a route. ServerTls takes a shared CA only, and a login that it accepts was not seen here |
 | transport.unix-socket | supported | unsupported | `ChannelPortType.UnixSocket` | F:TwinCAT.Ads.ChannelPortType.UnixSocket; M:TwinCAT.Ams.AmsConfiguration.GetUnixSocketPath | D S |  |  |
 | discovery.identify | unsupported | unsupported |  |  | D |  | The router has a setting UdpDiscoveryPort, and opens no UDP socket |
 | discovery.broadcast | unsupported | unsupported |  |  | D |  | The router has a setting UdpDiscoveryPort, and opens no UDP socket |

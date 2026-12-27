@@ -747,6 +747,27 @@ USAGE = {
 }
 
 
+LOCAL = ["client", "state", "--local-router", "127.0.0.1:48900", "--target-netid", "192.0.2.1.1.1", "--target-port", "25000"]
+PIN = ["--tls-cert", "/none.pem", "--tls-fingerprint", "00" * 32]
+
+
+def new_usage(caps):
+    """What the flags of contract 1.8 refuse. An adapter without a feature does not know its flags."""
+    local, login = caps.get("localRouter", {}), "login" in caps.get("secureAds", {})
+    if "state" in caps["clientOperations"]:
+        yield "usage.local-router-with-host", [*LOCAL, "--host", "127.0.0.1"]
+        yield "usage.local-router-address", ["nonsense" if a == "127.0.0.1:48900" else a for a in LOCAL]
+        if "client" not in local:
+            yield "usage.no-local-router", LOCAL
+        elif "unix" not in local["client"]:
+            yield "usage.no-local-socket", ["unix:/none" if a == "127.0.0.1:48900" else a for a in LOCAL]
+        yield "usage.login-without-password", ["client", "state", *ADDRESS, *(PIN if login else []), "--tls-user", "a"]
+        yield "usage.login-without-tls", ["client", "state", *ADDRESS, "--tls-user", "a", "--tls-password", "b"]
+    if caps["roles"]["server"]:
+        yield "usage.server-local-router", ["server", "--local-router", "nonsense"]
+        yield "usage.server-ads-port", ["server", "--ads-port", "25000"]
+
+
 def datagram(invoke, count, *tags):
     """An identify request on UDP that says it has count tags."""
     head = struct.pack("<III6sHI", 0x71146603, invoke, 1, bytes((192, 0, 2, 2, 1, 1)), 10000, count)
@@ -810,6 +831,8 @@ def smoke_one(net, results, adapter, n):
             p = run(*args)
             return (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200])
         case(rid, usage)
+    for rid, args in new_usage(caps):
+        case(rid, lambda args=args: (p := run(*args)) and (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200]))
     for operation in sorted({c[1] for c in sum((table(name, 4) for name, _ in SUITES), [])} - set(caps["clientOperations"])):
         case("unsupported." + operation, lambda o=operation: mismatch((3, None, None), o, adapter, *(lambda p: (p.returncode, p.stdout))(run("client", o))))
     if not caps["roles"]["server"]:
@@ -842,12 +865,74 @@ def smoke_one(net, results, adapter, n):
     case("server.unknown-fixture", lambda: run("server", "--fixture", "nonsense").returncode != 2 and "want exit 2")
 
 
+LOCAL_TCP, LOCAL_SOCKET = "127.0.0.1:48900", "/run/ads-interop/ams.sock"
+
+
+def local_router(net, results, caps, host, channel, n):
+    """The programs that can register at the router of an adapter, in its network and with its /run/ads-interop."""
+    volume, address = "%s-local-%d" % (RUN, n), LOCAL_TCP if channel == "tcp" else "unix:" + LOCAL_SOCKET
+    name, shared = "%s-router-%d" % (RUN, n), ["--read-only", "--volume", volume + ":/run/ads-interop"]
+    started, known = [name], table("known-differences.tsv", 6)
+
+    def start(server, *args, network):
+        docker("run", "-d", "--name", server, *shared, "--network", network, *args)
+        deadline = time.monotonic() + 60
+        while '"ready"' not in docker("logs", server).stdout:
+            if docker("inspect", "-f", "{{.State.Running}}", server).stdout.strip() != "true" or time.monotonic() > deadline:
+                raise RuntimeError("%s does not get ready: %s" % (server, docker("logs", server).stderr[-500:]))
+            time.sleep(0.1)
+
+    def client(adapter, port, operation, *args):
+        p = docker("run", "--rm", *shared, "--network", "container:" + name, image(adapter), "client", operation, "--local-router", address,
+                   "--target-netid", DOC["netId"], "--target-port", str(port), *args, check=False)
+        return p.returncode, p.stdout
+
+    try:
+        start(name, image(host), "server", *(["--local-socket", LOCAL_SOCKET] if channel == "unix" else []), network=net.name)
+        ports = {host: DOC["adsPort"]}
+        for i, a in enumerate(a for a in caps if channel in caps[a].get("localRouter", {}).get("server", [])):
+            started.append("%s-program-%d-%d" % (RUN, n, i))
+            ports["%s, registered" % a] = 26000 + i
+            start(started[-1], image(a), "server", "--local-router", address, "--ads-port", str(26000 + i), network="container:" + name)
+        for a in (a for a in caps if channel in caps[a].get("localRouter", {}).get("client", [])):
+            for server, port in ports.items():
+                for operation, args, want in LOCAL_STEPS:
+                    begin, (status, out) = time.monotonic(), client(a, port, operation, *args)
+                    doc, rid = json.loads(out) if out else {}, "local-router.%s-%s" % (channel, operation)
+                    bad = (status or any(doc["result"].get(k) != v for k, v in want.items())) and "exit %d: %s" % (status, out.strip()[:400])
+                    # What a client cannot read from this server without a router, it cannot read with one.
+                    difference = next((k for k in known if k[:3] == [a, host, "notify\\.change"]), None) if operation == "notify" else None
+                    if not difference:
+                        results.add(rid, {"client": a, "server": server}, "fail" if bad else "pass", begin, bad or None)
+                        continue
+                    seen, waiver = (doc.get("error") or {}).get("code") == difference[3], "%s.%s" % (difference[4], a)
+                    results.waivers[waiver] = {"id": waiver, "scope": "client@" + a, "evidence": difference[5], "reproduced": seen}
+                    results.add(rid, {"client": a, "server": server}, "known-difference" if seen else "fail", begin, difference[3] if seen else bad or "passes, and tests/known-differences.tsv lists it",
+                                waiver if seen else None)
+    finally:
+        for server in reversed(started):
+            docker("rm", "-f", server, check=False)
+        docker("volume", "rm", "-f", volume, check=False)
+
+
+LOCAL_STEPS = [
+    ("state", [], {"adsState": 5}),
+    ("write", ["--symbol", "Main.watched", "--data", "0102"], {}),
+    ("read", ["--symbol", "Main.watched", "--length", "2"], {"data": "0102"}),
+    ("notify", ["--symbol", "Main.watched", "--data", "0304"], {"samples": ["0102", "0304"]}),
+]
+
+
 def smoke(adapters):
     results = Results("smoke")
     with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(4) as pool:
         for job in [pool.submit(smoke_one, net, results, a, n) for n, a in enumerate(adapters)]:
             job.result()
-    return results.finish({a: capabilities(a) for a in adapters}, floor=15 * len(adapters))
+        caps = {a: capabilities(a) for a in adapters}
+        routers = [(a, channel) for a in caps for channel in caps[a].get("localRouter", {}).get("router", [])]
+        for job in [pool.submit(local_router, net, results, caps, a, channel, n) for n, (a, channel) in enumerate(routers)]:
+            job.result()
+    return results.finish(caps, floor=15 * len(adapters))
 
 
 def main(argv):

@@ -44,8 +44,21 @@ An operation is declared when the library makes or reads the protocol data. Whet
 | Client | shared CA | shared CA, fingerprint |
 | Server | shared CA | no |
 | Test target | no | fingerprint |
+| Login with a user and a password | client | client |
 
 The other adapters have none. The router of beckhoff-dotnet has a self-signed mode for the connections that it makes, and the adapter offers what the server can check too. See [COMPATIBILITY.md](COMPATIBILITY.md#secure-ads).
+
+No server here accepts a login: the router of beckhoff-dotnet takes connections with a common CA only. So the harness checks the flags of a login and never that one works. A consumer with a server of its own can.
+
+## Programs at a local router
+
+| | beckhoff-dotnet | ads-rs | ads-client |
+|---|---|---|---|
+| Client | TCP, Unix socket | TCP | TCP |
+| Server | TCP, Unix socket | no | no |
+| Router | TCP, Unix socket | no | no |
+
+The other adapters have none. adslib and pyads reach the router of a computer through the library of TwinCAT, which is not in an image.
 
 ## Servers
 
