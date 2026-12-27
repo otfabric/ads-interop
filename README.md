@@ -16,7 +16,7 @@ Independent implementations of ADS, the protocol of Beckhoff TwinCAT devices, in
 | `plc4x` | Apache PLC4X (Java), 1.0.0 | client |
 | `pyads` | pyads (Python), 3.6.0 | server; client on AdsLib |
 
-**Release:** [v0.7.0](https://github.com/otfabric/ads-interop/releases/tag/v0.7.0), with container contract 1.6.
+**Release:** [v0.8.0](https://github.com/otfabric/ads-interop/releases/tag/v0.8.0), with container contract 1.7.
 
 It serves [go-ads](https://github.com/otfabric/go-ads) and [adsctl](https://github.com/otfabric/adsctl), but depends on neither, and any other ADS implementation can use it ([REQUIREMENTS.md](REQUIREMENTS.md)).
 
@@ -25,7 +25,7 @@ It serves [go-ads](https://github.com/otfabric/go-ads) and [adsctl](https://gith
 You need Docker. The images are public, for linux/amd64 and linux/arm64:
 
 ```bash
-export VERSION=v0.7.0
+export VERSION=v0.8.0
 docker compose run --rm client state
 docker compose run --rm client read --symbol Main.int1 --length 2
 CLIENT=ads-rs docker compose run --rm client symbols
@@ -38,17 +38,17 @@ To build them from this checkout instead, with GNU make and Python 3, leave `VER
 
 ### Pin the images
 
-A tag can move, a digest cannot: a test suite pulls by digest. These are the digests of v0.7.0, each of an index with both architectures:
+A tag can move, a digest cannot: a test suite pulls by digest. These are the digests of v0.8.0, each of an index with both architectures:
 
 | Image | Digest |
 |---|---|
-| `ghcr.io/otfabric/ads-interop-beckhoff-dotnet:v0.7.0` | `sha256:6bb554e18135a19fcaf3d8981d65e90c84c45fbaa81a36dac0e7de039458e269` |
-| `ghcr.io/otfabric/ads-interop-adslib:v0.7.0` | `sha256:6889fa782b275aa2b844cd7ccb1f05473808c9a68aae7a59c7b887e5555f2a36` |
-| `ghcr.io/otfabric/ads-interop-ads-rs:v0.7.0` | `sha256:85b431485dc6bfefafdf341372cfdac4fbf0936896ef72a57575fcc244309a3f` |
-| `ghcr.io/otfabric/ads-interop-ads-client:v0.7.0` | `sha256:c2ed1b41bb912770a47b321a90878c6b449bcfb7fd8319aea2ec11479aa02b51` |
-| `ghcr.io/otfabric/ads-interop-ads-async:v0.7.0` | `sha256:4d164cf8ee2b81e8cb88dda2d3b43c65e503652620138f8d1e52831d9b783911` |
-| `ghcr.io/otfabric/ads-interop-plc4x:v0.7.0` | `sha256:891989ff0af1e6b2b537073b3a77561be04cb53872d350cb49eb291b6f4483a8` |
-| `ghcr.io/otfabric/ads-interop-pyads:v0.7.0` | `sha256:8573a59d8f02247b2de46762b7a0e93f7f797d4adbf911019d3d01f88aeec970` |
+| `ghcr.io/otfabric/ads-interop-beckhoff-dotnet:v0.8.0` | `sha256:0563077bef7f2ea502448a3e0cf26b7795abe50c6683bc1aadb13853a819569f` |
+| `ghcr.io/otfabric/ads-interop-adslib:v0.8.0` | `sha256:763e3a653a8b304b6320da25e841608fde9880c07177b3252ae7732d246d1adb` |
+| `ghcr.io/otfabric/ads-interop-ads-rs:v0.8.0` | `sha256:ce1f782cac5b2cb0d2ade669d7fac7be42b248cd0a7eee0befaf8592be9b20ab` |
+| `ghcr.io/otfabric/ads-interop-ads-client:v0.8.0` | `sha256:6b13db8578288714d81f5667408ee0888e6e37cd907724327d1ab688fa54678e` |
+| `ghcr.io/otfabric/ads-interop-ads-async:v0.8.0` | `sha256:08f13682d00b6130944762ce3533cbb386a80d58f039720d8ab5e1ae5d859ccd` |
+| `ghcr.io/otfabric/ads-interop-plc4x:v0.8.0` | `sha256:1970ca4cda7e125a03cbf6561bbb51d6cee035291134c60795a6a39d7cc5f2ef` |
+| `ghcr.io/otfabric/ads-interop-pyads:v0.8.0` | `sha256:c450656541d10a080d4863475ed38ee6c85eac4cc7924556a1300270e7bb8d1f` |
 
 ```bash
 docker pull ghcr.io/otfabric/ads-interop-adslib@sha256:6889fa782b275aa2b844cd7ccb1f05473808c9a68aae7a59c7b887e5555f2a36
