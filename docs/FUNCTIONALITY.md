@@ -57,12 +57,12 @@ Three questions, each with an answer of its own. OT Fabric extensions are left o
 |---|---|---|---|---|---|---|---|---|---|
 | ads-async | client | 60 of 209 (28 %) | 21 | 32 | 35 of 60 (58 %) | 12 of 60 (20 %) | 7 | 5 | 0 |
 | ads-async | server | 38 of 185 (20 %) | 10 | 0 | 23 of 38 (60 %) | 4 of 38 (10 %) | 12 | 4 | 0 |
-| ads-client | client | 101 of 209 (48 %) | 87 | 11 | 53 of 101 (52 %) | 41 of 101 (40 %) | 1 | 8 | 1 |
+| ads-client | client | 102 of 209 (48 %) | 88 | 11 | 54 of 102 (52 %) | 42 of 102 (41 %) | 1 | 8 | 1 |
 | ads-rs | client | 76 of 209 (36 %) | 56 | 26 | 35 of 76 (46 %) | 18 of 76 (23 %) | 1 | 3 | 1 |
 | ads-rs | server | 35 of 184 (19 %) | 11 | 0 | 19 of 35 (54 %) | 5 of 35 (14 %) | 5 | 2 | 4 |
 | adslib | client | 89 of 209 (42 %) | 49 | 28 | 42 of 89 (47 %) | 18 of 89 (20 %) | 1 | 1 | 1 |
-| beckhoff-dotnet | client | 125 of 209 (59 %) | 104 | 49 | 58 of 125 (46 %) | 8 of 125 (6 %) | 2 | 6 | 0 |
-| beckhoff-dotnet | server | 71 of 188 (37 %) | 51 | 0 | 44 of 71 (61 %) | 33 of 71 (46 %) | 3 | 6 | 1 |
+| beckhoff-dotnet | client | 125 of 209 (59 %) | 105 | 49 | 59 of 125 (47 %) | 8 of 125 (6 %) | 2 | 6 | 0 |
+| beckhoff-dotnet | server | 72 of 188 (38 %) | 52 | 0 | 45 of 72 (62 %) | 34 of 72 (47 %) | 3 | 6 | 1 |
 | plc4x | client | 52 of 209 (24 %) | 35 | 48 | 36 of 52 (69 %) | 7 of 52 (13 %) | 2 | 4 | 0 |
 | pyads | client | 70 of 209 (33 %) | 37 | 18 | 42 of 70 (60 %) | 24 of 70 (34 %) | 3 | 11 | 0 |
 | pyads | server | 44 of 187 (23 %) | 0 | 0 | 12 of 44 (27 %) | 0 of 44 (0 %) | 3 | 9 | 0 |
@@ -75,9 +75,9 @@ All references together, of 209 features:
 
 | | Client | Server |
 |---|---|---|
-| At least one reference provides it | 161 of 209 (77 %) | 97 of 209 (46 %) |
-| At least one adapter offers it | 64 of 209 (30 %) | 60 of 209 (28 %) |
-| Two independent references agree on it | 52 of 209 (24 %) | 52 of 209 (24 %) |
+| At least one reference provides it | 161 of 209 (77 %) | 98 of 209 (46 %) |
+| At least one adapter offers it | 65 of 209 (31 %) | 61 of 209 (29 %) |
+| Two independent references agree on it | 53 of 209 (25 %) | 53 of 209 (25 %) |
 | A TwinCAT runtime agrees | 0 of 209 (0 %) | 0 of 209 (0 %) |
 
 ## Against all references together
@@ -89,7 +89,7 @@ The union is what at least one reference provides, whole or in part. Where they 
 | Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |
 |---|---|---|---|---|---|
 | client | 80 | 9 | 19 | 60 | 41 |
-| server | 43 | 21 | 6 | 34 | 86 |
+| server | 43 | 21 | 6 | 35 | 85 |
 
 | Lacks, whole or in part | Role | Here | Missing parts | References that have them |
 |---|---|---|---|---|
@@ -135,10 +135,10 @@ The union is what at least one reference provides, whole or in part. Where they 
 | type.reference | client | part | encode, write | ads-rs (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
 | type.function-block | client | part | decode, encode, write | ads-client, ads-rs (part), adslib (part), beckhoff-dotnet, plc4x (part), pyads (part) |
 | type.interface | client | part | encode, write | ads-client (part), ads-rs (part), pyads |
-| type.variant | client | no | describe, read, decode, encode, write | beckhoff-dotnet |
+| type.variant | client | no | describe, read, decode, encode, write | beckhoff-dotnet (part) |
 | type.any-size-array | client | no | describe | beckhoff-dotnet |
 | type.oversampling-array | client | no | describe, read, decode, encode, write | beckhoff-dotnet |
-| type.property | client | no | describe, read, decode | beckhoff-dotnet (part), pyads (part) |
+| type.property | client | no | describe, read, decode, encode, write | beckhoff-dotnet, pyads (part) |
 | type.native-struct | client | no | read, decode, encode, write | adslib (part), beckhoff-dotnet, pyads (part) |
 | sum.read-write | client | no |  | ads-client, ads-rs, beckhoff-dotnet |
 | sum.read-ex | client | no |  | ads-rs, beckhoff-dotnet |
@@ -154,7 +154,7 @@ The union is what at least one reference provides, whole or in part. Where they 
 | notification.in-context | client | no | modes-5-and-6, other-numbers, context-by-number | ads-async (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
 | notification.invalidated | client | part |  | beckhoff-dotnet |
 | notification.prune-unknown | client | no |  | ads-async, ads-client |
-| rpc.array | client | no |  | beckhoff-dotnet (part) |
+| rpc.array | client | no |  | ads-client, beckhoff-dotnet |
 | rpc.in-out | client | no |  | beckhoff-dotnet (part) |
 | service.start-process | client | no |  | adslib (part) |
 | service.registry | client | no |  | adslib |
@@ -205,6 +205,7 @@ The union is what at least one reference provides, whole or in part. Where they 
 | rpc.return | server | no |  | beckhoff-dotnet |
 | rpc.outputs | server | no |  | beckhoff-dotnet |
 | rpc.struct | server | no |  | beckhoff-dotnet (part) |
+| rpc.array | server | no |  | beckhoff-dotnet |
 | rpc.string | server | no |  | beckhoff-dotnet |
 | rpc.in-out | server | no |  | beckhoff-dotnet (part) |
 | service.file-open-close | server | no |  | ads-rs (part) |
@@ -222,7 +223,7 @@ In the server it has these, or parts of them, and no reference has: transport.se
 | Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |
 |---|---|---|---|---|---|
 | client | 107 | 12 | 14 | 37 | 39 |
-| server | 60 | 41 | 5 | 7 | 77 |
+| server | 60 | 41 | 5 | 8 | 76 |
 
 | Lacks, whole or in part | Role | Here | Missing parts | References that have them |
 |---|---|---|---|---|
@@ -250,17 +251,17 @@ In the server it has these, or parts of them, and no reference has: transport.se
 | type.reference | client | part | encode, write | ads-rs (part), adslib (part), beckhoff-dotnet (part), pyads (part) |
 | type.function-block | client | part | decode, encode, write | ads-async (part), ads-client, ads-rs (part), adslib (part), beckhoff-dotnet, plc4x (part), pyads (part) |
 | type.interface | client | part | encode, write | ads-client (part), ads-rs (part), adslib (part), pyads |
-| type.variant | client | no | describe, read, decode, encode, write | beckhoff-dotnet |
+| type.variant | client | no | describe, read, decode, encode, write | beckhoff-dotnet (part) |
 | type.any-size-array | client | no | describe | beckhoff-dotnet |
 | type.oversampling-array | client | no | describe, read, decode, encode, write | beckhoff-dotnet |
-| type.property | client | part | read, decode | pyads (part) |
+| type.property | client | part | read, decode, encode, write | beckhoff-dotnet, pyads (part) |
 | sum.add-notification | client | no |  | ads-rs, beckhoff-dotnet |
 | sum.delete-notification | client | no |  | ads-rs, beckhoff-dotnet |
 | sum.split | client | part |  | pyads |
 | sum.plc-specific | client | no |  | beckhoff-dotnet |
 | sum.fallback | client | no |  | beckhoff-dotnet |
 | notification.in-context | client | part | context-by-number | beckhoff-dotnet (part) |
-| rpc.array | client | no |  | beckhoff-dotnet (part) |
+| rpc.array | client | no |  | ads-client, beckhoff-dotnet |
 | rpc.in-out | client | no |  | beckhoff-dotnet (part) |
 | service.start-process | client | no |  | adslib (part) |
 | service.registry | client | no |  | adslib |
@@ -287,6 +288,7 @@ In the server it has these, or parts of them, and no reference has: transport.se
 | sum.add-notification | server | no |  | ads-rs (part) |
 | sum.delete-notification | server | no |  | ads-rs |
 | sum.without-results | server | no |  | ads-async (part) |
+| rpc.array | server | no |  | beckhoff-dotnet |
 | rpc.in-out | server | no |  | beckhoff-dotnet (part) |
 | service.target-info | server | no |  | beckhoff-dotnet (part) |
 
@@ -450,10 +452,10 @@ Each cell is client / server.
 | **reference**<br>References | type table | observed | ? / no | part / – | part / no | part / – | part / part | no / – | part / part | part / no | part / part |
 | **function-block**<br>Instances of function blocks | type table | observed | part / part | yes / – | part / no | part / – | yes / part | part / – | part / part | part / part | part / part |
 | **interface**<br>Interfaces | type table | observed | ? / ? | part / – | part / no | part / – | part / no | no / – | raw / part | part / no | part / part |
-| **variant**<br>VARIANT | the name with $ at the end: 24 bytes, then the value | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123) | no / no | no / – | no / no | no / – | yes / no | no / – | no / no | no / no | no / no |
+| **variant**<br>VARIANT | the name with $ at the end: 24 bytes, then the value | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123) | no / no | no / – | no / no | no / – | part / no | no / – | no / no | no / no | no / no |
 | **any-size-array**<br>Arrays whose length another variable has | type table, flag 0x00100000; attribute TcArrayLengthIs | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | ? / no | no / – | no / no | no / no | no / no |
 | **oversampling-array**<br>Arrays with one more element that stands for all samples | type table, flag 0x00000010 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | yes / no | no / – | no / no | no / no | no / no |
-| **property**<br>Properties of a function block | type table, flag 0x40; read by handle, group 0xF019 in the symbol | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | ? / – | no / no | no / – | part / no | no / – | part / no | no / no | part / no |
+| **property**<br>Properties of a function block | type table, flag 0x40; read by handle, group 0xF019 in the symbol | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | yes / no | no / – | part / no | no / no | part / no |
 | **native-struct**<br>A structure of the PLC as a structure or class of the language | library | observed | no / – | no / – | no / – | part / – | yes / – | no / – | part / – | no / – | yes / – |
 
 What the clients do with each type: **D** describe, **R** read, **C** decode, **E** encode, **W** write. A letter in brackets is partial.
@@ -483,10 +485,10 @@ What the clients do with each type: **D** describe, **R** read, **C** decode, **
 | References | ? | D R (C) | (D) R (C) (E) W | (D) R (C) (E) (W) | D R C E | no | (D) R (C) (E) (W) | D R C (W) | D R C |
 | Instances of function blocks | (D) R (W) | D R C E W | (D) R (C) (E) W | R (C) (E) W | D R C E W | (D) R C (E) (W) | R (C) (E) (W) | D R (C) (W) | D R (C) |
 | Interfaces | ? | D R (C) (E) | (D) R (C) (E) W | (D) R (W) | D R (C) | no | (D) R W | D R (C) (W) | D R (C) |
-| VARIANT | no | no | no | no | D R C E W | no | no | no | no |
+| VARIANT | no | no | no | no | D R C (E) (W) | no | no | no | no |
 | Arrays whose length another variable has | no | no | no | no | (D) | no | no | no | no |
 | Arrays with one more element that stands for all samples | no | no | no | no | D R C E W | no | no | no | no |
-| Properties of a function block | no | ? | no | no | D | no | R (C) | no | D |
+| Properties of a function block | no | no | no | no | D R C E W | no | R (C) | no | D |
 | A structure of the PLC as a structure or class of the language | no | no | no | R C E W | R C E W | no | R C E W | no | R C E W |
 
 ### Sum commands
@@ -539,7 +541,7 @@ What the clients do with each type: **D** describe, **R** read, **C** decode, **
 | **return**<br>Return value | 0xF005 | observed | no / no | yes / – | no / no | no / – | yes / yes | no / – | raw / no | yes / no | yes / yes |
 | **outputs**<br>Outputs | 0xF005 | observed | no / no | yes / – | no / no | no / – | yes / yes | no / – | no / no | yes / no | yes / yes |
 | **struct**<br>Structures as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | part / part | no / – | no / no | yes / no | yes / yes |
-| **array**<br>Arrays as parameters | 0xF005 | observed | no / no | no / – | no / no | no / – | part / ? | no / – | no / no | no / no | no / no |
+| **array**<br>Arrays as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | yes / yes | no / – | no / no | no / no | no / no |
 | **string**<br>Strings as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | yes / yes | no / – | no / no | yes / no | yes / yes |
 | **in-out**<br>Pointers whose length another parameter gives (TcRpcLengthIs) | 0xF005 | [documented](https://infosys.beckhoff.com/content/1033/tc3_adssamples_net/18014399555831179.html) | no / no | no / – | no / no | no / – | part / part | no / – | no / no | no / no | no / no |
 | **online-change**<br>Notices an online change around a call | library | observed | no / – | no / – | no / – | no / – | no / – | no / – | no / – | yes / – | yes / – |
@@ -806,13 +808,13 @@ Each line has the number of cases of this repository for the feature, and the pa
 
 | Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | adsctl | go-ads | TwinCAT |
 |---|---|---|---|---|---|---|---|---|
-| call | 8 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
+| call | 10 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
 | signature | none | none | none | none | none | behaviour / – | behaviour / behaviour | no |
 | elementary | 2 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
 | return | 2 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
 | outputs | 1 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
 | struct | 1 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
-| array | none | none | none | none | none | – / – | – / – | no |
+| array | 1 | beckhoff-dotnet: ads-client | none | none | none | – / – | – / – | no |
 | string | 1 | beckhoff-dotnet: ads-client | none | none | none | behaviour / – | behaviour / behaviour | no |
 | in-out | none | none | none | none | none | – / – | – / – | no |
 | online-change | none | none | none | none | none | own / – | behaviour / – | no |

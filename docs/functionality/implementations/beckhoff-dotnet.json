@@ -1962,7 +1962,7 @@
   },
   "type.variant": {
    "client": {
-    "status": "supported",
+    "status": "partial",
     "access": "high",
     "api": "VariantMarshaler",
     "evidence": "T:TwinCAT.Ads.TypeSystem.VariantMarshaler",
@@ -1970,9 +1970,10 @@
      "describe": "supported",
      "read": "supported",
      "decode": "supported",
-     "encode": "supported",
-     "write": "supported"
-    }
+     "encode": "partial",
+     "write": "partial"
+    },
+    "note": "Writing a value of an elementary type fails: it finds no GUID for the type. Strings and an empty VARIANT work. Run against a server of a consumer: docs/COMPATIBILITY.md"
    },
    "server": {
     "status": "unsupported",
@@ -2020,7 +2021,8 @@
      "decode": "supported",
      "encode": "supported",
      "write": "supported"
-    }
+    },
+    "note": "The element for all samples is a symbol of its own, <name>[T<samples>]"
    },
    "server": {
     "status": "unsupported",
@@ -2035,17 +2037,17 @@
   },
   "type.property": {
    "client": {
-    "status": "partial",
+    "status": "supported",
     "access": "high",
-    "api": "Instance.IsProperty",
-    "note": "Describes it; reading and writing were not established",
-    "evidence": "P:TwinCAT.Ads.TypeSystem.Instance.IsProperty",
+    "api": "IStructInstance.MemberInstances; IValueSymbol.ReadValue, WriteValue",
+    "note": "By its name and by a handle. Run against a server of a consumer: docs/COMPATIBILITY.md",
+    "evidence": "P:TwinCAT.Ads.TypeSystem.Instance.IsProperty; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue",
     "aspects": {
      "describe": "supported",
-     "read": "unverified",
-     "decode": "unverified",
-     "encode": "unverified",
-     "write": "unverified"
+     "read": "supported",
+     "decode": "supported",
+     "encode": "supported",
+     "write": "supported"
     }
    },
    "server": {
@@ -2548,15 +2550,18 @@
   },
   "rpc.array": {
    "client": {
-    "status": "partial",
+    "status": "supported",
     "access": "high",
-    "api": "AdsClient.TryInvokeRpcMethod with AnyTypeSpecifier",
+    "api": "IRpcCallableInstance.TryInvokeRpcMethod",
     "evidence": "M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync",
-    "note": "With the type and lengths from the caller; otherwise bytes. Not run"
+    "note": "An array of elementary values. One that is too short is filled with zeros"
    },
    "server": {
-    "status": "unverified",
-    "note": "No fixture has one; not run"
+    "status": "supported",
+    "access": "high",
+    "api": "AdsSymbolicServer.OnRpcInvoke",
+    "evidence": "M:TwinCAT.Ads.Server.AdsSymbolicServer.OnRpcInvoke",
+    "note": "An array of elementary values"
    }
   },
   "rpc.string": {
@@ -2579,14 +2584,14 @@
     "access": "high",
     "api": "RpcMethodParameter.HasLengthIsParameter; AdsClient.TryInvokeRpcMethod",
     "evidence": "P:TwinCAT.TypeSystem.IRpcMethodParameter.HasLengthIsParameter; F:TwinCAT.TypeSystem.MethodParamFlags.ByReference; M:TwinCAT.Ads.AdsClient.TryInvokeRpcMethod; M:TwinCAT.Ads.AdsClient.InvokeRpcMethodAsync",
-    "note": "Pointers with TcRpcLengthIs, also PCCH; a parameter by reference is sent as an input. Not run"
+    "note": "Pointers with TcRpcLengthIs, also PCCH, but only to bytes; a VAR_IN_OUT is sent and comes back"
    },
    "server": {
     "status": "partial",
     "access": "high",
     "api": "RpcMethodParameter(name, type, flags, lengthIsIndex)",
     "evidence": "M:TwinCAT.Ads.TypeSystem.RpcMethodParameter.#ctor",
-    "note": "Can be declared. Not run"
+    "note": "Can be declared; a VAR_IN_OUT was run, a pointer with a length was not"
    }
   },
   "rpc.online-change": {

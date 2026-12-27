@@ -2,6 +2,18 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.10.0
+
+Unions, bits, VARIANTs, properties, and arrays in method calls, with contract 1.9.
+
+- **Two methods in the fixture `methods`**: `Lists` has arrays in, out and as the return value, and `Exchange` a VAR_IN_OUT. The clients of `beckhoff-dotnet` and `ads-client` call both at the server of `beckhoff-dotnet`.
+- **A fixture `shapes`** with a union, bits, VARIANTs and a property of a function block. No server here can declare these, so it is for a consumer's server and the clients of the references.
+- **The client of `beckhoff-dotnet` has `read-value` and `write-value`** for a member or an element of a symbol, a union, a bit, a property and a VARIANT.
+
+For consumers: a server that plays the fixture `methods` has to have both methods. The versions of all implementations are those of v0.9.0. No TwinCAT runtime was tested.
+
+---
+
 ## v0.9.0
 
 Programs at a local router, with contract 1.8.
