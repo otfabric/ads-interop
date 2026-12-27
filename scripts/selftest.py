@@ -683,8 +683,9 @@ def advertised(caps):
 
 def secure_problems(rows, caps, cases, differences, recorded):
     """What keeps the results from being complete: pairs, cases and known differences that are missing or too many, and
-    cases with another outcome than without TLS (recorded: {case: {"client > server": outcome}})."""
-    for mode, pairs in advertised(caps).items():
+    cases with another outcome than without TLS (recorded: {case: {"client > server": outcome}}). With caps None, what the
+    adapters declare is not looked at: the run did that."""
+    for mode, pairs in advertised(caps).items() if caps is not None else ():
         for p in sorted(pairs ^ set(SECURE_PAIRS[mode])):
             yield "%s > %s, %s: %s" % (*p, mode, "declared, and not in SECURE_PAIRS" if p in pairs else "no longer declared")
     of = lambda r: (r["roles"]["client"], r["roles"]["server"])  # noqa: E731

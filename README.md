@@ -88,7 +88,7 @@ make matrix     # every client against every server
 make secure     # Secure ADS, for the adapters that have it
 ```
 
-The results are in `reports/<suite>/results.json`. With the Python package `jsonschema`, every document is checked against its schema.
+The results are in `reports/<suite>/results.json`. A release has those of both architectures as `<suite>-<arch>.json`, with a summary in `results.md`; without them, or with a failed or missing test, nothing is released (`scripts/release-results.py`). With the Python package `jsonschema`, every document is checked against its schema.
 
 ## Documentation
 
