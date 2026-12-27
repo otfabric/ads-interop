@@ -2732,7 +2732,11 @@
     "access": "low",
     "api": "AdsClient.Read, ReadWrite",
     "evidence": "F:TwinCAT.Ads.AmsPort.R0_LicenseServer; F:TwinCAT.SystemService.SystemServiceIndexGroup.LICENSE",
-    "note": "Constants only"
+    "note": "Constants only",
+    "aspects": {
+     "read": "raw",
+     "handle-files": "unsupported"
+    }
    },
    "server": {
     "status": "unsupported"

@@ -158,7 +158,7 @@ The union is what at least one reference provides, whole or in part. Where they 
 | rpc.in-out | client | no |  | beckhoff-dotnet (part) |
 | service.start-process | client | no |  | adslib (part) |
 | service.registry | client | no |  | adslib |
-| service.license | client | no |  | adslib (part) |
+| service.license | client | no | read | adslib (part) |
 | service.rt-info | client | no |  | adslib (part) |
 | service.io-devices | client | no |  | adslib (part) |
 | service.file-manage | client | no |  | ads-async (part) |
@@ -243,7 +243,7 @@ In the server it has these, or parts of them, and no reference has: transport.se
 | notification.in-context | client | part | context-by-number | beckhoff-dotnet (part) |
 | service.start-process | client | no |  | adslib (part) |
 | service.registry | client | no |  | adslib |
-| service.license | client | no |  | adslib (part) |
+| service.license | client | no | read | adslib (part) |
 | service.rt-info | client | no |  | adslib (part) |
 | service.io-devices | client | no |  | adslib (part) |
 | service.file-manage | client | no |  | ads-async (part) |

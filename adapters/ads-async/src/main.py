@@ -42,12 +42,12 @@ CLIENT_OPERATIONS = {
     "read-value": ["--symbol"], "write-value": ["--symbol", "--value"], "symbol-info": ["--symbol"],
     "notify": ["--symbol", "--data"],
     "subscribe": ["--symbol", "--mode", "--cycle-ms", "--max-delay-ms", "--count", "--writes"],
-    "file-read": ["--path"], "identify": [],
+    "file-read": ["--path"], "log-messages": ["--count"], "identify": [],
     "add-route": ["--route-name", "--route-address", "--username", "--password"],
 }
 UNSUPPORTED = ["state", "symbols", "sum-read", "sum-write", "sum-read-write", "call", "write-control", "read-by-name", "types",
                "symbol-version", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-write", "file-delete", "file-list",
-               "file-append", "file-rename", "system-state"]
+               "file-append", "file-rename", "system-state", "tool"]
 # What the server has an answer for. It has no symbol list, no write by address
 # and sends no notifications. Its answer to device-info has a second result
 # field, so no client reads it right.
@@ -408,13 +408,30 @@ async def notify(circuit, f):
     return {"samples": [sample.hex() for _, sample in await subscribe(circuit, f)]}
 
 
+async def log_messages(circuit, f):
+    """The messages of the logger, at the port that the package has for it."""
+    arrived, messages = asyncio.Queue(), []
+
+    async def got(sub, header, timestamp, sample):  # the package keeps a weak reference only
+        await arrived.put(sample.as_log_message())
+
+    notification = circuit.enable_log_system(length=1024)
+    notification.add_callback(got)
+    while len(messages) < f["count"]:
+        m = await asyncio.wait_for(arrived.get(), f["timeout-ms"] / 1000)
+        messages.append({"timestamp": m.timestamp.isoformat(timespec="microseconds") + "Z", "port": m.ams_port,
+                         "sender": m.sender_name.decode("latin-1"), "text": m.message.split(b"\0")[0].decode("latin-1")})
+    await circuit.write_and_read(circuit.circuit.remove_notification(notification.handle))
+    return {"messages": messages}
+
+
 async def file_read(circuit, f):
     return {"data": (await circuit.get_file(f["path"])).hex()}
 
 
 TCP = {"device-info": device_info, "read": read, "write": write, "read-raw": read_raw, "write-raw": write_raw,
        "read-write": read_write, "read-value": read_value, "write-value": write_value, "symbol-info": symbol_info,
-       "notify": notify, "subscribe": subscribe_samples, "file-read": file_read}
+       "notify": notify, "subscribe": subscribe_samples, "file-read": file_read, "log-messages": log_messages}
 
 
 async def tcp(operation, f):

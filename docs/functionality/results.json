@@ -1,7 +1,7 @@
 {
  "schemaVersion": "1.0",
- "interopVersion": "0.10.0",
- "contractVersion": "1.9",
+ "interopVersion": "0.11.0",
+ "contractVersion": "1.10",
  "fixtures": {
   "baseline": "6d46a43799e3448d8cef358652e149d735409790924c722eeff1f1ca228e532d",
   "files": "fecd482fcfdbfcd9d9237fdeca4e327f406208f0a90332928d69595603fe6c02",
@@ -26,6 +26,7 @@
     "notify",
     "subscribe",
     "file-read",
+    "log-messages",
     "identify",
     "add-route"
    ],
@@ -146,7 +147,8 @@
     "file-delete",
     "file-list",
     "file-append",
-    "file-rename"
+    "file-rename",
+    "tool"
    ]
   },
   "beckhoff-dotnet": {

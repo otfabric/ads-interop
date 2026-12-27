@@ -845,7 +845,7 @@ def smoke_one(net, results, adapter, n):
         case(rid, usage)
     for rid, args in new_usage(caps):
         case(rid, lambda args=args: (p := run(*args)) and (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200]))
-    for operation in sorted({c[1] for c in sum((table(name, 4) for name, _ in SUITES), [])} - set(caps["clientOperations"])):
+    for operation in sorted(({"tool", "log-messages"} | {c[1] for c in sum((table(name, 4) for name, _ in SUITES), [])}) - set(caps["clientOperations"])):
         case("unsupported." + operation, lambda o=operation: mismatch((3, None, None), o, adapter, *(lambda p: (p.returncode, p.stdout))(run("client", o))))
     if not caps["roles"]["server"]:
         case("unsupported.server", lambda: run("server").returncode != 3 and "want exit 3")
@@ -931,12 +931,55 @@ LOCAL_STEPS = [
 ]
 
 
+def services(net, results, caps, n):
+    """The operations for the services of the system. No server here has these services, so this shows that
+    each operation runs and says what went wrong; a consumer's server shows the rest."""
+    server, ip = "beckhoff-dotnet", SERVER_IP + n
+    tools = [a for a in caps if "tool" in caps[a]["clientOperations"]]
+    logs = [a for a in caps if "log-messages" in caps[a]["clientOperations"]]
+    if not tools + logs:
+        return
+    ips = {a: CLIENT_IP + n + i for i, a in enumerate(tools + logs)}
+    start_server(net, server, ip, ips.values(), "--fixture", "files")
+
+    def case(rid, adapter, operation, args, want):
+        start, client = time.monotonic(), Client(net, "%s-services-%s" % (RUN, adapter), adapter, ips[adapter])
+        try:
+            p = client.run(ip, operation, args)
+            bad = want(p.returncode, json.loads(p.stdout) if p.stdout else None)
+            if p.stdout:
+                bad = bad or schema_error("ads-result.schema.json", json.loads(p.stdout))
+        except (RuntimeError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as e:
+            bad = "%s: %s" % (type(e).__name__, e)
+        finally:
+            client.stop()
+        results.add(rid, {"client": adapter, "server": server}, "fail" if bad else "pass", start, bad)
+
+    def ran(code, output, messages=""):
+        def check(status, doc):
+            r = doc and doc["result"]
+            good = status == 0 and (r["exitCode"] == 0) == (code == 0) and bytes.fromhex(r["output"]) == output and messages in r["messages"]
+            return not good and "got %d %s" % (status, doc)
+        return check
+
+    for a in tools:
+        case("tool.state", a, "tool", ["--", "state"], ran(0, b"5\n"))
+        case("tool.input", a, "tool", ["--target-port", "10000", "--data", "0d0aff", "--", "file", "write", "\\data\\a b.bin"], ran(0, b""))
+        case("tool.output", a, "tool", ["--target-port", "10000", "--", "file", "read", "\\data\\a b.bin"], ran(0, b"\r\n\xff"))
+        case("tool.refused", a, "tool", ["--target-port", "30", "--", "license", "systemid"], ran(1, b"", "failed with: 0x"))
+        case("tool.no-command", a, "tool", [], lambda status, doc: (status != 2 or doc) and "want exit 2 and no document")
+        case("tool.no-connection", a, "tool", ["--port", "9", "--", "state"], lambda status, doc: status != 6 and "got %d %s" % (status, doc))
+    for a in logs:
+        case("log.no-logger", a, "log-messages", ["--target-port", "100", "--count", "1", "--timeout-ms", "1000"], lambda status, doc: status != 4 and "got %d %s" % (status, doc))
+
+
 def smoke(adapters):
     results = Results("smoke")
     with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(4) as pool:
         for job in [pool.submit(smoke_one, net, results, a, n) for n, a in enumerate(adapters)]:
             job.result()
         caps = {a: capabilities(a) for a in adapters}
+        services(net, results, caps, len(adapters))
         routers = [(a, channel) for a in caps for channel in caps[a].get("localRouter", {}).get("router", [])]
         for job in [pool.submit(local_router, net, results, caps, a, channel, n) for n, (a, channel) in enumerate(routers)]:
             job.result()
