@@ -69,7 +69,7 @@ The protocol engine of an adapter is the code that makes and reads the ADS frame
 
 - **The same engine on both sides** is no independent evidence: beckhoff-dotnet, ads-rs and ads-async with themselves, the client of AdsLib with the test target of AdsLib in [Secure ADS](#secure-ads), and beckhoff-dotnet-mqtt with itself in [ADS over MQTT](#ads-over-mqtt). Such a pair shows that an engine agrees with itself.
 - **One engine behind two adapters** counts once: the client of pyads is a binding of AdsLib, so `adslib > X` and `pyads > X` are one pair of engines for the same server X. The two .NET adapters are one engine family, in versions 8 and 7.
-- **The server of pyads is an engine of its own**, written in Python. `pyads > pyads` is therefore a pair of different engines, the same one as `adslib > pyads`.
+- **The server of pyads is an engine of its own**, written in Python. `pyads > pyads` is therefore a pair of different engines, though both adapters carry one name: the client side is AdsLib's C++ code, which the pyads wheel bundles and calls, and the server side is the Python test server of pyads, which shares no protocol code with it. An adapter's name says who packaged it, not which code speaks the protocol. It is the same pair of engines as `adslib > pyads`, so it adds an adapter pair and no pair of engines.
 - Wrappers, language bindings and versions of a library that share an engine are all run, and every one of their results is kept: they are valuable compatibility evidence, because a binding or a version can fail where the engine does not. They count once where independent verification is counted.
 
 ## Sum commands
