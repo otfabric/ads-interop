@@ -1008,7 +1008,10 @@ def mqtt_usage(caps):
         if "state" in caps["clientOperations"]:
             yield "usage.no-mqtt", ["client", "state", *OVER_MQTT, *ADDRESS[2:]]
         return
-    yield "usage.mqtt-only", ["client", "state", *ADDRESS]
+    if "tcp" in caps:
+        yield "usage.network-without-mqtt", ["client", "state", *ADDRESS, *OVER_MQTT[2:]]
+    else:
+        yield "usage.mqtt-only", ["client", "state", *ADDRESS]
     yield "usage.mqtt-with-host", ["client", "state", *OVER_MQTT, *ADDRESS]
     yield "usage.mqtt-without-network", ["client", "state", *OVER_MQTT[:2], *ADDRESS[2:]]
     yield "usage.mqtt-address", ["client", "state", "--mqtt", "nonsense", *OVER_MQTT[2:], *ADDRESS[2:]]
@@ -1096,7 +1099,7 @@ def smoke_one(net, results, adapter, n, broker):
             if "identify" not in caps["clientOperations"] or args[1] != "state":
                 continue  # an operation is unsupported, whatever its flags
             args = ["client", "identify", *args[2:]]
-        if "mqtt" in caps and "--host" in args:
+        if "mqtt" in caps and "tcp" not in caps and "--host" in args:
             args = [*args[:2], *OVER_MQTT, *args[args.index("--host") + 2:]]
         def usage(args=args):
             p = run(*args)

@@ -6,8 +6,7 @@
  "revision": null,
  "language": "Python",
  "wire": "own",
- "reference": true,
- "notes": "Client only, for asyncio, over TCP and MQTT. From the wheel of PyPI. It uses addresses and no handles. Only its MQTT transport is tested here, by make mqtt, and those runs are not in the letters of this matrix. The lines are those of the files in the wheel. \"Seen\" means that the function was run with made-up data.",
+ "notes": "Client only, for asyncio, over TCP and MQTT. From the wheel of PyPI. It uses addresses and no handles. The matrix has it over TCP. make mqtt has its MQTT transport, and those runs are not in the letters of this matrix. The lines are those of the files in the wheel. \"Seen\" means that the function was run with made-up data.",
  "features": {
   "transport.ams-tcp": {
    "client": {

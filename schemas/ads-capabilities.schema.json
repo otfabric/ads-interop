@@ -56,11 +56,15 @@
       }
     },
     "mqtt": {
-      "description": "The roles that have ADS over MQTT; since contract 1.11. Without it, there is none. With it, the adapter has this only.",
+      "description": "The roles that have ADS over MQTT; since contract 1.11. Without it, there is none. With it, the adapter has this only, unless tcp is there.",
       "type": "array",
       "uniqueItems": true,
       "minItems": 1,
       "items": {"enum": ["client", "server"]}
+    },
+    "tcp": {
+      "description": "The adapter has ADS over TCP besides ADS over MQTT; since contract 1.12. Without mqtt, it always has.",
+      "const": true
     },
     "fixtures": {
       "description": "The fixtures the server can play; since contract 1.5. Without it, baseline.",

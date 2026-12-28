@@ -73,3 +73,17 @@ plc4x	pyads	symbols\.info	protocol-error	pyads-server-symbol-strings	https://git
 ads-rs	beckhoff-dotnet	store\.list-nothing	{"files": []}	ads-rs-empty-list	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/file.rs
 adslib	beckhoff-dotnet	notify\.change|subscribe\.(on-change|cyclic)	timeout	dotnet-server-notification-length	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/NotificationDispatcher.cpp
 adslib	pyads	symbols\.info	ads-error 1798	pyads-server-symbol-strings	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SymbolAccess.cpp
+aioads	beckhoff-dotnet	device\.info	protocol-error	device-name-of-20-bytes	docs/COMPATIBILITY.md#ads-over-mqtt
+aioads	beckhoff-dotnet	control\.write-readback	protocol-error	device-state-0-only	docs/COMPATIBILITY.md#ads-over-mqtt
+aioads	beckhoff-dotnet	symbols\.upload|types\.declared|nested\.types|value\.(array1|struct1|enum1|alias1)|decode\.(enum|negative|grid|outer|inners)	ads-error 1797	upload-info-of-24-bytes	docs/COMPATIBILITY.md#ads-over-mqtt
+aioads	beckhoff-dotnet	notify\.change|subscribe\.(on-change|cyclic)	ads-error 1793	subscribes-to-an-address	docs/COMPATIBILITY.md#ads-over-mqtt
+aioads	ads-async	(write|bytes)\.[a-z]+	ads-error 1792	ads-async-server-writes-by-handle	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py
+aioads	ads-async	value\.(array1|struct1|enum1|alias1)|decode\.(enum|negative|grid|outer|inners)	ads-error 1796	ads-async-server-no-types	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py
+aioads	ads-async	decode\.wstring	{"value": 0}	ads-async-server-wstring-as-byte	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/symbols.py
+aioads	ads-async	value\.wstring1	{"value": 71}	ads-async-server-wstring-as-byte	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/symbols.py
+aioads	ads-async	sum\.read-error	ads-error 1796	ads-async-one-error-for-all	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py
+aioads	ads-rs	control\.write-readback	protocol-error	device-state-0-only	docs/COMPATIBILITY.md#ads-over-mqtt
+aioads	ads-rs	sum\.read(-error)?	ads-error 1794	ads-rs-only-sum-read-ex	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/test/mod.rs
+aioads	pyads	(read|write|bytes)\..+|nested\.member|symbols\.info(-unknown)?	timeout	pyads-server-case-of-names	https://github.com/stlehmann/pyads/blob/20ce6b14fd4d7078f8603c950ef9f1c88862c524/src/pyads/testserver/advanced_handler.py
+aioads	pyads	sum\.read-error	timeout	pyads-server-no-ads-errors	https://github.com/stlehmann/pyads/blob/20ce6b14fd4d7078f8603c950ef9f1c88862c524/src/pyads/testserver/advanced_handler.py
+aioads	pyads	control\.write-readback	{"adsState": 5, "deviceState": 0}	pyads-server-state-is-fixed	https://github.com/stlehmann/pyads/blob/20ce6b14fd4d7078f8603c950ef9f1c88862c524/src/pyads/testserver/advanced_handler.py

@@ -34,7 +34,7 @@ def adapters(suite="matrix"):
     """The adapters that a suite has, as the Makefile says: those for ADS over MQTT have a suite of their own."""
     text = (ROOT / "Makefile").read_text()
     here, mqtt = (re.search(r"^%s \?= (.+)$" % name, text, re.M).group(1).split() for name in ("ADAPTERS", "MQTT_ADAPTERS"))
-    return {"mqtt": mqtt, "smoke": here + mqtt}.get(suite, here)
+    return {"mqtt": mqtt, "smoke": list(dict.fromkeys(here + mqtt))}.get(suite, here)
 
 
 def recorded():

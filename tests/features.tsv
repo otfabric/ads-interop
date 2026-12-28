@@ -1,6 +1,7 @@
 # What a case tests: feature of docs/functionality/features.json, cases (a regular
 # expression), the role it shows support of (client, or both), and the clients for
-# which it does (a regular expression). Every case belongs to a feature.
+# which it does (a regular expression): aioads uses addresses and no handles.
+# Every case belongs to a feature.
 transport.ams-tcp	device\..*|raw\..*	both	.*
 transport.ams-tcp	error\.refused	client	.*
 transport.ams-address	device\..*|raw\..*	both	.*
@@ -20,11 +21,11 @@ command.notification	subscribe\.(on-change|cyclic)	both	.*
 command.read-write	raw\.read-write	both	.*
 symbol.upload	symbols\.upload	both	.*
 symbol.info-by-name-ex	symbols\.info.*	both	.*
-symbol.handle-get	read\..*	both	.*
-symbol.handle-read	read\..*	both	.*
-symbol.handle-write	write\..*	both	.*
-symbol.handle-write	bytes\..*	both	.*
-symbol.value-by-name	by-name\..*|raw\.read-write	both	.*
+symbol.handle-get	read\..*	both	(?!aioads).*
+symbol.handle-read	read\..*	both	(?!aioads).*
+symbol.handle-write	write\..*	both	(?!aioads).*
+symbol.handle-write	bytes\..*	both	(?!aioads).*
+symbol.value-by-name	by-name\..*|raw\.read-write	both	(?!aioads).*
 symbol.version	symbols\.version	both	.*
 symbol.member	read\.member	both	.*
 symbol.member	nested\.member	both	.*
@@ -63,7 +64,7 @@ sum.read-ex2	sum\.read-ex2	both	.*
 sum.add-notification	sum\.notify	both	.*
 sum.delete-notification	sum\.notify	both	.*
 sum.item-errors	sum\.(write|read|read-ex)-error|sum\.read-write|sum\.handles|sum\.notify	both	.*
-sum.handle-get	sum\.read-write	both	.*
+sum.handle-get	sum\.read-write	both	(?!aioads).*
 sum.handle-get	sum\.handles	both	.*
 sum.handle-release	sum\.handles	both	.*
 notification.cyclic	subscribe\.cyclic	both	.*

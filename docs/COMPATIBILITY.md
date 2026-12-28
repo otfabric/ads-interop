@@ -18,21 +18,22 @@ What `make matrix` checks: every client against every server, with the 291 cases
 | beckhoff-dotnet-mqtt | Beckhoff.TwinCAT.Ads packages, with AdsOverMqtt | 7.0.172 |
 | aioads | aioads | 0.1.0 |
 
-The last two have ADS over MQTT only: see [below](#ads-over-mqtt).
+The last two have ADS over MQTT: see [below](#ads-over-mqtt). beckhoff-dotnet-mqtt has nothing else.
 
 ## Results
 
-Passes and known differences, by server. The rest of the 310 cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)).
+Passes and known differences, by server. The rest of the 312 cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)).
 
 | Client | beckhoff-dotnet | ads-async | pyads | ads-rs |
 |---|---|---|---|---|
-| beckhoff-dotnet | 270, 0 | 5, 103 | 92, 11 | 18, 4 |
+| beckhoff-dotnet | 272, 0 | 5, 103 | 92, 11 | 18, 4 |
 | adslib | 126, 80 | 74, 55 | 88, 9 | 16, 0 |
 | ads-rs | 122, 4 | 74, 11 | 92, 11 | 28, 1 |
-| ads-client | 252, 9 | 75, 56 | 92, 11 | 16, 3 |
+| ads-client | 254, 9 | 75, 56 | 92, 11 | 16, 3 |
 | ads-async | 172, 35 | 103, 23 | 84, 7 | 5, 3 |
 | plc4x | 104, 81 | 75, 56 | 92, 11 | 15, 3 |
 | pyads | 188, 27 | 117, 14 | 93, 10 | 17, 3 |
+| aioads | 136, 17 | 64, 44 | 9, 58 | 9, 3 |
 
 A pair from one project is no independent evidence: beckhoff-dotnet, ads-rs, ads-async and pyads with themselves. The client of pyads uses AdsLib, so it is no second witness next to adslib. No TwinCAT runtime was tested.
 
@@ -157,7 +158,7 @@ A pair of one project is no independent evidence. The test target has a state an
 |---|---|---|
 | beckhoff-dotnet, version 8 | A reference | TCP, Secure ADS |
 | beckhoff-dotnet-mqtt, version 7 | The same project: it adds a transport and no independent evidence | MQTT |
-| aioads | A reference of its own | MQTT; it also has TCP, which is not tested here yet |
+| aioads | A reference of its own | TCP, MQTT |
 
 What was found:
 
@@ -237,6 +238,10 @@ Defects and limits of a server:
 - **`ads-async-one-error-for-all`**: when an item of a sum read fails, ads-async answers the whole command with that error. The clients expect an error for each item.
 - **`ads-async-server-64-bit-write`**: a write of an integer of 8 bytes, or of a structure, gets 1792 (0x700) on Linux.
 - **`pyads-server-no-ads-errors`**: the server does not answer a request for something it does not have, so the client waits.
+- **`pyads-server-case-of-names`**: aioads sends the name of a symbol in capitals, which is right for TwinCAT. The server compares the case, does not find it, and does not answer. So aioads reads and writes nothing by name there.
+- **`ads-async-server-writes-by-handle`**: the server takes a write to a handle or to a name only, and refuses one to an address with 1792 (0x700). aioads writes to addresses.
+- **`ads-async-server-no-types`**: the server has no type table, 1796 (0x704), and aioads needs it for enumerations, structures and arrays.
+- **`ads-async-server-wstring-as-byte`**: the server gives a `WSTRING` the type ID 17, a byte. aioads goes by the ID and not by the name, so it gives the first byte.
 - **`pyads-server-state-is-fixed`**: WriteControl succeeds and changes nothing.
 - **`pyads-server-symbol-strings`**: the entry of a symbol has a blank between its strings, and not a null.
 

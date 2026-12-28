@@ -1,6 +1,6 @@
 # Container contract
 
-Version: **1.11** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`; 1.5 added the operations from `write-control` to `file-list`, the fixture `types` and `fixtures` in the capabilities; 1.6 added `file-append`, `file-rename`, `system-state` and the fixture `files`; 1.7 added Secure ADS: the `--tls-` flags, `tls-target` and `secureAds` in the capabilities; 1.8 added programs at a local router, and the login of Secure ADS; 1.9 added the fixture `shapes`, two methods to the fixture `methods`, and values of unions, bits and VARIANTs; 1.10 added `tool` and `log-messages`. 1.11 added ADS over MQTT: `--mqtt`, `--mqtt-network` and `mqtt` in the capabilities.
+Version: **1.12** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`; 1.5 added the operations from `write-control` to `file-list`, the fixture `types` and `fixtures` in the capabilities; 1.6 added `file-append`, `file-rename`, `system-state` and the fixture `files`; 1.7 added Secure ADS: the `--tls-` flags, `tls-target` and `secureAds` in the capabilities; 1.8 added programs at a local router, and the login of Secure ADS; 1.9 added the fixture `shapes`, two methods to the fixture `methods`, and values of unions, bits and VARIANTs; 1.10 added `tool` and `log-messages`. 1.11 added ADS over MQTT: `--mqtt`, `--mqtt-network` and `mqtt` in the capabilities; 1.12 added `tcp` for an adapter with both.
 
 Every adapter image has the same commands, documents and exit codes, so a consumer depends on this document and not on an adapter. `make smoke` checks it for every adapter.
 
@@ -135,7 +135,7 @@ A program on the computer of an AMS router needs no route: it asks that router f
 
 ## ADS over MQTT
 
-An adapter with `mqtt` in its [capabilities](CAPABILITIES.md) has ADS over MQTT in the roles that it names, and nothing else: without the flags it exits with 2. Another adapter refuses them with 2.
+An adapter with `mqtt` in its [capabilities](CAPABILITIES.md) has ADS over MQTT in the roles that it names. With `"tcp": true` beside it, it has ADS over TCP too, and `--mqtt` chooses between the two. Otherwise it has nothing else: without the flags it exits with 2. Another adapter refuses them with 2.
 
 | Flag | Of | Meaning |
 |---|---|---|
