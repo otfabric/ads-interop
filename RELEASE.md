@@ -4,7 +4,7 @@ Each release has a section here: a heading with the version, what changed for us
 
 ## v0.13.0
 
-**Status:** draft
+**Date:** 2026-12-28
 **Previous release:** v0.12.0
 
 Contract 1.12.
