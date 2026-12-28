@@ -71,11 +71,16 @@ class Judge(unittest.TestCase):
         good, wrong = reply(0, answer({"data": "01"})), reply(0, answer({"data": "02"}))
         lost = reply(4, answer(error={"code": "timeout", "adsError": None, "message": "no"}))
         back, not_back = reply(0, answer({}, operation="write")), reply(4, answer(error={"code": "timeout", "adsError": None, "message": "no"}, operation="write"))
-        difference = ["a", "b", "x", "timeout", "first-sample-before-the-handle", "https://example.com"]
+        twice = reply(0, answer({"data": "0101"}))
+        differences = [["a", "b", "x", "timeout", "first-sample-before-the-handle", "https://example.com"],
+                       ["a", "b", "x", '{"data": "0101"}', "first-sample-twice", "https://example.com"]]
+        counts = "the expected answer in %d of 5 attempts, first-sample-before-the-handle in %d, first-sample-twice in %d"
         for write, answers, outcome, reason in [
-            (back, [lost] * 5, "known-difference", "timeout in 5 of 5 attempts, the expected answer in 0"),
-            (back, [good, lost, good, good, lost], "known-difference", "timeout in 2 of 5 attempts, the expected answer in 3"),
-            (back, [good] * 5, "pass", "timeout in 0 of 5 attempts, the expected answer in 5"),
+            (back, [lost] * 5, "known-difference", counts % (0, 5, 0)),
+            (back, [twice, good, lost, good, good], "known-difference", counts % (3, 1, 1)),
+            (back, [good, good, twice, good, good], "known-difference", counts % (4, 0, 1)),
+            (back, [good, lost, good, good, lost], "known-difference", counts % (3, 2, 0)),
+            (back, [good] * 5, "pass", counts % (5, 0, 0)),
             (back, [good, lost, wrong], "fail", "attempt 3: .+"),
             (back, [good, reply(1, "")], "fail", "attempt 2: .+"),
             (not_back, [good], "fail", "attempt 2, the value before it: .+"),
@@ -85,9 +90,10 @@ class Judge(unittest.TestCase):
             def run(operation, args):
                 calls.append(operation)
                 return write if operation == "write" else left.pop(0)
-            seen = selftest.race(results, "x.y", {"client": "a", "server": "b"}, 0, run, "read", [], (0, {"data": "01"}, None), difference)
+            seen = selftest.race(results, "x.y", {"client": "a", "server": "b"}, 0, run, "read", [], (0, {"data": "01"}, None), differences)
             row = results.rows[0]
             self.assertEqual((row["outcome"], seen, "waiver" in row, bool(results.waivers)), (outcome, *[outcome == "known-difference"] * 3))
+            self.assertEqual({w.partition(".")[0] for w in results.waivers}, {d[4] for d in differences if outcome == "known-difference" and not reason.endswith("%s in 0" % d[4]) and "%s in 0," % d[4] not in reason})
             self.assertRegex(row["reason"], "^%s$" % reason)
             self.assertEqual((calls, left), ((["read", "write"] * 5)[:len(calls)], []))
 

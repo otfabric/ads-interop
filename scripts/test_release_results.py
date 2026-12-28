@@ -30,7 +30,7 @@ except ImportError:
     HAVE_SCHEMA = False
 
 
-COUNTS = "timeout in 2 of 5 attempts, the expected answer in 3"
+COUNTS = "the expected answer in 3 of 5 attempts, first-sample-before-the-handle in 2, first-sample-twice in 0"
 
 
 def row(suite, rid, client, server, outcome="pass"):
@@ -190,7 +190,7 @@ class ReleaseResults(unittest.TestCase):
 
     def test_a_race_has_two_right_outcomes(self):
         """Seen or not, a run is good, and it has to say how often. Another outcome is a failure."""
-        never = "timeout in 0 of 5 attempts, the expected answer in 5"
+        never = "the expected answer in 5 of 5 attempts, first-sample-before-the-handle in 0, first-sample-twice in 0"
         for outcome, reason, want in [("pass", never, None), ("known-difference", COUNTS, None), ("known-difference", "timeout", "how often"),
                                       ("unsupported", "x", "is recorded"), ("fail", "attempt 2: x", "attempt 2")]:
             with self.subTest(outcome=outcome, reason=reason):
