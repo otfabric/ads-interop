@@ -217,6 +217,7 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | service.cpu-load | unsupported | unsupported |  |  |  |  |  |
 | service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
 | service.product-version | unsupported | unsupported |  |  | D |  |  |
+| service.boot-project | unsupported | unsupported |  |  |  |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |

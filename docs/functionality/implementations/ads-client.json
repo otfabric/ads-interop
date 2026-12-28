@@ -2308,6 +2308,14 @@
     "status": "not-applicable"
    }
   },
+  "service.boot-project": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
+  },
   "transaction.submit": {
    "client": {
     "status": "unsupported",

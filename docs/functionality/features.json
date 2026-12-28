@@ -1598,6 +1598,13 @@
      "mechanism": "port 10000, 0xA0 (160)",
      "basis": "header",
      "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+    },
+    {
+     "id": "service.boot-project",
+     "title": "Archives of the boot project: with checksums, compared before a restore",
+     "mechanism": "the file service, with a format of go-ads",
+     "basis": "extension",
+     "source": "https://github.com/otfabric/go-ads/blob/main/docs/adr/0017-boot-project-archives.md"
     }
    ]
   },
