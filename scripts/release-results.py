@@ -3,13 +3,21 @@
 """The test results of a release: complete and passed, or there is no release.
 
     scripts/release-results.py check   <commit> <arch> <reports>
-    scripts/release-results.py collect <commit> <results> <out>
+    scripts/release-results.py images  <digests> <reports>
+    scripts/release-results.py collect <commit> <results> <out> [--images]
 
 check judges <reports>/<suite>/results.json of one architecture (amd64, arm64),
 before its images are pushed. collect judges those of both, in
 <results>/results-<arch>/<suite>/results.json, and writes the assets of the
 GitHub release: <out>/<suite>-<arch>.json, unchanged, and <out>/results.md for
 people. It writes nothing when anything is missing.
+
+images runs between the two, after the images of an architecture were pushed:
+only then does the registry have a digest for them. <digests> has a line
+"<adapter> sha256:..." for each, as make digests prints them, and every
+implementation of every <reports>/<suite>/results.json gets its image as
+<registry>/ads-interop-<adapter>@<digest>. With --images, collect refuses a
+document in which an implementation has none, or that of another adapter.
 
 Each document has to be valid, of this commit, version and architecture, without
 a fail, and complete: every adapter in smoke, the recorded outcome of every case
@@ -69,10 +77,42 @@ def secure_problems(doc):
             yield "%s, %s > %s: %s, and it has to pass" % (rid, *pair, r["outcome"])
 
 
+def image_problems(doc):
+    """With a release, every implementation names the image that ran, by digest."""
+    for i in doc["implementations"]:
+        if not re.fullmatch(r"\S+/ads-interop-%s@sha256:[0-9a-f]{64}" % re.escape(i["name"]), i.get("image", "")):
+            yield "%s has the image %s, not one of its own by digest" % (i["name"], i.get("image", "none"))
+
+
+def add_images(digests, reports):
+    """Writes the digests into the documents of reports, and returns what is wrong: then nothing is written."""
+    found, bad, docs = {}, [], {}
+    for line in Path(digests).read_text().splitlines():
+        name, _, digest = line.partition(" ")
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+            bad.append("%s: %r is no line with an adapter and a digest" % (digests, line))
+        found[name] = digest
+    for suite in SUITES:
+        path = Path(reports) / suite / "results.json"
+        try:
+            docs[path] = json.loads(path.read_text())
+        except (OSError, ValueError) as e:
+            bad.append("%s: no results: %s" % (suite, e))
+            continue
+        for i in docs[path]["implementations"]:
+            if i["name"] not in found:
+                bad.append("%s: no digest for %s" % (suite, i["name"]))
+            else:
+                i["image"] = "%s/ads-interop-%s@%s" % (selftest.REGISTRY, i["name"], found[i["name"]])
+    for path, doc in () if bad else docs.items():
+        interop_result.write(path, doc)
+    return bad
+
+
 SUITES = {"smoke": smoke_problems, "matrix": matrix_problems, "secure": secure_problems, "mqtt": lambda doc: selftest.mqtt_problems(doc["results"])}
 
 
-def judge(path, suite, commit, arch):
+def judge(path, suite, commit, arch, images=False):
     """The document, and why it is no evidence for this release."""
     try:
         doc = json.loads(path.read_text())
@@ -86,7 +126,7 @@ def judge(path, suite, commit, arch):
             if got not in want:
                 bad.append("%s is %s, not %s" % (what, got, want[0]))
         other = ["%s is not of this suite" % r["id"] for r in doc["results"] if r["suite"] != suite]
-        bad += other or interop_result.problems(doc) + list(SUITES[suite](doc))
+        bad += other or interop_result.problems(doc) + list(SUITES[suite](doc)) + (list(image_problems(doc)) if images else [])
     more = ["and %d more" % (len(bad) - 20)] if len(bad) > 20 else []
     return doc, ["%s, %s: %s" % (suite, arch, b) for b in bad[:20] + more]
 
@@ -140,6 +180,13 @@ def summary(docs):
 
 
 def main(argv):
+    images = argv[:1] == ["collect"] and argv[-1:] == ["--images"]
+    argv = argv[:-1] if images else argv
+    if argv[:1] == ["images"] and len(argv) == 3:
+        bad = add_images(argv[1], argv[2])
+        for line in bad:
+            print("FAIL " + line, file=sys.stderr)
+        return 1 if bad else 0
     if len(argv) != 4 or argv[0] not in ("check", "collect") or argv[0] == "check" and argv[2] not in MACHINES:
         print(__doc__, file=sys.stderr)
         return 2
@@ -153,7 +200,7 @@ def main(argv):
         places = {(s, a): Path(argv[2]) / ("results-" + a) / s / "results.json" for s in SUITES for a in MACHINES}
     docs, bad = {}, []
     for (suite, arch), path in places.items():
-        docs[suite, arch], problems = judge(path, suite, argv[1], arch)
+        docs[suite, arch], problems = judge(path, suite, argv[1], arch, images)
         bad += problems
         if not problems:
             print("ok   %s, %s: %s" % (suite, arch, count(docs[suite, arch]["results"])))

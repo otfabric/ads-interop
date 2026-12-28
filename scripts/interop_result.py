@@ -22,6 +22,7 @@ import re
 import subprocess
 import sys
 
+REPOSITORY = "otfabric/ads-interop"
 OUTCOMES = ("pass", "fail", "unsupported", "not-tested", "known-difference", "infra-error")
 SCHEMA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "schemas", "interop-result-v1.schema.json")
 
@@ -58,6 +59,15 @@ def repo_digest(image, docker=("docker",)):
         return None
     digests = json.loads(p.stdout or "[]")
     return digests[0] if digests else None
+
+
+def evidence(root, text, sha=None):
+    """The evidence of a waiver as a URL. A line of a table that points at a document of this repository, because the
+    difference is an observation of this harness and no upstream page has it, gets the URL of that document at the
+    commit of the run."""
+    if re.match(r"https?://", text):
+        return text
+    return "https://github.com/%s/blob/%s/%s" % (REPOSITORY, sha or git_sha(root), text)
 
 
 def summarize(results):

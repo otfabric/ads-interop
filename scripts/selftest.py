@@ -340,7 +340,7 @@ class Results:
             if digest:
                 entry["image"] = digest
             implementations.append(entry)
-        doc = {"schemaVersion": "1.0", "repository": "otfabric/ads-interop",
+        doc = {"schemaVersion": "1.0", "repository": interop_result.REPOSITORY,
                "interopVersion": interop_result.version_field(ROOT, "interop_version"),
                "contractVersion": interop_result.version_field(ROOT, "contract_version"),
                "gitSha": interop_result.git_sha(str(ROOT)), "startedAt": self.started, "finishedAt": interop_result.now(),
@@ -450,7 +450,7 @@ def why_not(rid, operation, client, server, caps, fx, not_done, connection=None)
 
 def waive(results, client, difference, reproduced):
     name = "%s.%s" % (difference[4], client)
-    results.waivers[name] = {"id": name, "scope": "client@" + client, "evidence": difference[5], "reproduced": reproduced}
+    results.waivers[name] = {"id": name, "scope": "client@" + client, "evidence": interop_result.evidence(str(ROOT), difference[5]), "reproduced": reproduced}
     return name
 
 
@@ -781,7 +781,7 @@ def shared_ca(net, results, client, server, n, tls):
             bad = "%s%s; exit %d: %s; server: %s" % ("tests/secure-differences.tsv says it is answered: " if difference else "", bad, p.returncode, p.stdout.strip()[:400], events)
         if difference:
             waiver = "%s.%s" % (difference[3], client)
-            results.waivers[waiver] = {"id": waiver, "scope": "client@" + client, "evidence": difference[4], "reproduced": not bad}
+            results.waivers[waiver] = {"id": waiver, "scope": "client@" + client, "evidence": interop_result.evidence(str(ROOT), difference[4]), "reproduced": not bad}
             results.add(rid, roles, "fail" if bad else "known-difference", start, bad or "answered", None if bad else waiver)
         else:
             results.add(rid, roles, "fail" if bad else "pass", start, bad)
@@ -955,7 +955,7 @@ def mqtt_cases(net, results, client, server, n, folder):
 
     def difference(rid, start, name, p):
         bad = mismatch((EXIT["timeout"], None, None), "state", client, p.returncode, p.stdout)
-        waiver = {"id": name + client, "scope": "client@" + client, "evidence": "docs/COMPATIBILITY.md#ads-over-mqtt", "reproduced": not bad}
+        waiver = {"id": name + client, "scope": "client@" + client, "evidence": interop_result.evidence(str(ROOT), "docs/COMPATIBILITY.md#ads-over-mqtt"), "reproduced": not bad}
         results.waivers[waiver["id"]] = waiver
         results.add(rid, roles, "fail" if bad else "known-difference", start, bad or "timeout", None if bad else waiver["id"])
 

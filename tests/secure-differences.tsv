@@ -1,3 +1,8 @@
 # What a client does with Secure ADS that another one refuses: it gets its answer.
 # client, server, case, id, evidence. A line that no longer reproduces fails the run: remove it then.
+# The last column is the evidence: a URL of the upstream source at the pinned commit, of an upstream issue, or of the
+# package. Where the difference is an observation of this harness and no upstream page has it (a package without
+# public source, or an issue that nobody filed), it names the section of a document here that describes what was
+# seen, as docs/<name>.md#<anchor>. make check fails when that section is gone, and a result has its URL at the
+# commit of the run. Upstream issues that are known are in docs/COMPATIBILITY.md and docs/ROADMAP.md.
 adslib	beckhoff-dotnet	secure.name-of-the-server	adslib-ignores-the-name	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/TlsSocket.cpp

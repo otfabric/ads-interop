@@ -72,5 +72,12 @@ class Verdict(unittest.TestCase):
         self.assertTrue(ir.schema_errors(bad))
 
 
+class Evidence(unittest.TestCase):
+    def test_a_url_stays_and_a_document_gets_one(self):
+        self.assertEqual(ir.evidence(".", "https://example.com/issues/1", "abc"), "https://example.com/issues/1")
+        self.assertEqual(ir.evidence(".", "docs/COMPATIBILITY.md#ads-over-mqtt", "0123abc"),
+                         "https://github.com/otfabric/ads-interop/blob/0123abc/docs/COMPATIBILITY.md#ads-over-mqtt")
+
+
 if __name__ == "__main__":
     unittest.main()

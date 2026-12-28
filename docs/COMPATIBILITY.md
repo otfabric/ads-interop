@@ -1,41 +1,49 @@
 # Compatibility
 
-What `make matrix` checks: every client against every server, with the 291 cases of [tests/](../tests). CI runs it on linux/amd64 and linux/arm64, and compares every outcome with the recorded one. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
+What `make matrix` checks: every client against every server, with the cases of [tests/](../tests). CI runs it on linux/amd64 and linux/arm64, and compares every outcome with the recorded one. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
 
 [FUNCTIONALITY.md](FUNCTIONALITY.md) has the same results by feature, with what each library has beyond them.
 
 ## Versions
 
+<!-- generated: versions -->
+
 | Adapter | Upstream | Version |
 |---|---|---|
-| beckhoff-dotnet | Beckhoff.TwinCAT.Ads packages | 8.0.123 |
-| adslib | Beckhoff/ADS | 86429369, 125 commits after v113.0.33 |
-| ads-rs | ads crate | 0.4.4 |
+| beckhoff-dotnet | Beckhoff.TwinCAT.Ads, .SymbolicServer, .SystemServer, .TcpRouter, .ConfigurationProviders | 8.0.123 |
+| adslib | Beckhoff AdsLib | v113.0.33-125-g86429369 |
+| ads-rs | ads (ads-rs) | 0.4.4 |
 | ads-client | ads-client | 2.2.0 |
 | ads-async | ads-async | 0.3.1 |
 | plc4x | Apache PLC4X, plc4j-driver-ads | 1.0.0 |
 | pyads | pyads | 3.6.0 |
-| beckhoff-dotnet-mqtt | Beckhoff.TwinCAT.Ads packages, with AdsOverMqtt | 7.0.172 |
-| aioads | aioads | 0.1.0 |
+| beckhoff-dotnet-mqtt | Beckhoff.TwinCAT.Ads, .AdsOverMqtt, .SymbolicServer, .SystemServer, .TcpRouter, .ConfigurationProviders | 7.0.172 |
+| aioads | aioads, with gmqtt | 0.1.0 |
 
-The last two have ADS over MQTT: see [below](#ads-over-mqtt). beckhoff-dotnet-mqtt has nothing else.
+<!-- /generated -->
+
+The pins are those of [versions.yaml](../versions.yaml). adslib is built from a commit after its last release, as git describes it. The last two have ADS over MQTT: see [below](#ads-over-mqtt). beckhoff-dotnet-mqtt has nothing else.
 
 ## Results
 
-Passes and known differences, by server. The rest of the 312 cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)).
+<!-- generated: results -->
 
-| Client | beckhoff-dotnet | ads-async | pyads | ads-rs |
+`make matrix` has 312 cases for each of the 32 pairs of a client and a server. Passes and known differences, by server:
+
+| Client | beckhoff-dotnet | ads-rs | ads-async | pyads |
 |---|---|---|---|---|
-| beckhoff-dotnet | 272, 0 | 5, 103 | 92, 11 | 18, 4 |
-| adslib | 126, 80 | 74, 55 | 88, 9 | 16, 0 |
-| ads-rs | 122, 4 | 74, 11 | 92, 11 | 28, 1 |
-| ads-client | 254, 9 | 75, 56 | 92, 11 | 16, 3 |
-| ads-async | 172, 35 | 103, 23 | 84, 7 | 5, 3 |
-| plc4x | 104, 81 | 75, 56 | 92, 11 | 15, 3 |
-| pyads | 188, 27 | 117, 14 | 93, 10 | 17, 3 |
-| aioads | 136, 17 | 64, 44 | 9, 58 | 9, 3 |
+| beckhoff-dotnet | 272, 0 | 18, 4 | 5, 103 | 92, 11 |
+| adslib | 126, 80 | 16, 0 | 74, 55 | 88, 9 |
+| ads-rs | 122, 4 | 28, 1 | 74, 11 | 92, 11 |
+| ads-client | 254, 9 | 16, 3 | 75, 56 | 92, 11 |
+| ads-async | 172, 35 | 5, 3 | 103, 23 | 84, 7 |
+| plc4x | 104, 81 | 15, 3 | 75, 56 | 92, 11 |
+| pyads | 188, 27 | 17, 3 | 117, 14 | 93, 10 |
+| aioads | 136, 17 | 9, 3 | 64, 44 | 9, 58 |
 
-A pair from one project is no independent evidence: beckhoff-dotnet, ads-rs, ads-async and pyads with themselves. The client of pyads uses AdsLib, so it is no second witness next to adslib. No TwinCAT runtime was tested.
+<!-- /generated -->
+
+The rest of the cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)). A pair from one project is no independent evidence: beckhoff-dotnet, ads-rs, ads-async and pyads with themselves. The client of pyads uses AdsLib, so it is no second witness next to adslib. No TwinCAT runtime was tested.
 
 ## Sum commands
 
@@ -144,13 +152,17 @@ A pair of one project is no independent evidence. The test target has a state an
 
 ## ADS over MQTT
 
-`make mqtt` runs the cases of the fixtures `baseline` and `types` through a broker, Mosquitto 2.1.4, and then what happens without a device, a network or the broker.
+`make mqtt` runs the cases of the fixtures `baseline` and `types` through a broker, the Mosquitto that [versions.yaml](../versions.yaml) pins, and then what happens without a device, a network or the broker.
+
+<!-- generated: mqtt-results -->
 
 | Client | Server | Way | Passes | Known differences | Unsupported by a side | Not tested, for what came before |
 |---|---|---|---|---|---|---|
 | beckhoff-dotnet-mqtt | beckhoff-dotnet-mqtt | Direct, one project | 247 | 3 | 18 | 4 |
 | aioads | beckhoff-dotnet-mqtt | Direct | 3 | 1 | 0 | 2 |
 | aioads | beckhoff-dotnet-mqtt | Through a relay | 135 | 17 | 50 | 64 |
+
+<!-- /generated -->
 
 **The two do not work together.** The three direct passes are about a missing device, another network and no broker: there is no answer in any of them. What passes through the relay shows that each understands the messages of the other, and is no direct interoperability. The results have `"through": "relay"` in the roles of such a case, `functionality/mqtt.json` has the relay in the name of the pair, and the results of a release count them apart.
 

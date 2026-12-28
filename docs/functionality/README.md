@@ -34,7 +34,7 @@
 | `deviation` | The feature is there, and what it does differs from the documentation or the other implementations: a server that lets the client wait instead of answering an ADS error, for example. That is not `unsupported` |
 | `verification`, `testEvidence` | For an implementation without an adapter here: how far its own repository tested it, and where. With another implementation: `behaviour`, `partial`, `deviations` or `exchange`, see [Levels](#levels). With itself: `own`. Not at all: `none` |
 | `gap` | For an implementation with a protocol stack of its own and no adapter here: what is missing of a feature that is not whole, as `why`, and what it would take, as `kind`. `implementable`: documented, or shown by another implementation. `evidence`: known by name or number only. `on-purpose`: a decision |
-| `reference` | `true` for a reference without cases in the matrix, such as aioads, which only `make mqtt` runs. Its features count for the [union](#the-union), and its page shows no test |
+| `reference` | `true` for a reference without cases in the matrix, which only `make mqtt` runs. No implementation has it now. Its features count for the [union](#the-union), and its page shows no test |
 | `adapterCode` | `true` when the adapter here makes the cases of the feature pass, not the library |
 
 `raw` needs something in the library for the feature: a constant, a structure or an example. Without it the feature is `unsupported`, although a request with other numbers could carry its bytes too.
@@ -53,7 +53,7 @@ A feature that no reference has can still be here, with the project it is known 
 
 ## Outcomes
 
-`results.json` has one outcome for each case and each pair of a client and a server: 291 cases for 28 pairs are 8148. `make check` and `make record` fail when one is missing, there twice, or not of this matrix. The expected ones come from the lists of cases and the roles of the adapters, so an outcome that disappears is noticed whatever it was.
+`results.json` has one outcome for each case and each pair of a client and a server; the [README](../../README.md#results) has how many. `make check` and `make record` fail when one is missing, there twice, or not of this matrix. The expected ones come from the lists of cases and the roles of the adapters, so an outcome that disappears is noticed whatever it was.
 
 | Outcome | Meaning |
 |---|---|

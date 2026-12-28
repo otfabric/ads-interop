@@ -76,17 +76,9 @@ jobs:
       - run: pip install jsonschema==4.26.0
       - run: make check
       - run: make images
+      # smoke, matrix, secure and mqtt.
       - run: make selftest
       - run: make matrix-check
-      - run: make secure
-      # Whatever the outcome: the evidence of the release.
-      - name: Results
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: results-${{ matrix.arch }}
-          path: reports/*/results.json
-          if-no-files-found: error
       # Nothing is pushed unless every suite, Secure ADS too, is there, complete and passed.
       - run: scripts/release-results.py check "$GITHUB_SHA" ${{ matrix.arch }} reports
       - name: Login to GHCR
@@ -95,6 +87,21 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
       - run: make publish-arch ARCH=${{ matrix.arch }}
+      # A local build has no digest before it is pushed. Now the registry has one for
+      # each image that the suites ran, and the results name it.
+      - name: The digests of the pushed images, in the results
+        shell: bash
+        run: |
+          make -s digests VERSION="${VERSION}-${{ matrix.arch }}" | tee digests-arch.txt
+          scripts/release-results.py images digests-arch.txt reports
+      # Whatever the outcome: the evidence of the release, or of why there is none.
+      - name: Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-${{ matrix.arch }}
+          path: reports/*/results.json
+          if-no-files-found: error
 
   release:
     name: Multi-arch images and GitHub release
@@ -117,7 +124,8 @@ jobs:
           pattern: results-*
           path: results
       # Before the version gets its images: results.md, and <suite>-<arch>.json of both architectures.
-      - run: scripts/release-results.py collect "$GITHUB_SHA" results .
+      # Every implementation of every document has to name its image by digest.
+      - run: scripts/release-results.py collect "$GITHUB_SHA" results . --images
       - name: Login to GHCR
         env:
           TOKEN: ${{ github.token }}

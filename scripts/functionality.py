@@ -66,15 +66,28 @@ def incomplete(rows, cases, pairs):
         + [(k, "no such case or pair") for k in seen.keys() - want.keys()] + [(k, "%d results" % n) for k, n in seen.items() if n > 1]))
 
 
+def pins(section, versions):
+    """The entries of a section of versions.yaml, in its order: {name: {field: value}}, of the fields with a text in quotes."""
+    entries, inside, entry = {}, False, None
+    for line in versions.splitlines():
+        if not line.startswith((" ", "#")) and line.strip():
+            inside = line.startswith(section + ":")
+        elif inside and (m := re.fullmatch(r"  ([a-z0-9-]+):", line.split("#")[0].rstrip())):
+            entry = entries.setdefault(m.group(1), {})
+        elif inside and entry is not None and (m := re.match(r'    ([a-z0-9_]+): "([^"]*)"', line)):
+            entry[m.group(1)] = m.group(2)
+    return entries
+
+
 def own_implementations(root=ROOT):
     """The adapters of versions.yaml that are OT Fabric's own stack, and so no references."""
-    names, inside = [], False
-    for line in (root / "versions.yaml").read_text(encoding="utf-8").splitlines():
-        if not line.startswith((" ", "#")) and line.strip():
-            inside = line.startswith("own_implementations:")
-        elif inside and (m := re.fullmatch(r"  ([a-z0-9-]+):", line.split("#")[0].rstrip())):
-            names.append(m.group(1))
-    return names
+    return list(pins("own_implementations", (root / "versions.yaml").read_text(encoding="utf-8")))
+
+
+def order(root=ROOT):
+    """The adapters in the order of the Makefile: those of the matrix, and those of ADS over MQTT."""
+    text = (root / "Makefile").read_text(encoding="utf-8")
+    return [re.search(r"^%s \?= (.+)$" % name, text, re.M).group(1).split() for name in ("ADAPTERS", "MQTT_ADAPTERS")]
 
 
 def not_evidence(results, own):
@@ -88,6 +101,28 @@ def not_evidence(results, own):
             yield "%s (%s) is our own stack and no reference: its results are never recorded" % (i["name"], i.get("upstream", "?"))
 
 
+def anchors(path):
+    """The anchors that GitHub gives the headings of a Markdown document."""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if m := re.match(r"#{1,6} +(.+?) *$", line):
+            yield re.sub(r"[^a-z0-9 _-]", "", m.group(1).lower()).replace(" ", "-")
+
+
+def evidence_problems(root=ROOT):
+    """A known difference has evidence that somebody can open: a URL, or for what only this harness observed a section
+    of a document here, which has to be there."""
+    for path in sorted([*(root / "tests").glob("*differences.tsv"), *root.glob("own/*/*differences.tsv")]):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith("#"):
+                continue
+            where = line.split("\t")[-1]
+            document, _, anchor = where.partition("#")
+            if re.fullmatch(r"https://[^\s/]+/\S+", where):
+                continue
+            if not re.fullmatch(r"docs/[A-Za-z0-9_/-]+\.md", document) or not (root / document).is_file() or anchor not in anchors(root / document):
+                yield "%s: the evidence %s of %s is no https URL and no section of a document under docs/" % (path.relative_to(root), where, line.split("\t")[-2])
+
+
 def every_pair(capabilities):
     return [(c, s) for c, a in sorted(capabilities.items()) if "clientOperations" in a for s, b in sorted(capabilities.items()) if "serverOperations" in b]
 
@@ -95,6 +130,8 @@ def every_pair(capabilities):
 class Matrix:
     def __init__(self, root=ROOT):
         data, tests = root / "docs" / "functionality", root / "tests"
+        self.root = root
+        self.mqtt = read_json(data / "mqtt.json") if (data / "mqtt.json").exists() else None
         self.categories = read_json(data / "features.json")["categories"]
         self.implementations = {p.stem: read_json(p) for p in sorted((data / "implementations").glob("*.json"))}
         self.results = read_json(data / "results.json")
@@ -460,6 +497,61 @@ class Matrix:
                 out += self.stand(name)
         return out
 
+    # ---- the generated parts of documents that people write
+
+    def blocks(self):
+        """The parts between <!-- generated: NAME --> and <!-- /generated -->: every number in them follows from the recorded outcomes and versions.yaml."""
+        matrix, _ = order(self.root)
+        by = lambda names: sorted(names, key=lambda n: (matrix.index(n) if n in matrix else len(matrix), n))  # noqa: E731
+        pairs = [p.split(" > ") for p in sorted({p for outcomes in self.results["cases"].values() for p in outcomes})]
+        clients, servers = by({c for c, _ in pairs}), by({s for _, s in pairs})
+        count = lambda cases, pair, *outcomes: sum(o.get(pair) in outcomes for o in cases.values())  # noqa: E731
+        results = ["`make matrix` has %d cases for each of the %d pairs of a client and a server. Passes and known differences, by server:" % (len(self.results["cases"]), len(pairs)),
+                   "", "| Client | %s |" % " | ".join(servers), "|---|%s" % ("---|" * len(servers))]
+        for c in clients:
+            results.append("| %s | %s |" % (c, " | ".join("%d, %d" % (count(self.results["cases"], "%s > %s" % (c, s), "pass"), count(self.results["cases"], "%s > %s" % (c, s), "known-difference")) for s in servers)))
+        versions = ["| Adapter | Upstream | Version |", "|---|---|---|"]
+        versions += ["| %s | %s | %s |" % (name, pin.get("upstream", ""), pin.get("version", "")) for name, pin in pins("implementations", self.versions).items()]
+        blocks = {"results": results, "versions": versions}
+        if self.mqtt:
+            ways = sorted({p for outcomes in self.mqtt["cases"].values() for p in outcomes}, key=lambda p: (len(p.split(" > ")), p.split(" > ")[0] != p.split(" > ")[-1], p))
+            rows = ["| Client | Server | Way | Passes | Known differences | Unsupported by a side | Not tested, for what came before |", "|---|---|---|---|---|---|---|"]
+            for pair in ways:
+                way = pair.split(" > ")
+                how = "Through a %s" % way[1] if len(way) == 3 else "Direct, one project" if way[0] == way[-1] else "Direct"
+                rows.append("| %s | %s | %s | %s |" % (way[0], way[-1], how, " | ".join(str(count(self.mqtt["cases"], pair, *o)) for o in (("pass",), ("known-difference",), ("unsupported",), ("dependency", "not-tested")))))
+            blocks["mqtt-results"] = rows
+        return {name: "\n".join(lines) + "\n" for name, lines in blocks.items()}
+
+    def documents(self):
+        """(pages, problems): the documents of DOCUMENTS with their generated parts as they should be, and the parts that are not there."""
+        blocks, pages, bad = self.blocks(), {}, []
+        for path, wanted in DOCUMENTS.items():
+            text = (self.root / path).read_text(encoding="utf-8")
+            found = [m.group(1) for m in BLOCK.finditer(text)]
+            bad += ["%s: no generated part %s" % (path, name) for name in wanted if name not in blocks or found.count(name) != 1]
+            bad += ["%s: %s is no generated part of it" % (path, name) for name in found if name not in wanted]
+            pages[path] = BLOCK.sub(lambda m: "<!-- generated: %s -->\n\n%s\n<!-- /generated -->" % (m.group(1), blocks.get(m.group(1), "")), text)
+        return pages, bad
+
+    def stale(self):
+        """What people wrote and the pins have left behind: every adapter is named where the adapters are listed, with its version where one is given."""
+        matrix, mqtt = order(self.root)
+        names = list(dict.fromkeys(matrix + mqtt))
+        entries = pins("implementations", self.versions)
+        if sorted(names) != sorted(entries):
+            yield "the Makefile has the adapters %s, and versions.yaml %s" % (sorted(names), sorted(entries))
+        readme = (self.root / "README.md").read_text(encoding="utf-8")
+        for name in names:
+            row = re.search(r"^\| `%s` \|.*$" % re.escape(name), readme, re.M)
+            # A commit after a release, as git describes it: the row has the release and the number of commits.
+            version = re.fullmatch(r"(.+?)(?:-(\d+)-g[0-9a-f]+)?", entries.get(name, {}).get("version", "?"))
+            if not row or any(part and part not in row.group(0) for part in version.groups()):
+                yield "README.md: the table of adapters has no row for %s with its version %s" % (name, version.group(0))
+            for path, prefix in NAMED.items():
+                if not re.search(r"(?<![a-z0-9-])%s(?![a-z0-9-])" % re.escape(prefix + name), (self.root / path).read_text(encoding="utf-8")):
+                    yield "%s does not name the adapter %s" % (path, name)
+
     # ---- pages
 
     def names(self):
@@ -478,6 +570,8 @@ class Matrix:
 
     def overview(self):
         names, out = self.names(), [HEAD.rstrip("\n"), ""]
+        for adapter, own in pins("own_implementations", self.versions).items():
+            out += [OWN % {"adapter": adapter, "build": own.get("build", "own"), "image": own.get("image", "")}, ""]
         out += ["## Implementations", "", "| Name | Version | Language | Protocol stack | Adapter here |", "|---|---|---|---|---|"]
         for n in names:
             d = self.implementations[n]
@@ -532,6 +626,8 @@ class Matrix:
             out += ["", "Read at revision `%s`." % doc["revision"]]
         if doc.get("notes"):
             out += ["", doc["notes"]]
+        if name not in self.adapters:
+            out += ["", NOT_RUN_HERE]
         for role in ROLES:
             rows = [(i, c[role]) for i, c in doc["features"].items() if c[role]["status"] != "not-applicable"]
             if not rows:
@@ -553,6 +649,11 @@ def code(value):
 
 
 ASPECT = {"describe": "D", "read": "R", "decode": "C", "encode": "E", "write": "W"}
+# The documents that people write, with the parts that are generated in them.
+DOCUMENTS = {"README.md": ("results",), "docs/COMPATIBILITY.md": ("versions", "results", "mqtt-results")}
+BLOCK = re.compile(r"<!-- generated: ([a-z-]+) -->\n.*?<!-- /generated -->", re.S)
+# The documents that list the adapters by name.
+NAMED = {"AGENTS.md": "", "docs/CAPABILITIES.md": "", "docs/COMPATIBILITY.md": "", "THIRD_PARTY_NOTICES.md": "ads-interop-", ".github/workflows/upstream.yml": ""}
 
 HEAD = """# Functionality
 
@@ -587,6 +688,14 @@ What stands behind a cell, on the page of each implementation. The letters are i
 
 The basis of a feature is `documented` when a page or manual of Beckhoff describes it, `header` when only published code or packages of Beckhoff do, `observed` when it is known from other implementations or recordings, and `extension` when it is not from Beckhoff.
 """
+
+OWN = ("**OT Fabric's own stack is not counted here.** It runs behind the same contract as the adapter `%(adapter)s` (`%(image)s`), built from "
+       "[%(build)s](../%(build)s/README.md), with the same cases, against every reference and against itself. Those self-stack runs are for its maintainers. "
+       "Their results say `\"gate\": \"%(adapter)s\"` and `\"independent\": false`, go to `reports/gate`, and `make record` refuses them, so none of them is in a table, "
+       "a count or a letter of this page or of the pages below, and it is never one of the references that confirm a feature.")
+
+NOT_RUN_HERE = ("**Not run here.** This implementation has no adapter among the references, so no case of this repository stands behind this page. The letters X, O, C, P, K and R "
+                "are what its own repository says of its own tests, in `verification` and `testEvidence` of the file above.")
 
 TESTS = """Each line has the number of cases of this repository for the feature, and the pairs of independent implementations for which all of them that ran pass, as `server: clients`. `Same stack only` has the pairs that pass when no independent pair does, and `Answer only` those where the other side accepts the request and no case shows an effect. Same stack only shows that an implementation agrees with itself, and nothing more. A pair is not independent when both sides are from the same project, or one uses the protocol stack of the other. For the implementations without an adapter here, `client / server` says how their own repositories test them: the four levels against another implementation, `own` only against themselves.
 """
@@ -675,7 +784,10 @@ def main(argv):
         matrix = Matrix()
         bad = matrix.problems() + list(matrix.gaps(every_case(ROOT)))
         if not bad:
-            for path, page in matrix.render().items():
+            documents, bad = matrix.documents()
+            bad += [] if argv[0] == "render" else [*matrix.stale(), *evidence_problems()]
+        if not bad:
+            for path, page in {**matrix.render(), **documents}.items():
                 if argv[0] == "render":
                     (ROOT / path).write_text(page, encoding="utf-8")
                 elif not (ROOT / path).exists() or (ROOT / path).read_text(encoding="utf-8") != page:

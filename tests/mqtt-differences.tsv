@@ -2,6 +2,11 @@
 # columns of known-differences.tsv: client, server, cases, what comes instead,
 # name, evidence. docs/COMPATIBILITY.md has the reasons. A name with -inferred is an
 # answer that follows from what the server was seen to send, and that no run had yet.
+# The last column is the evidence: a URL of the upstream source at the pinned commit, of an upstream issue, or of the
+# package. Where the difference is an observation of this harness and no upstream page has it (a package without
+# public source, or an issue that nobody filed), it names the section of a document here that describes what was
+# seen, as docs/<name>.md#<anchor>. make check fails when that section is gone, and a result has its URL at the
+# commit of the run. Upstream issues that are known are in docs/COMPATIBILITY.md and docs/ROADMAP.md.
 beckhoff-dotnet-mqtt	beckhoff-dotnet-mqtt	notify\.change|subscribe\.on-change	timeout	first-sample-before-the-handle	docs/COMPATIBILITY.md#ads-over-mqtt
 beckhoff-dotnet-mqtt	beckhoff-dotnet-mqtt	notify\.change	{"samples": ["0a00", "0a00"]}	first-sample-twice	docs/COMPATIBILITY.md#ads-over-mqtt
 beckhoff-dotnet-mqtt	beckhoff-dotnet-mqtt	subscribe\.on-change	samples:0a00,0a00,0c00	first-sample-twice-inferred	docs/COMPATIBILITY.md#ads-over-mqtt

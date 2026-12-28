@@ -263,5 +263,84 @@ class Case(unittest.TestCase):
         self.assertIsNone(level({"one.a": {"x > x": "pass"}, "one.b": {"x > y": "unsupported"}}))
 
 
+class Documents(unittest.TestCase):
+    """The numbers in documents that people write: generated, or held against the pins."""
+
+    def root(self, readme, evidence="https://example.com/x\n"):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = pathlib.Path(tmp.name)
+        for folder in ("docs/functionality/implementations", "tests", "own/x", ".github/workflows"):
+            (root / folder).mkdir(parents=True)
+        (root / "docs/functionality/features.json").write_text(json.dumps({"schemaVersion": "1.0", "categories": []}))
+        cases = {"one": {"b > a": "pass", "a > a": "known-difference", "mq > a": "unsupported"}, "two": {"b > a": "pass", "a > a": "pass", "mq > a": "not-tested"}}
+        (root / "docs/functionality/results.json").write_text(json.dumps({"schemaVersion": "1.0", "adapters": {"a": "1.0", "b": "1.0"}, "cases": cases}))
+        (root / "docs/functionality/mqtt.json").write_text(json.dumps({"schemaVersion": "1.0", "cases": {
+            "one": {"mq > mq": "pass", "b > mq": "known-difference", "b > relay > mq": "dependency"}, "two": {"mq > mq": "pass", "b > mq": "pass", "b > relay > mq": "not-tested"}}}))
+        (root / "tests/features.tsv").write_text("")
+        (root / "tests/known-differences.tsv").write_text("# evidence\nb\ta\tone\ttimeout\tan-id\t" + evidence)
+        (root / "own/x/mqtt-differences.tsv").write_text("b\ta\tone\ttimeout\tother-id\tdocs/COMPATIBILITY.md#the-results\n")
+        (root / "versions.yaml").write_text('implementations:\n  a:\n    upstream: "A"\n    version: "v1.2-3-gabc"\n  b:\n    upstream: "B"\n    version: "2.0"\n'
+                                            '  mq:\n    upstream: "M"\n    version: "3.0"\nown_implementations:\n  ours:\n    build: "own/x"\n    image: "example/ours"\n')
+        (root / "Makefile").write_text("ADAPTERS ?= b a\nMQTT_ADAPTERS ?= mq b\n")
+        (root / "README.md").write_text(readme)
+        (root / "docs/COMPATIBILITY.md").write_text("# a b mq\n## The results!\n<!-- generated: versions -->\n<!-- /generated -->\n<!-- generated: results -->\nold\n<!-- /generated -->\n"
+                                                    "<!-- generated: mqtt-results -->\n<!-- /generated -->\n")
+        for path, text in (("AGENTS.md", "a, b and mq"), ("docs/CAPABILITIES.md", "| a | b | mq |"), ("THIRD_PARTY_NOTICES.md", "ads-interop-a ads-interop-b ads-interop-mq"),
+                           (".github/workflows/upstream.yml", "adapter: [a, b, mq]")):
+            (root / path).write_text(text)
+        return root
+
+    README = "| `a` | A, 3 commits after v1.2 |\n| `b` | 2.0 |\n| `mq` | 3.0 |\n<!-- generated: results -->\n<!-- /generated -->\n"
+
+    def test_generated_parts(self):
+        m = functionality.Matrix(self.root(self.README))
+        pages, bad = m.documents()
+        self.assertEqual(bad, [])
+        self.assertIn("`make matrix` has 2 cases for each of the 3 pairs", pages["README.md"])
+        # In the order of the Makefile, passes and known differences.
+        self.assertIn("| Client | a |\n|---|---|\n| b | 2, 0 |\n| a | 1, 1 |\n| mq | 0, 0 |\n\n<!-- /generated -->", pages["README.md"])
+        page = pages["docs/COMPATIBILITY.md"]
+        self.assertNotIn("old", page)
+        self.assertIn("| a | A | v1.2-3-gabc |\n| b | B | 2.0 |", page)
+        self.assertIn("| mq | mq | Direct, one project | 2 | 0 | 0 | 0 |\n| b | mq | Direct | 1 | 1 | 0 | 0 |\n| b | mq | Through a relay | 0 | 0 | 0 | 2 |", page)
+        self.assertEqual(list(m.stale()), [])
+        # A page that is rendered twice does not change.
+        (m.root / "README.md").write_text(pages["README.md"])
+        self.assertEqual(m.documents()[0]["README.md"], pages["README.md"])
+        self.assertIn("the adapter `ours` (`example/ours`), built from [own/x](../own/x/README.md)", m.render()["docs/FUNCTIONALITY.md"])
+
+    def test_a_part_that_is_missing_or_unknown(self):
+        m = functionality.Matrix(self.root(self.README.replace("results", "numbers")))
+        self.assertEqual(m.documents()[1], ["README.md: no generated part results", "README.md: numbers is no generated part of it"])
+
+    def test_stale(self):
+        for readme, want in ((self.README.replace("| `b` | 2.0 |", "| `b` | 1.9 |"), "README.md: the table of adapters has no row for b with its version 2.0"),
+                             (self.README.replace("3 commits after v1.2", "v1.2"), "no row for a with its version v1.2-3-gabc"),
+                             (self.README.replace("| `mq` | 3.0 |\n", ""), "no row for mq")):
+            self.assertTrue(any(want in p for p in functionality.Matrix(self.root(readme)).stale()), want)
+        root = self.root(self.README)
+        (root / "AGENTS.md").write_text("a, b-two and mq")
+        (root / "THIRD_PARTY_NOTICES.md").write_text("ads-interop-a ads-interop-b mq")
+        (root / "Makefile").write_text("ADAPTERS ?= b a\nMQTT_ADAPTERS ?= b\n")
+        self.assertEqual(list(functionality.Matrix(root).stale()), ["the Makefile has the adapters ['a', 'b'], and versions.yaml ['a', 'b', 'mq']",
+                                                                    "AGENTS.md does not name the adapter b"])
+        (root / "Makefile").write_text("ADAPTERS ?= b a\nMQTT_ADAPTERS ?= mq\n")
+        self.assertIn("THIRD_PARTY_NOTICES.md does not name the adapter mq", list(functionality.Matrix(root).stale()))
+
+    def test_evidence_of_known_differences(self):
+        self.assertEqual(list(functionality.evidence_problems(self.root(self.README))), [])
+        for evidence in ("docs/COMPATIBILITY.md#gone", "docs/NOTHING.md#the-results", "README.md", "http://example.com/x", "../README.md#x", "seen once"):
+            bad = list(functionality.evidence_problems(self.root(self.README, evidence + "\n")))
+            self.assertEqual(bad, ["tests/known-differences.tsv: the evidence %s of an-id is no https URL and no section of a document under docs/" % evidence])
+
+    def test_this_repository(self):
+        m = functionality.Matrix()
+        pages, bad = m.documents()
+        self.assertEqual(bad + list(m.stale()) + list(functionality.evidence_problems()), [])
+        for path, page in pages.items():
+            self.assertEqual((functionality.ROOT / path).read_text(encoding="utf-8"), page, path)
+
+
 if __name__ == "__main__":
     unittest.main()

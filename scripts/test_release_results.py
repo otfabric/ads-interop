@@ -241,8 +241,48 @@ class ReleaseResults(unittest.TestCase):
         lists = re.findall(r"\{([a-z,]+)\}-\{amd64,arm64\}\.json", text)
         self.assertEqual([set(x.split(",")) for x in lists], [set(release.SUITES)] * 2)
 
+    def test_a_release_names_every_image_by_digest(self):
+        """A local build has no digest: the workflow adds those of the pushed images, and collect wants them."""
+        code, err = self.run_it("collect", COMMIT, self.tmp, self.tmp / "out", "--images")
+        self.assertEqual(code, 1)
+        self.assertRegex(err, "FAIL smoke, amd64: adslib has the image none")
+        self.assertFalse((self.tmp / "out").exists())
+        digests = self.tmp / "digests.txt"
+        digests.write_text("".join("%s sha256:%064x\n" % (a, n) for n, a in enumerate(release.adapters("smoke"))))
+        for arch in release.MACHINES:
+            self.assertEqual(self.run_it("images", digests, self.tmp / ("results-" + arch)), (0, ""))
+        doc = json.loads(self.path("mqtt", "arm64").read_text())
+        self.assertEqual({i["name"]: i["image"] for i in doc["implementations"]},
+                         {a: "%s/ads-interop-%s@sha256:%064x" % (selftest.REGISTRY, a, release.adapters("smoke").index(a)) for a in release.adapters("mqtt")})
+        self.assertEqual(interop_result.schema_errors(doc), [])
+        self.assertEqual(self.run_it("collect", COMMIT, self.tmp, self.tmp / "out", "--images"), (0, ""))
+        # The image of another adapter is not that of this one.
+        self.change("matrix", "amd64", lambda d: d["implementations"][0].update(image=d["implementations"][1]["image"]))
+        code, err = self.run_it("collect", COMMIT, self.tmp, self.tmp / "out2", "--images")
+        self.assertEqual(code, 1)
+        self.assertRegex(err, "not one of its own by digest")
+
+    def test_images_writes_nothing_when_a_digest_is_missing(self):
+        digests = self.tmp / "digests.txt"
+        before = self.path("smoke", "amd64").read_bytes()
+        for text, why in (("adslib sha256:%064x\n" % 1, "no digest for"), ("adslib latest\n", "no line with an adapter and a digest")):
+            digests.write_text(text)
+            code, err = self.run_it("images", digests, self.tmp / "results-amd64")
+            self.assertEqual(code, 1)
+            self.assertIn(why, err)
+            self.assertEqual(self.path("smoke", "amd64").read_bytes(), before)
+        (self.tmp / "results-amd64" / "mqtt" / "results.json").unlink()
+        digests.write_text("".join("%s sha256:%064x\n" % (a, 1) for a in release.adapters("smoke")))
+        self.assertIn("mqtt: no results", self.run_it("images", digests, self.tmp / "results-amd64")[1])
+        self.assertEqual(self.path("smoke", "amd64").read_bytes(), before)
+
+    def test_the_workflow_adds_the_digests_after_the_push(self):
+        text = (release.ROOT / ".github" / "workflows" / "release.yml").read_text()
+        order = [text.index(step) for step in ("release-results.py check", "make publish-arch", "release-results.py images", "upload-artifact", "collect \"$GITHUB_SHA\" results . --images")]
+        self.assertEqual(order, sorted(order))
+
     def test_usage(self):
-        for args in ((), ("check", COMMIT, "riscv", "x"), ("collect", COMMIT, "x"), ("x", "x", "x", "x")):
+        for args in ((), ("check", COMMIT, "riscv", "x"), ("collect", COMMIT, "x"), ("x", "x", "x", "x"), ("images", "x"), ("check", COMMIT, "amd64", "x", "--images")):
             self.assertEqual(self.run_it(*args)[0], 2)
 
 
