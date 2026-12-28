@@ -69,6 +69,16 @@ A server is started, has to become healthy, answers one request, and is stopped 
 
 The request is a `read-raw` of `Main.lreal1` by the client of the same adapter over that transport, with the certificates of a test for TLS and a broker of the run for MQTT. An adapter without a client for the transport, or without `read-raw`, passes on health, stop and events alone, and the reason of the case says that nobody asked. `smoke.server.tcp.fixtures` and `smoke.server.mqtt.fixtures` start every fixture on the transports that have a device of their own. The selection is `transports()` of `scripts/selftest.py`, with unit tests.
 
+## What is counted
+
+| Measurement | Counting rule |
+|---|---|
+| Interoperability test results | Every executed adapter pairing |
+| Independent protocol engines | Each distinct engine once per role |
+| Independent verification | Pairings between genuinely different protocol engines |
+
+The numbers are generated, in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#what-is-counted). The engine of an adapter, for each role, is what `versions.yaml` declares; `Matrix.independent()` and `Matrix.engine_pairs()` of `scripts/functionality.py` count by it, with unit tests. A pair with the same engine on both sides is marked (`=` in the tables, `"sameEngine": true` in `docs/functionality/engines.json`, `same engine` in the summary of a release) and never counts as independent verification. Wrappers, language bindings and versions of a library that share an engine are all run, and every one of their results is kept: they are valuable compatibility evidence, because a binding or a version can fail where the engine does not. They count once where independent verification is counted.
+
 ## How a release judges results
 
 `scripts/release-results.py`, in three steps of the Release workflow. Nothing is published when one of them fails.

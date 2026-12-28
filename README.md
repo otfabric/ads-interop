@@ -76,18 +76,38 @@ Never point a client at a real device: see [SECURITY.md](SECURITY.md).
 
 | Client | beckhoff-dotnet | ads-rs | ads-async | pyads |
 |---|---|---|---|---|
-| beckhoff-dotnet | 272, 0 | 18, 4 | 5, 103 | 92, 11 |
+| beckhoff-dotnet | 272, 0 = | 18, 4 | 5, 103 | 92, 11 |
 | adslib | 126, 80 | 16, 0 | 74, 55 | 88, 9 |
-| ads-rs | 122, 4 | 28, 1 | 74, 11 | 92, 11 |
+| ads-rs | 122, 4 | 28, 1 = | 74, 11 | 92, 11 |
 | ads-client | 254, 9 | 16, 3 | 75, 56 | 92, 11 |
-| ads-async | 172, 35 | 5, 3 | 103, 23 | 84, 7 |
+| ads-async | 172, 35 | 5, 3 | 103, 23 = | 84, 7 |
 | plc4x | 104, 81 | 15, 3 | 75, 56 | 92, 11 |
 | pyads | 188, 27 | 17, 3 | 117, 14 | 93, 10 |
 | aioads | 136, 17 | 9, 3 | 64, 44 | 9, 58 |
 
+`=` marks a pair with the same protocol engine on both sides: it shows that the engine agrees with itself.
+
 <!-- /generated -->
 
-The other cases are not offered by the client or the server. A known difference is between two references, and never counts as a pass. A pair from one project is no independent evidence: beckhoff-dotnet, ads-rs, ads-async and pyads with themselves. The client of pyads uses AdsLib, so it is no second witness next to adslib. No TwinCAT runtime or Beckhoff device was tested.
+The other cases are not offered by the client or the server. A known difference is between two references, and never counts as a pass. No TwinCAT runtime or Beckhoff device was tested.
+
+Three things are counted, each by its own rule, and never added up:
+
+<!-- generated: measurements -->
+
+| Measurement | Counting rule | `make matrix` |
+|---|---|---|
+| Interoperability test results | Every executed adapter pairing | 32 pairs of 8 client adapters and 4 server adapters, 312 cases each |
+| Independent protocol engines | Each distinct engine once per role | 7 client engines, 4 server engines |
+| Independent verification | Pairings between genuinely different protocol engines | 25 pairs of engines, in 29 of the adapter pairs; 3 adapter pairs have the same engine on both sides |
+
+One engine behind several adapters: Beckhoff AdsLib (clients: adslib, pyads).
+
+The same engine on both sides: ads-async > ads-async, ads-rs > ads-rs, beckhoff-dotnet > beckhoff-dotnet.
+
+<!-- /generated -->
+
+The protocol engine of each adapter, for each role, is in [versions.yaml](versions.yaml). A pair with the same engine on both sides is no independent evidence: beckhoff-dotnet, ads-rs and ads-async with themselves. The client of pyads is a binding of AdsLib, so pyads and adslib are one client engine and no two witnesses; the server of pyads is an engine of its own. Wrappers, language bindings and versions of a library that share an engine are all run, and every one of their results is kept: they are valuable compatibility evidence, because a binding or a version can fail where the engine does not. They count once where independent verification is counted.
 
 - [docs/FUNCTIONALITY.md](docs/FUNCTIONALITY.md): the features of ADS, which library has them, which were checked by independent implementations, and what go-ads and adsctl lack against all of them.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md): the sum commands, UDP, files, notification times, and every known difference.

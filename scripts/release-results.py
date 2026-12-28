@@ -143,13 +143,16 @@ def summary(docs):
              "| Suite | %s |" % " | ".join(archs), "|---|" + "---|" * len(archs)]
     for suite in SUITES:
         lines.append("| %s | %s |" % (suite, " | ".join(count(docs[suite, a]["results"]) for a in archs)))
+    declared = functionality.engines(ROOT)
+    kind = lambda c, s: "same engine" if functionality.same_engine(declared, c, s) else "different engines"  # noqa: E731
     lines += ["", "Only a pass is a pass. *unsupported*: a side does not have it. *not-tested*: something before it was missing. "
-              "*known-difference*: the implementations disagree, with evidence in `tests/`.", "", "### Secure ADS", "",
-              "| Client | Server | Trust | %s |" % " | ".join(archs), "|---|---|---|" + "---|" * len(archs)]
+              "*known-difference*: the implementations disagree, with evidence in `tests/`. *same engine*: one protocol engine is on both sides, "
+              "so the pair shows that the engine agrees with itself and is no independent verification.", "", "### Secure ADS", "",
+              "| Client | Server | Engines | Trust | %s |" % " | ".join(archs), "|---|---|---|---|" + "---|" * len(archs)]
     of = lambda arch, c, s: [r for r in docs["secure", arch]["results"] if r["roles"] == {"client": c, "server": s}]  # noqa: E731
     for mode, pairs in selftest.SECURE_PAIRS.items():
         for c, s in pairs:
-            lines.append("| %s | %s | %s | %s |" % (c, s, TRUST[mode], " | ".join(count(of(a, c, s)) for a in archs)))
+            lines.append("| %s | %s | %s | %s | %s |" % (c, s, kind(c, s), TRUST[mode], " | ".join(count(of(a, c, s)) for a in archs)))
     lines += ["", "What has to be refused, or answered, and was looked at on both sides:", "",
               "| Case | Client > server | %s |" % " | ".join(archs), "|---|---|" + "---|" * len(archs)]
     for mode, cases in (("shared-ca", selftest.SHARED_CA), ("fingerprint", selftest.FINGERPRINT)):
@@ -163,10 +166,10 @@ def summary(docs):
     lines += ["", "### ADS over MQTT", "",
               "*Direct*: the two talk to each other over the broker alone. *Relay*: a program of this repository stands between them, "
               "so it shows that each understands the messages of the other, and **not** that they work together.", "",
-              "| Client | Server | Way | %s |" % " | ".join(archs), "|---|---|---|" + "---|" * len(archs)]
+              "| Client | Server | Engines | Way | %s |" % " | ".join(archs), "|---|---|---|---|" + "---|" * len(archs)]
     for client, through, _ in selftest.mqtt_ways():
         way = {"client": client, "server": selftest.MQTT_SERVER, **({"through": through} if through else {})}
-        lines.append("| %s | %s | %s | %s |" % (client, selftest.MQTT_SERVER, through or "direct",
+        lines.append("| %s | %s | %s | %s | %s |" % (client, selftest.MQTT_SERVER, kind(client, selftest.MQTT_SERVER), through or "direct",
                                                 " | ".join(count([r for r in docs["mqtt", a]["results"] if r["roles"] == way]) for a in archs)))
     lines += ["", "Differences that are a race between two messages, which a run may see or not:", "", "| Case | Client > server | %s |" % " | ".join(archs),
               "|---|---|" + "---|" * len(archs)]

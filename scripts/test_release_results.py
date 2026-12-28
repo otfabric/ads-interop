@@ -139,7 +139,13 @@ class ReleaseResults(unittest.TestCase):
             for arch in release.MACHINES:
                 self.assertEqual((self.tmp / "out" / ("%s-%s.json" % (suite, arch))).read_bytes(), self.path(suite, arch).read_bytes())
         text = (self.tmp / "out" / "results.md").read_text()
-        self.assertRegex(text, r"\| aioads \| beckhoff-dotnet-mqtt \| direct \| 3 pass, .*\n\| aioads \| beckhoff-dotnet-mqtt \| relay \| 135 pass, ")
+        self.assertRegex(text, r"\| aioads \| beckhoff-dotnet-mqtt \| different engines \| direct \| 3 pass, .*\n\| aioads \| beckhoff-dotnet-mqtt \| different engines \| relay \| 135 pass, ")
+        # One engine on both sides is said so: it is no independent verification.
+        self.assertIn("| beckhoff-dotnet-mqtt | beckhoff-dotnet-mqtt | same engine | direct |", text)
+        self.assertIn("| adslib | adslib | same engine | fingerprint", text)
+        self.assertIn("| beckhoff-dotnet | adslib | different engines | fingerprint", text)
+        self.assertIn("| beckhoff-dotnet | beckhoff-dotnet | same engine | common CA |", text)
+        self.assertIn("| adslib | beckhoff-dotnet | different engines | common CA |", text)
         self.assertIn("| secure.client-of-another-ca | adslib > beckhoff-dotnet | pass | pass |", text)
         self.assertIn("| secure.name-of-the-server | adslib > beckhoff-dotnet | known-difference | known-difference |", text)
         self.assertIn("| subscribe.on-change | beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt | %s | %s |" % (COUNTS, COUNTS), text)

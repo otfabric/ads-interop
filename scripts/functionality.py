@@ -84,17 +84,33 @@ def own_implementations(root=ROOT):
     return list(pins("own_implementations", (root / "versions.yaml").read_text(encoding="utf-8")))
 
 
-def engines(root=ROOT):
+def engines(root=ROOT, wire=None):
     """The protocol engine of every adapter of versions.yaml, for each role: {adapter: {"client", "server", "own"}}. It is
     what the entry declares (engine, or engine_client and engine_server where an upstream has two), and its upstream
     without that. "own" says that the entry is one of our own stack. Two adapters with the same engine are one
-    implementation of the protocol, whatever their names are."""
-    text, out = (root / "versions.yaml").read_text(encoding="utf-8"), {}
+    implementation of the protocol, whatever their names are. wire is {implementation: "own" or the one whose stack
+    its client uses}, of the functionality matrix: an entry that declares nothing has its engine from there."""
+    text, out, later = (root / "versions.yaml").read_text(encoding="utf-8"), {}, {}
     for section in ("implementations", "own_implementations"):
         for name, entry in pins(section, text).items():
             engine = entry.get("engine") or entry.get("upstream") or name
             out[name] = {"client": entry.get("engine_client") or engine, "server": entry.get("engine_server") or engine, "own": section == "own_implementations"}
+            if not any(k in entry for k in ("engine", "engine_client", "upstream")) and (wire or {}).get(name, "own") != "own":
+                later[name] = wire[name]
+    for name, other in later.items():
+        out[name]["client"] = out.get(other, {"client": other})["client"]
     return out
+
+
+def engine_pair(declared, client, server):
+    """(engine of the client, engine of the server) of a pair of adapters. One that declares nothing is its own engine."""
+    return declared.get(client, {"client": client})["client"], declared.get(server, {"server": server})["server"]
+
+
+def same_engine(declared, client, server):
+    """Whether a pair has one protocol engine on both sides: it then shows that the engine agrees with itself."""
+    a, b = engine_pair(declared, client, server)
+    return a == b
 
 
 def order(root=ROOT):
@@ -154,6 +170,7 @@ class Matrix:
         self.wire = read_json(wire)["features"] if wire.exists() else {}
         self.differences = read_table(tests / "known-differences.tsv", 6)
         self.versions = (root / "versions.yaml").read_text(encoding="utf-8")
+        self.engines = engines(root, {n: d.get("wire", "own") for n, d in self.implementations.items()})
         self.features = {f["id"]: (c, f) for c in self.categories for f in c["features"]}
         # A reference without cases in the matrix is one all the same: its features count for the union.
         self.adapters = {**self.results["adapters"], **{n: d["version"] for n, d in self.implementations.items() if d.get("reference")}}
@@ -192,12 +209,26 @@ class Matrix:
                     if re.fullmatch(clients, client):
                         yield client, server, outcome, case
 
-    def independent(self, a, b):
-        """Whether two adapters have protocol stacks of their own. Only a client can use the stack of another."""
-        return a != b and self.implementations[a]["wire"] != b
+    def independent(self, client, server):
+        """Whether a pair of a client and a server has two different protocol engines. The name of an adapter says
+        nothing: a binding has the engine of what it binds, and one upstream can have another engine as server."""
+        return not same_engine(self.engines, client, server)
+
+    def engine_pairs(self, pairs):
+        """The distinct pairs of engines among pairs of adapters: two adapters with one engine on the same side are one."""
+        return sorted({engine_pair(self.engines, c, s) for c, s in pairs})
+
+    def measurements(self, pairs):
+        """The three measurements of pairs of (client, server) adapters, which are never added up: every pair that ran,
+        the engines of each role, and the pairs of different engines."""
+        pairs = sorted(set(pairs))
+        different = [p for p in pairs if self.independent(*p)]
+        return {"adapterPairs": len(pairs), "clientAdapters": len({c for c, _ in pairs}), "serverAdapters": len({s for _, s in pairs}),
+                "clientEngines": sorted({engine_pair(self.engines, c, s)[0] for c, s in pairs}), "serverEngines": sorted({engine_pair(self.engines, c, s)[1] for c, s in pairs}),
+                "sameEnginePairs": [p for p in pairs if not self.independent(*p)], "differentEngineAdapterPairs": len(different), "enginePairs": len(self.engine_pairs(different))}
 
     def pairs(self, feature):
-        """The independent pairs for which every case that ran passes, those of them that only show an answer, and those with a known difference."""
+        """The pairs of different engines for which every case that ran passes, those of them that only show an answer, and those with a known difference."""
         seen, shown = {}, set()
         for client, server, outcome, case in self.outcomes(feature):
             if self.independent(client, server):
@@ -208,7 +239,7 @@ class Matrix:
         return [p for p in good if p in shown], [p for p in good if p not in shown], [p for p, o in sorted(seen.items()) if "known-difference" in o]
 
     def same_stack(self, feature):
-        """The pairs with one protocol stack on both sides that have a passing case."""
+        """The pairs with one protocol engine on both sides that have a passing case."""
         return sorted({(c, s) for c, s, outcome, _ in self.outcomes(feature) if outcome == "pass" and not self.independent(c, s)})
 
     def tested(self, feature, role):
@@ -424,7 +455,7 @@ class Matrix:
             return self.implementations[n]["features"][i][r]["status"] in ("supported", "partial")
         both = sum(bool(self.pairs(i)[0]) for i in ids)
         rows = [("At least one reference provides it", anyone(there)), ("At least one adapter offers it", anyone(lambda n, i, r: there(n, i, r) and self.exposes(n, i, r))),
-                ("Two independent references agree on it", [both, both]), ("A TwinCAT runtime agrees", [sum(self.features[i][1].get("twincat") == "yes" for i in ids)] * 2)]
+                ("Two different protocol engines agree on it", [both, both]), ("A TwinCAT runtime agrees", [sum(self.features[i][1].get("twincat") == "yes" for i in ids)] * 2)]
         out += ["", "All references together, of %d features:" % len(ids), "", "| | Client | Server |", "|---|---|---|"]
         out += ["| %s | %s | %s |" % (title, share(c, len(ids)), share(s, len(ids))) for title, (c, s) in rows]
         return out
@@ -513,6 +544,28 @@ class Matrix:
 
     # ---- the generated parts of documents that people write
 
+    def measurement_lines(self):
+        """The three measurements of the matrix, as a table with what stands behind each number."""
+        pairs = [p.split(" > ") for p in sorted({p for outcomes in self.results["cases"].values() for p in outcomes})]
+        by = sorted
+        m = self.measurements(map(tuple, pairs))
+        twins = collections.defaultdict(list)
+        for role, at in (("client", 0), ("server", 1)):
+            for name in by({p[at] for p in pairs}):
+                twins[role, self.engines.get(name, {role: name})[role]].append(name)
+        shared = ["%s (%ss: %s)" % (engine, role, ", ".join(names)) for (role, engine), names in twins.items() if len(names) > 1]
+        measurements = ["| Measurement | Counting rule | `make matrix` |", "|---|---|---|",
+                        "| Interoperability test results | Every executed adapter pairing | %d pairs of %d client adapters and %d server adapters, %d cases each |"
+                        % (m["adapterPairs"], m["clientAdapters"], m["serverAdapters"], len(self.results["cases"])),
+                        "| Independent protocol engines | Each distinct engine once per role | %d client engines, %d server engines |" % (len(m["clientEngines"]), len(m["serverEngines"])),
+                        "| Independent verification | Pairings between genuinely different protocol engines | %d pairs of engines, in %d of the adapter pairs; %d adapter pairs have the same engine on both sides |"
+                        % (m["enginePairs"], m["differentEngineAdapterPairs"], len(m["sameEnginePairs"]))]
+        if shared:
+            measurements += ["", "One engine behind several adapters: %s." % "; ".join(shared)]
+        if m["sameEnginePairs"]:
+            measurements += ["", "The same engine on both sides: %s." % ", ".join("%s > %s" % p for p in m["sameEnginePairs"])]
+        return measurements
+
     def blocks(self):
         """The parts between <!-- generated: NAME --> and <!-- /generated -->: every number in them follows from the recorded outcomes and versions.yaml."""
         matrix, _ = order(self.root)
@@ -522,18 +575,27 @@ class Matrix:
         count = lambda cases, pair, *outcomes: sum(o.get(pair) in outcomes for o in cases.values())  # noqa: E731
         results = ["`make matrix` has %d cases for each of the %d pairs of a client and a server. Passes and known differences, by server:" % (len(self.results["cases"]), len(pairs)),
                    "", "| Client | %s |" % " | ".join(servers), "|---|%s" % ("---|" * len(servers))]
+        mark = lambda c, s: " =" if [c, s] in pairs and not self.independent(c, s) else ""  # noqa: E731
         for c in clients:
-            results.append("| %s | %s |" % (c, " | ".join("%d, %d" % (count(self.results["cases"], "%s > %s" % (c, s), "pass"), count(self.results["cases"], "%s > %s" % (c, s), "known-difference")) for s in servers)))
+            results.append("| %s | %s |" % (c, " | ".join("%d, %d%s" % (count(self.results["cases"], "%s > %s" % (c, s), "pass"), count(self.results["cases"], "%s > %s" % (c, s), "known-difference"), mark(c, s))
+                                                        for s in servers)))
+        if any(mark(c, s) for c, s in pairs):
+            results += ["", "`=` marks a pair with the same protocol engine on both sides: it shows that the engine agrees with itself."]
+        measurements = self.measurement_lines()
         versions = ["| Adapter | Upstream | Version |", "|---|---|---|"]
         versions += ["| %s | %s | %s |" % (name, pin.get("upstream", ""), pin.get("version", "")) for name, pin in pins("implementations", self.versions).items()]
-        blocks = {"results": results, "versions": versions}
+        blocks = {"results": results, "versions": versions, "measurements": measurements}
         if self.mqtt:
             ways = sorted({p for outcomes in self.mqtt["cases"].values() for p in outcomes}, key=lambda p: (len(p.split(" > ")), p.split(" > ")[0] != p.split(" > ")[-1], p))
             rows = ["| Client | Server | Way | Passes | Known differences | Unsupported by a side | Not tested, for what came before |", "|---|---|---|---|---|---|---|"]
             for pair in ways:
                 way = pair.split(" > ")
-                how = "Through a %s" % way[1] if len(way) == 3 else "Direct, one project" if way[0] == way[-1] else "Direct"
+                how = "Through a %s" % way[1] if len(way) == 3 else "Direct" if self.independent(way[0], way[-1]) else "Direct, same engine"
                 rows.append("| %s | %s | %s | %s |" % (way[0], way[-1], how, " | ".join(str(count(self.mqtt["cases"], pair, *o)) for o in (("pass",), ("known-difference",), ("unsupported",), ("dependency", "not-tested")))))
+            direct = sorted({tuple(p.split(" > ")) for outcomes in self.mqtt["cases"].values() for p in outcomes if p.count(" > ") == 1})
+            mq = self.measurements(direct)
+            rows += ["", "Directly over the broker, the same three measurements: adapter pairs %d; client engines %d, server engines %d; pairs of different engines %d."
+                     % (mq["adapterPairs"], len(mq["clientEngines"]), len(mq["serverEngines"]), mq["enginePairs"])]
             blocks["mqtt-results"] = rows
         return {name: "\n".join(lines) + "\n" for name, lines in blocks.items()}
 
@@ -585,20 +647,50 @@ class Matrix:
         return " / ".join(STATUS[doc[r]["status"]] + ("!" if doc[r].get("deviation") else "") for r in ROLES)
 
     def render(self):
-        pages = {"docs/FUNCTIONALITY.md": self.overview()}
+        pages = {"docs/FUNCTIONALITY.md": self.overview(), "docs/functionality/engines.json": json.dumps(self.derived(), indent=1) + "\n"}
         for name in self.names():
             pages["docs/functionality/%s.md" % name] = self.page(name)
         return pages
+
+    def derived(self):
+        """docs/functionality/engines.json: the engine of each side of every recorded pair, and whether it is the same
+        on both. It is derived from versions.yaml and the recorded outcomes at each render, so the records stay as they
+        were taken."""
+        def of(cases, sides):
+            keys = sorted({p for outcomes in cases.values() for p in outcomes if p.count(" > ") == sides - 1})
+            pairs = {}
+            for key in keys:
+                c, s = key.split(" > ")[0], key.split(" > ")[-1]
+                a, b = engine_pair(self.engines, c, s)
+                pairs[key] = {"clientEngine": a, "serverEngine": b, "sameEngine": a == b}
+            m = self.measurements((k.split(" > ")[0], k.split(" > ")[-1]) for k in keys)
+            return {"pairs": pairs, "adapterPairs": m["adapterPairs"], "differentEngineAdapterPairs": m["differentEngineAdapterPairs"], "enginePairs": m["enginePairs"],
+                    "clientEngines": m["clientEngines"], "serverEngines": m["serverEngines"]}
+        names = [n for n in self.engines if not self.engines[n]["own"]]
+        doc = {"schemaVersion": "1.0", "generated": "by make functionality from versions.yaml and the recorded outcomes: do not edit",
+               "engines": {n: {"client": self.engines[n]["client"], "server": self.engines[n]["server"]} for n in names}, "matrix": of(self.results["cases"], 2)}
+        if self.mqtt:
+            doc["mqtt"] = {"direct": of(self.mqtt["cases"], 2), "relayed": of(self.mqtt["cases"], 3)}
+        return doc
+
+    def engine_text(self, name):
+        """The column of the engines in the list of implementations."""
+        d = self.implementations[name]
+        if name not in self.engines:
+            return "its own" if d["wire"] == "own" else "that of %s" % d["wire"]
+        e = self.engines[name]
+        roles = [r for r in ROLES if any(c[r]["status"] != "not-applicable" for c in d["features"].values())] or list(ROLES)
+        return e["client"] if e["client"] == e["server"] or roles == ["client"] else e["server"] if roles == ["server"] else "client: %s<br>server: %s" % (e["client"], e["server"])
 
     def overview(self):
         names, out = self.names(), [HEAD.rstrip("\n"), ""]
         for adapter, own in pins("own_implementations", self.versions).items():
             out += [OWN % {"adapter": adapter, "build": own.get("build", "own"), "image": own.get("image", "")}, ""]
-        out += ["## Implementations", "", "| Name | Version | Language | Protocol stack | Adapter here |", "|---|---|---|---|---|"]
+        out += ["## Implementations", "", "| Name | Version | Language | Protocol engine | Adapter here |", "|---|---|---|---|---|"]
         for n in names:
             d = self.implementations[n]
-            stack = "its own" if d["wire"] == "own" else "the client uses that of %s" % d["wire"]
-            out.append("| [%s](functionality/%s.md) | %s | %s | %s | %s |" % (n, n, d["version"], d["language"], stack, "yes" if n in self.results["adapters"] else "for MQTT" if n in self.adapters else "no"))
+            out.append("| [%s](functionality/%s.md) | %s | %s | %s | %s |" % (n, n, d["version"], d["language"], self.engine_text(n), "yes" if n in self.results["adapters"] else "for MQTT" if n in self.adapters else "no"))
+        out += ["", MEASUREMENTS.rstrip("\n"), "", *self.measurement_lines()]
         out += self.coverage()
         out += self.union()
         out += ["", "## Support", "", "Each cell is client / server."]
@@ -615,12 +707,13 @@ class Matrix:
         out += ["", "## Tests", "", TESTS.rstrip("\n")]
         own = [n for n in names if n not in self.adapters]
         for c in self.categories:
-            out += ["", "### " + c["title"], "", "| Feature | Cases | Independent pairs that pass | Answer only | Same stack only | Known differences | %sTwinCAT |" % "".join("%s | " % n for n in own),
-                    "|---|---|---|---|---|---|%s---|" % ("---|" * len(own))]
+            out += ["", "### " + c["title"], "", "| Feature | Cases | Pairs of different engines that pass | Engine pairs | Answer only | Same engine only | Known differences | %sTwinCAT |" % "".join("%s | " % n for n in own),
+                    "|---|---|---|---|---|---|---|%s---|" % ("---|" * len(own))]
             for f in c["features"]:
                 good, answered, known = self.pairs(f["id"])
                 same = [] if good or answered else self.same_stack(f["id"])
-                out.append("| %s | %s | %s | %s | %s | %s | %s%s |" % (f["id"].partition(".")[2], len(self.cases(f["id"])) or "none", self.by_server(good), self.by_server(answered), self.by_server(same), self.by_server(known),
+                out.append("| %s | %s | %s | %s | %s | %s | %s | %s%s |" % (f["id"].partition(".")[2], len(self.cases(f["id"])) or "none", self.by_server(good), len(self.engine_pairs(good)) or "none",
+                                                               self.by_server(answered), self.by_server(same), self.by_server(known),
                                                           "".join("%s | " % self.verified(n, f["id"]) for n in own), f.get("twincat", "no")))
         return "\n".join(out) + "\n"
 
@@ -634,12 +727,12 @@ class Matrix:
         doc = self.implementations[name]["features"][feature]
         return " / ".join(doc[r].get("verification", "none") if doc[r]["status"] in ("supported", "partial") else "–" for r in ROLES)
 
-    @staticmethod
-    def by_server(pairs):
+    def by_server(self, pairs):
+        """`server: clients` of pairs of adapters. Clients with one engine are one witness, joined by "=": every pair is shown, and they count once."""
         servers = {}
         for client, server in pairs:
-            servers.setdefault(server, []).append(client)
-        return "<br>".join("%s: %s" % (s, ", ".join(c)) for s, c in sorted(servers.items())) or "none"
+            servers.setdefault(server, {}).setdefault(engine_pair(self.engines, client, server)[0], []).append(client)
+        return "<br>".join("%s: %s" % (s, ", ".join(" = ".join(c) for c in sorted(by.values()))) for s, by in sorted(servers.items())) or "none"
 
     def page(self, name):
         doc = self.implementations[name]
@@ -672,7 +765,7 @@ def code(value):
 
 ASPECT = {"describe": "D", "read": "R", "decode": "C", "encode": "E", "write": "W"}
 # The documents that people write, with the parts that are generated in them.
-DOCUMENTS = {"README.md": ("results",), "docs/COMPATIBILITY.md": ("versions", "results", "mqtt-results")}
+DOCUMENTS = {"README.md": ("results", "measurements"), "docs/COMPATIBILITY.md": ("versions", "results", "measurements", "mqtt-results")}
 BLOCK = re.compile(r"<!-- generated: ([a-z-]+) -->\n.*?<!-- /generated -->", re.S)
 # The documents that list the adapters by name.
 NAMED = {"AGENTS.md": "", "docs/CAPABILITIES.md": "", "docs/COMPATIBILITY.md": "", "THIRD_PARTY_NOTICES.md": "ads-interop-", ".github/workflows/upstream.yml": ""}
@@ -701,7 +794,7 @@ What stands behind a cell, on the page of each implementation. The letters are i
 | S | Read in the source of the pinned version |
 | X | Executed: a test ran it and passed |
 | W | Seen on the wire, in recorded requests |
-| O | Passed only with its own protocol stack on the other side, so not independently verified |
+| O | Passed only with its own protocol engine on the other side, so not independently verified |
 | C | **Functional behaviour** confirmed by another implementation: every case of the feature passes with at least one, and shows an effect or a value |
 | P | **Partly** confirmed: what ran passes, and other cases of the feature did not run, or the library has a subset |
 | K | Confirmed **with known deviations**: some cases pass, and others never did with any other implementation, or the page names a deviation. The fault can be on either side |
@@ -723,7 +816,10 @@ NOT_RUN_HERE = ("**Not run here.** This implementation has no adapter among the 
                 "in `verification` and `testEvidence` of the file above: that repository supplies them, and no case that is recorded here stands behind this page. "
                 "Runs of OT Fabric's own stack behind the contract of this repository are reported apart, with the run that took them, and are not recorded here either.")
 
-TESTS = """Each line has the number of cases of this repository for the feature, and the pairs of independent implementations for which all of them that ran pass, as `server: clients`. `Same stack only` has the pairs that pass when no independent pair does, and `Answer only` those where the other side accepts the request and no case shows an effect. Same stack only shows that an implementation agrees with itself, and nothing more. A pair is not independent when both sides are from the same project, or one uses the protocol stack of the other. For the implementations without an adapter here, `client / server` says how their own repositories test them: the four levels against another implementation, `own` only against themselves.
+MEASUREMENTS = """Three things are counted, each by its own rule, and never added up. Adapters that share an engine, as a binding, a wrapper or another version of one library, are all run and all shown: they are compatibility evidence of their own. They count once where independent verification is counted.
+"""
+
+TESTS = """Each line has the number of cases of this repository for the feature, and the pairs of adapters with different protocol engines for which all of them that ran pass, as `server: clients`. Clients joined by `=` have one engine: both ran and both are shown, and they are one witness. `Engine pairs` counts the distinct pairs of engines among them, which is the number that says how often the feature was verified independently. `Same engine only` has the pairs that pass when no pair of different engines does, and `Answer only` those where the other side accepts the request and no case shows an effect. Same engine only shows that an engine agrees with itself, and nothing more. The engine of each side is what `versions.yaml` declares, for each role: a binding has the engine of the library it binds, and a server of another origin is an engine of its own. For the implementations without an adapter here, `client / server` says how their own repositories test them: the four levels against another implementation, `own` only against themselves.
 """
 
 

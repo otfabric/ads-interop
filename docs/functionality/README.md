@@ -26,7 +26,7 @@
 
 | Field | Values |
 |---|---|
-| `wire` | `own`: its own protocol stack. Otherwise the name of the implementation whose stack it uses for the client |
+| `wire` | `own`: its own protocol engine. Otherwise the name of the implementation whose engine it uses for the client. For an adapter, `versions.yaml` declares the engine of each role, and `make check` holds the two against each other |
 | `status` | `supported`: the library provides it. `partial`: a subset, which `note` describes. `raw`: no function for it, and the public low-level function in `api` can carry it. `unsupported`: confirmed absent. `unverified`: not established. `not-applicable`: the role does not exist, or the feature has no meaning for it |
 | `access` | `high`: a function for it. `low`: only by sending the bytes through a public low-level function; the caller makes the protocol data. Then `status` is `raw`, unless the feature is that low-level command itself |
 | `api`, `evidence` | The function, and `file:line` in the pinned source. Needed for `supported`, `partial` and `raw` |
@@ -67,9 +67,21 @@ A feature that no reference has can still be here, with the project it is known 
 
 In the results of a run, `dependency` and `not-tested` are both `not-tested`, with the reason.
 
+## What is counted
+
+| Measurement | Counting rule |
+|---|---|
+| Interoperability test results | Every executed adapter pairing |
+| Independent protocol engines | Each distinct engine once per role |
+| Independent verification | Pairings between genuinely different protocol engines |
+
+The engine of each side of a pair is what `versions.yaml` declares for that role. `engines.json` is derived from it and from the recorded outcomes at every `make functionality`: the engine of the client and of the server of each recorded pair, `"sameEngine": true` where they are one, and the three numbers. `results.json` and `mqtt.json` are records of runs and are not rewritten for it; every outcome in them stays.
+
+A pair with the same engine on both sides shows that the engine agrees with itself. Two adapters with one engine on the same side, as pyads and adslib as clients, are one witness: the pages show both, joined by `=`, and count one pair of engines. Wrappers, language bindings and versions of a library that share an engine are all run, and every one of their results is kept: they are valuable compatibility evidence, because a binding or a version can fail where the engine does not. They count once where independent verification is counted.
+
 ## Levels
 
-How far independent implementations confirm a feature in a role. A case counts as passed when it passes with at least one of them.
+How far implementations with another protocol engine confirm a feature in a role. A case counts as passed when it passes with at least one of them.
 
 | Level | Letter | Condition |
 |---|---|---|

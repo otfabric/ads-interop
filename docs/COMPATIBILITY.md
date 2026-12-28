@@ -32,18 +32,45 @@ The pins are those of [versions.yaml](../versions.yaml). adslib is built from a 
 
 | Client | beckhoff-dotnet | ads-rs | ads-async | pyads |
 |---|---|---|---|---|
-| beckhoff-dotnet | 272, 0 | 18, 4 | 5, 103 | 92, 11 |
+| beckhoff-dotnet | 272, 0 = | 18, 4 | 5, 103 | 92, 11 |
 | adslib | 126, 80 | 16, 0 | 74, 55 | 88, 9 |
-| ads-rs | 122, 4 | 28, 1 | 74, 11 | 92, 11 |
+| ads-rs | 122, 4 | 28, 1 = | 74, 11 | 92, 11 |
 | ads-client | 254, 9 | 16, 3 | 75, 56 | 92, 11 |
-| ads-async | 172, 35 | 5, 3 | 103, 23 | 84, 7 |
+| ads-async | 172, 35 | 5, 3 | 103, 23 = | 84, 7 |
 | plc4x | 104, 81 | 15, 3 | 75, 56 | 92, 11 |
 | pyads | 188, 27 | 17, 3 | 117, 14 | 93, 10 |
 | aioads | 136, 17 | 9, 3 | 64, 44 | 9, 58 |
 
+`=` marks a pair with the same protocol engine on both sides: it shows that the engine agrees with itself.
+
 <!-- /generated -->
 
-The rest of the cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)). A pair from one project is no independent evidence: beckhoff-dotnet, ads-rs, ads-async and pyads with themselves. The client of pyads uses AdsLib, so it is no second witness next to adslib. No TwinCAT runtime was tested.
+The rest of the cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)). No TwinCAT runtime was tested.
+
+### What is counted
+
+Three things are counted, each by its own rule, and never added up:
+
+<!-- generated: measurements -->
+
+| Measurement | Counting rule | `make matrix` |
+|---|---|---|
+| Interoperability test results | Every executed adapter pairing | 32 pairs of 8 client adapters and 4 server adapters, 312 cases each |
+| Independent protocol engines | Each distinct engine once per role | 7 client engines, 4 server engines |
+| Independent verification | Pairings between genuinely different protocol engines | 25 pairs of engines, in 29 of the adapter pairs; 3 adapter pairs have the same engine on both sides |
+
+One engine behind several adapters: Beckhoff AdsLib (clients: adslib, pyads).
+
+The same engine on both sides: ads-async > ads-async, ads-rs > ads-rs, beckhoff-dotnet > beckhoff-dotnet.
+
+<!-- /generated -->
+
+The protocol engine of an adapter is the code that makes and reads the ADS frames. [versions.yaml](../versions.yaml) declares it for each role (`engine`, `engine_client`, `engine_server`), and [functionality/engines.json](functionality/engines.json) has it for every recorded pair, with `sameEngine`.
+
+- **The same engine on both sides** is no independent evidence: beckhoff-dotnet, ads-rs and ads-async with themselves, the client of AdsLib with the test target of AdsLib in [Secure ADS](#secure-ads), and beckhoff-dotnet-mqtt with itself in [ADS over MQTT](#ads-over-mqtt). Such a pair shows that an engine agrees with itself.
+- **One engine behind two adapters** counts once: the client of pyads is a binding of AdsLib, so `adslib > X` and `pyads > X` are one pair of engines for the same server X. The two .NET adapters are one engine family, in versions 8 and 7.
+- **The server of pyads is an engine of its own**, written in Python. `pyads > pyads` is therefore a pair of different engines, the same one as `adslib > pyads`.
+- Wrappers, language bindings and versions of a library that share an engine are all run, and every one of their results is kept: they are valuable compatibility evidence, because a binding or a version can fail where the engine does not. They count once where independent verification is counted.
 
 ## Sum commands
 
@@ -140,7 +167,7 @@ No server here has the registry, licences, the real-time system, EtherCAT or the
 | beckhoff-dotnet | adslib, test target | fingerprint | 5 | 0 |
 | adslib | adslib, test target | fingerprint | 5 | 0 |
 
-A pair of one project is no independent evidence. The test target has a state and nothing else, and takes any certificate: it is what Beckhoff wrote for the unit tests of AdsLib, and shows only what a client does. What a server refuses is shown by the .NET router alone.
+A pair with the same engine on both sides is no independent evidence: beckhoff-dotnet with itself, and the client of AdsLib with the test target of AdsLib. The test target has a state and nothing else, and takes any certificate: it is what Beckhoff wrote for the unit tests of AdsLib, and shows only what a client does. What a server refuses is shown by the .NET router alone.
 
 - Each case of `baseline` has the outcome that it has without TLS, and the run fails when one has another. The four pairs are fixed: an adapter that no longer declares its part fails the run.
 - A refusal only counts when it was seen, and for the right reason: what the router says about the connection it rejected, what the test target got, and why the .NET client refuses. AdsLib gives an error code and no reason.
@@ -158,9 +185,11 @@ A pair of one project is no independent evidence. The test target has a state an
 
 | Client | Server | Way | Passes | Known differences | Unsupported by a side | Not tested, for what came before |
 |---|---|---|---|---|---|---|
-| beckhoff-dotnet-mqtt | beckhoff-dotnet-mqtt | Direct, one project | 247 | 3 | 18 | 4 |
+| beckhoff-dotnet-mqtt | beckhoff-dotnet-mqtt | Direct, same engine | 247 | 3 | 18 | 4 |
 | aioads | beckhoff-dotnet-mqtt | Direct | 3 | 1 | 0 | 2 |
 | aioads | beckhoff-dotnet-mqtt | Through a relay | 135 | 17 | 50 | 64 |
+
+Directly over the broker, the same three measurements: adapter pairs 2; client engines 2, server engines 1; pairs of different engines 1.
 
 <!-- /generated -->
 
@@ -169,7 +198,7 @@ A pair of one project is no independent evidence. The test target has a state an
 | Implementation | Independence | Transport here |
 |---|---|---|
 | beckhoff-dotnet, version 8 | A reference | TCP, Secure ADS |
-| beckhoff-dotnet-mqtt, version 7 | The same project: it adds a transport and no independent evidence | MQTT |
+| beckhoff-dotnet-mqtt, version 7 | The same engine family: it adds a transport and a version, which is compatibility evidence, and no independent verification | MQTT |
 | aioads | A reference of its own | TCP, MQTT |
 
 What was found:
