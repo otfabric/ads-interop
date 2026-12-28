@@ -31,7 +31,7 @@
       "type": "array",
       "uniqueItems": true,
       "items": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route", "call",
-        "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state", "tool", "log-messages"]}
+        "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state", "tool", "log-messages", "switch-route"]}
     },
     "secureAds": {
       "description": "How each role trusts the other side with Secure ADS; since contract 1.7. Without it, there is none.",
@@ -56,11 +56,15 @@
       }
     },
     "mqtt": {
-      "description": "The roles that have ADS over MQTT; since contract 1.11. Without it, there is none. With it, the adapter has this only.",
+      "description": "The roles that have ADS over MQTT; since contract 1.11. Without it, there is none. With it, the adapter has this only, unless tcp is there.",
       "type": "array",
       "uniqueItems": true,
       "minItems": 1,
       "items": {"enum": ["client", "server"]}
+    },
+    "tcp": {
+      "description": "The adapter has ADS over TCP besides ADS over MQTT; since contract 1.12. Without mqtt, it always has.",
+      "const": true
     },
     "fixtures": {
       "description": "The fixtures the server can play; since contract 1.5. Without it, baseline.",

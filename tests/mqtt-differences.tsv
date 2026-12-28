@@ -1,7 +1,10 @@
 # What the adapters for ADS over MQTT do otherwise than tests/ expects, in the
 # columns of known-differences.tsv: client, server, cases, what comes instead,
-# name, evidence. docs/COMPATIBILITY.md has the reasons.
+# name, evidence. docs/COMPATIBILITY.md has the reasons. A name with -inferred is an
+# answer that follows from what the server was seen to send, and that no run had yet.
 beckhoff-dotnet-mqtt	beckhoff-dotnet-mqtt	notify\.change|subscribe\.on-change	timeout	first-sample-before-the-handle	docs/COMPATIBILITY.md#ads-over-mqtt
+beckhoff-dotnet-mqtt	beckhoff-dotnet-mqtt	notify\.change	{"samples": ["0a00", "0a00"]}	first-sample-twice	docs/COMPATIBILITY.md#ads-over-mqtt
+beckhoff-dotnet-mqtt	beckhoff-dotnet-mqtt	subscribe\.on-change	samples:0a00,0a00,0c00	first-sample-twice-inferred	docs/COMPATIBILITY.md#ads-over-mqtt
 aioads	beckhoff-dotnet-mqtt	device\.info	protocol-error	device-name-of-20-bytes	docs/COMPATIBILITY.md#ads-over-mqtt
 aioads	beckhoff-dotnet-mqtt	control\.write-readback	protocol-error	device-state-0-only	docs/COMPATIBILITY.md#ads-over-mqtt
 aioads	beckhoff-dotnet-mqtt	symbols\.upload|types\.declared|nested\.types|value\.(array1|struct1|enum1|alias1)|decode\.(enum|negative|grid|outer|inners)	ads-error 1797	upload-info-of-24-bytes	docs/COMPATIBILITY.md#ads-over-mqtt

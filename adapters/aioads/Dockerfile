@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 #
-# ads-interop adapter for aioads (Python): a client for ADS over MQTT.
+# ads-interop adapter for aioads (Python): a client for ADS over TCP and MQTT.
 #
 # Build from the repository root: make image-aioads
 #
@@ -41,7 +41,7 @@ COPY LICENSE /licenses/ads-interop/LICENSE
 COPY fixtures /fixtures
 ENV ADAPTER_VERSION=${ADAPTER_VERSION} PYTHONPATH=/opt/ads-interop/lib PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 LABEL org.opencontainers.image.title="ads-interop-aioads" \
-      org.opencontainers.image.description="ADS over MQTT reference client built on aioads" \
+      org.opencontainers.image.description="ADS reference client built on aioads, over TCP and MQTT" \
       org.opencontainers.image.source="https://github.com/otfabric/ads-interop" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${ADAPTER_VERSION}"

@@ -2,6 +2,28 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.13.0
+
+**Date:** 2026-12-28
+**Previous release:** v0.12.0
+
+Contract 1.12.
+
+### Added
+
+- **aioads over TCP**, as the eighth client of `make matrix`, with its own protocol stack. 218 cases pass with four servers, and 122 are known differences. `print-capabilities` has `"tcp": true` for an adapter that has TCP beside MQTT.
+- **`switch-route`**: aioads enables and disables a route over MQTT of a device. No server here has that service.
+
+### Found
+
+- aioads sends the name of a symbol in capitals. TwinCAT takes names in any case, and the test server of pyads does not: `pyads-server-case-of-names`.
+- The server of ads-async takes writes to a handle only, has no type table, and gives a `WSTRING` the type ID of a byte. aioads goes by the ID.
+- The .NET server for MQTT now and then sends the first sample of a subscription twice. This was observed with `notify` (`first-sample-twice`), and is inferred for `subscribe` (`first-sample-twice-inferred`). `make mqtt` counts it apart, and still fails with any answer that is not documented.
+
+No TwinCAT runtime was tested.
+
+---
+
 ## v0.12.0
 
 ADS over MQTT, with two new adapters and contract 1.11.

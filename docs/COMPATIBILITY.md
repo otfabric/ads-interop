@@ -18,21 +18,22 @@ What `make matrix` checks: every client against every server, with the 291 cases
 | beckhoff-dotnet-mqtt | Beckhoff.TwinCAT.Ads packages, with AdsOverMqtt | 7.0.172 |
 | aioads | aioads | 0.1.0 |
 
-The last two have ADS over MQTT only: see [below](#ads-over-mqtt).
+The last two have ADS over MQTT: see [below](#ads-over-mqtt). beckhoff-dotnet-mqtt has nothing else.
 
 ## Results
 
-Passes and known differences, by server. The rest of the 310 cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)).
+Passes and known differences, by server. The rest of the 312 cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)).
 
 | Client | beckhoff-dotnet | ads-async | pyads | ads-rs |
 |---|---|---|---|---|
-| beckhoff-dotnet | 270, 0 | 5, 103 | 92, 11 | 18, 4 |
+| beckhoff-dotnet | 272, 0 | 5, 103 | 92, 11 | 18, 4 |
 | adslib | 126, 80 | 74, 55 | 88, 9 | 16, 0 |
 | ads-rs | 122, 4 | 74, 11 | 92, 11 | 28, 1 |
-| ads-client | 252, 9 | 75, 56 | 92, 11 | 16, 3 |
+| ads-client | 254, 9 | 75, 56 | 92, 11 | 16, 3 |
 | ads-async | 172, 35 | 103, 23 | 84, 7 | 5, 3 |
 | plc4x | 104, 81 | 75, 56 | 92, 11 | 15, 3 |
 | pyads | 188, 27 | 117, 14 | 93, 10 | 17, 3 |
+| aioads | 136, 17 | 64, 44 | 9, 58 | 9, 3 |
 
 A pair from one project is no independent evidence: beckhoff-dotnet, ads-rs, ads-async and pyads with themselves. The client of pyads uses AdsLib, so it is no second witness next to adslib. No TwinCAT runtime was tested.
 
@@ -157,13 +158,15 @@ A pair of one project is no independent evidence. The test target has a state an
 |---|---|---|
 | beckhoff-dotnet, version 8 | A reference | TCP, Secure ADS |
 | beckhoff-dotnet-mqtt, version 7 | The same project: it adds a transport and no independent evidence | MQTT |
-| aioads | A reference of its own | MQTT; it also has TCP, which is not tested here yet |
+| aioads | A reference of its own | TCP, MQTT |
 
 What was found:
 
 - **`answers-on-ams`**: the packages of Beckhoff answer on `<network>/<NetID>/ams` and publish the document of a device without the retain flag. aioads listens for answers on `<network>/<NetID>/ams/res` only, and sends nothing to a device whose document it has not seen. So neither knows of the other. `make mqtt` shows that first. Then it puts a program between the two, [in the script](../scripts/selftest.py), that repeats the documents with the flag and the answers on `ams/res`, and changes no message. An implementation that is to work with both has to answer where each of them listens.
 - **`no-reconnect`**: a server of these packages does not come back after the broker was restarted, in two minutes. It has to be started again, and has its place again then.
-- **`first-sample-before-the-handle`**: the server sends the first sample of a subscription before the answer that has the handle, and the client drops a sample for a handle it does not know. A subscription on change then has no first sample, and a cyclic one works. It is a race: now and then the client is fast enough and gets the sample. So `make mqtt` runs these two cases 5 times. It takes the right answer and exactly this loss, records how often each came, and fails with any other answer.
+- **`first-sample-before-the-handle`**: the server sends the first sample of a subscription before the answer that has the handle, and the client drops a sample for a handle it does not know. A subscription on change then has no first sample, and a cyclic one works. It is a race: now and then the client is fast enough and gets the sample. So `make mqtt` runs these two cases 5 times. It takes the right answer, exactly this loss, and exactly the next difference, records how often each came, and fails with any other answer.
+- **`first-sample-twice`**: now and then the server sends the first sample of a subscription twice, both with the same value and before the answer that has the handle. Each has a time stamp of its own. A recording of all messages at the broker had it in 2 of 155 subscriptions. A client that is fast enough to keep both takes the second for a change. So `notify` then has the old value twice. That was **observed**.
+- **`first-sample-twice-inferred`**: the same for `subscribe`, which would have the old value twice before the first change. That is **inferred** from the messages of the server and the code of the client, and no run had it yet. The results count it under this name. It gets the name without `-inferred` once a run has it.
 - **`upload-info-of-24-bytes`**: aioads asks for 24 bytes of index group 0xF00F, and the server refuses a length that is not its own, with 1797. So aioads has no list of symbols and no types from this server, and no structures, arrays and enumerations.
 - **`subscribes-to-an-address`**: aioads subscribes to the address of a symbol. The server takes subscriptions to a handle only, and refuses with 1793.
 - **`device-name-of-20-bytes`**: aioads reads 20 bytes for the name of a device, and [there are 16](https://infosys.beckhoff.com/content/1033/tcadscommon/12440288395.html). It fails with a right answer.
@@ -237,6 +240,10 @@ Defects and limits of a server:
 - **`ads-async-one-error-for-all`**: when an item of a sum read fails, ads-async answers the whole command with that error. The clients expect an error for each item.
 - **`ads-async-server-64-bit-write`**: a write of an integer of 8 bytes, or of a structure, gets 1792 (0x700) on Linux.
 - **`pyads-server-no-ads-errors`**: the server does not answer a request for something it does not have, so the client waits.
+- **`pyads-server-case-of-names`**: aioads sends the name of a symbol in capitals, which is right for TwinCAT. The server compares the case, does not find it, and does not answer. So aioads reads and writes nothing by name there.
+- **`ads-async-server-writes-by-handle`**: the server takes a write to a handle or to a name only, and refuses one to an address with 1792 (0x700). aioads writes to addresses.
+- **`ads-async-server-no-types`**: the server has no type table, 1796 (0x704), and aioads needs it for enumerations, structures and arrays.
+- **`ads-async-server-wstring-as-byte`**: the server gives a `WSTRING` the type ID 17, a byte. aioads goes by the ID and not by the name, so it gives the first byte.
 - **`pyads-server-state-is-fixed`**: WriteControl succeeds and changes nothing.
 - **`pyads-server-symbol-strings`**: the entry of a symbol has a blank between its strings, and not a null.
 

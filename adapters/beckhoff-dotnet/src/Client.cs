@@ -22,6 +22,7 @@ static class ClientCommand
         if (args is ["identify" or "add-route", ..]) return Fail(args[0], 3, "unsupported", null, "the adapter does not offer the operations on UDP");
         if (args is ["file-read" or "file-write" or "file-delete" or "file-list" or "file-append" or "file-rename", ..]) return Fail(args[0], 3, "unsupported", null, "the package has only the numbers of the file services");
         if (args is ["tool" or "log-messages", ..]) return Fail(args[0], 3, "unsupported", null, "the packages have no program of this kind, and no function for the logger");
+        if (args is ["switch-route", ..]) return Fail(args[0], 3, "unsupported", null, "the packages have only the number of this service");
 #if MQTT
         if (args is ["call" or "system-state" or "sum-read" or "sum-read-ex" or "sum-read-ex2" or "sum-write" or "sum-read-write" or "sum-handles" or "sum-notify", ..])
             return Fail(args[0], 3, "unsupported", null, "not offered over MQTT: the adapter beckhoff-dotnet has it");

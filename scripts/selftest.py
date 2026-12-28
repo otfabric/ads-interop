@@ -438,31 +438,36 @@ def judge(results, rid, roles, start, want, difference, operation, status, stdou
 
 # Differences that depend on which of two messages is faster, with what puts the value back. Their cases
 # run ATTEMPTS times. Each answer is the expected one or exactly the difference, and how often is recorded.
-RACES = {"first-sample-before-the-handle": ("write", ["--symbol", "Main.watched", "--data", "0a00"])}
+RACES = {name: ("write", ["--symbol", "Main.watched", "--data", "0a00"]) for name in ("first-sample-before-the-handle", "first-sample-twice", "first-sample-twice-inferred")}
 ATTEMPTS = 5
 
 
-def race(results, rid, roles, start, run, operation, args, want, difference, fx=BASELINE):
-    """Adds the outcome of a case whose difference is a race, and returns whether the difference was seen."""
-    client, seen = roles["client"], 0
+def race(results, rid, roles, start, run, operation, args, want, differences, fx=BASELINE):
+    """Adds the outcome of a case whose differences are a race, and returns whether one was seen."""
+    client, seen = roles["client"], dict.fromkeys((d[4] for d in differences), 0)
+    back_operation, back_args = RACES[differences[0][4]]
     for n in range(ATTEMPTS):
         if n:  # else the case would wait for a change that is none
-            back = run(*RACES[difference[4]])
-            bad = mismatch((0, {}, None), RACES[difference[4]][0], client, back.returncode, back.stdout, fx)
+            back = run(back_operation, back_args)
+            bad = mismatch((0, {}, None), back_operation, client, back.returncode, back.stdout, fx)
             if bad:
                 results.add(rid, roles, "fail", start, "attempt %d, the value before it: %s" % (n + 1, bad))
                 return False
         p = run(operation, args)
         bad = mismatch(want, operation, client, p.returncode, p.stdout, fx)
-        if bad and mismatch(expected(difference[3], fx), operation, client, p.returncode, p.stdout, fx):
+        if not bad:
+            continue
+        name = next((d[4] for d in differences if not mismatch(expected(d[3], fx), operation, client, p.returncode, p.stdout, fx)), None)
+        if name is None:
             results.add(rid, roles, "fail", start, "attempt %d: %s" % (n + 1, bad))
             return False
-        seen += bool(bad)
-    counts = "%s in %d of %d attempts, the expected answer in %d" % (difference[3], seen, ATTEMPTS, ATTEMPTS - seen)
-    if not seen:
+        seen[name] += 1
+    counts = "the expected answer in %d of %d attempts, %s" % (ATTEMPTS - sum(seen.values()), ATTEMPTS, ", ".join("%s in %d" % s for s in seen.items()))
+    if not any(seen.values()):
         results.add(rid, roles, "pass", start, counts)
         return False
-    results.add(rid, roles, "known-difference", start, counts, waive(results, client, difference, True))
+    waivers = [waive(results, client, d, True) for d in differences if seen[d[4]]]
+    results.add(rid, roles, "known-difference", start, counts, waivers[0])  # a row has one: the counts name each
     return True
 
 
@@ -489,7 +494,8 @@ def pair(net, results, caps, client, server, n, cases, known, fx, tls=None, mqtt
             docker("pause", name)
         try:
             if difference and difference[4] in RACES:
-                race(results, rid, roles, start, lambda *a: peer.run(server_ip, *a), operation, arguments(args, fx), expected(expectation, fx), difference, fx)
+                race(results, rid, roles, start, lambda *a: peer.run(server_ip, *a), operation, arguments(args, fx), expected(expectation, fx),
+                     [k for k in known if k[0] == client and k[1] == server and k[4] in RACES and re.fullmatch(k[2], rid)], fx)
                 continue
             p = peer.run(server_ip, operation, arguments(args, fx))
         except subprocess.TimeoutExpired:
@@ -1008,7 +1014,10 @@ def mqtt_usage(caps):
         if "state" in caps["clientOperations"]:
             yield "usage.no-mqtt", ["client", "state", *OVER_MQTT, *ADDRESS[2:]]
         return
-    yield "usage.mqtt-only", ["client", "state", *ADDRESS]
+    if "tcp" in caps:
+        yield "usage.network-without-mqtt", ["client", "state", *ADDRESS, *OVER_MQTT[2:]]
+    else:
+        yield "usage.mqtt-only", ["client", "state", *ADDRESS]
     yield "usage.mqtt-with-host", ["client", "state", *OVER_MQTT, *ADDRESS]
     yield "usage.mqtt-without-network", ["client", "state", *OVER_MQTT[:2], *ADDRESS[2:]]
     yield "usage.mqtt-address", ["client", "state", "--mqtt", "nonsense", *OVER_MQTT[2:], *ADDRESS[2:]]
@@ -1096,7 +1105,7 @@ def smoke_one(net, results, adapter, n, broker):
             if "identify" not in caps["clientOperations"] or args[1] != "state":
                 continue  # an operation is unsupported, whatever its flags
             args = ["client", "identify", *args[2:]]
-        if "mqtt" in caps and "--host" in args:
+        if "mqtt" in caps and "tcp" not in caps and "--host" in args:
             args = [*args[:2], *OVER_MQTT, *args[args.index("--host") + 2:]]
         def usage(args=args):
             p = run(*args)
@@ -1104,7 +1113,7 @@ def smoke_one(net, results, adapter, n, broker):
         case(rid, usage)
     for rid, args in [*new_usage(caps), *mqtt_usage(caps)]:
         case(rid, lambda args=args: (p := run(*args)) and (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200]))
-    for operation in sorted(({"tool", "log-messages"} | {c[1] for c in sum((table(name, 4) for name, _ in SUITES), [])}) - set(caps["clientOperations"])):
+    for operation in sorted(({"tool", "log-messages", "switch-route"} | {c[1] for c in sum((table(name, 4) for name, _ in SUITES), [])}) - set(caps["clientOperations"])):
         case("unsupported." + operation, lambda o=operation: mismatch((3, None, None), o, adapter, *(lambda p: (p.returncode, p.stdout))(run("client", o))))
     if not caps["roles"]["server"]:
         case("unsupported.server", lambda: run("server").returncode != 3 and "want exit 3")
@@ -1198,9 +1207,10 @@ def services(net, results, caps, n):
     server, ip = "beckhoff-dotnet", SERVER_IP + n
     tools = [a for a in caps if "tool" in caps[a]["clientOperations"]]
     logs = [a for a in caps if "log-messages" in caps[a]["clientOperations"]]
-    if not tools + logs:
+    routes = [a for a in caps if "switch-route" in caps[a]["clientOperations"]]
+    if not tools + logs + routes:
         return
-    ips = {a: CLIENT_IP + n + i for i, a in enumerate(tools + logs)}
+    ips = {a: CLIENT_IP + n + i for i, a in enumerate(tools + logs + routes)}
     start_server(net, server, ip, ips.values(), "--fixture", "files")
 
     def case(rid, adapter, operation, args, want):
@@ -1232,6 +1242,12 @@ def services(net, results, caps, n):
         case("tool.no-connection", a, "tool", ["--port", "9", "--", "state"], lambda status, doc: status != 6 and "got %d %s" % (status, doc))
     for a in logs:
         case("log.no-logger", a, "log-messages", ["--target-port", "100", "--count", "1", "--timeout-ms", "1000"], lambda status, doc: status != 4 and "got %d %s" % (status, doc))
+
+    for a in routes:
+        args = ["--target-port", "10000", "--route", "MQTT:broker.example:Net", "--switch"]
+        # The request arrives, and this server has no such service.
+        case("route.no-service", a, "switch-route", [*args, "1"], lambda status, doc: (status != 1 or not doc["error"]["adsError"]) and "got %d %s" % (status, doc))
+        case("route.no-such-switch", a, "switch-route", [*args, "5"], lambda status, doc: (status != 2 or doc) and "want exit 2 and no document")
 
 
 def smoke(adapters):

@@ -12,10 +12,10 @@ PYTHON ?= python3
 # Repeats a registry operation that failed on a rate limit, a 5xx or a timeout.
 RETRY := scripts/retry.sh
 
-ADAPTERS ?= beckhoff-dotnet adslib ads-rs ads-client ads-async plc4x pyads
-# These have ADS over MQTT only, so they are not in the matrix but in make mqtt.
+ADAPTERS ?= beckhoff-dotnet adslib ads-rs ads-client ads-async plc4x pyads aioads
+# These have ADS over MQTT, for make mqtt. The first has nothing else, so it is not in the matrix.
 MQTT_ADAPTERS ?= beckhoff-dotnet-mqtt aioads
-IMAGES := $(ADAPTERS) $(MQTT_ADAPTERS)
+IMAGES := $(ADAPTERS) $(filter-out $(ADAPTERS),$(MQTT_ADAPTERS))
 image = $(REGISTRY)/ads-interop-$(1)
 export REGISTRY VERSION
 
@@ -100,8 +100,8 @@ candidate-%: FORCE ## Test one adapter on CANDIDATE_VERSION, e.g. candidate-ads-
 		--tag $(call image,$*):candidate --file adapters/$*/Dockerfile .
 	@for a in $(filter-out $*,$(IMAGES)); do docker tag $(call image,$$a):$(VERSION) $(call image,$$a):candidate || exit 1; done
 	@VERSION=candidate BASE_REGISTRY=$(BASE_REGISTRY) $(PYTHON) scripts/selftest.py smoke $*
-	@VERSION=candidate BASE_REGISTRY=$(BASE_REGISTRY) $(PYTHON) scripts/selftest.py \
-		$(if $(filter $*,$(MQTT_ADAPTERS)),mqtt $(MQTT_ADAPTERS),matrix $(ADAPTERS))
+	@$(if $(filter $*,$(ADAPTERS)),VERSION=candidate $(PYTHON) scripts/selftest.py matrix $(ADAPTERS),:)
+	@$(if $(filter $*,$(MQTT_ADAPTERS)),VERSION=candidate BASE_REGISTRY=$(BASE_REGISTRY) $(PYTHON) scripts/selftest.py mqtt $(MQTT_ADAPTERS),:)
 
 # The release workflow builds and tests on an amd64 and on an arm64 runner,
 # pushes what it tested as <image>:<version>-<arch>, and joins the two.

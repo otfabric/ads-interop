@@ -26,6 +26,10 @@ transient+='|context deadline exceeded|Client\.Timeout exceeded|TLS handshake ti
 transient+='|connection reset by peer|connection refused|unexpected EOF|broken pipe'
 # A registry that closes the connection: Go's net/http reports `Get "<url>": EOF`.
 transient+='|https?://[^"]*": EOF'
+# ADD --checksum: raw.githubusercontent.com now and then answers with something else than the
+# file. That is never accepted: each attempt has to have the pinned checksum, and content that
+# stays wrong fails the build after the last one.
+transient+='|digest mismatch sha256:'
 # GHCR answers a push whose layer it mounts from another repository of the
 # organisation (a shared base image) with BLOB_UNKNOWN while that layer is
 # still being committed; the next push finds it.

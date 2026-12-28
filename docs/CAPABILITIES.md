@@ -6,29 +6,30 @@ An operation is declared when the library makes or reads the protocol data. Whet
 
 ## Clients
 
-| Operation | beckhoff-dotnet | adslib | ads-rs | ads-client | ads-async | plc4x | pyads |
-|---|---|---|---|---|---|---|---|
-| `device-info`, `read`, `write`, `read-raw`, `write-raw`, `read-write` | yes | yes | yes | yes | yes | yes | yes |
-| `state`, `write-control` | yes | yes | yes | yes | no | yes | yes |
-| `read-by-name` | yes | yes | yes | yes | no | yes | no |
-| `symbol-info`, `notify`, `subscribe` | yes | yes | yes | yes | yes | yes | yes |
-| `symbols`, `symbol-version` | yes | yes | yes | yes | no | yes | yes |
-| `types` | yes | no | yes | yes | no | yes | no |
-| `read-value`, `write-value` | yes | yes | no | yes | yes | yes | yes |
-| `sum-read`, `sum-write` | yes | no | yes | yes | no | yes | yes |
-| `sum-read-write` | yes | no | yes | yes | no | no | no |
-| `sum-read-ex` | yes | no | yes | no | no | no | no |
-| `sum-read-ex2` | yes | no | no | no | no | no | no |
-| `sum-handles` | yes | no | yes | yes | no | no | no |
-| `sum-notify` | yes | no | yes | no | no | no | no |
-| `call` | yes | no | no | yes | no | no | no |
-| `identify`, `add-route` | no | yes | yes | no | yes | yes | yes |
-| `file-read` | no | yes | yes | no | yes | no | no |
-| `file-write`, `file-append`, `file-delete`, `file-list` | no | yes | yes | no | no | no | no |
-| `file-rename` | no | yes | no | no | no | no | no |
-| `system-state` | yes | no | no | no | no | no | no |
-| `tool` | no | yes | no | no | no | no | no |
-| `log-messages` | no | no | no | no | yes | no | no |
+| Operation | beckhoff-dotnet | adslib | ads-rs | ads-client | ads-async | plc4x | pyads | aioads |
+|---|---|---|---|---|---|---|---|---|
+| `device-info`, `read`, `write`, `read-raw`, `write-raw`, `read-write` | yes | yes | yes | yes | yes | yes | yes | yes |
+| `state`, `write-control` | yes | yes | yes | yes | no | yes | yes | yes |
+| `read-by-name` | yes | yes | yes | yes | no | yes | no | no |
+| `symbol-info`, `notify`, `subscribe` | yes | yes | yes | yes | yes | yes | yes | yes |
+| `symbols`, `symbol-version` | yes | yes | yes | yes | no | yes | yes | yes |
+| `types` | yes | no | yes | yes | no | yes | no | yes |
+| `read-value`, `write-value` | yes | yes | no | yes | yes | yes | yes | `read-value` |
+| `sum-read`, `sum-write` | yes | no | yes | yes | no | yes | yes | `sum-read` |
+| `sum-read-write` | yes | no | yes | yes | no | no | no | yes |
+| `sum-read-ex` | yes | no | yes | no | no | no | no | no |
+| `sum-read-ex2` | yes | no | no | no | no | no | no | no |
+| `sum-handles` | yes | no | yes | yes | no | no | no | no |
+| `sum-notify` | yes | no | yes | no | no | no | no | no |
+| `call` | yes | no | no | yes | no | no | no | no |
+| `identify`, `add-route` | no | yes | yes | no | yes | yes | yes | no |
+| `file-read` | no | yes | yes | no | yes | no | no | no |
+| `file-write`, `file-append`, `file-delete`, `file-list` | no | yes | yes | no | no | no | no | no |
+| `file-rename` | no | yes | no | no | no | no | no | no |
+| `system-state` | yes | no | no | no | no | no | no | no |
+| `tool` | no | yes | no | no | no | no | no | no |
+| `log-messages` | no | no | no | no | yes | no | no | no |
+| `switch-route` | no | no | no | no | no | no | no | yes |
 
 - **beckhoff-dotnet** subscribes in a sum command to handles only: `sum-notify` with another index group is `unsupported`. It has numbers for the file services and no functions; `system-state` is a function of the package.
 - **adslib** has no function for sum commands: a caller would have to pack the items itself, which is not done here. `read-value` and `write-value` take the elementary types. It gives only the NetID of a device it identifies, and no sizes in `file-list`. `tool` is `adstool`, built from the same commit and not changed. It is built from a commit after its last release, which has no function to rename a file.
@@ -64,7 +65,7 @@ The other adapters have none. adslib and pyads reach the router of a computer th
 
 ## ADS over MQTT
 
-Two adapters have ADS over MQTT and nothing else, so they are not in the other tables.
+Two adapters have ADS over MQTT. beckhoff-dotnet-mqtt has nothing else, so it is not in the other tables. aioads has the same operations over TCP.
 
 | | beckhoff-dotnet-mqtt | aioads |
 |---|---|---|
@@ -79,7 +80,6 @@ Two adapters have ADS over MQTT and nothing else, so they are not in the other t
 - **beckhoff-dotnet-mqtt** ends with an exception of the package when a client with a subscription is closed. The operation is done by then, so the adapter gives its result and writes the exception to stderr.
 - **aioads** reads and writes a symbol by its address and uses no handles. It decodes each notification: the adapter gives it a decoder that leaves the bytes, through its interface `ISymbolParser`. It takes no data in `write-control`.
 - **aioads** hides that a device refuses to give its types, and has None for the elements of an array then. `read-value` of the adapter reports the error of the device instead, for a type that is not elementary.
-- aioads has ADS over TCP too, which is not offered here yet.
 
 ## Servers
 

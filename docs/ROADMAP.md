@@ -15,7 +15,6 @@ Done: container contract 1.11, the fixtures `baseline`, `types`, `methods`, `sha
 - **ads-async without `compat.py`**, when a release has [pcdshub/ads-async#47](https://github.com/pcdshub/ads-async/pull/47).
 - **Array writes of ads-client and typed writes of AdsLib**, when a release fixes [jisotalo/ads-client#203](https://github.com/jisotalo/ads-client/issues/203) or [Beckhoff/ADS#316](https://github.com/Beckhoff/ADS/issues/316).
 - **ADS over MQTT with TLS and a login** at the broker.
-- **aioads over TCP**, as an eighth client of the runs of the matrix. Its features are in it already, from its source.
 
 The licences are checked when an adapter is added.
 
