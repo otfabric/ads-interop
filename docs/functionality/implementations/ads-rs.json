@@ -2731,6 +2731,14 @@
    "server": {
     "status": "unsupported"
    }
+  },
+  "service.capture-analysis": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
   }
  }
 }

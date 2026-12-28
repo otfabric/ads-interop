@@ -7,8 +7,8 @@ The images contain the software below, with unmodified files, under its own lice
 | `ads-interop-beckhoff-dotnet` | [Beckhoff.TwinCAT.Ads](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads) and its Abstractions, Server, SymbolicServer, SystemServer, TcpRouter and ConfigurationProviders packages, 8.0.123 | MIT |
 | | .NET runtime 10.0.12, Microsoft.Extensions and System packages 10.0.16, System.Reactive 7.0.0 | MIT |
 | `ads-interop-beckhoff-dotnet-mqtt` | The same packages of Beckhoff with AdsOverMqtt, 7.0.172 | MIT |
-| | [MQTTnet](https://github.com/dotnet/MQTTnet) and its ManagedClient | MIT |
-| | .NET runtime 10.0.12, Microsoft.Extensions and System packages, System.Reactive | MIT |
+| | [MQTTnet](https://github.com/dotnet/MQTTnet) and its ManagedClient 4.3.7.1207 | MIT |
+| | .NET runtime 10.0.12, Microsoft.Extensions and System packages 10.0.3, System.Reactive 6.1.0 | MIT |
 | `ads-interop-aioads` | [aioads](https://pypi.org/project/aioads/) 0.1.0 | MIT |
 | | [gmqtt](https://github.com/wialon/gmqtt) 0.10.0 | MIT |
 | | Python 3.14.11 | PSF-2.0 |

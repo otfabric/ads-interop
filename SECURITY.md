@@ -8,8 +8,8 @@ Do not open a public issue. Report it in a [private advisory](https://github.com
 
 | Version | Supported |
 |---|---|
-| Latest release (none yet) | Yes |
-| `main` before the first release | Fixes land here |
+| Latest release | Yes |
+| Older releases | No |
 
 Vulnerabilities in a bundled implementation belong with its own project; tell us too, so that the pin can move.
 

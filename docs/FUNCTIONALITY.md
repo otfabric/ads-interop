@@ -43,8 +43,8 @@ The basis of a feature is `documented` when a page or manual of Beckhoff describ
 | [beckhoff-dotnet](functionality/beckhoff-dotnet.md) | 8.0.123 | C# | its own | yes |
 | [plc4x](functionality/plc4x.md) | 1.0.0 | Java | its own | yes |
 | [pyads](functionality/pyads.md) | 3.6.0 | Python | the client uses that of adslib | yes |
-| [adsctl](functionality/adsctl.md) | 0.20.0 | Go | the client uses that of go-ads | no |
-| [go-ads](functionality/go-ads.md) | 0.24.0 | Go | its own | no |
+| [adsctl](functionality/adsctl.md) | 0.21.0 | Go | the client uses that of go-ads | no |
+| [go-ads](functionality/go-ads.md) | 0.27.0 | Go | its own | no |
 
 ## Coverage
 
@@ -68,10 +68,10 @@ Three questions, each with an answer of its own. OT Fabric extensions are left o
 | plc4x | client | 52 of 209 (24 %) | 35 | 48 | 36 of 52 (69 %) | 7 of 52 (13 %) | 2 | 4 | 0 |
 | pyads | client | 70 of 209 (33 %) | 37 | 18 | 42 of 70 (60 %) | 24 of 70 (34 %) | 3 | 11 | 0 |
 | pyads | server | 44 of 187 (23 %) | 0 | 0 | 12 of 44 (27 %) | 0 of 44 (0 %) | 3 | 9 | 0 |
-| adsctl | client | 147 of 209 (70 %) | 125 | 1 | – | 54 of 147 (36 %) | 11 | 0 | 4 |
+| adsctl | client | 149 of 209 (71 %) | 127 | 1 | – | 54 of 149 (36 %) | 11 | 0 | 4 |
 | adsctl | server | 84 of 190 (44 %) | 73 | 0 | – | 20 of 84 (23 %) | 7 | 0 | 2 |
-| go-ads | client | 183 of 209 (87 %) | 174 | 4 | – | 69 of 183 (37 %) | 12 | 0 | 4 |
-| go-ads | server | 163 of 190 (85 %) | 152 | 2 | – | 86 of 163 (52 %) | 17 | 0 | 5 |
+| go-ads | client | 185 of 209 (88 %) | 176 | 4 | – | 69 of 185 (37 %) | 12 | 0 | 4 |
+| go-ads | server | 168 of 190 (88 %) | 157 | 0 | – | 86 of 168 (51 %) | 17 | 0 | 5 |
 
 All references together, of 209 features:
 
@@ -90,7 +90,7 @@ The union is what at least one reference provides, whole or in part. Where they 
 
 | Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |
 |---|---|---|---|---|---|
-| client | 98 | 36 | 13 | 38 | 24 |
+| client | 98 | 38 | 13 | 38 | 22 |
 | server | 43 | 36 | 5 | 30 | 76 |
 
 | Lacks, whole or in part | Role | Here | Missing parts | References that have them |
@@ -182,7 +182,7 @@ The union is what at least one reference provides, whole or in part. Where they 
 | service.target-info | server | no |  | beckhoff-dotnet (part) |
 | service.system-state | server | part | port-10000 | ads-rs (part) |
 
-In the client it has these, or parts of them, and no reference has: transport.mqtt-tls, discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, discovery.mqtt, discovery.connect-by-address, symbol.online-change, symbol.static-address, symbol.image-size, symbol.bit-by-address, type.ldate, type.union, type.pointer, type.variant, type.any-size-array, rpc.in-out, rpc.online-change, service.start-process, service.target-info, service.rt-info, service.time, service.router-info, service.io-devices, service.time-set, service.net-info, service.coe, service.soe, service.ethercat-master, service.ipc-diagnostics, service.target-project, service.ethercat-command, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
+In the client it has these, or parts of them, and no reference has: transport.ams-serial, transport.mqtt-tls, discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, discovery.mqtt, discovery.connect-by-address, symbol.online-change, symbol.static-address, symbol.image-size, symbol.bit-by-address, type.ldate, type.union, type.pointer, type.variant, type.any-size-array, rpc.in-out, rpc.online-change, service.start-process, service.target-info, service.rt-info, service.time, service.router-info, service.io-devices, service.time-set, service.net-info, service.coe, service.soe, service.ethercat-master, service.ipc-diagnostics, service.nc, service.target-project, service.ethercat-command, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
 
 In the server it has these, or parts of them, and no reference has: transport.secure-ads, transport.mqtt, transport.mqtt-tls, discovery.identify, discovery.broadcast, discovery.mqtt, discovery.remote-fingerprint, command.notification, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.online-change, symbol.dereference, symbol.flags, symbol.static-address, symbol.image-size, symbol.retain-data-area, symbol.bit-by-address, type-table.tmc, type.subrange, type.union, type.pointer, type.reference, type.variant, sum.read, sum.read-ex2, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, notification.max-delay, notification.multi-sample, notification.cleanup, service.plc-control.
 
@@ -190,8 +190,8 @@ In the server it has these, or parts of them, and no reference has: transport.se
 
 | Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |
 |---|---|---|---|---|---|
-| client | 139 | 44 | 0 | 6 | 20 |
-| server | 62 | 101 | 0 | 0 | 27 |
+| client | 139 | 46 | 0 | 6 | 18 |
+| server | 62 | 106 | 0 | 0 | 22 |
 
 | Lacks, whole or in part | Role | Here | Missing parts | References that have them |
 |---|---|---|---|---|
@@ -202,9 +202,9 @@ In the server it has these, or parts of them, and no reference has: transport.se
 | service.file-manage | client | no |  | ads-async (part) |
 | service.file-stat | client | no |  | ads-async (part) |
 
-In the client it has these, or parts of them, and no reference has: transport.unidirectional-route, transport.mqtt-tls, discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, discovery.mqtt, discovery.connect-by-address, symbol.value-by-name, symbol.online-change, symbol.static-address, symbol.json, symbol.image-size, symbol.retain-data-area, symbol.json-dom, symbol.bit-by-address, type-table.tmc, type-table.deref-item, type.ldate, type.union, type.pointer, type.interface, type.variant, type.any-size-array, rpc.in-out, rpc.online-change, service.start-process, service.target-info, service.rt-info, service.time, service.router-info, service.io-devices, service.time-set, service.net-info, service.coe, service.soe, service.ethercat-master, service.ipc-diagnostics, service.target-project, service.ethercat-command, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
+In the client it has these, or parts of them, and no reference has: transport.ams-serial, transport.unidirectional-route, transport.mqtt-tls, discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, discovery.mqtt, discovery.connect-by-address, symbol.value-by-name, symbol.online-change, symbol.static-address, symbol.json, symbol.image-size, symbol.retain-data-area, symbol.json-dom, symbol.bit-by-address, type-table.tmc, type-table.deref-item, type.ldate, type.union, type.pointer, type.interface, type.variant, type.any-size-array, rpc.in-out, rpc.online-change, service.start-process, service.target-info, service.rt-info, service.time, service.router-info, service.io-devices, service.time-set, service.net-info, service.coe, service.soe, service.ethercat-master, service.ipc-diagnostics, service.nc, service.target-project, service.ethercat-command, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
 
-In the server it has these, or parts of them, and no reference has: transport.secure-ads, transport.mqtt, transport.unidirectional-route, transport.mqtt-tls, transport.secure-ads-login, discovery.identify, discovery.broadcast, discovery.add-route-udp, discovery.temporary-route, discovery.add-route-ads, discovery.remove-route-ads, discovery.mqtt, discovery.enable-route, discovery.remote-fingerprint, discovery.host-details, command.add-notification, command.notification, command.device-state-by-index, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.online-change, symbol.bit, symbol.dereference, symbol.attributes, symbol.flags, symbol.static-address, symbol.handle-get-ex, symbol.image-size, symbol.retain-data-area, symbol.bit-by-address, symbol.extended-flags, symbol.context, type-table.attributes, type-table.guid, type-table.inheritance, type-table.tmc, type-table.string-encoding, type-table.enum-comments, type-table.deref-item, type.subrange, type.bit-member, type.union, type.pointer, type.reference, type.variant, type.any-size-array, type.oversampling-array, type.property, sum.read, sum.read-ex2, sum.add-notification, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, sum.without-results, notification.in-context, notification.max-delay, notification.multi-sample, notification.cleanup, notification.loss, notification.invalidated, notification.device-state, rpc.struct, rpc.in-out, service.file-open-close, service.file-read-write, service.file-delete, service.file-find, service.start-process, service.registry, service.target-info, service.system-state, service.license, service.rt-info, service.time, service.plc-control, service.router-info, service.io-devices, service.time-set, service.system-state-info, service.net-info, service.shared-cores, service.coe, service.soe, service.ethercat-master, service.ipc-diagnostics, service.redundancy-state, service.target-project, service.system-log, service.pci-scan, service.ethercat-dc-diagnosis, service.ethercat-command, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
+In the server it has these, or parts of them, and no reference has: transport.ams-serial, transport.secure-ads, transport.mqtt, transport.unidirectional-route, transport.mqtt-tls, transport.router-note, transport.secure-ads-login, discovery.identify, discovery.broadcast, discovery.add-route-udp, discovery.temporary-route, discovery.add-route-ads, discovery.remove-route-ads, discovery.mqtt, discovery.enable-route, discovery.remote-fingerprint, discovery.host-details, command.add-notification, command.notification, command.device-state-by-index, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.online-change, symbol.bit, symbol.dereference, symbol.attributes, symbol.flags, symbol.static-address, symbol.handle-get-ex, symbol.json, symbol.image-size, symbol.retain-data-area, symbol.json-dom, symbol.bit-by-address, symbol.extended-flags, symbol.context, type-table.attributes, type-table.guid, type-table.inheritance, type-table.tmc, type-table.string-encoding, type-table.enum-comments, type-table.deref-item, type.subrange, type.bit-member, type.union, type.pointer, type.reference, type.variant, type.any-size-array, type.oversampling-array, type.property, sum.read, sum.read-ex2, sum.add-notification, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, sum.without-results, notification.in-context, notification.max-delay, notification.multi-sample, notification.cleanup, notification.loss, notification.invalidated, notification.device-state, rpc.struct, rpc.in-out, service.file-open-close, service.file-read-write, service.file-delete, service.file-find, service.start-process, service.registry, service.target-info, service.system-state, service.license, service.rt-info, service.time, service.plc-control, service.router-info, service.io-devices, service.time-set, service.system-state-info, service.net-info, service.shared-cores, service.coe, service.soe, service.ethercat-master, service.ipc-diagnostics, service.nc, service.redundancy-state, service.target-project, service.system-log, service.pci-scan, service.ethercat-dc-diagnosis, service.ethercat-command, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
 
 #### Where go-ads stands
 
@@ -222,18 +222,14 @@ The lists below also have the features that are there in part, with what they la
 
 | Role | Full parity | Partial support | Missing but implementable | Missing protocol evidence | Left out on purpose | Unique here | Not established |
 |---|---|---|---|---|---|---|---|
-| client | 159 | 0 | 2 | 21 | 3 | 23 | 1 |
-| server | 100 | 0 | 5 | 22 | 0 | 56 | 7 |
+| client | 159 | 0 | 0 | 21 | 3 | 25 | 1 |
+| server | 100 | 0 | 0 | 22 | 0 | 60 | 8 |
 
 **Open, and implementable**
 
 | Feature | Role | Here | What is missing | References that have more |
 |---|---|---|---|---|
-| transport.ams-serial | client, server | no / no | The frame on a serial line is documented. No other implementation has it. | none |
-| transport.router-note | server | no | Two clients show the message. | none |
-| symbol.json | server | raw | Documented, and the client has it. | none |
-| symbol.json-dom | server | raw | The client has it. | none |
-| service.nc | client, server | no / no | The parameters, states and functions are documented with their types. | none |
+| none | | | | |
 
 **Open, and waiting for evidence of the protocol**
 
@@ -290,13 +286,13 @@ The lists below also have the features that are there in part, with what they la
 | notification.loss | server | part | ADS has no message that tells a client. | none |
 | service.file-seek | client | no | Files reads and writes whole files, ADR 0009. | none |
 
-**Unique in the client**: transport.unidirectional-route, discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, discovery.connect-by-address, symbol.json, symbol.image-size, symbol.json-dom, symbol.bit-by-address, type-table.tmc, rpc.online-change, service.target-info, service.time, service.router-info, service.time-set, service.net-info, service.coe, service.soe, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
+**Unique in the client**: transport.ams-serial, transport.unidirectional-route, discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, discovery.connect-by-address, symbol.json, symbol.image-size, symbol.json-dom, symbol.bit-by-address, type-table.tmc, rpc.online-change, service.target-info, service.time, service.router-info, service.time-set, service.net-info, service.coe, service.soe, service.nc, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
 
-**Unique in the server**: transport.unidirectional-route, discovery.broadcast, discovery.temporary-route, discovery.add-route-ads, discovery.remove-route-ads, discovery.enable-route, discovery.remote-fingerprint, discovery.host-details, command.device-state-by-index, symbol.upload-info, symbol.info-by-name, symbol.version-changed, symbol.online-change, symbol.bit, symbol.flags, symbol.handle-get-ex, symbol.image-size, symbol.bit-by-address, type-table.guid, type-table.enum-comments, type-table.deref-item, type.variant, type.any-size-array, type.oversampling-array, type.property, sum.read-ex2, notification.in-context, notification.cleanup, notification.loss, notification.invalidated, notification.device-state, service.file-find, service.start-process, service.registry, service.license, service.rt-info, service.time, service.io-devices, service.time-set, service.system-state-info, service.net-info, service.shared-cores, service.coe, service.soe, service.ethercat-master, service.ipc-diagnostics, service.target-project, service.system-log, service.pci-scan, service.ethercat-dc-diagnosis, service.ethercat-command, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
+**Unique in the server**: transport.ams-serial, transport.unidirectional-route, discovery.broadcast, discovery.temporary-route, discovery.add-route-ads, discovery.remove-route-ads, discovery.enable-route, discovery.remote-fingerprint, discovery.host-details, command.device-state-by-index, symbol.upload-info, symbol.info-by-name, symbol.version-changed, symbol.online-change, symbol.bit, symbol.flags, symbol.handle-get-ex, symbol.json, symbol.image-size, symbol.json-dom, symbol.bit-by-address, type-table.guid, type-table.enum-comments, type-table.deref-item, type.variant, type.any-size-array, type.oversampling-array, type.property, sum.read-ex2, notification.in-context, notification.cleanup, notification.loss, notification.invalidated, notification.device-state, service.file-find, service.start-process, service.registry, service.license, service.rt-info, service.time, service.io-devices, service.time-set, service.system-state-info, service.net-info, service.shared-cores, service.coe, service.soe, service.ethercat-master, service.ipc-diagnostics, service.nc, service.target-project, service.system-log, service.pci-scan, service.ethercat-dc-diagnosis, service.ethercat-command, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
 
 **Not established for the references, in the client**: type.any-size-array.
 
-**Not established for the references, in the server**: transport.mqtt-tls, transport.secure-ads-login, symbol.dereference, symbol.extended-flags, symbol.context, service.router-info, service.redundancy-state.
+**Not established for the references, in the server**: transport.mqtt-tls, transport.router-note, transport.secure-ads-login, symbol.dereference, symbol.extended-flags, symbol.context, service.router-info, service.redundancy-state.
 
 ## Support
 
@@ -313,12 +309,12 @@ Each cell is client / server.
 | **reconnect**<br>Connects again after a lost connection | library | observed | part / – | yes / – | no / – | no / – | yes / – | part / – | no / – | no / – | yes / – | yes / – |
 | **local-router**<br>Uses the AMS router of the local machine | TwinCAT router, TCP 48898 on the local host | observed | no / – | yes / – | yes / – | part / – | no / – | yes / yes | no / – | part / no | yes / no | yes / yes |
 | **own-router**<br>Has an AMS router of its own: several local ports or routes | library | observed | no / no | no / – | no / no | yes / – | no / – | yes / yes | no / – | yes / no | no / part | yes / yes |
-| **ams-serial**<br>AMS over a serial line | AMS serial frame | [documented](https://infosys.beckhoff.com/content/1033/tcadscommon/12441287435.html) | no / no | no / – | no / no | no / – | no / – | no / no | raw / – | no / no | no / no | no / no |
+| **ams-serial**<br>AMS over a serial line | AMS serial frame | [documented](https://infosys.beckhoff.com/content/1033/tcadscommon/12441287435.html) | no / no | no / – | no / no | no / – | no / – | no / no | raw / – | no / no | yes / no | yes / yes |
 | **secure-ads**<br>Secure ADS: TLS with self-signed certificates, certificates of a common CA, or a pre-shared key | TCP 8016 | [documented](https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf) | no / no | no / – | no / no | part / – | no / – | part / part | no / – | no / no | part / part | part / part |
 | **mqtt**<br>ADS over MQTT | MQTT topics <network>/<NetID>/info, /ams and /ams/res | [documented](https://infosys.beckhoff.com/content/1033/tc3_grundlagen/17768315019.html) | no / no | no / – | no / no | no / – | yes! / – | part / part | no / – | no / no | yes / yes | yes / yes |
 | **unidirectional-route**<br>A route that takes no requests from the other side | attribute Unidirectional of the route | [documented](https://download.beckhoff.com/download/document/automation/twincat3/Secure_ADS_EN.pdf) | no / no | no / – | raw / no | no / – | no / – | raw / no | no / – | no / no | no / no | part / part |
 | **mqtt-tls**<br>ADS over MQTT with TLS: certificates or a pre-shared key | TLS to the broker | [documented](https://infosys.beckhoff.com/content/1033/tc3_grundlagen/17769091979.html) | no / no | no / – | no / no | no / – | part / – | ? / ? | no / – | no / no | part / part | part / part |
-| **router-note**<br>State of the local router: started, stopped, removed | AMS/TCP command 0x1001 | observed | no / no | yes / – | no / no | no / – | no / – | yes / ? | no / – | no / no | no / no | yes / no |
+| **router-note**<br>State of the local router: started, stopped, removed | AMS/TCP command 0x1001 | observed | no / no | yes / – | no / no | no / – | no / – | yes / ? | no / – | no / no | no / no | yes / yes |
 | **relative-net-id**<br>NetID 0.0.0.0.x.y, completed with that of the system | library | [header](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/AdsDef.cpp) | no / – | no / – | no / – | yes / – | no / – | no / – | no / – | no / – | no / – | yes / – |
 | **secure-ads-login**<br>Secure ADS: a user and a password make the target add a route for a self-signed certificate | user and password in the connect information, flags 0x1F0 | [header](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/TlsConfig.h) | no / no | no / – | no / no | yes / – | no / – | yes / ? | no / – | no / no | yes / no | yes / yes |
 | **unix-socket**<br>Local router over a Unix domain socket | the messages of the local router on tcsyssrv.ams.sock | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | no / – | yes / yes | no / – | no / no | yes / no | yes / yes |
@@ -392,12 +388,12 @@ Each cell is client / server.
 | **handle-get-ex**<br>Gets a handle with the size and type of the variable | 0xF003 with a read length above 4 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | yes / – | no / no | no / – | no / – | raw / no | no / – | no / no | no / no | yes / yes |
 | **address-by-handle**<br>Address of a variable from its handle | 0xF012 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | no / no | no / – | no / no | no / – | no / – | raw / no | raw / – | no / no | no / no | no / no |
 | **value-by-handle-masked**<br>Accesses a value by handle with a mask | 0xF018 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads.net/12209198859.html) | no / no | no / – | no / no | no / – | no / – | raw / no | raw / – | no / no | no / no | no / no |
-| **json**<br>Reads and writes symbols, lists them and calls methods with JSON | ReadWrite to 0xF070, offset 0 (TF6020) | [documented](https://infosys.beckhoff.com/content/1033/tf6020_tc3_json_data_interface/10821785483.html) | no / no | no / – | no / no | no / – | no / – | raw / no | raw / – | no / no | no / no | yes / raw |
+| **json**<br>Reads and writes symbols, lists them and calls methods with JSON | ReadWrite to 0xF070, offset 0 (TF6020) | [documented](https://infosys.beckhoff.com/content/1033/tf6020_tc3_json_data_interface/10821785483.html) | no / no | no / – | no / no | no / – | no / – | raw / no | raw / – | no / no | no / no | yes / yes |
 | **image-size**<br>Sizes of the process images and of the PLC memory | 0xF025, 0xF035, 0x4025, 0x4035, 0x4045 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html) | raw / no | no / – | raw / no | raw / – | no / – | raw / no | raw / – | raw / no | yes / yes | yes / yes |
 | **retain-data-area**<br>Retain area and data area by offset | 0x4030 and 0x4040 | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/117243403.html) | raw / part | raw / – | raw / no | part / – | no / – | raw / part | no / – | part / part | raw / yes | yes / yes |
 | **image-clear**<br>Sets the inputs or the outputs to zero | 0xF040 and 0xF050 | [documented](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html) | raw / no | raw / – | raw / no | raw / – | no / – | raw / no | raw / – | raw / no | no / no | raw / no |
 | **image-exchange**<br>Reads inputs and writes outputs in one request | ReadWrite to 0xF060 | [documented](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html) | raw / no | no / – | raw / no | raw / – | no / – | raw / no | raw / – | no / no | no / no | raw / no |
-| **json-dom**<br>One JSON document in the device: read, set, delete, length | 0xF071 to 0xF074 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | no / – | raw / no | raw / – | no / no | no / no | yes / raw |
+| **json-dom**<br>One JSON document in the device: read, set, delete, length | 0xF071 to 0xF074 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | no / – | raw / no | raw / – | no / no | no / no | yes / yes |
 | **bit-by-address**<br>A bit of the inputs, outputs or the data area, with a byte offset | one index group for each bit: 0xF028, 0xF038 and 0x4048 onwards | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | no / – | raw / no | raw / – | no / no | yes / yes | yes / yes |
 | **image-watchdog**<br>Outputs that become safe when the client stops | 0xF064, offset 1 | observed | no / no | no / – | no / no | no / – | no / – | no / no | raw / – | no / no | no / no | raw / no |
 | **pattern-search**<br>Finds symbols by a pattern | library | observed | no / – | no / – | no / – | no / – | no / – | yes / – | no / – | no / – | yes / – | yes / – |
@@ -578,7 +574,7 @@ What the clients do with each type: **D** describe, **R** read, **C** decode, **
 | **soe**<br>Reads and writes SoE parameters of a drive | NetID of the master, port = address of the slave, 0xF420 | [documented](https://infosys.beckhoff.com/content/1033/tcsystemmanager/1089026187.html) | no / no | no / – | no / no | no / – | no / – | no / no | raw / – | no / no | yes / no | yes / yes |
 | **ethercat-master**<br>State, slaves, errors and frame counters of an EtherCAT master | NetID of the master, port 0xFFFF, index groups 0x3, 0x6, 0x7, 0x9, 0xC, 0x11 and 0x12 | [documented](https://infosys.beckhoff.com/content/1033/tcsystemmanager/1089026187.html) | no / no | no / – | no / no | part / – | no / – | no / no | no / – | no / no | yes / no | yes / yes |
 | **ipc-diagnostics**<br>Hardware data of the IPC (MDP): CPU, memory, temperature | port 10000, sum read 0xF304 and sum write 0xF305 | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/8.0.123) | no / no | no / – | no / no | no / – | no / – | part / no | no / – | no / no | yes / no | yes / yes |
-| **nc**<br>Parameters, state and functions of the NC and its axes | port 500, index groups 0x1000 to 0x7300 + ID and 0xA000 + ID | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/713061899.html) | no / no | no / – | no / no | no / – | no / – | no / no | no / – | no / no | no / no | no / no |
+| **nc**<br>Parameters, state and functions of the NC and its axes | port 500, index groups 0x1000 to 0x7300 + ID and 0xA000 + ID | [documented](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/713061899.html) | no / no | no / – | no / no | no / – | no / – | no / no | no / – | no / no | yes / no | yes / yes |
 | **restart-detection**<br>Notices that TwinCAT was started again | port 10000, 0xF0 (240): a counter that changes | [header](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SysServAccess.cpp) | no / – | yes / – | no / – | yes / – | no / – | yes / – | no / – | no / – | no / – | yes / – |
 | **restart-wait**<br>Restarts TwinCAT and waits until it runs | port 10000: WriteControl, then 0xF0 until the counter changed | [header](https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SysServAccess.cpp) | no / – | part / – | no / – | yes / – | no / – | yes / – | no / – | no / – | yes / – | yes / – |
 | **redundancy-state**<br>State of a redundant controller | port 10000, 0xF0: the flags | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | no / – | yes / ? | no / – | no / no | yes / no | yes / yes |
@@ -594,6 +590,7 @@ What the clients do with each type: **D** describe, **R** read, **C** decode, **
 | **host-shutdown**<br>Shuts down or restarts the computer | port 10000, WriteControl with state 12 | observed | no / no | no / – | no / no | raw / – | no / – | raw / no | no / – | raw / no | yes / no | yes / yes |
 | **product-version**<br>Version of the TwinCAT that is installed | port 10000, 0xA0 (160) | [header](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123) | no / no | no / – | no / no | no / – | no / – | raw / no | no / – | no / no | yes / no | yes / yes |
 | **boot-project**<br>Archives of the boot project: with checksums, compared before a restore | the file service, with a format of go-ads | [extension](https://github.com/otfabric/go-ads/blob/main/docs/adr/0017-boot-project-archives.md) | no / – | no / – | no / – | no / – | no / – | no / – | no / – | no / – | yes / – | yes / – |
+| **capture-analysis**<br>Recordings of ADS traffic explained: requests with their answers, times, errors and names | pcap, pcapng and Network Monitor files | [extension](https://github.com/otfabric/go-ads/blob/main/docs/adr/0019-analysis-of-captures.md) | no / – | no / – | no / – | no / – | no / – | no / – | no / – | no / – | yes / – | yes / – |
 
 ### Transactions of OT Fabric (contract version 0, not from Beckhoff)
 
@@ -620,12 +617,12 @@ Each line has the number of cases of this repository for the feature, and the pa
 | reconnect | none | none | none | none | none | behaviour / – | behaviour / – | no |
 | local-router | none | none | none | none | none | behaviour / – | behaviour / behaviour | no |
 | own-router | none | none | none | none | none | – / partial | partial / partial | no |
-| ams-serial | none | none | none | none | none | – / – | – / – | no |
+| ams-serial | none | none | none | none | none | own / – | own / own | no |
 | secure-ads | none | none | none | none | none | partial / partial | partial / partial | no |
 | mqtt | none | none | none | none | none | partial / partial | partial / partial | no |
 | unidirectional-route | none | none | none | none | none | – / – | own / none | no |
 | mqtt-tls | none | none | none | none | none | own / own | own / own | no |
-| router-note | none | none | none | none | none | – / – | own / – | no |
+| router-note | none | none | none | none | none | – / – | own / own | no |
 | relative-net-id | none | none | none | none | none | – / – | own / – | no |
 | secure-ads-login | none | none | none | none | none | own / – | own / behaviour | no |
 | unix-socket | none | none | none | none | none | behaviour / – | behaviour / behaviour | no |
@@ -699,12 +696,12 @@ Each line has the number of cases of this repository for the feature, and the pa
 | handle-get-ex | none | none | none | none | none | – / – | own / partial | no |
 | address-by-handle | none | none | none | none | none | – / – | – / – | no |
 | value-by-handle-masked | none | none | none | none | none | – / – | – / – | no |
-| json | none | none | none | none | none | – / – | own / – | no |
+| json | none | none | none | none | none | – / – | own / own | no |
 | image-size | none | none | none | none | none | own / own | own / own | no |
 | retain-data-area | none | none | none | none | none | – / own | own / own | no |
 | image-clear | none | none | none | none | none | – / – | – / – | no |
 | image-exchange | none | none | none | none | none | – / – | – / – | no |
-| json-dom | none | none | none | none | none | – / – | own / – | no |
+| json-dom | none | none | none | none | none | – / – | own / own | no |
 | bit-by-address | none | none | none | none | none | own / own | own / own | no |
 | image-watchdog | none | none | none | none | none | – / – | – / – | no |
 | pattern-search | none | none | none | none | none | behaviour / – | partial / – | no |
@@ -852,7 +849,7 @@ Each line has the number of cases of this repository for the feature, and the pa
 | soe | none | none | none | none | none | own / – | own / own | no |
 | ethercat-master | none | none | none | none | none | own / – | own / partial | no |
 | ipc-diagnostics | none | none | none | none | none | own / – | own / own | no |
-| nc | none | none | none | none | none | – / – | – / – | no |
+| nc | none | none | none | none | none | own / – | own / own | no |
 | restart-detection | none | none | none | none | none | – / – | own / – | no |
 | restart-wait | none | none | none | none | none | own / – | own / – | no |
 | redundancy-state | none | none | none | none | none | none / – | own / own | no |
@@ -868,6 +865,7 @@ Each line has the number of cases of this repository for the feature, and the pa
 | host-shutdown | none | none | none | none | none | own / – | own / own | no |
 | product-version | none | none | none | none | none | own / – | own / own | no |
 | boot-project | none | none | none | none | none | own / – | own / – | no |
+| capture-analysis | none | none | none | none | none | own / – | own / – | no |
 
 ### Transactions of OT Fabric (contract version 0, not from Beckhoff)
 

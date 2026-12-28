@@ -1,6 +1,6 @@
 # Compatibility
 
-What `make matrix` checks: every client against every server, with the 291 cases of [tests/](../tests). CI runs it on linux/amd64 and linux/arm64, and compares every outcome with the recorded one. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
+What `make matrix` checks: every client against every server, with the 312 cases of [tests/](../tests). CI runs it on linux/amd64 and linux/arm64, and compares every outcome with the recorded one. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
 
 [FUNCTIONALITY.md](FUNCTIONALITY.md) has the same results by feature, with what each library has beyond them.
 

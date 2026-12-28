@@ -1605,6 +1605,13 @@
      "mechanism": "the file service, with a format of go-ads",
      "basis": "extension",
      "source": "https://github.com/otfabric/go-ads/blob/main/docs/adr/0017-boot-project-archives.md"
+    },
+    {
+     "id": "service.capture-analysis",
+     "title": "Recordings of ADS traffic explained: requests with their answers, times, errors and names",
+     "mechanism": "pcap, pcapng and Network Monitor files",
+     "basis": "extension",
+     "source": "https://github.com/otfabric/go-ads/blob/main/docs/adr/0019-analysis-of-captures.md"
     }
    ]
   },
