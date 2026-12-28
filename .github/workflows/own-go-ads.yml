@@ -11,8 +11,8 @@ run-name: "Build ads-interop-otfabric from the latest go-ads, by @${{ github.act
 # The harness Release workflow and manifest.json do not contain this image,
 # and its results are never recorded in the functionality matrix: they say
 # "gate": "otfabric", and each result with the image says by its pair whether
-# it is independent verification of go-ads (a reference on the other side) or
-# internal (go-ads on both). The summary of a run has the two apart.
+# it is independent verification of go-ads (another engine on the other side)
+# or internal (the engine of go-ads on every side). The summary of a run has the two apart.
 on:
   workflow_dispatch:
 
@@ -150,8 +150,8 @@ jobs:
         run: |
           {
             echo
-            echo "Per pair. **Independent verification**: go-ads with an independent implementation on the other side."
-            echo "**Internal**: go-ads with go-ads. Neither is recorded in the functionality matrix of this repository,"
+            echo "Per pair, by the engine that each side declares. **Independent verification**: go-ads with another engine on the other side."
+            echo "**Internal**: the engine of go-ads on every side. Neither is recorded in the functionality matrix of this repository,"
             echo "and the image is never one of its independent implementations. adsctl with go-ads is not run here."
             echo
             echo "| Run | Evidence | pass | known difference | unsupported | not tested | fail | infra-error |"

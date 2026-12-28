@@ -273,10 +273,11 @@ Seen as well, with a client that is not an adapter: the .NET server keeps the no
 
 ## OT Fabric's own stack
 
-`ghcr.io/otfabric/ads-interop-otfabric` is go-ads behind the same contract ([own/go-ads/README.md](../own/go-ads/README.md)). It is no reference and never one of the independent implementations, and nothing on this page counts it. What a result with it is worth depends on the pair:
+`ghcr.io/otfabric/ads-interop-otfabric` is go-ads behind the same contract ([own/go-ads/README.md](../own/go-ads/README.md)). It is no reference and never one of the independent implementations, and nothing on this page counts it. What a result with it is worth depends on the pair, and on the protocol engine that each side declares in `versions.yaml`, not on the name of an adapter:
 
-- **go-ads with go-ads** is internal evidence: the stack agrees with itself. The result says `"evidenceClass": "internal"`, and in the terms of the [functionality matrix](FUNCTIONALITY.md) it is at most the letter O.
-- **go-ads with a reference** is independent verification of go-ads: the other side is an independent implementation. The result says `"evidenceClass": "independent"`. It is evidence about go-ads and no second opinion about the reference.
-- **adsctl with go-ads** is the full stack end to end. It is not run here; adsctl has those tests.
+- **The engine of go-ads on every side** is internal evidence: the engine agrees with itself. The result says `"evidenceClass": "internal"`, and in the terms of the [functionality matrix](FUNCTIONALITY.md) it is at most the letter O. Anything that wraps go-ads is the same engine.
+- **go-ads with another engine** is independent verification of go-ads. The result says `"evidenceClass": "independent"`. It is evidence about go-ads and no second opinion about the reference.
+- **adsctl with go-ads** is the full stack end to end, and internal, because adsctl wraps go-ads. It is not run here; adsctl has those tests.
+- **Recorded device traffic** is a category of its own, apart from both: it says what a device sent, not whether two live implementations agree. No result here has it.
 - No table above has any of these results, and no number. They are in `reports/gate/` of a run of `own/go-ads/Makefile`, they say `"gate": "otfabric"`, and `scripts/functionality.py record` refuses them. They are published in the summary and the artefacts of the workflow **Own stack (go-ads)**, the two classes apart, and go-ads records its claims from there in its own repository.
 - Its known differences are apart from the tables of `tests/`, in `own/go-ads/`, with the same columns. Where a reference does with it what it does with another server, the line has the id of this page.

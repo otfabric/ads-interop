@@ -93,15 +93,17 @@ make -f own/go-ads/Makefile smoke interop secure mqtt     # GATE=otfabric
 
 With `GATE`, matrix, secure and mqtt run only the pairs with that adapter, as the adapters declare them: it as client against every reference server, every reference client against it, and it against itself. No pair of two references runs, nothing is compared with the recorded outcomes, and `GATE_TABLES` adds the known differences of `own/go-ads/` to those of `tests/`. The results go to `reports/gate/<run>/results.json` and say `"gate": "otfabric"`.
 
-What a result is worth is judged for each pair, not for the adapter, and each result with the own stack on a side says which it is:
+What a result is worth is judged for each pair, by the protocol engine on each side, never by the name of an adapter. Each result with the engine of the own stack on a side says which it is:
 
 | Pair | `evidenceClass` | What it is |
 |---|---|---|
-| The own stack on both sides, and the cases of its image alone | `internal` | Internal interoperability evidence: the stack agrees with itself |
-| The own stack on one side, a reference on the other | `independent` | Independent verification of the own stack: the other side is an independent implementation |
-| A result without the own stack (the reference that smoke checks as the other side) | none | No result about the own stack |
+| The same engine on every side: the own stack with itself, the cases of its image alone, or anything that wraps its engine | `internal` | Internal interoperability evidence: the engine agrees with itself |
+| The own engine on one side, another engine on the other | `independent` | Independent verification of the own stack |
+| A result without the own engine (the reference that smoke checks as the other side) | none | No result about the own stack |
 
-The last lines of a run count the two classes apart. The command-line program of the own stack against its library, the full stack end to end, is not run here: that program has those tests in its own repository.
+The engine of an adapter is what `versions.yaml` declares: `engine`, or `engine_client` and `engine_server` where an upstream has two, and its `upstream` without that. pyads, for one, has the engine of AdsLib as client and its own as server. `functionality.engines()` reads it and `interop_result.classify()` derives the class, both with unit tests; `make check` holds the engines against `wire` of the functionality matrix. A wrapper around the own engine, such as its command-line program, is internal with it under whatever name; that program against its library is not run here, and has those tests in its own repository.
+
+The last lines of a run count the two classes apart. Recorded device traffic is a third category, apart from both classes: it says what a device sent, not whether two live implementations agree. No result here has it, a repository that has such recordings reports them apart from its live results, and the functionality matrix has no letter for it yet.
 
 Neither class is recorded in this repository. `scripts/functionality.py record` refuses a result with `gate` or with an own implementation in it, so the tables and counts of `docs/FUNCTIONALITY.md` and `docs/COMPATIBILITY.md` are of the references among each other only. The results are published by the workflow **Own stack (go-ads)**: its summary has the two classes apart, for both architectures, and its artefacts `own-go-ads-documents-<arch>` have the documents. The repository of the library takes its claims from there.
 

@@ -94,6 +94,11 @@ for dockerfile in adapters/*/Dockerfile own/*/Dockerfile; do
                 status=1
             fi
         done
+        # An engine that is declared is a name in quotes: the classes of evidence are derived from it.
+        engines=$(grep -E '^    engine(_client|_server)?:' <<<"${block}" || true)
+        if [[ -n "${engines}" ]] && grep -vqE '^    engine(_client|_server)?: "[^"]+"( +#.*)?$' <<<"${engines}"; then
+            echo "FAIL ${adapter}: versions.yaml has an engine that is no text in quotes"; status=1
+        fi
         case $(sed -nE 's/^    published: (true|false)( .*)?$/\1/p' <<<"${block}") in
             true) published="${published}${adapter} " ;;
             false) ;;

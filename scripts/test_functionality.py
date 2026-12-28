@@ -237,6 +237,25 @@ class Case(unittest.TestCase):
         # Nor is it among the implementations that the pages count as references with an adapter.
         self.assertNotIn("otfabric", functionality.Matrix().adapters)
 
+    def test_engines(self):
+        """The engine of each adapter, as versions.yaml declares it: the classes of evidence are derived from it."""
+        e = functionality.engines()
+        own = [n for n, v in e.items() if v["own"]]
+        self.assertEqual(own, functionality.own_implementations())
+        self.assertEqual(sorted(n for n in e if n not in own), sorted(set(sum(functionality.order(), []))))
+        # A binding has the engine of what it binds, as client only; the packages of one vendor are one engine.
+        self.assertEqual(e["pyads"]["client"], e["adslib"]["client"])
+        self.assertNotEqual(e["pyads"]["server"], e["pyads"]["client"])
+        self.assertEqual(e["beckhoff-dotnet-mqtt"], e["beckhoff-dotnet"])
+        # No reference has the engine of our own stack.
+        ours = {v[r] for v in e.values() if v["own"] for r in ("client", "server")}
+        self.assertFalse(ours & {v[r] for v in e.values() if not v["own"] for r in ("client", "server")})
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / "versions.yaml").write_text('implementations:\n  a:\n    upstream: "A lib"\n  b:\n    upstream: "B"\n    engine: "A lib"\n  c:\n    upstream: "C"\n'
+                                                     '    engine_client: "A lib"\nown_implementations:\n  ours:\n    upstream: "O"\n')
+            self.assertEqual(functionality.engines(pathlib.Path(tmp)), {"a": {"client": "A lib", "server": "A lib", "own": False}, "b": {"client": "A lib", "server": "A lib", "own": False},
+                                                                "c": {"client": "A lib", "server": "C", "own": False}, "ours": {"client": "O", "server": "O", "own": True}})
+
     def test_record_has_every_outcome(self):
         m = functionality.Matrix()
         cases = functionality.every_case(functionality.ROOT)

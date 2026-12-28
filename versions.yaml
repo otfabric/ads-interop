@@ -9,6 +9,13 @@
 # package is its hash, and no commit is claimed for it here. published: true
 # is an image of a release (IMAGES of the Makefile): every licence here allows
 # redistribution, so there is no other value yet.
+#
+# engine is the protocol engine of an entry: the code that makes and reads the
+# ADS frames. Without it, it is the upstream of the entry. engine_client and
+# engine_server say it for one role, where an upstream has two. Two entries
+# with the same engine are one implementation of the protocol: a result of one
+# against the other shows that the engine agrees with itself. The evidence
+# class of a result with our own stack is derived from this (TESTING.md).
 
 interop_version: "0.13.0"
 contract_version: "1.12"       # docs/CONTAINER_CONTRACT.md
@@ -20,6 +27,7 @@ protocol:
 implementations:
   beckhoff-dotnet:
     upstream: "Beckhoff.TwinCAT.Ads, .SymbolicServer, .SystemServer, .TcpRouter, .ConfigurationProviders"
+    engine: "Beckhoff.TwinCAT.Ads"
     source: "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads"
     version: "8.0.123"          # packages.lock.json has the content hash of every package
     nupkg_content_hash: "f8qzwtFwNuR7acpionlLolvo+0qUJ/51KR2i212aMGjtHVxARFOddieKfpCKmmWPLfhT9k/WrOr/G666WILGaA=="   # Beckhoff.TwinCAT.Ads
@@ -70,6 +78,8 @@ implementations:
     roles: [client]
   pyads:
     upstream: "pyads"
+    engine_client: "Beckhoff AdsLib"   # the wheel has AdsLib, and the client calls it; the engine of the adapter adslib
+    engine_server: "pyads"             # its test server, written in Python
     source: "https://pypi.org/project/pyads/"
     version: "3.6.0"
     wheel_sha256: "5f92ea4821fce21a6a880e3bb0bdac4002c208bb7a00da578f1a0ba4128f635d"          # linux/amd64
@@ -81,6 +91,7 @@ implementations:
   # The last packages with ADS over MQTT, on the source of the adapter beckhoff-dotnet.
   beckhoff-dotnet-mqtt:
     upstream: "Beckhoff.TwinCAT.Ads, .AdsOverMqtt, .SymbolicServer, .SystemServer, .TcpRouter, .ConfigurationProviders"
+    engine: "Beckhoff.TwinCAT.Ads"   # the packages of the adapter beckhoff-dotnet, in an earlier version
     source: "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.AdsOverMqtt"
     version: "7.0.172"          # packages.lock.json has the content hash of every package
     nupkg_content_hash: "LihRcGuVs8VhgkQqHnQbLJ4hj2caUvB3/iN/QQb+6aO6vbmLL5SpBpzVG7wsrrBOeuw7l+hH8Bed9LBDIcAeug=="   # Beckhoff.TwinCAT.Ads.AdsOverMqtt
@@ -90,6 +101,7 @@ implementations:
     roles: [server, client]
   aioads:
     upstream: "aioads, with gmqtt"
+    engine: "aioads"            # gmqtt carries the frames and makes none
     source: "https://pypi.org/project/aioads/"
     version: "0.1.0"
     wheel_sha256: "356f3a14eb91087e00eae19a163dbd1699a81f73fccafea2572094e0f843c75b"
@@ -99,14 +111,15 @@ implementations:
 
 # OT Fabric's own stack behind the same contract. Not a reference, not in a
 # release of this repository and not in manifest.json, and never one of the
-# independent implementations. A result of it with a reference is independent
-# verification of the own stack, one of it with itself is internal
-# (own/go-ads/README.md); neither is recorded in docs/functionality. Built by
+# independent implementations. A result of it with another engine on the other
+# side is independent verification of the own stack, one with its engine on
+# every side is internal (own/go-ads/README.md); neither is recorded in docs/functionality. Built by
 # hand from the latest release of the library, so no version is pinned here,
 # and published by its own workflow, not by a release.
 own_implementations:
   otfabric:
     upstream: "go-ads"
+    engine: "go-ads"
     repository: "https://github.com/otfabric/go-ads"
     artifact: "go:github.com/otfabric/go-ads, go:github.com/otfabric/go-ads/adsmqtt"
     version: "latest releases, resolved when the image is built by hand"

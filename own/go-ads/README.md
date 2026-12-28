@@ -4,13 +4,15 @@
 
 **For testing only.** It serves ADS without authentication to every client that has a route, answers on UDP with a published password, and its Secure ADS uses the certificates that a test makes. Do not expose it to a network you do not control ([SECURITY.md](../../SECURITY.md)). Old images stay available, so check the [go-ads advisories](https://github.com/otfabric/go-ads/security/advisories) for the version you pull.
 
-**Not an independent implementation, and what its results are worth depends on the pair.** The image declares `upstream.independentEngine: false`, and it is never counted as one of the independent implementations of this repository. A result is judged by the two sides of its pair, not by the adapter:
+**Not an independent implementation, and what its results are worth depends on the pair.** The image declares `upstream.independentEngine: false`, and it is never counted as one of the independent implementations of this repository. A result is judged by the protocol engine on each side of its pair, as [versions.yaml](../../versions.yaml) declares it (`engine`), and never by the name of an adapter:
 
 | Pair | Evidence | In the results |
 |---|---|---|
-| go-ads with go-ads (`otfabric` on both sides, and the cases of the image alone) | **Internal.** It shows that the stack agrees with itself. In the terms of the [functionality matrix](../../docs/FUNCTIONALITY.md) that is at most the letter O | `"evidenceClass": "internal"` |
-| go-ads with an independent implementation (`otfabric` on one side, a reference on the other) | **Independent verification of go-ads.** The other side was written by somebody else, from the same protocol | `"evidenceClass": "independent"` |
-| [adsctl](https://github.com/otfabric/adsctl) with go-ads | **Full stack, end to end.** Not run here: the image contains the library and no command-line program. adsctl has those tests in its own repository | not in these results |
+| The engine of go-ads on every side: the image with itself, the cases of the image alone, or anything that wraps go-ads | **Internal.** It shows that the engine agrees with itself. In the terms of the [functionality matrix](../../docs/FUNCTIONALITY.md) that is at most the letter O | `"evidenceClass": "internal"` |
+| go-ads on one side, another engine on the other | **Independent verification of go-ads.** The other side was written by somebody else, from the same protocol | `"evidenceClass": "independent"` |
+| [adsctl](https://github.com/otfabric/adsctl) with go-ads | **Full stack, end to end, and internal**: adsctl wraps the engine of go-ads. Not run here: the image contains the library and no command-line program. adsctl has those tests in its own repository | not in these results |
+
+**Recorded device traffic is a category of its own**, apart from both classes. It answers another question: what a device sent, not whether two live implementations agree. No result of this image has it. go-ads has such recordings in its own repository and reports them apart from these results.
 
 Every result document of such a run says `"gate": "otfabric"` and, for the image, `"independent": false`; each result with the image on a side has its `evidenceClass`, and the last lines of a run count the two classes apart. Independent verification is evidence about go-ads. It is no second opinion about the reference, and it adds nothing to what the references confirm among each other: `scripts/functionality.py record` refuses these results, and no table, count or letter of [FUNCTIONALITY.md](../../docs/FUNCTIONALITY.md) or [COMPATIBILITY.md](../../docs/COMPATIBILITY.md) has them.
 

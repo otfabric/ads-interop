@@ -70,20 +70,30 @@ def evidence(root, text, sha=None):
     return "https://github.com/%s/blob/%s/%s" % (REPOSITORY, sha or git_sha(root), text)
 
 
-CLASSES = {"independent": "independent verification, %s with a reference", "internal": "internal, %s with itself"}
+CLASSES = {"independent": "independent verification, another engine on the other side", "internal": "internal, the same engine on every side"}
 
 
-def classify(results, own):
-    """Says of each result with one of our own implementations on a side what kind of evidence it is, per pair and not
-    per adapter: "independent" when an independent implementation is on the other side, "internal" when our own is on
-    every side. A result without one of ours gets nothing: it is one of the references among each other. What stands
-    between the two ("through") is no side, and "<adapter>, registered" is that adapter."""
-    own = set(own)
+def classify(results, engines):
+    """Says of each result with the engine of our own stack on a side what kind of evidence it is. It is derived from
+    the pair and from the engine that each side declares, never from the name of an adapter: "internal" when the same
+    engine is on every side (our stack with itself, or with anything that wraps its engine), "independent" when another
+    engine is on the other side. A result without an engine of ours gets nothing: it is one of the references among
+    each other.
+
+    engines is {adapter: {"client": engine, "server": engine, "own": bool}}, as functionality.engines gives it: an
+    adapter can have another engine as client than as server, and a role that is neither (one adapter alone) has
+    both. An adapter that is not in it has an engine of its own, with its name. What stands between the two
+    ("through") is no side, and "<adapter>, registered" is that adapter."""
+    ours = {e[role] for e in engines.values() if e["own"] for role in ("client", "server")}
     for r in results:
-        sides = {name.partition(",")[0] for role, name in r["roles"].items() if role != "through"}
+        found = set()
+        for role, text in r["roles"].items():
+            name = text.partition(",")[0]
+            entry = engines.get(name, {"client": name, "server": name})
+            found |= {entry[role]} if role in ("client", "server") else set() if role == "through" else {entry["client"], entry["server"]}
         r.pop("evidenceClass", None)
-        if sides & own:
-            r["evidenceClass"] = "internal" if sides <= own else "independent"
+        if found & ours:
+            r["evidenceClass"] = "internal" if found <= ours else "independent"
     return results
 
 

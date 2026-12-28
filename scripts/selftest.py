@@ -349,16 +349,16 @@ class Results:
                "results": sorted(self.rows, key=lambda r: (sorted(r["roles"].items()), r["id"]))}
         if GATE:
             doc["gate"] = GATE
-        # Per pair: our own stack with a reference is independent verification of it, and with itself it is not.
-        own = functionality.own_implementations(ROOT)
-        interop_result.classify(doc["results"], own)
+        # Per pair, by the engines that versions.yaml declares: our own stack with another engine is independent
+        # verification of it, and with its own engine on every side it is not.
+        interop_result.classify(doc["results"], functionality.engines(ROOT))
         out = REPORTS / self.suite
         out.mkdir(parents=True, exist_ok=True)
         interop_result.write(out / "results.json", doc)
         bad = interop_result.schema_errors(doc) + interop_result.problems(doc, floor)
         print("%s: %s" % (self.suite, ", ".join("%d %s" % (n, o) for o, n in doc["summary"].items() if n)))
         for kind, summary in interop_result.by_class(doc["results"]).items():
-            print("  %s: %s" % (interop_result.CLASSES[kind] % " and ".join(o for o in own if o in adapters), ", ".join("%d %s" % (n, o) for o, n in summary.items() if n)))
+            print("  %s: %s" % (interop_result.CLASSES[kind], ", ".join("%d %s" % (n, o) for o, n in summary.items() if n)))
         for line in bad:
             print("FAIL " + line)
         return 1 if bad else 0

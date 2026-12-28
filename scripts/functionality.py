@@ -84,6 +84,19 @@ def own_implementations(root=ROOT):
     return list(pins("own_implementations", (root / "versions.yaml").read_text(encoding="utf-8")))
 
 
+def engines(root=ROOT):
+    """The protocol engine of every adapter of versions.yaml, for each role: {adapter: {"client", "server", "own"}}. It is
+    what the entry declares (engine, or engine_client and engine_server where an upstream has two), and its upstream
+    without that. "own" says that the entry is one of our own stack. Two adapters with the same engine are one
+    implementation of the protocol, whatever their names are."""
+    text, out = (root / "versions.yaml").read_text(encoding="utf-8"), {}
+    for section in ("implementations", "own_implementations"):
+        for name, entry in pins(section, text).items():
+            engine = entry.get("engine") or entry.get("upstream") or name
+            out[name] = {"client": entry.get("engine_client") or engine, "server": entry.get("engine_server") or engine, "own": section == "own_implementations"}
+    return out
+
+
 def order(root=ROOT):
     """The adapters in the order of the Makefile: those of the matrix, and those of ADS over MQTT."""
     text = (root / "Makefile").read_text(encoding="utf-8")
@@ -540,6 +553,14 @@ class Matrix:
         matrix, mqtt = order(self.root)
         names = list(dict.fromkeys(matrix + mqtt))
         entries = pins("implementations", self.versions)
+        # The engines of versions.yaml and "wire" of the matrix say the same of a client that uses the stack of another.
+        declared = engines(self.root)
+        for name in (n for n in names if n in self.implementations and n in declared):
+            wire = self.implementations[name]["wire"]
+            if wire in declared and declared[name]["client"] != declared[wire]["client"]:
+                yield "%s uses the stack of %s (wire), and versions.yaml gives its client the engine %s, not %s" % (name, wire, declared[name]["client"], declared[wire]["client"])
+            if wire == "own" and any(declared[name]["client"] == e["client"] for other, e in declared.items() if other != name and self.implementations.get(other, {}).get("wire") == "own"):
+                yield "%s has a stack of its own (wire), and versions.yaml gives its client the engine of another adapter: %s" % (name, declared[name]["client"])
         if sorted(names) != sorted(entries):
             yield "the Makefile has the adapters %s, and versions.yaml %s" % (sorted(names), sorted(entries))
         readme = (self.root / "README.md").read_text(encoding="utf-8")
@@ -691,9 +712,10 @@ The basis of a feature is `documented` when a page or manual of Beckhoff describ
 """
 
 OWN = ("**OT Fabric's own stack is not counted here.** It runs behind the same contract as the adapter `%(adapter)s` (`%(image)s`), built from "
-       "[%(build)s](../%(build)s/README.md), with the same cases, against every reference and against itself. What such a result is worth depends on its pair: "
-       "with a reference on the other side it is independent verification of the own stack (`\"evidenceClass\": \"independent\"`), and with the own stack on both sides "
-       "it is internal (`\"evidenceClass\": \"internal\"`). Neither is recorded here. The results say `\"gate\": \"%(adapter)s\"`, go to `reports/gate`, and `make record` "
+       "[%(build)s](../%(build)s/README.md), with the same cases, against every reference and against itself. What such a result is worth depends on its pair, and on the protocol engine "
+       "that each side declares, not on the name of an adapter: with another engine on the other side it is independent verification of the own stack "
+       "(`\"evidenceClass\": \"independent\"`), and with the same engine on every side, the own stack or a wrapper around it, it is internal (`\"evidenceClass\": \"internal\"`). "
+       "Recorded device traffic is a third category, apart from both: it says what a device sent, not whether two live implementations agree. None of the three is recorded here. The results say `\"gate\": \"%(adapter)s\"`, go to `reports/gate`, and `make record` "
        "refuses them, so none of them is in a table, a count or a letter of this page or of the pages below, and `%(adapter)s` is never one of the independent implementations "
        "that confirm a feature. They are published with the run that took them: in the summary and the artefacts of the workflow of [%(build)s](../%(build)s/README.md).")
 
