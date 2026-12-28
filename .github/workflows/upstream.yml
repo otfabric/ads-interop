@@ -43,8 +43,9 @@ jobs:
       - name: Resolve the pin against upstream
         id: resolve
         # bash: -eo pipefail, so that a failing lookup fails this job too.
+        # A registry that is rate limiting or down is asked again.
         shell: bash
-        run: scripts/latest-upstream.py "${{ matrix.adapter }}" | tee -a "$GITHUB_OUTPUT"
+        run: scripts/retry.sh scripts/latest-upstream.py "${{ matrix.adapter }}" | tee -a "$GITHUB_OUTPUT"
       - name: Build and test at the latest release
         id: test
         if: steps.resolve.outputs.update == 'yes'

@@ -37,6 +37,8 @@ transient+='|net/http: request canceled|TLS handshake|could not resolve host|Cou
 transient+='|Temporary failure resolving|Could not connect to|Connection timed out|Connection reset'
 transient+='|Failed to fetch http|Could not transfer artifact|Transfer failed|proxy\.golang\.org.*(timeout|5[0-9][0-9])'
 transient+='|The requested URL returned error: (429|5[0-9][0-9])|RPC failed|early EOF'
+# Python's urllib, for the lookups of latest-upstream.py.
+transient+='|HTTP Error (429|5[0-9][0-9]):|urlopen error .*(timed out|Connection refused)|TimeoutError: '
 
 log=$(mktemp)
 trap 'rm -f "${log}"' EXIT
