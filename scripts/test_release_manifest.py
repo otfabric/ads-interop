@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """Tests of scripts/release-manifest.py, which writes the release's
-manifest.json and refuses a release without the digest of every adapter of
-ADAPTERS in the Makefile."""
+manifest.json and refuses a release without the digest of every image that the
+Makefile publishes."""
 
 import json
 import os
@@ -17,8 +17,9 @@ ROOT = os.path.dirname(HERE)
 SCRIPT = os.path.join(HERE, "release-manifest.py")
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
-with open(os.path.join(ROOT, "Makefile")) as f:
-    ADAPTERS = re.search(r"^ADAPTERS \?= (.+)$", f.read(), re.M).group(1).split()
+# What make digests lists, and not a second reading of the Makefile.
+ADAPTERS = re.search(r"for a in ([a-z0-9 -]+); do", subprocess.run(
+    ["make", "--dry-run", "digests"], cwd=ROOT, capture_output=True, text=True, check=True).stdout).group(1).split()
 
 
 def digest(n):

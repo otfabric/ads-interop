@@ -7,6 +7,7 @@ import copy
 import importlib.util
 import io
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -234,6 +235,11 @@ class ReleaseResults(unittest.TestCase):
         self.refused("%s: 0 passing" % lost, "smoke")
         self.change("secure", "amd64", lambda d: d["implementations"].pop())
         self.refused("adapters is", "secure", "amd64")
+
+    def test_the_workflow_attaches_every_suite(self):
+        text = (release.ROOT / ".github" / "workflows" / "release.yml").read_text()
+        lists = re.findall(r"\{([a-z,]+)\}-\{amd64,arm64\}\.json", text)
+        self.assertEqual([set(x.split(",")) for x in lists], [set(release.SUITES)] * 2)
 
     def test_usage(self):
         for args in ((), ("check", COMMIT, "riscv", "x"), ("collect", COMMIT, "x"), ("x", "x", "x", "x")):
