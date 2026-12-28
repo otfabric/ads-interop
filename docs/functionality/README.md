@@ -62,6 +62,8 @@ A feature that no reference has can still be here, with the project it is known 
 | `dependency` | It did not run: the case before it wrote nothing, so there is nothing to read back |
 | `not-tested` | It did not run: the server does not have the fixture |
 
+`mqtt.json` is the same for `make mqtt`. A pair with a relay between its sides has it in the middle, as in `aioads > relay > beckhoff-dotnet-mqtt`, and is no direct interoperability.
+
 In the results of a run, `dependency` and `not-tested` are both `not-tested`, with the reason.
 
 ## Levels

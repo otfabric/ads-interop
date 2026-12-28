@@ -145,12 +145,21 @@ A pair of one project is no independent evidence. The test target has a state an
 
 `make mqtt` runs the cases of the fixtures `baseline` and `types` through a broker, Mosquitto 2.1.4, and then what happens without a device, a network or the broker.
 
-| Client | Server | Passes | Known differences |
-|---|---|---|---|
-| beckhoff-dotnet-mqtt | beckhoff-dotnet-mqtt | 247 | 3 |
-| aioads | beckhoff-dotnet-mqtt, through a relay | 138 | 18 |
+| Client | Server | Way | Passes | Known differences | Unsupported by a side | Not tested, for what came before |
+|---|---|---|---|---|---|---|
+| beckhoff-dotnet-mqtt | beckhoff-dotnet-mqtt | Direct, one project | 247 | 3 | 18 | 4 |
+| aioads | beckhoff-dotnet-mqtt | Direct | 3 | 1 | 0 | 2 |
+| aioads | beckhoff-dotnet-mqtt | Through a relay | 135 | 17 | 50 | 64 |
 
-The first pair is one project, and no independent evidence. The second pair does **not** work without help:
+**The two do not work together.** The three direct passes are about a missing device, another network and no broker: there is no answer in any of them. What passes through the relay shows that each understands the messages of the other, and is no direct interoperability. The results have `"through": "relay"` in the roles of such a case, `functionality/mqtt.json` has the relay in the name of the pair, and the results of a release count them apart.
+
+| Implementation | Independence | Transport here |
+|---|---|---|
+| beckhoff-dotnet, version 8 | A reference | TCP, Secure ADS |
+| beckhoff-dotnet-mqtt, version 7 | The same project: it adds a transport and no independent evidence | MQTT |
+| aioads | A reference of its own | MQTT; it also has TCP, which is not tested here yet |
+
+What was found:
 
 - **`answers-on-ams`**: the packages of Beckhoff answer on `<network>/<NetID>/ams` and publish the document of a device without the retain flag. aioads listens for answers on `<network>/<NetID>/ams/res` only, and sends nothing to a device whose document it has not seen. So neither knows of the other. `make mqtt` shows that first. Then it puts a program between the two, [in the script](../scripts/selftest.py), that repeats the documents with the flag and the answers on `ams/res`, and changes no message. An implementation that is to work with both has to answer where each of them listens.
 - **`no-reconnect`**: a server of these packages does not come back after the broker was restarted, in two minutes. It has to be started again, and has its place again then.

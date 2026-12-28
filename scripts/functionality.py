@@ -540,7 +540,8 @@ def digest(results, capabilities=None, fixtures=None):
     for r in results["results"]:
         case = cases.setdefault(r["id"].partition(".")[2], {})
         why = r.get("reason", "").partition(":")[0]
-        case["%s > %s" % (r["roles"]["client"], r["roles"]["server"])] = "dependency" if r["outcome"] == "not-tested" and why == "dependency" else r["outcome"]
+        way = [r["roles"][k] for k in ("client", "through", "server") if k in r["roles"]]  # what stood between the two is part of the pair
+        case[" > ".join(way)] = "dependency" if r["outcome"] == "not-tested" and why == "dependency" else r["outcome"]
     doc = {"schemaVersion": "1.0"}
     for key, field in (("interopVersion", "interopVersion"), ("contractVersion", "contractVersion")):
         if field in results:

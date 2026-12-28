@@ -3,6 +3,7 @@
 """Tests of scripts/release-results.py, which refuses a release whose results are missing, incomplete or not a pass."""
 
 import contextlib
+import copy
 import importlib.util
 import io
 import json
@@ -46,7 +47,13 @@ def rows(suite):
     if suite == "matrix":
         return [row(suite, case, *pair.split(" > "), outcome) for case, v in recorded.items() for pair, outcome in v.items()]
     if suite == "mqtt":
-        return [row(suite, case, *pair.split(" > "), outcome) for case, v in selftest.mqtt_recorded().items() for pair, outcome in v.items()]
+        out = []
+        for case, v in selftest.mqtt_recorded().items():
+            for pair, outcome in v.items():
+                client, *through, server = pair.split(" > ")
+                out.append(row(suite, case, client, server, outcome))
+                out[-1]["roles"].update({"through": t for t in through})
+        return out
     differences = {tuple(d[:3]) for d in selftest.table("secure-differences.tsv", 5)}
     out = []
     for c, s in selftest.SECURE_PAIRS["shared-ca"]:
@@ -126,6 +133,7 @@ class ReleaseResults(unittest.TestCase):
             for arch in release.MACHINES:
                 self.assertEqual((self.tmp / "out" / ("%s-%s.json" % (suite, arch))).read_bytes(), self.path(suite, arch).read_bytes())
         text = (self.tmp / "out" / "results.md").read_text()
+        self.assertRegex(text, r"\| aioads \| beckhoff-dotnet-mqtt \| direct \| 3 pass, .*\n\| aioads \| beckhoff-dotnet-mqtt \| relay \| 135 pass, ")
         self.assertIn("| secure.client-of-another-ca | adslib > beckhoff-dotnet | pass | pass |", text)
         self.assertIn("| secure.name-of-the-server | adslib > beckhoff-dotnet | known-difference | known-difference |", text)
         self.assertIn("No TwinCAT runtime or router was tested.", text)
@@ -172,6 +180,19 @@ class ReleaseResults(unittest.TestCase):
             self.change("mqtt", "arm64", lambda d: change(d["results"]))
             self.refused("no result|2 results|is recorded", "mqtt")
             self.change("mqtt", "arm64", lambda d: d.update(results=self.ROWS["mqtt"]))
+
+    def test_a_relayed_result_is_no_direct_one(self):
+        """Neither can stand for the other, and the summary counts them apart."""
+        direct, relayed = [[r for r in self.ROWS["mqtt"] if r["roles"]["client"] == "aioads" and ("through" in r["roles"]) == t] for t in (False, True)]
+        self.assertEqual({r["id"] for r in direct}, {"mqtt." + c for c in selftest.MQTT_CASES})
+        self.assertEqual(next(r["outcome"] for r in direct if r["id"] == "mqtt.mqtt.direct"), "known-difference")
+        self.assertGreater(sum(r["outcome"] == "pass" for r in relayed), 100)
+        for change in (lambda r: r["roles"].pop("through"), lambda r: r["roles"].update(through="another")):
+            def one(d, change=change):
+                change(next(r for r in d["results"] if "through" in r["roles"]))
+            self.change("mqtt", "arm64", one)
+            self.refused("no result|no such", "mqtt")
+            self.change("mqtt", "arm64", lambda d: d.update(results=copy.deepcopy(self.ROWS["mqtt"])))
 
     def test_other_run(self):
         self.change("secure", "arm64", lambda d: d.update(gitSha="f" * 40))

@@ -120,6 +120,14 @@ def summary(docs):
     known = sorted({(w["id"], w["evidence"]) for a in archs for w in docs["secure", a].get("waivers", [])})
     if known:
         lines += ["", "Known differences with Secure ADS: %s." % ", ".join("[%s](%s)" % k for k in known)]
+    lines += ["", "### ADS over MQTT", "",
+              "*Direct*: the two talk to each other over the broker alone. *Relay*: a program of this repository stands between them, "
+              "so it shows that each understands the messages of the other, and **not** that they work together.", "",
+              "| Client | Server | Way | %s |" % " | ".join(archs), "|---|---|---|" + "---|" * len(archs)]
+    for client, through, _ in selftest.mqtt_ways():
+        way = {"client": client, "server": selftest.MQTT_SERVER, **({"through": through} if through else {})}
+        lines.append("| %s | %s | %s | %s |" % (client, selftest.MQTT_SERVER, through or "direct",
+                                                " | ".join(count([r for r in docs["mqtt", a]["results"] if r["roles"] == way]) for a in archs)))
     lines += ["", "No TwinCAT runtime or router was tested. The other adapters have no Secure ADS.", ""]
     return "\n".join(lines)
 

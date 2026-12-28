@@ -434,7 +434,7 @@ def judge(results, rid, roles, start, want, difference, operation, status, stdou
 def pair(net, results, caps, client, server, n, cases, known, fx, tls=None, mqtt=None, network=None):
     """Runs the cases of a table. With mqtt, the client is in the network that network says, or in that of the server."""
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
-    roles = {"client": client, "server": server}
+    roles = {"client": client, "server": server, **({"through": RELAY} if network else {})}
     name = start_server(net, server, server_ip, [ip], *(["--fixture", fx.name] if fx is not BASELINE else []), tls=tls, mqtt=mqtt)
     peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, tls, mqtt and (mqtt[0], network or mqtt[1]))
     not_done = set()
@@ -752,6 +752,7 @@ def secure(adapters):
 
 BROKER_IP, RELAY_IP = 2, 3
 MQTT_SERVER = "beckhoff-dotnet-mqtt"
+RELAY = "relay"  # in the roles of a result: the two did not talk to each other, so it shows no direct interoperability
 MQTT_CLIENTS = {"beckhoff-dotnet-mqtt": False, "aioads": True}  # and whether the relay is between the two
 MQTT_FIXTURES = ("baseline", "types")
 MQTT_CASES = ("mqtt.direct", "mqtt.other-network", "mqtt.no-device", "mqtt.no-broker", "mqtt.broker-restart", "mqtt.server-restart")
@@ -868,10 +869,21 @@ def mqtt_recorded():
     return json.loads((ROOT / "docs" / "functionality" / "mqtt.json").read_text())["cases"]
 
 
+def mqtt_ways():
+    """(client, what is between it and the server, its cases): the tables run directly or through the relay, and never both."""
+    tables = [c[0] for table_, _ in mqtt_suites() for c in table_]
+    for client, relayed in MQTT_CLIENTS.items():
+        yield client, None, [*([] if relayed else tables), *MQTT_CASES]
+        if relayed:
+            yield client, RELAY, tables
+
+
 def mqtt_problems(rows, recorded=None):
     """What keeps the results from being complete, and the outcomes that are not the recorded ones."""
-    cases = [c[0] for table_, _ in mqtt_suites() for c in table_] + list(MQTT_CASES)
-    yield from functionality.incomplete(rows, cases, [(c, MQTT_SERVER) for c in MQTT_CLIENTS])
+    way, ways = lambda r: (r["roles"]["client"], r["roles"].get("through")), list(mqtt_ways())
+    for client, through, cases in ways:
+        yield from functionality.incomplete([r for r in rows if way(r) == (client, through)], cases, [(client, MQTT_SERVER)])
+    yield from ("%s: no such pair" % r["id"] for r in rows if way(r) not in [w[:2] for w in ways])
     old = mqtt_recorded() if recorded is None else recorded
     for case, pairs in functionality.digest({"implementations": [], "results": rows})["cases"].items():
         for p, outcome in pairs.items():
@@ -908,6 +920,9 @@ def mqtt(adapters):
         doc = functionality.digest({"implementations": [], "results": results.rows})["cases"]
         (ROOT / "docs" / "functionality" / "mqtt.json").write_text(json.dumps({"schemaVersion": "1.0", "cases": doc}, indent=1) + "\n")
     problems += mqtt_problems(results.rows)
+    for c, through, _ in mqtt_ways():
+        rows = [r["outcome"] for r in results.rows if (r["roles"]["client"], r["roles"].get("through")) == (c, through)]
+        print("%s > %s, %s: %s" % (c, server, through or "direct", ", ".join("%d %s" % (rows.count(o), o) for o in interop_result.OUTCOMES if o in rows)))
     for (c, s), why in broken + [(("all", "all"), p) for p in problems]:
         results.add("harness", {"client": c, "server": s}, "infra-error", time.monotonic(), why)
     return results.finish(caps, floor=60 * len(MQTT_CLIENTS))
