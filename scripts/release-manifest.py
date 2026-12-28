@@ -8,8 +8,8 @@ The release workflow puts the notes of the version (scripts/release-notes.sh)
 in front of the images part.
 
 The digests file holds one "<adapter> <sha256:...>" line per published
-multi-arch image (make digests): exactly one for each adapter of ADAPTERS in
-the Makefile, or the release is refused. Upstream pins are read from the
+multi-arch image (make digests): exactly one for each adapter of ADAPTERS
+and MQTT_ADAPTERS in the Makefile, or the release is refused. Upstream pins are read from the
 adapter Dockerfiles, the contract and fixture versions from versions.yaml.
 """
 
@@ -36,10 +36,14 @@ def manifest_value(key):
 
 
 def published():
-    match = re.search(r"^ADAPTERS \?= (.+)$", (ROOT / "Makefile").read_text(), re.M)
-    if not match:
-        raise SystemExit("the Makefile has no ADAPTERS ?= line")
-    return match.group(1).split()
+    """The adapters with an image, each once."""
+    adapters = []
+    for name in ("ADAPTERS", "MQTT_ADAPTERS"):
+        match = re.search(rf"^{name} \?= (.+)$", (ROOT / "Makefile").read_text(), re.M)
+        if not match:
+            raise SystemExit(f"the Makefile has no {name} ?= line")
+        adapters += match.group(1).split()
+    return list(dict.fromkeys(adapters))
 
 
 def main():
@@ -57,7 +61,7 @@ def main():
     if sorted(listed) != sorted(expected):
         missing = [a for a in expected if a not in listed]
         extra = sorted({a for a in listed if a not in expected or listed.count(a) > 1})
-        raise SystemExit(f"{digests_file} does not list each adapter of ADAPTERS in the Makefile once:"
+        raise SystemExit(f"{digests_file} does not list each adapter of the Makefile once:"
                          f" missing {' '.join(missing) or 'none'}; not published or repeated {' '.join(extra) or 'none'}")
     digests = dict(lines)
 

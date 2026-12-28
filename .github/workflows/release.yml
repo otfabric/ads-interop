@@ -130,8 +130,8 @@ jobs:
           make -s digests | tee digests.txt
           scripts/release-manifest.py "$VERSION" "$GITHUB_SHA" digests.txt manifest.json images.md
           { scripts/release-notes.sh "$VERSION"; echo; cat results.md; echo; cat images.md; } > notes.md
-          sha256sum manifest.json results.md {smoke,matrix,secure}-{amd64,arm64}.json > checksums.txt
+          sha256sum manifest.json results.md {smoke,matrix,secure,mqtt}-{amd64,arm64}.json > checksums.txt
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "ads-interop $VERSION" --notes-file notes.md manifest.json results.md {smoke,matrix,secure}-{amd64,arm64}.json checksums.txt
+        run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "ads-interop $VERSION" --notes-file notes.md manifest.json results.md {smoke,matrix,secure,mqtt}-{amd64,arm64}.json checksums.txt
