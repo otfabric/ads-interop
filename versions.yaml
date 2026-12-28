@@ -1,6 +1,14 @@
 # Machine-readable version manifest for ads-interop.
 # Upstream pins and base image digests are release inputs; nothing floats.
 # scripts/check-versions.sh fails when this file disagrees with the Dockerfiles.
+#
+# How each upstream is pinned: by version, and by the hash of the artifact that
+# the lock file of its adapter has (nupkg_content_hash, crate_sha256,
+# tarball_integrity, wheel_sha256, jar_sha256). revision is the commit, where
+# the build fetches one (adslib) or the release names one (plc4x); a registry
+# package is its hash, and no commit is claimed for it here. published: true
+# is an image of a release (IMAGES of the Makefile): every licence here allows
+# redistribution, so there is no other value yet.
 
 interop_version: "0.13.0"
 contract_version: "1.12"       # docs/CONTAINER_CONTRACT.md
@@ -13,8 +21,11 @@ implementations:
   beckhoff-dotnet:
     upstream: "Beckhoff.TwinCAT.Ads, .SymbolicServer, .SystemServer, .TcpRouter, .ConfigurationProviders"
     source: "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads"
-    version: "8.0.123"          # packages.lock.json has the content hashes
-    license: "MIT"
+    version: "8.0.123"          # packages.lock.json has the content hash of every package
+    nupkg_content_hash: "f8qzwtFwNuR7acpionlLolvo+0qUJ/51KR2i212aMGjtHVxARFOddieKfpCKmmWPLfhT9k/WrOr/G666WILGaA=="   # Beckhoff.TwinCAT.Ads
+    license: "MIT"              # a licence file in each package, no SPDX expression
+    license_sha256: "2c054dee8bb260c9dd57d4728041f96f182eb474f254a6f16c75e6aa02b05d6e"   # of that file; the build compares it
+    published: true
     roles: [server, client]
   adslib:
     upstream: "Beckhoff AdsLib"
@@ -22,6 +33,7 @@ implementations:
     version: "v113.0.33-125-g86429369"   # 125 commits after that tag: it has no function to rename a file
     revision: "86429369ae9ab01c51ab12c551fb72a7a7caa398"
     license: "MIT"
+    published: true
     roles: [client]
   ads-rs:
     upstream: "ads (ads-rs)"
@@ -29,6 +41,7 @@ implementations:
     version: "0.4.4"
     crate_sha256: "a4959a41a182e57ce11b83058b6c7838ca65ea648d3142d86928431f26896738"
     license: "MIT OR Apache-2.0"
+    published: true
     roles: [server, client]     # the server is the test device in the crate's sources
   ads-client:
     upstream: "ads-client"
@@ -36,6 +49,7 @@ implementations:
     version: "2.2.0"
     tarball_integrity: "sha512-HTDVQkjs2bJUriyfzgL8gCIy9fIXSdm7r97x7cTEFql0z3lxQhmz8LcqFTVzC4bBjlWT1t7F9AGKKNLiwWgKfQ=="
     license: "MIT"
+    published: true
     roles: [client]
   ads-async:
     upstream: "ads-async"
@@ -43,6 +57,7 @@ implementations:
     version: "0.3.1"
     wheel_sha256: "756a1f01b63b027a43bd594f48c0243f3448f3a94eaff6145b6029da1aeb9478"
     license: "BSD-3-Clause (SLAC variant)"
+    published: true
     roles: [server, client]
   plc4x:
     upstream: "Apache PLC4X, plc4j-driver-ads"
@@ -51,6 +66,7 @@ implementations:
     revision: "ea229918f5d07700e04d7d69ab1645da679cb700"
     jar_sha256: "5e2276f99eb9c1209d95e86599e694492b9497be71072fe0396add6c5e771319"
     license: "Apache-2.0"
+    published: true
     roles: [client]
   pyads:
     upstream: "pyads"
@@ -59,14 +75,18 @@ implementations:
     wheel_sha256: "5f92ea4821fce21a6a880e3bb0bdac4002c208bb7a00da578f1a0ba4128f635d"          # linux/amd64
     wheel_aarch64_sha256: "92ee9a0f19f0d363a2c0f358331849e9598587b96549ac53ce730ea528ab204f"  # linux/arm64
     license: "MIT"
+    published: true
     roles: [server, client]     # the client is a binding of AdsLib, the server is Python
 
   # The last packages with ADS over MQTT, on the source of the adapter beckhoff-dotnet.
   beckhoff-dotnet-mqtt:
     upstream: "Beckhoff.TwinCAT.Ads, .AdsOverMqtt, .SymbolicServer, .SystemServer, .TcpRouter, .ConfigurationProviders"
     source: "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.AdsOverMqtt"
-    version: "7.0.172"          # packages.lock.json has the content hashes
-    license: "MIT"
+    version: "7.0.172"          # packages.lock.json has the content hash of every package
+    nupkg_content_hash: "LihRcGuVs8VhgkQqHnQbLJ4hj2caUvB3/iN/QQb+6aO6vbmLL5SpBpzVG7wsrrBOeuw7l+hH8Bed9LBDIcAeug=="   # Beckhoff.TwinCAT.Ads.AdsOverMqtt
+    license: "MIT"              # a licence file in each package, no SPDX expression
+    license_sha256: "2c054dee8bb260c9dd57d4728041f96f182eb474f254a6f16c75e6aa02b05d6e"   # of that file; the build compares it
+    published: true
     roles: [server, client]
   aioads:
     upstream: "aioads, with gmqtt"
@@ -74,12 +94,16 @@ implementations:
     version: "0.1.0"
     wheel_sha256: "356f3a14eb91087e00eae19a163dbd1699a81f73fccafea2572094e0f843c75b"
     license: "MIT"
+    published: true
     roles: [client]
 
 # OT Fabric's own stack behind the same contract. Not a reference, not in a
-# release of this repository and not in manifest.json; results with it are not
-# independent evidence (own/go-ads/README.md). Built by hand from the latest
-# release of the library, so no version is pinned here.
+# release of this repository and not in manifest.json, and never one of the
+# independent implementations. A result of it with a reference is independent
+# verification of the own stack, one of it with itself is internal
+# (own/go-ads/README.md); neither is recorded in docs/functionality. Built by
+# hand from the latest release of the library, so no version is pinned here,
+# and published by its own workflow, not by a release.
 own_implementations:
   otfabric:
     upstream: "go-ads"

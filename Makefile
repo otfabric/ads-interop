@@ -19,17 +19,19 @@ IMAGES := $(ADAPTERS) $(filter-out $(ADAPTERS),$(MQTT_ADAPTERS))
 image = $(REGISTRY)/ads-interop-$(1)
 export REGISTRY VERSION
 
-.PHONY: help check validate unittests consumer-check lint images smoke matrix secure mqtt selftest capabilities \
-        functionality functionality-check matrix-check record \
-        publish-arch publish-manifest digests clean FORCE
+.PHONY: help check validate unittests own-test consumer-check lint images smoke matrix secure mqtt selftest capabilities \
+        functionality functionality-check matrix-check record wire print-adapters release-notes check-release \
+        publish-arch publish-manifest digests clean clean-runs FORCE
 FORCE:
 
 help: ## This help
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z0-9_%-]+:.*?## / {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-check: validate unittests functionality-check consumer-check lint ## Every check that needs no image
+check: validate unittests own-test functionality-check consumer-check lint ## Every check that needs no image
 
 validate: ## versions.yaml agrees with the Dockerfiles, RELEASE.md has notes, the fixtures are valid
+	@[ -z "$(REQUIRE_SCHEMA)" ] || $(PYTHON) -c 'import jsonschema' 2>/dev/null \
+		|| { echo "REQUIRE_SCHEMA is set, but $(PYTHON) has no jsonschema package: nothing would be checked against schemas/"; exit 1; }
 	@scripts/check-versions.sh
 	@scripts/release-notes.sh > /dev/null && echo "ok   RELEASE.md has the notes of interop_version"
 	@$(PYTHON) scripts/fixture.py check
@@ -55,6 +57,18 @@ matrix-check: ## The last make matrix has the recorded outcomes
 
 unittests: ## Tests of the scripts
 	@$(PYTHON) -m unittest discover -q -s scripts -p 'test_*.py'
+
+# The adapters of our own stack have unit tests of their own, each the "test" of its Makefile. They need Go and no
+# Docker. SKIP_OWN=1 leaves them out and says so, for a machine without Go.
+SKIP_OWN ?=
+own-test: ## The unit tests of the adapters under own/ (SKIP_OWN=1 leaves them out)
+	@for m in own/*/Makefile; do \
+		[ -f $$m ] || continue; \
+		if [ -n "$(SKIP_OWN)" ]; then echo "skip $$(dirname $$m): SKIP_OWN is set, its unit tests did not run"; continue; fi; \
+		command -v go >/dev/null || { echo "$$(dirname $$m) has unit tests that need Go; SKIP_OWN=1 leaves them out"; exit 1; }; \
+		$(MAKE) -s -f $$m test >/dev/null || { echo "FAIL $$(dirname $$m): make -f $$m test"; exit 1; }; \
+		echo "ok   $$(dirname $$m): unit tests"; \
+	done
 
 # REQUIREMENTS.md R1. The pattern is split so that this file does not match itself.
 CONSUMER := go-a[d]s|adsct[l]
@@ -88,6 +102,30 @@ mqtt: ## ADS over MQTT, for the adapters that have it
 	@BASE_REGISTRY=$(BASE_REGISTRY) $(PYTHON) scripts/selftest.py mqtt $(MQTT_ADAPTERS)
 
 selftest: smoke matrix secure mqtt ## smoke, matrix, secure and mqtt
+
+smoke-%: FORCE ## The container contract for one adapter, e.g. smoke-adslib
+	@BASE_REGISTRY=$(BASE_REGISTRY) $(PYTHON) scripts/selftest.py smoke $*
+
+# For a look by hand: nothing is published to the host, and the container goes with Ctrl-C.
+run-%: FORCE ## Start the server of one adapter in the foreground, e.g. run-adslib
+	@docker run --rm --init --read-only --tmpfs /run/ads-interop:uid=10001 $(call image,$*):$(VERSION) server
+
+print-adapters: ## The adapters of a release, on one line
+	@echo $(IMAGES)
+
+release-notes: ## The notes of interop_version in RELEASE.md, as a release publishes them
+	@scripts/release-notes.sh
+
+check-release: check ## What a release checks before it pushes, on the results of the last make selftest of this machine
+	@scripts/release-results.py check "$$(git rev-parse HEAD)" $(ARCH) reports
+
+# Only what a run of this harness made: containers named <RUN_PREFIX>-<pid>-..., and the networks of that name that
+# carry its label. It ends a run that is still going on this machine, so it is no part of clean.
+RUN_PREFIX ?= ads-interop
+clean-runs: ## Remove the containers and networks that an interrupted run left (ends a run in progress)
+	@docker ps -aq --filter 'name=^/?$(RUN_PREFIX)-[0-9]+-' | xargs -r docker rm -f >/dev/null
+	@docker network ls -q --filter label=ads-interop=1 --filter 'name=^$(RUN_PREFIX)-[0-9]+$$' | xargs -r docker network rm >/dev/null
+	@echo "ok   nothing of a run of $(RUN_PREFIX) is left"
 
 capabilities: ## The capability document of every adapter
 	@for a in $(IMAGES); do docker run --rm $(call image,$$a):$(VERSION) print-capabilities || exit 1; done

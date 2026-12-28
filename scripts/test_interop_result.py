@@ -7,6 +7,12 @@ import unittest
 
 import interop_result as ir
 
+try:
+    import jsonschema  # noqa: F401
+    HAVE_SCHEMA = True
+except ImportError:
+    HAVE_SCHEMA = False
+
 
 def result(outcome, **kw):
     r = {"id": "suite.scenario", "suite": "suite", "roles": {"client": "a", "server": "b"},
@@ -70,6 +76,31 @@ class Verdict(unittest.TestCase):
         bad = copy.deepcopy(good)
         bad["results"][0]["id"] = "A display string"
         self.assertTrue(ir.schema_errors(bad))
+
+
+class EvidenceClass(unittest.TestCase):
+    """Per pair, not per adapter: our own stack with a reference, or with itself."""
+
+    def test_classes(self):
+        rows = [result("pass", roles=roles) for roles in (
+            {"client": "ours", "server": "ours"}, {"client": "ours", "server": "ref"}, {"client": "ref", "server": "ours"}, {"client": "ref", "server": "other"},
+            {"adapter": "ours"}, {"adapter": "ref"}, {"client": "ours", "through": "relay", "server": "ours"}, {"client": "ref", "through": "relay", "server": "ours"},
+            {"client": "ref", "server": "ours, registered"}, {"client": "ours", "server": "ours, registered"}, {"client": "ours", "server": "ref, registered"})]
+        ir.classify(rows, ["ours"])
+        self.assertEqual([r.get("evidenceClass") for r in rows], ["internal", "independent", "independent", None, "internal", None, "internal", "independent",
+                                                                  "independent", "internal", "independent"])
+        self.assertEqual({k: v["pass"] for k, v in ir.by_class(rows).items()}, {"independent": 5, "internal": 4})
+        # Without one of ours nothing is marked, and a mark that no longer holds goes.
+        ir.classify(rows, [])
+        self.assertEqual([r for r in rows if "evidenceClass" in r], [])
+        self.assertEqual(ir.by_class(rows), {})
+
+    @unittest.skipUnless(HAVE_SCHEMA, "no jsonschema package")
+    def test_the_schema_has_the_field_and_does_not_need_it(self):
+        rows = ir.classify([result("pass", roles={"client": "ours", "server": "ref"}), result("pass", roles={"client": "ours", "server": "ours"}), result("pass")], ["ours"])
+        self.assertEqual(ir.schema_errors(doc(*rows)), [])
+        self.assertEqual(ir.schema_errors(doc(result("pass"))), [])
+        self.assertTrue(ir.schema_errors(doc({**result("pass"), "evidenceClass": "reference"})))
 
 
 class Evidence(unittest.TestCase):

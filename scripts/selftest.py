@@ -349,11 +349,16 @@ class Results:
                "results": sorted(self.rows, key=lambda r: (sorted(r["roles"].items()), r["id"]))}
         if GATE:
             doc["gate"] = GATE
+        # Per pair: our own stack with a reference is independent verification of it, and with itself it is not.
+        own = functionality.own_implementations(ROOT)
+        interop_result.classify(doc["results"], own)
         out = REPORTS / self.suite
         out.mkdir(parents=True, exist_ok=True)
         interop_result.write(out / "results.json", doc)
         bad = interop_result.schema_errors(doc) + interop_result.problems(doc, floor)
         print("%s: %s" % (self.suite, ", ".join("%d %s" % (n, o) for o, n in doc["summary"].items() if n)))
+        for kind, summary in interop_result.by_class(doc["results"]).items():
+            print("  %s: %s" % (interop_result.CLASSES[kind] % " and ".join(o for o in own if o in adapters), ", ".join("%d %s" % (n, o) for o, n in summary.items() if n)))
         for line in bad:
             print("FAIL " + line)
         return 1 if bad else 0
@@ -1096,6 +1101,20 @@ def mqtt(adapters):
 # ---- smoke -------------------------------------------------------------------
 
 ADDRESS = ["--host", "127.0.0.1", "--target-netid", "192.0.2.1.1.1", "--target-port", "25000", "--local-netid", "192.0.2.2.1.1"]
+def version_problem(p, adapter, version):
+    """docs/CONTAINER_CONTRACT.md, "Commands without a device": one line, the name of the adapter, the version of its image."""
+    if p.returncode != 0 or p.stdout.count("\n") != 1 or p.stdout.split()[:2] != [adapter, version]:
+        return "exit %d, %r: want exit 0 and one line that starts with %s %s" % (p.returncode, p.stdout[:200], adapter, version)
+    return None
+
+
+def unknown_fixture_problem(p):
+    """The same section: exit 1, and nothing on stdout."""
+    if p.returncode != 1 or p.stdout:
+        return "exit %d, %r on stdout: want exit 1 and nothing" % (p.returncode, p.stdout[:200])
+    return None
+
+
 USAGE = {
     "usage.command": ["nonsense"],
     "usage.operation": ["client", "nonsense"],
@@ -1187,7 +1206,85 @@ def malformed_datagrams(name):
     return (invoke, service) != (77, 0x80000001) and "answered the malformed datagram %d (service 0x%x)" % (invoke, service)
 
 
-def smoke_one(net, results, adapter, n, broker):
+# The transports of the contract, in the order in which smoke checks them: ADS over TCP, Secure ADS, ADS over MQTT,
+# and the router for the programs of its machine over TCP and over a Unix socket.
+TRANSPORTS = ("tcp", "tls", "mqtt", "local-tcp", "local-unix")
+# The one request of a lifecycle check: every client and every server here has it.
+REQUEST = ("read-raw", "at:Main.lreal1 --length 8", "data:Main.lreal1")
+
+
+def transports(caps, role):
+    """The transports that an adapter declares for a role ("client", "server"), in the order of TRANSPORTS. An adapter
+    with ADS over MQTT has ADS over TCP only when it says so, and one that is a router is a server for its programs."""
+    if not (caps["roles"]["server"] if role == "server" else caps["clientOperations"]):
+        return []
+    found = ["tcp"] if "mqtt" not in caps or caps.get("tcp") else []
+    found += ["tls"] if caps.get("secureAds", {}).get(role) else []
+    found += ["mqtt"] if role in caps.get("mqtt", []) else []
+    found += ["local-" + channel for channel in caps.get("localRouter", {}).get("router" if role == "server" else "client", [])]
+    return [t for t in TRANSPORTS if t in found]
+
+
+def lifecycle_ips(n):
+    """(server, client) addresses of the lifecycle check of adapter n for each transport: no two checks share one."""
+    return {t: (150 + 10 * n + 2 * i, 151 + 10 * n + 2 * i) for i, t in enumerate(TRANSPORTS)}
+
+
+def lifecycle_problem(health, request, code, seconds, events):
+    """Why a server did not get through its life on one transport: healthy, one request answered, an orderly end on
+    SIGTERM, and the two events of the contract around it. A connection of Secure ADS has an event of its own."""
+    if health != "healthy":
+        return "health is %s" % health
+    if request:
+        return "the request: %s" % request
+    if code != "0" or seconds > 10:
+        return "SIGTERM: exit %s after %.0f s" % (code, seconds)
+    rest = [e for e in events if e != "connection"]
+    return rest != ["ready", "stopped"] and "events are %s" % events
+
+
+def lifecycle(net, adapter, caps, transport, n, broker, tls):
+    """Starts the server of an adapter on one transport, waits until it is healthy, asks it one thing over that
+    transport with the client of the same adapter, and stops it. Returns (problem, note): the note says that nobody
+    asked, when the adapter has no client for the transport."""
+    ip, client_ip = lifecycle_ips(n)[transport]
+    name, volume, peer = "%s-server-%d" % (RUN, ip), "%s-life-%d" % (RUN, ip), None
+    operation, args, want = REQUEST[0], arguments(REQUEST[1]), expected(REQUEST[2])
+    asks = transport in transports(caps, "client") and operation in caps["clientOperations"] and operation in caps["serverOperations"]
+    try:
+        if transport.startswith("local-"):
+            address = LOCAL_TCP if transport == "local-tcp" else "unix:" + LOCAL_SOCKET
+            shared = ["--read-only", "--volume", volume + ":/run/ads-interop"]
+            docker("run", "-d", "--name", name, *shared, "--network", net.name, "--ip", net.prefix + str(ip), image(adapter), "server",
+                   *(["--local-socket", LOCAL_SOCKET] if transport == "local-unix" else []))
+            ask = lambda: docker("run", "--rm", *shared, "--network", "container:" + name, image(adapter), "client", operation, "--local-router", address,  # noqa: E731
+                                 "--target-netid", DOC["netId"], "--target-port", str(DOC["adsPort"]), *args, check=False)
+        else:
+            mqtt = (broker, "Smoke%d" % n) if transport == "mqtt" else None  # a NetID is there once in a network, and every server has that of the fixture
+            start_server(net, adapter, ip, [client_ip], tls=tls if transport == "tls" else None, mqtt=mqtt)
+            if asks:
+                peer = Client(net, "%s-client-%d" % (RUN, client_ip), adapter, client_ip, tls if transport == "tls" else None, mqtt)
+            ask = lambda: peer.run(ip, operation, args)  # noqa: E731
+        deadline = time.monotonic() + 60
+        while (health := docker("inspect", "-f", "{{.State.Health.Status}}", name).stdout.strip()) != "healthy" and time.monotonic() < deadline:
+            time.sleep(0.5)
+        request = None
+        if asks and health == "healthy":
+            p = ask()
+            request = mismatch(want, operation, adapter, p.returncode, p.stdout)
+        start = time.monotonic()
+        docker("stop", "-t", "15", name)
+        code = docker("inspect", "-f", "{{.State.ExitCode}}", name).stdout.strip()
+        events = [json.loads(line)["event"] for line in docker("logs", name).stdout.splitlines()]
+        return lifecycle_problem(health, request, code, time.monotonic() - start, events), None if asks else "no request: %s has no client for %s" % (adapter, transport)
+    finally:
+        if peer:
+            peer.stop()
+        docker("rm", "-f", name, check=False)
+        docker("volume", "rm", "-f", volume, check=False)
+
+
+def smoke_one(net, results, adapter, n, broker, tls=None):
     roles = {"adapter": adapter}
 
     def case(rid, problem):
@@ -1207,9 +1304,9 @@ def smoke_one(net, results, adapter, n, broker):
     caps = capabilities(adapter)
     case("capabilities.document", lambda: schema_error("ads-capabilities.schema.json", caps) or
          (caps["adapter"] != adapter and "names itself %s" % caps["adapter"]))
-    case("version.output", lambda: run("version").stdout.split()[:1] != [adapter] and "does not start with its name")
+    case("version.output", lambda: version_problem(run("version"), adapter, caps.get("adapterVersion")))
     case("fixture.output", lambda: run("print-fixture").stdout != (ROOT / "fixtures/baseline/fixture.json").read_text() and "another fixture")
-    case("fixture.unknown", lambda: run("print-fixture", "nonsense").returncode != 1 and "want exit 1")
+    case("fixture.unknown", lambda: unknown_fixture_problem(run("print-fixture", "nonsense")))
     case("image.user", lambda: shell("id -u") != "10001" and "does not run as 10001")
     case("image.licenses", lambda: shell("test -s /licenses/ads-interop/LICENSE && ls /licenses | wc -l") in ("", "0", "1") and "no licences in /licenses")
     for rid, args in USAGE.items():
@@ -1231,30 +1328,23 @@ def smoke_one(net, results, adapter, n, broker):
         case("unsupported.server", lambda: run("server").returncode != 3 and "want exit 3")
         return
 
-    mqtt = (broker, "Smoke") if "mqtt" in caps and "tcp" not in caps else None  # one with both is a server on TCP without the flags
-
-    def lifecycle():
-        name = start_server(net, adapter, SERVER_IP + n, [], mqtt=mqtt)
-        deadline = time.monotonic() + 30
-        while (health := docker("inspect", "-f", "{{.State.Health.Status}}", name).stdout.strip()) != "healthy" and time.monotonic() < deadline:
-            time.sleep(0.5)
+    # Once for every transport that the server declares, each a case of its own with the transport in its name.
+    for transport in transports(caps, "server"):
         start = time.monotonic()
-        docker("stop", "-t", "15", name)
-        code = docker("inspect", "-f", "{{.State.ExitCode}}", name).stdout.strip()
-        lines = [json.loads(line)["event"] for line in docker("logs", name).stdout.splitlines()]
-        if health != "healthy":
-            return "health is %s" % health
-        if code != "0" or time.monotonic() - start > 10:
-            return "SIGTERM: exit %s after %.0f s" % (code, time.monotonic() - start)
-        return lines != ["ready", "stopped"] and "events are %s" % lines
-    case("server.lifecycle", lifecycle)
+        try:
+            bad, note = lifecycle(net, adapter, caps, transport, n, broker, tls)
+        except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
+            bad, note = "%s: %s" % (type(e).__name__, e), None
+        results.add("server.%s.lifecycle" % transport, roles, "fail" if bad else "pass", start, bad or note)
     if "identify" in caps["serverOperations"]:
         case("server.malformed-datagrams", lambda: malformed_datagrams(start_server(net, adapter, CLIENT_IP + 20 + n, [])))
 
-    def fixtures():
-        for name in caps.get("fixtures", ["baseline"]):
-            docker("rm", "-f", start_server(net, adapter, CLIENT_IP + n, [], "--fixture", name, mqtt=mqtt))
-    case("server.fixtures", fixtures)
+    # Every fixture starts on each transport that has a device of its own: over TCP, and at a broker.
+    for transport in (t for t in transports(caps, "server") if t in ("tcp", "mqtt")):
+        def fixtures(mqtt=(broker, "Fixtures%d" % n) if transport == "mqtt" else None):
+            for name in caps.get("fixtures", ["baseline"]):
+                docker("rm", "-f", start_server(net, adapter, CLIENT_IP + n, [], "--fixture", name, mqtt=mqtt))
+        case("server.%s.fixtures" % transport, fixtures)
     case("server.usage", lambda: run("server", "--route", "nonsense").returncode != 2 and "want exit 2")
     case("server.unknown-fixture", lambda: run("server", "--fixture", "nonsense").returncode != 2 and "want exit 2")
 
@@ -1371,7 +1461,12 @@ def smoke(adapters):
     with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(4) as pool, tempfile.TemporaryDirectory(dir=ROOT / "reports") as folder:
         os.chmod(folder, 0o755)
         broker = start_broker(net, RUN + "-broker", BROKER_IP, folder) if any("mqtt" in c for c in caps.values()) else None
-        for job in [pool.submit(smoke_one, net, results, a, n, broker) for n, a in enumerate(adapters)]:
+        tls = None
+        secured = [lifecycle_ips(n)["tls"] for n, a in enumerate(adapters) if "tls" in transports(caps[a], "server")]
+        if secured:
+            tls = str(Path(folder) / "tls")
+            certificates.make(tls, {"server": [net.prefix + str(s) for s, _ in secured], "client": [net.prefix + str(c) for _, c in secured]})
+        for job in [pool.submit(smoke_one, net, results, a, n, broker, tls) for n, a in enumerate(adapters)]:
             job.result()
         services(net, results, caps, len(adapters))
         routers = [(a, channel) for a in caps for channel in caps[a].get("localRouter", {}).get("router", [])]

@@ -4,7 +4,17 @@
 
 **For testing only.** It serves ADS without authentication to every client that has a route, answers on UDP with a published password, and its Secure ADS uses the certificates that a test makes. Do not expose it to a network you do not control ([SECURITY.md](../../SECURITY.md)). Old images stay available, so check the [go-ads advisories](https://github.com/otfabric/go-ads/security/advisories) for the version you pull.
 
-**Not an independent implementation.** The image declares `upstream.independentEngine: false`, a run with it writes `"gate": "otfabric"` and `"independent": false` into its results, and `scripts/functionality.py record` refuses such results. A result against it says nothing independent about go-ads when OT Fabric produces it: in the terms of the [functionality matrix](../../docs/FUNCTIONALITY.md) it is at most the letter O, "passed only with its own protocol stack on the other side", and never one of the references that confirm a feature. That holds for both directions: go-ads against a reference is evidence about go-ads, which belongs in the repository of go-ads, and it is no second opinion about the reference. A result you publish, naming the implementation and version, is independent evidence, and we would like to hear about it.
+**Not an independent implementation, and what its results are worth depends on the pair.** The image declares `upstream.independentEngine: false`, and it is never counted as one of the independent implementations of this repository. A result is judged by the two sides of its pair, not by the adapter:
+
+| Pair | Evidence | In the results |
+|---|---|---|
+| go-ads with go-ads (`otfabric` on both sides, and the cases of the image alone) | **Internal.** It shows that the stack agrees with itself. In the terms of the [functionality matrix](../../docs/FUNCTIONALITY.md) that is at most the letter O | `"evidenceClass": "internal"` |
+| go-ads with an independent implementation (`otfabric` on one side, a reference on the other) | **Independent verification of go-ads.** The other side was written by somebody else, from the same protocol | `"evidenceClass": "independent"` |
+| [adsctl](https://github.com/otfabric/adsctl) with go-ads | **Full stack, end to end.** Not run here: the image contains the library and no command-line program. adsctl has those tests in its own repository | not in these results |
+
+Every result document of such a run says `"gate": "otfabric"` and, for the image, `"independent": false`; each result with the image on a side has its `evidenceClass`, and the last lines of a run count the two classes apart. Independent verification is evidence about go-ads. It is no second opinion about the reference, and it adds nothing to what the references confirm among each other: `scripts/functionality.py record` refuses these results, and no table, count or letter of [FUNCTIONALITY.md](../../docs/FUNCTIONALITY.md) or [COMPATIBILITY.md](../../docs/COMPATIBILITY.md) has them.
+
+**Where the results are published.** In the summary of each run of the [Own stack (go-ads)](https://github.com/otfabric/ads-interop/actions/workflows/own-go-ads.yml) workflow, with the two classes apart, and whole in its artefacts `own-go-ads-documents-amd64` and `own-go-ads-documents-arm64` (`<run>/results.json`, [interop-result-v1](../../schemas/interop-result-v1.schema.json)). go-ads takes its claims from there. A result you publish yourself, naming the implementation and version, is independent evidence too, and we would like to hear about it.
 
 ## Use
 
@@ -58,18 +68,22 @@ make -f own/go-ads/Makefile references  # pull the reference images of the lates
 make -f own/go-ads/Makefile smoke interop secure mqtt
 ```
 
-`smoke` is the contract, with beckhoff-dotnet as the server for the services that this image does not serve. `interop` is the matrix of `tests/`: this image as client against every reference server, every reference client against this image as server, and this image against itself. `secure` and `mqtt` are the same for Secure ADS and for ADS over MQTT, for the adapters that declare them. No pair of two references runs. The results go to `reports/gate/<run>/results.json`.
+`test` is the unit tests of the adapter, without Docker; `make check` of the repository runs them too. `smoke` is the contract, with beckhoff-dotnet as the server for the services that this image does not serve; the server starts, answers one request and stops once on every transport that the image declares: TCP, Secure ADS, ADS over MQTT, and as a router over TCP and over a Unix socket. `interop` is the matrix of `tests/`: this image as client against every reference server, every reference client against this image as server, and this image against itself. `secure` and `mqtt` are the same for Secure ADS and for ADS over MQTT, for the adapters that declare them. No pair of two references runs. The results go to `reports/gate/<run>/results.json`.
 
 With go-ads v0.27.0 (`adsmqtt` v0.1.0) against the references of v0.13.0, on linux/arm64, 2026-12-28:
 
-| Run | Pairs | pass | known difference | unsupported | not tested | fail |
-|---|---|---|---|---|---|---|
-| smoke | | 183 | 0 | 0 | 0 | 0 |
-| interop | 13 | 2348 | 276 | 704 | 728 | 0 |
-| secure | 5 | 309 | 10 | 32 | 14 | 0 |
-| mqtt | 4 | 920 | 8 | 83 | 77 | 0 |
+| Run | Evidence | Pairs | pass | known difference | unsupported | not tested | fail |
+|---|---|---|---|---|---|---|---|
+| smoke | independent verification | 2 | 51 | 0 | 0 | 0 | 0 |
+| | internal | 1 | 69 | 0 | 0 | 0 | 0 |
+| interop | independent verification | 12 | 2040 | 272 | 704 | 728 | 0 |
+| | internal | 1 | 308 | 4 | 0 | 0 | 0 |
+| secure | independent verification | 4 | 223 | 9 | 32 | 11 | 0 |
+| | internal | 1 | 86 | 1 | 0 | 3 | 0 |
+| mqtt | independent verification | 3 | 652 | 7 | 83 | 74 | 0 |
+| | internal | 1 | 268 | 1 | 0 | 3 | 0 |
 
-Unsupported is what one side does not declare, and not tested what a run cannot tell, as everywhere here: neither is a pass.
+Smoke has 71 passes more, of beckhoff-dotnet alone: it is checked as the other side, and those are no result about go-ads. The smoke line is of the contract checks as they are now, with a lifecycle for every transport, against beckhoff-dotnet 8.0.123 built here. Unsupported is what one side does not declare, and not tested what a run cannot tell, as everywhere here: neither is a pass.
 
 ## Known differences
 

@@ -70,6 +70,28 @@ def evidence(root, text, sha=None):
     return "https://github.com/%s/blob/%s/%s" % (REPOSITORY, sha or git_sha(root), text)
 
 
+CLASSES = {"independent": "independent verification, %s with a reference", "internal": "internal, %s with itself"}
+
+
+def classify(results, own):
+    """Says of each result with one of our own implementations on a side what kind of evidence it is, per pair and not
+    per adapter: "independent" when an independent implementation is on the other side, "internal" when our own is on
+    every side. A result without one of ours gets nothing: it is one of the references among each other. What stands
+    between the two ("through") is no side, and "<adapter>, registered" is that adapter."""
+    own = set(own)
+    for r in results:
+        sides = {name.partition(",")[0] for role, name in r["roles"].items() if role != "through"}
+        r.pop("evidenceClass", None)
+        if sides & own:
+            r["evidenceClass"] = "internal" if sides <= own else "independent"
+    return results
+
+
+def by_class(results):
+    """{class: summary} of the results that classify marked, in the order of CLASSES."""
+    return {c: summarize([r for r in results if r.get("evidenceClass") == c]) for c in CLASSES if any(r.get("evidenceClass") == c for r in results)}
+
+
 def summarize(results):
     summary = {o: 0 for o in OUTCOMES}
     for r in results:

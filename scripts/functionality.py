@@ -91,14 +91,15 @@ def order(root=ROOT):
 
 
 def not_evidence(results, own):
-    """Why results are no evidence for the matrix: they were taken for one implementation that is not a reference, or
-    one of our own is in them. Such a run shows that a stack agrees with the references, for its own maintainers; it
-    never adds to what the references confirm among each other."""
+    """Why results are not recorded in the matrix: they were taken for one implementation that is not a reference, or
+    one of our own is in them. A pair of our own stack with a reference is independent verification of our stack
+    (evidenceClass in its results), and it is published with the run that took it; it never adds to what the
+    references confirm among each other, which is all that the matrix records."""
     if results.get("gate"):
         yield "the results are those of a run for %s only (gate), not of the references among each other" % results["gate"]
     for i in results.get("implementations", []):
         if i["name"] in own:
-            yield "%s (%s) is our own stack and no reference: its results are never recorded" % (i["name"], i.get("upstream", "?"))
+            yield "%s (%s) is our own stack and no reference: its results are never recorded here" % (i["name"], i.get("upstream", "?"))
 
 
 def anchors(path):
@@ -690,9 +691,11 @@ The basis of a feature is `documented` when a page or manual of Beckhoff describ
 """
 
 OWN = ("**OT Fabric's own stack is not counted here.** It runs behind the same contract as the adapter `%(adapter)s` (`%(image)s`), built from "
-       "[%(build)s](../%(build)s/README.md), with the same cases, against every reference and against itself. Those self-stack runs are for its maintainers. "
-       "Their results say `\"gate\": \"%(adapter)s\"` and `\"independent\": false`, go to `reports/gate`, and `make record` refuses them, so none of them is in a table, "
-       "a count or a letter of this page or of the pages below, and it is never one of the references that confirm a feature.")
+       "[%(build)s](../%(build)s/README.md), with the same cases, against every reference and against itself. What such a result is worth depends on its pair: "
+       "with a reference on the other side it is independent verification of the own stack (`\"evidenceClass\": \"independent\"`), and with the own stack on both sides "
+       "it is internal (`\"evidenceClass\": \"internal\"`). Neither is recorded here. The results say `\"gate\": \"%(adapter)s\"`, go to `reports/gate`, and `make record` "
+       "refuses them, so none of them is in a table, a count or a letter of this page or of the pages below, and `%(adapter)s` is never one of the independent implementations "
+       "that confirm a feature. They are published with the run that took them: in the summary and the artefacts of the workflow of [%(build)s](../%(build)s/README.md).")
 
 NOT_RUN_HERE = ("**Not run here.** This implementation has no adapter among the references, so no case of this repository stands behind this page. The letters X, O, C, P, K and R "
                 "are what its own repository says of its own tests, in `verification` and `testEvidence` of the file above.")

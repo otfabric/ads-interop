@@ -29,6 +29,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install jsonschema==4.26.0
+      # For the unit tests of the adapters under own/, which make check runs.
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: own/go-ads/go.mod
+          cache-dependency-path: own/go-ads/go.sum
       # shellcheck is part of the runner image.
       - run: make check
 

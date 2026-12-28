@@ -478,5 +478,80 @@ class Gate(unittest.TestCase):
             selftest.main(["matrix", NET, ADSLIB])
 
 
+class TransportsOfSmoke(unittest.TestCase):
+    """Smoke checks the life of a server once for every transport that it declares, and not over TCP alone."""
+
+    @staticmethod
+    def caps(server=True, **more):
+        return {"roles": {"client": True, "server": server}, "clientOperations": ["read-raw"], "serverOperations": ["read-raw"] if server else [], **more}
+
+    def test_selection(self):
+        both = {"client": ["tcp", "unix"], "server": ["tcp"], "router": ["unix", "tcp"]}
+        for caps, server, client in (
+                (self.caps(), ["tcp"], ["tcp"]),
+                (self.caps(server=False), [], ["tcp"]),
+                # ADS over MQTT alone, and with ADS over TCP beside it.
+                (self.caps(mqtt=["client", "server"]), ["mqtt"], ["mqtt"]),
+                (self.caps(mqtt=["client", "server"], tcp=True), ["tcp", "mqtt"], ["tcp", "mqtt"]),
+                (self.caps(mqtt=["client"], tcp=True), ["tcp"], ["tcp", "mqtt"]),
+                (self.caps(server=False, mqtt=["client"]), [], ["mqtt"]),
+                # Secure ADS in the roles that have a mode, and a test target is no server.
+                (self.caps(secureAds={"client": ["shared-ca", "fingerprint"], "server": ["shared-ca"]}), ["tcp", "tls"], ["tcp", "tls"]),
+                (self.caps(secureAds={"client": ["fingerprint"], "testTarget": ["fingerprint"], "server": []}), ["tcp"], ["tcp", "tls"]),
+                # A router is a server for the programs of its machine; a program at another router is not.
+                (self.caps(localRouter=both), ["tcp", "local-tcp", "local-unix"], ["tcp", "local-tcp", "local-unix"]),
+                (self.caps(localRouter={"client": ["tcp"], "server": ["tcp"]}), ["tcp"], ["tcp", "local-tcp"]),
+                (self.caps(mqtt=["client", "server"], tcp=True, secureAds={"client": ["shared-ca"], "server": ["shared-ca"]}, localRouter=both), list(selftest.TRANSPORTS), list(selftest.TRANSPORTS)),
+        ):
+            self.assertEqual((selftest.transports(caps, "server"), selftest.transports(caps, "client")), (server, client), caps)
+        nothing = {**self.caps(server=False), "clientOperations": []}
+        self.assertEqual(selftest.transports(nothing, "client"), [])
+
+    def test_the_adapters_of_this_repository(self):
+        """What the documents say that the references declare: docs/CAPABILITIES.md."""
+        dotnet = self.caps(secureAds={"client": ["shared-ca"], "server": ["shared-ca"], "login": ["client"]}, localRouter={"client": ["tcp", "unix"], "server": ["tcp", "unix"], "router": ["tcp", "unix"]})
+        self.assertEqual(selftest.transports(dotnet, "server"), ["tcp", "tls", "local-tcp", "local-unix"])
+        self.assertEqual(selftest.transports(self.caps(mqtt=["client", "server"]), "server"), ["mqtt"])
+
+    def test_every_check_has_addresses_of_its_own(self):
+        used = [ip for n in range(10) for pair in selftest.lifecycle_ips(n).values() for ip in pair]
+        self.assertEqual(len(used), len(set(used)))
+        self.assertEqual(sorted(selftest.lifecycle_ips(0)), sorted(selftest.TRANSPORTS))
+        taken = {selftest.BROKER_IP, selftest.RELAY_IP, *range(selftest.SERVER_IP, selftest.SERVER_IP + 21), *range(selftest.CLIENT_IP, selftest.CLIENT_IP + 40)}
+        self.assertFalse(taken & set(used))
+        self.assertLess(max(used), 255)
+
+    def test_what_a_life_needs(self):
+        good = ("healthy", None, "0", 1.0, ["ready", "stopped"])
+        self.assertFalse(selftest.lifecycle_problem(*good))
+        self.assertFalse(selftest.lifecycle_problem("healthy", None, "0", 1.0, ["ready", "connection", "connection", "stopped"]))
+        for want, change in (("health is starting", {0: "starting"}), ("the request: exit 4", {1: "exit 4"}), ("SIGTERM: exit 137", {2: "137"}), ("SIGTERM: exit 0 after 11 s", {3: 11.0}),
+                             ("events are ['ready']", {4: ["ready"]}), ("events are", {4: ["ready", "stopped", "stopped"]})):
+            self.assertIn(want, selftest.lifecycle_problem(*[change.get(i, v) for i, v in enumerate(good)]))
+
+    def test_the_request_is_one_that_every_side_has(self):
+        self.assertEqual(selftest.REQUEST[0], "read-raw")
+        self.assertEqual(selftest.expected(selftest.REQUEST[2])[0], 0)
+        self.assertIn("--index-group", selftest.arguments(selftest.REQUEST[1]))
+
+
+class CommandsWithoutADevice(unittest.TestCase):
+    """docs/CONTAINER_CONTRACT.md: what version and print-fixture print, and how they end."""
+
+    @staticmethod
+    def ran(code, out):
+        return subprocess.CompletedProcess([], code, out, "")
+
+    def test_version(self):
+        self.assertIsNone(selftest.version_problem(self.ran(0, "adslib v1.2.3 (AdsLib 113)\n"), "adslib", "v1.2.3"))
+        for code, out in ((0, "adslib dev (AdsLib 113)\n"), (0, "ads-rs v1.2.3\n"), (0, "adslib v1.2.3\nmore\n"), (0, ""), (2, "adslib v1.2.3\n")):
+            self.assertIn("want exit 0", selftest.version_problem(self.ran(code, out), "adslib", "v1.2.3"), (code, out))
+
+    def test_unknown_fixture(self):
+        self.assertIsNone(selftest.unknown_fixture_problem(self.ran(1, "")))
+        for code, out in ((0, ""), (2, ""), (1, "{}")):
+            self.assertIn("want exit 1", selftest.unknown_fixture_problem(self.ran(code, out)), (code, out))
+
+
 if __name__ == "__main__":
     unittest.main()

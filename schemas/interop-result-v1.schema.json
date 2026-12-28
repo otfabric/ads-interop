@@ -95,6 +95,10 @@
           "durationMs": { "type": "integer", "minimum": 0 },
           "reason": { "type": "string" },
           "waiver": { "type": "string", "description": "Waiver id from waivers[]" },
+          "evidenceClass": {
+            "enum": ["independent", "internal"],
+            "description": "Only on a result with an implementation of OT Fabric's own stack on a side (implementations[].independent false, own_implementations in versions.yaml). independent: an independent implementation is on the other side, so the result verifies the own stack independently. internal: the own stack is on every side, which shows that it agrees with itself. Optional, and an addition of ads-interop to the template of otfabric/engineering: a document without it is as valid as before."
+          },
           "error": {
             "type": "object",
             "additionalProperties": false,

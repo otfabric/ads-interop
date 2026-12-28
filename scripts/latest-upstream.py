@@ -38,6 +38,12 @@ def key(version):
     return tuple(int(part) for part in match.group(1).split(".")) if match else None
 
 
+def commit(text):
+    """A commit as git names it in full, or nothing. What a registry or a remote repository says goes into a command
+    of a workflow: only forty hexadecimal digits get there."""
+    return text if re.fullmatch(r"[0-9a-f]{40}", text or "") else ""
+
+
 def newest(versions):
     stable = [v for v in versions if key(v) is not None]
     if not stable:
@@ -132,7 +138,9 @@ def main():
     latest, latest_sha, source = RESOLVERS[adapter]()
     print(f"pin={pin}")
     print(f"latest={latest}")
-    print(f"latest_sha={latest_sha}")
+    if key(latest) is None:  # newest gives nothing else; this line is the one that says so where it is printed
+        raise SystemExit("the latest release is no stable version")
+    print(f"latest_sha={commit(latest_sha)}")
     # A commit after a release, as git describes it, is replaced by the next release.
     base = re.sub(r"-\d+-g[0-9a-f]+$", "", pin)
     print(f"update={'yes' if key(latest) != key(base) else 'no'}")

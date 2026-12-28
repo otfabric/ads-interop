@@ -5,12 +5,15 @@
 #   ARG UPSTREAM_VERSION=...        the upstream release
 #   ARG UPSTREAM_SHA=...            its commit, where the build fetches one
 #   ARG UPSTREAM_SOURCE_SHA256=...  the source archive, where the build fetches one
-#   ARG <NAME>_VERSION=...          a bundled package (cJSON, g++)
+#   ARG <NAME>_VERSION=...          a bundled package, where a build fetches one by version
 #   ARG <NAME>_DIGEST=sha256:...    every base image
 # The upstream and bundled pins must be in the adapter's own entry under
 # implementations: in versions.yaml, the digests in versions.yaml. A hash the
 # entry records for the upstream artifact (wheel_sha256, crate_sha256,
-# tarball_integrity, jar_sha256) must be in the adapter's lock file. The own
+# tarball_integrity, jar_sha256, nupkg_content_hash) must be in the adapter's
+# lock file, and a license_sha256 in the script that compares the licence text
+# in the build. Every entry says published: true or false, and those with true
+# are the images of a release: IMAGES of the Makefile. The own
 # Dockerfiles (own/*/Dockerfile) resolve their upstream when they are built;
 # their digests are checked like the adapters'. Every FROM names a base image
 # by digest or an earlier stage of the same Dockerfile.
@@ -48,6 +51,7 @@ need_entry() {  # need_entry <adapter> <description> <value that must appear in 
 }
 
 found=0
+published=" "
 for dockerfile in adapters/*/Dockerfile own/*/Dockerfile; do
     [[ -f "${dockerfile}" ]] || continue
     adapter=$(basename "$(dirname "${dockerfile}")")
@@ -78,7 +82,8 @@ for dockerfile in adapters/*/Dockerfile own/*/Dockerfile; do
         done < <(sed -nE 's/^ARG ([A-Z0-9_]+_VERSION)=(.+)$/\1 \2/p' "${dockerfile}" | grep -vE '^(UPSTREAM|ADAPTER)_VERSION ' || true)
         # A hash the entry records for the artifact must be the one the
         # adapter's lock file pins.
-        for pair in wheel_sha256:requirements.txt crate_sha256:Cargo.lock tarball_integrity:package-lock.json jar_sha256:checksums.sha256; do
+        for pair in wheel_sha256:requirements.txt crate_sha256:Cargo.lock tarball_integrity:package-lock.json jar_sha256:checksums.sha256 \
+                    nupkg_content_hash:packages.lock.json license_sha256:../beckhoff-dotnet/collect-licenses.sh; do
             field=${pair%%:*} lock="adapters/${adapter}/${pair#*:}"
             hash=$(sed -nE "s/^    ${field}: \"([^\"]+)\".*$/\\1/p" <<<"${block}")
             [[ -n "${hash}" ]] || continue
@@ -89,6 +94,11 @@ for dockerfile in adapters/*/Dockerfile own/*/Dockerfile; do
                 status=1
             fi
         done
+        case $(sed -nE 's/^    published: (true|false)( .*)?$/\1/p' <<<"${block}") in
+            true) published="${published}${adapter} " ;;
+            false) ;;
+            *) echo "FAIL ${adapter}: versions.yaml has no published: true or false"; status=1 ;;
+        esac
     fi
     digests=" "
     while read -r name digest; do
@@ -118,12 +128,16 @@ for dockerfile in adapters/*/Dockerfile own/*/Dockerfile; do
     fi
 done
 if [[ "${found}" -eq 0 ]]; then
-    # Allowed only while versions.yaml says that there are none.
-    if grep -qxF 'implementations: {}' versions.yaml; then
-        echo "ok   no adapters yet"
-    else
-        echo "FAIL no adapter Dockerfile found"
-        status=1
-    fi
+    echo "FAIL no adapter Dockerfile found"
+    status=1
+fi
+# What a release publishes is what the Makefile builds and pushes.
+images=$(sed -nE 's/^(MQTT_)?ADAPTERS \?= (.+)$/\2/p' Makefile | tr ' ' '\n' | sort -u | tr '\n' ' ')
+want=$(tr ' ' '\n' <<<"${published}" | sed '/^$/d' | sort -u | tr '\n' ' ')
+if [[ "${images}" == "${want}" ]]; then
+    echo "ok   published: ${want}"
+else
+    echo "FAIL published: versions.yaml says ${want}, and the Makefile builds ${images}"
+    status=1
 fi
 exit "${status}"

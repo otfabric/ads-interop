@@ -314,8 +314,8 @@ func TestClassify(t *testing.T) {
 	}
 }
 
-// device starts a server with a fixture, and returns the flags of a client for it.
-func device(t *testing.T, fixture string) []string {
+// device starts a server with a fixture, and with more flags if there are any, and returns the flags of a client for it.
+func device(t *testing.T, fixture string, more ...string) []string {
 	t.Helper()
 	dir := t.TempDir()
 	t.Setenv("ADS_INTEROP_RUN", dir)
@@ -331,7 +331,7 @@ func device(t *testing.T, fixture string) []string {
 	}
 	discoveryAddress = udp.LocalAddr().String()
 	_ = udp.Close()
-	cfg, err := parseServer([]string{"--fixture", fixture, "--port", fmt.Sprint(port), "--route", "192.0.2.2.1.1=127.0.0.1", "--local-socket", filepath.Join(dir, "ams.sock")})
+	cfg, err := parseServer(append([]string{"--fixture", fixture, "--port", fmt.Sprint(port), "--route", "192.0.2.2.1.1=127.0.0.1", "--local-socket", filepath.Join(dir, "ams.sock")}, more...))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -394,8 +394,15 @@ func ask(t *testing.T, address []string, operation string, more ...string) (int,
 	printing.Lock()
 	stdout = old
 	printing.Unlock()
+	// A server of this process prints its events to the same place: with Secure ADS, one for each connection.
+	var lines []string
+	for _, line := range strings.SplitAfter(b.String(), "\n") {
+		if !strings.Contains(line, `"event":`) {
+			lines = append(lines, line)
+		}
+	}
 	var doc resultDocument
-	d := json.NewDecoder(strings.NewReader(b.String()))
+	d := json.NewDecoder(strings.NewReader(strings.Join(lines, "")))
 	d.UseNumber()
 	if err := d.Decode(&doc); err != nil {
 		t.Fatalf("%s: exit %d, %q: %v", operation, code, b.String(), err)

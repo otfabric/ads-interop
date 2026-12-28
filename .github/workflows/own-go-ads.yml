@@ -10,7 +10,9 @@ run-name: "Build ads-interop-otfabric from the latest go-ads, by @${{ github.act
 # release, no schedule. So no release loop can form (own/go-ads/README.md).
 # The harness Release workflow and manifest.json do not contain this image,
 # and its results are never recorded in the functionality matrix: they say
-# "independent": false and "gate": "otfabric".
+# "gate": "otfabric", and each result with the image says by its pair whether
+# it is independent verification of go-ads (a reference on the other side) or
+# internal (go-ads on both). The summary of a run has the two apart.
 on:
   workflow_dispatch:
 
@@ -148,13 +150,21 @@ jobs:
         run: |
           {
             echo
-            echo "Not independent evidence: every pair has go-ads on one side or on both."
+            echo "Per pair. **Independent verification**: go-ads with an independent implementation on the other side."
+            echo "**Internal**: go-ads with go-ads. Neither is recorded in the functionality matrix of this repository,"
+            echo "and the image is never one of its independent implementations. adsctl with go-ads is not run here."
             echo
-            echo "| Run | pass | known difference | unsupported | not tested | fail | infra-error |"
-            echo "|---|---|---|---|---|---|---|"
+            echo "| Run | Evidence | pass | known difference | unsupported | not tested | fail | infra-error |"
+            echo "|---|---|---|---|---|---|---|---|"
             for run in smoke matrix secure mqtt; do
               [ -f "reports/gate/${run}/results.json" ] || continue
-              jq -r --arg run "${run}" '.summary | "| \($run) | \(.pass) | \(.["known-difference"]) | \(.unsupported) | \(.["not-tested"]) | \(.fail) | \(.["infra-error"]) |"' "reports/gate/${run}/results.json"
+              for class in independent internal; do
+                jq -r --arg run "${run}" --arg class "${class}" '
+                  [.results[] | select(.evidenceClass == $class) | .outcome] as $o
+                  | def n(x): [$o[] | select(. == x)] | length;
+                  "| \($run) | \(if $class == "independent" then "independent verification" else "internal" end) | \(n("pass")) | \(n("known-difference")) | \(n("unsupported")) | \(n("not-tested")) | \(n("fail")) | \(n("infra-error")) |"
+                ' "reports/gate/${run}/results.json"
+              done
             done
           } | tee -a "$GITHUB_STEP_SUMMARY"
 

@@ -23,9 +23,9 @@ jobs:
       code-paths: |
         README.md
         RELEASE.md
-        docs/FUNCTIONALITY.md
-        docs/COMPATIBILITY.md
-        docs/functionality/*.md
+        AGENTS.md
+        THIRD_PARTY_NOTICES.md
+        docs/*.md
 
   ci:
     needs: changes

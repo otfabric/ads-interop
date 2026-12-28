@@ -46,6 +46,17 @@ jobs:
         # A registry that is rate limiting or down is asked again.
         shell: bash
         run: scripts/retry.sh scripts/latest-upstream.py "${{ matrix.adapter }}" | tee -a "$GITHUB_OUTPUT"
+      - name: Only a version and a commit go into the command
+        # What upstream publishes is text of somebody else. The script filters it; this holds it once more, where it
+        # is used, and it comes as environment and not as text of the script.
+        if: steps.resolve.outputs.update == 'yes'
+        shell: bash
+        env:
+          LATEST: ${{ steps.resolve.outputs.latest }}
+          LATEST_SHA: ${{ steps.resolve.outputs.latest_sha }}
+        run: |
+          [[ "$LATEST" =~ ^v?[0-9]+(\.[0-9]+)*$ ]] || { echo "::error::the latest release is no version: refused"; exit 1; }
+          [[ "$LATEST_SHA" =~ ^([0-9a-f]{40})?$ ]] || { echo "::error::the commit of the latest release is no commit: refused"; exit 1; }
       - name: Build and test at the latest release
         id: test
         if: steps.resolve.outputs.update == 'yes'
