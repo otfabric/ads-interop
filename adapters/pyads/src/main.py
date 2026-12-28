@@ -45,7 +45,8 @@ CLIENT_OPERATIONS = {
     "add-route": ["--route-name", "--route-address", "--username", "--password"],
 }
 UNSUPPORTED = ["sum-read-write", "call", "read-by-name", "types", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify",
-               "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state"]
+               "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state",
+               "tool", "log-messages"]
 # What the server has an answer for. Its name and version are its own, its
 # symbol list has no names, and it sends no notifications. It accepts
 # write-control without effect.

@@ -29,6 +29,8 @@
 #include <fcntl.h>
 #include <netdb.h>
 #include <poll.h>
+#include <sys/mman.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -52,11 +54,12 @@ static const char *const OPERATIONS[] = {
 	"device-info",	"state",      "read",	     "write",	    "read-raw",	    "write-raw",      "symbols",   "notify",
 	"identify",	"add-route",  "read-value",  "write-control",  "read-write", "write-value", "read-by-name",
 	 "symbol-info", "symbol-version", "subscribe", "file-read",  "file-write",     "file-delete", "file-list",
-	"file-append",	"file-rename"
+	"file-append",	"file-rename", "tool"
 };
 
 /** The rest of the contract, and why it is not here. */
 static const std::map<std::string, const char *> UNSUPPORTED = {
+	{ "log-messages", "AdsLib has no function for the logger" },
 	{ "call", "AdsLib has no function for method calls" },
 	{ "types", "AdsLib does not upload types" },
 	{ "sum-read", "AdsLib has a structure for an item, and no function that makes the command" },
@@ -383,8 +386,73 @@ static bhf::ads::TlsConfig tlsOf(const Flags &f)
 	return tls;
 }
 
+static Bytes contents(int fd)
+{
+	Bytes all, part(1 << 16);
+	lseek(fd, 0, SEEK_SET);
+	for (ssize_t n; (n = ::read(fd, part.data(), part.size())) > 0;)
+		all.insert(all.end(), part.begin(), part.begin() + n);
+	return all;
+}
+
+/**
+ * Runs adstool, the command-line program of AdsLib, as Beckhoff has it. Its three
+ * streams are files in memory, so that none can fill up and block it.
+ */
+static std::string tool(const Flags &f, const std::vector<std::string> &command, const std::string &gateway, const bhf::ads::TlsConfig &tls,
+			const std::string &target, const std::string &local, uint32_t timeout)
+{
+	if (command.empty())
+		throw Usage("tool needs -- and a command");
+	const auto input = f.has("data") ? f.data() : Bytes();
+	std::vector<std::string> args{ "adstool", target, "--localams=" + local, "--connect-timeout=" + std::to_string(timeout) };
+	if (tls.mode == bhf::ads::TlsConfig::Mode::NONE) {
+		args.push_back("--gw=" + gateway);
+	} else {
+		if (f.has("tls-user"))
+			throw Unsupported("adstool takes a login from a file only");
+		args.push_back("--tls-gw=" + gateway);
+		args.push_back("--tls-cert=" + tls.certFile);
+		args.push_back(f.has("tls-ca") ? "--tls-ca=" + tls.caFile : "--tls-fingerprint=" + tls.fingerprint);
+	}
+	args.insert(args.end(), command.begin(), command.end());
+	std::vector<char *> argv;
+	for (auto &a : args)
+		argv.push_back(&a[0]);
+	argv.push_back(nullptr);
+
+	const int fds[] = { memfd_create("in", MFD_CLOEXEC), memfd_create("out", MFD_CLOEXEC), memfd_create("err", MFD_CLOEXEC) };
+	if (fds[0] < 0 || fds[1] < 0 || fds[2] < 0 || ::write(fds[0], input.data(), input.size()) != static_cast<ssize_t>(input.size()))
+		throw std::runtime_error(strerror(errno));
+	lseek(fds[0], 0, SEEK_SET);
+	const pid_t pid = fork();
+	if (pid < 0)
+		throw std::runtime_error(strerror(errno));
+	if (!pid) {
+		for (int i = 0; i < 3; i++)
+			dup2(fds[i], i);
+		execv("/usr/local/bin/adstool", argv.data());
+		_exit(127);
+	}
+	int status = 0;
+	const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout);
+	while (!waitpid(pid, &status, WNOHANG)) {
+		if (std::chrono::steady_clock::now() > end) {
+			kill(pid, SIGKILL);
+			waitpid(pid, &status, 0);
+			throw Timeout("adstool did not end in time");
+		}
+		usleep(5000);
+	}
+	const auto out = contents(fds[1]), err = contents(fds[2]);
+	if (!WIFEXITED(status) || WEXITSTATUS(status) == 127)
+		throw std::runtime_error("adstool did not run to its end");
+	return "{\"exitCode\":" + std::to_string(WEXITSTATUS(status)) + ",\"output\":" + quote(hex(out)) +
+	       ",\"messages\":" + quote(utf8(std::string(err.begin(), err.end()))) + "}";
+}
+
 /** The JSON of "result". Every flag is read before the device is made. */
-static std::string run(const std::string &op, const Flags &f)
+static std::string run(const std::string &op, const Flags &f, const std::vector<std::string> &command)
 {
 	const auto host = f.need("host");
 	const auto tls = tlsOf(f);
@@ -399,6 +467,12 @@ static std::string run(const std::string &op, const Flags &f)
 	if (secure && (op == "identify" || op == "add-route"))
 		throw Usage("no TLS on UDP");
 
+	if (op == "tool") {
+		const auto result = tool(f, command, gateway.host, tls, f.need("target-netid") + ":" + std::to_string(targetPort), f.need("local-netid"), timeout);
+		if (result.compare(0, 13, "{\"exitCode\":0"))
+			probe(host, port, timeout);
+		return result;
+	}
 	// UDP: the port and the limit of 5 s are the library's.
 	if (op == "identify") {
 		AmsNetId id{};
@@ -657,11 +731,20 @@ static int client(int argc, char **argv)
 		{ "file-rename", { "path", "to", "overwrite" } },
 		{ "file-delete", { "path" } },
 		{ "file-list", { "path" } },
+		{ "tool", { "data" } },
 	};
 	if (const auto it = OWN.find(op); it != OWN.end())
 		flags.insert(it->second.begin(), it->second.end());
+	// What is behind -- is for adstool.
+	std::vector<std::string> command;
+	for (int i = 1; op == "tool" && i < argc; i += 2) {
+		if (std::string(argv[i]) == "--") {
+			command.assign(argv + i + 1, argv + argc);
+			argc = i;
+		}
+	}
 	try {
-		const auto result = run(op, Flags(argc - 1, argv + 1, flags));
+		const auto result = run(op, Flags(argc - 1, argv + 1, flags), command);
 		std::cout << "{\"schemaVersion\":\"1.0\",\"adapter\":\"adslib\",\"operation\":" << quote(op) << ",\"ok\":true,\"result\":" << result
 			  << ",\"error\":null}\n";
 		return 0;

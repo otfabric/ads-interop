@@ -2,6 +2,18 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.11.0
+
+The services of TwinCAT besides the PLC, with two clients for them and contract 1.10.
+
+- **`tool` in `adslib`** runs `adstool`, the command-line program that Beckhoff has with AdsLib, as it is. It exports and imports the registry, and shows licences, the latency of the real-time system, PCI devices, EtherCAT masters with their slaves and the statistics of the distributed clocks. It starts programs and sets the shared cores. The result has its exit code and what it printed.
+- **`log-messages` in `ads-async`** subscribes to the logger and gives the messages.
+- **`make smoke`** runs both at the server of `beckhoff-dotnet`. No server here has these services, so what they do with a right answer is for a consumer with a server of its own. [COMPATIBILITY.md](docs/COMPATIBILITY.md) has what `adstool` does differently from what one expects.
+
+For consumers: nothing changes for the operations of before. The versions of all implementations are those of v0.10.0. No TwinCAT runtime was tested.
+
+---
+
 ## v0.10.0
 
 Unions, bits, VARIANTs, properties, and arrays in method calls, with contract 1.9.

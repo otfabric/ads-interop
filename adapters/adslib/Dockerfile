@@ -33,7 +33,7 @@ RUN set -eu; \
         echo "${UPSTREAM_VERSION} is ${actual}, not the pinned ${UPSTREAM_SHA}" >&2; exit 1; \
     fi; \
     echo "${actual}" > /src/REVISION
-RUN cmake -S . -B /src/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DWITH_TLS=ON >/dev/null && cmake --build /src/build --target AdsLib -j"$(nproc)"
+RUN cmake -S . -B /src/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DWITH_TLS=ON >/dev/null && cmake --build /src/build --target AdsLib AdsTool -j"$(nproc)"
 COPY adapters/adslib/src /src/adapter
 # The target of AdsLib's own unit tests, with a header instead of their library.
 RUN g++ -std=c++17 -O2 -w -DBHF_ADS_TLS -I /src/adapter -I . -I AdsLib -I AdsLib/standalone -c /src/adapter/target.cpp -o /src/target.o
@@ -49,6 +49,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libssl3t64 && r
     && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin interop \
     && mkdir -p /run/ads-interop && chown interop /run/ads-interop
 COPY --from=build /src/ads-interop /usr/local/bin/ads-interop
+# The command-line program of AdsLib, for the operation "tool".
+COPY --from=build /src/build/AdsTool/adstool /usr/local/bin/adstool
 COPY --from=build /src/ads/LICENSE /licenses/adslib/LICENSE
 # libstdc++ and libgcc are linked statically, under the GCC runtime exception.
 COPY --from=build /usr/share/doc/gcc-14-base/copyright /licenses/gcc/copyright

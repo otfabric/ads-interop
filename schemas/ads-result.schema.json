@@ -52,12 +52,14 @@
       {"if": {"properties": {"operation": {"const": "sum-handles"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/handles"}}}},
       {"if": {"properties": {"operation": {"const": "sum-notify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/subscriptions"}}}},
       {"if": {"properties": {"operation": {"const": "file-list"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/files"}}}},
-      {"if": {"properties": {"operation": {"const": "system-state"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/systemState"}}}}
+      {"if": {"properties": {"operation": {"const": "system-state"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/systemState"}}}},
+      {"if": {"properties": {"operation": {"const": "tool"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/tool"}}}},
+      {"if": {"properties": {"operation": {"const": "log-messages"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/messages"}}}}
     ]
   },
   "$defs": {
     "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route", "call",
-      "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state"]},
+      "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state", "tool", "log-messages"]},
     "hex": {"type": "string", "pattern": "^([0-9a-f]{2})*$"},
     "u32": {"type": "integer", "minimum": 0, "maximum": 4294967295},
     "deviceInfo": {
@@ -113,6 +115,16 @@
       "properties": {"adsState": {"type": "integer"}, "deviceState": {"type": "integer"}, "restartIndex": {"type": "integer"}, "version": {
         "type": "object", "additionalProperties": false, "required": ["major", "minor", "build"],
         "properties": {"major": {"type": "integer"}, "minor": {"type": "integer"}, "build": {"type": "integer"}}}}
+    },
+    "tool": {
+      "additionalProperties": false, "required": ["exitCode", "output", "messages"],
+      "properties": {"exitCode": {"type": "integer", "minimum": 0, "maximum": 255}, "output": {"$ref": "#/$defs/hex"}, "messages": {"type": "string"}}
+    },
+    "messages": {
+      "additionalProperties": false, "required": ["messages"],
+      "properties": {"messages": {"type": "array", "minItems": 1, "items": {
+        "type": "object", "additionalProperties": false, "required": ["timestamp", "port", "sender", "text"],
+        "properties": {"timestamp": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,7})?Z$"}, "port": {"$ref": "#/$defs/u32"}, "sender": {"type": "string"}, "text": {"type": "string"}}}}}
     },
     "files": {
       "additionalProperties": false, "required": ["files"],

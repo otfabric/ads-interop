@@ -2028,7 +2028,11 @@
     "access": "high",
     "api": "LicenseAccess",
     "evidence": "AdsLib/LicenseAccess.cpp:104",
-    "note": "Reads: online information, platform, system and volume identity. Does not handle licence files."
+    "note": "Reads: online information, platform, system and volume identity. Does not handle licence files.",
+    "aspects": {
+     "read": "supported",
+     "handle-files": "unsupported"
+    }
    },
    "server": {
     "status": "not-applicable"

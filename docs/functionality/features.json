@@ -1362,7 +1362,13 @@
      "title": "Reads or handles licences",
      "mechanism": "port 30, index groups 0x01010004, 0x01010006, 0x0101000C and 0x0101000D",
      "basis": "header",
-     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/LicenseAccess.cpp"
+     "source": "https://github.com/Beckhoff/ADS/blob/77953d58f2690436e82db9954e2e55878c5edaa4/AdsLib/LicenseAccess.cpp",
+     "aspects": {
+      "client": [
+       "read",
+       "handle-files"
+      ]
+     }
     },
     {
      "id": "service.rt-info",

@@ -2398,7 +2398,11 @@
     "access": "low",
     "api": "Device::read with index::LICENSE, LICENSE_MODULES on ports::LICENSE_SERVER",
     "evidence": "src/index.rs:109-110; src/ports.rs:15; examples/adstool.rs:488-536",
-    "note": "Constants in the crate; platform, system, volume and modules are read in the example adstool only"
+    "note": "Constants in the crate; platform, system, volume and modules are read in the example adstool only",
+    "aspects": {
+     "read": "raw",
+     "handle-files": "unsupported"
+    }
    },
    "server": {
     "status": "unsupported"

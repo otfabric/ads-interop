@@ -21,6 +21,7 @@ static class ClientCommand
     {
         if (args is ["identify" or "add-route", ..]) return Fail(args[0], 3, "unsupported", null, "the adapter does not offer the operations on UDP");
         if (args is ["file-read" or "file-write" or "file-delete" or "file-list" or "file-append" or "file-rename", ..]) return Fail(args[0], 3, "unsupported", null, "the package has only the numbers of the file services");
+        if (args is ["tool" or "log-messages", ..]) return Fail(args[0], 3, "unsupported", null, "the packages have no program of this kind, and no function for the logger");
         if (args.Length == 0 || !Program.Operations.Contains(args[0])) throw new UsageException("unknown operation");
         var op = args[0];
         string[] own = op switch

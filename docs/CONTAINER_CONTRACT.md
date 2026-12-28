@@ -1,6 +1,6 @@
 # Container contract
 
-Version: **1.9** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`; 1.5 added the operations from `write-control` to `file-list`, the fixture `types` and `fixtures` in the capabilities; 1.6 added `file-append`, `file-rename`, `system-state` and the fixture `files`; 1.7 added Secure ADS: the `--tls-` flags, `tls-target` and `secureAds` in the capabilities; 1.8 added programs at a local router, and the login of Secure ADS; 1.9 added the fixture `shapes`, two methods to the fixture `methods`, and values of unions, bits and VARIANTs.
+Version: **1.10** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`; 1.5 added the operations from `write-control` to `file-list`, the fixture `types` and `fixtures` in the capabilities; 1.6 added `file-append`, `file-rename`, `system-state` and the fixture `files`; 1.7 added Secure ADS: the `--tls-` flags, `tls-target` and `secureAds` in the capabilities; 1.8 added programs at a local router, and the login of Secure ADS; 1.9 added the fixture `shapes`, two methods to the fixture `methods`, and values of unions, bits and VARIANTs; 1.10 added `tool` and `log-messages`.
 
 Every adapter image has the same commands, documents and exit codes, so a consumer depends on this document and not on an adapter. `make smoke` checks it for every adapter.
 
@@ -80,10 +80,14 @@ A run does one operation and prints one result.
 | `file-append` | `--path`, `--data` | `{}`: writes behind what the file has, and makes the file when there is none |
 | `file-rename` | `--path`, `--to`, `--overwrite` (0 or 1, optional) | `{}`. A file with the new name is replaced with 1 only |
 | `system-state` | | `adsState`, `deviceState`, `restartIndex`, `version`: index group 240 of the system service |
+| `tool` | `--data` (optional), and `--` with a command | `exitCode`, `output`, `messages`: runs the command-line program of the library. See below |
+| `log-messages` | `--count` | `messages`: `timestamp`, `port`, `sender` and `text` of each. Subscribes to the logger, at AMS port 100 whatever `--target-port` says, and waits for `--count` messages |
 
 `subscribe` asks for `--count` samples in the mode `on-change` or `cyclic`. It waits for the first one, writes each value of `--writes`, waiting for a sample after each, and waits until it has all. Then it unsubscribes. `--cycle-ms` and `--max-delay-ms` are milliseconds, whatever the library calls its unit: the adapter gives the library the value that its documentation asks for, and changes nothing about what the library sends. `timestamp` is the time of the device in ISO 8601 and UTC, as precise as the library gives it.
 
 The file operations and `system-state` go to the system service, so `--target-port` is 10000 for them. A server that declares `file-write` and plays the fixture `files` keeps what is written, as [FILES.md](FILES.md) has it.
+
+`tool` runs a program that the makers of the library wrote and that is in the image as they have it: `adstool` in adslib. What is behind `--` goes to it as it is, for example `client tool --host ... -- registry export 'HKEY_LOCAL_MACHINE\SOFTWARE'`; the adapter gives it the address, the NetIDs, the port and the certificates. It has the commands for the registry, licences, real-time system, PCI devices, EtherCAT, distributed clocks and starting a program. `--data` is its standard input. `output` is its standard output in hexadecimal, since a file can have any bytes, and `messages` its standard error. The operation succeeds when the program ran to its end: its own success is `exitCode`, and the texts are what this version of the program prints. `--timeout-ms` limits the whole run. After an exit code that is not 0 the adapter connects once, and answers `connect-failed` when that fails.
 
 A field that a library does not give is null. `tests/not-given.tsv` lists these fields for each adapter; null anywhere else fails the tests.
 

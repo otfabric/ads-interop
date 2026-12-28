@@ -109,6 +109,13 @@ The server of beckhoff-dotnet keeps files ([FILES.md](FILES.md)), and every writ
 
 The files of that server are written in this repository, from Beckhoff's documentation and the source of AdsLib. They show that two libraries agree with that reading, and nothing about TwinCAT.
 
+## Services of the system
+
+No server here has the registry, licences, the real-time system, EtherCAT or the logger, so `make matrix` has no case for them. `make smoke` shows that `tool` and `log-messages` run. Seen of `adstool` (86429369) with a server of a consumer:
+
+- `registry export` prints a REG_DWORD with its bytes the other way round. Its own `registry import` sends `dword:12345678` as 78 56 34 12, and `registry export` prints those bytes as `dword:78563412`. Both are little-endian on the wire, so a file that was exported does not have the same number when it is imported.
+- `pciscan` ends with the exit code 0 when the device refuses the request. The error is in `messages`.
+
 ## Secure ADS
 
 `make secure` runs the cases of the fixture `baseline` over TLS, and then what has to be refused. Its certificates are made for each run.
