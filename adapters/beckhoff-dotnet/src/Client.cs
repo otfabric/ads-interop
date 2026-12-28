@@ -22,6 +22,10 @@ static class ClientCommand
         if (args is ["identify" or "add-route", ..]) return Fail(args[0], 3, "unsupported", null, "the adapter does not offer the operations on UDP");
         if (args is ["file-read" or "file-write" or "file-delete" or "file-list" or "file-append" or "file-rename", ..]) return Fail(args[0], 3, "unsupported", null, "the package has only the numbers of the file services");
         if (args is ["tool" or "log-messages", ..]) return Fail(args[0], 3, "unsupported", null, "the packages have no program of this kind, and no function for the logger");
+#if MQTT
+        if (args is ["call" or "system-state" or "sum-read" or "sum-read-ex" or "sum-read-ex2" or "sum-write" or "sum-read-write" or "sum-handles" or "sum-notify", ..])
+            return Fail(args[0], 3, "unsupported", null, "not offered over MQTT: the adapter beckhoff-dotnet has it");
+#endif
         if (args.Length == 0 || !Program.Operations.Contains(args[0])) throw new UsageException("unknown operation");
         var op = args[0];
         string[] own = op switch
@@ -40,7 +44,12 @@ static class ClientCommand
             "sum-read" or "sum-read-ex" or "sum-read-ex2" or "sum-write" or "sum-read-write" or "sum-notify" => ["items"],
             _ => [],
         };
-        var flags = new Flags(args.Skip(1), [.. own, "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms", "tls-cert", "tls-ca", "tls-fingerprint", "tls-user", "tls-password", "local-router"]);
+        var flags = new Flags(args.Skip(1), [.. own, "host", "port", "target-netid", "target-port", "local-netid", "timeout-ms", "tls-cert", "tls-ca", "tls-fingerprint", "tls-user", "tls-password", "local-router", .. Program.BrokerFlags]);
+        if (Broker.Of(flags, "host", "port", "tls-cert", "tls-ca", "tls-fingerprint", "tls-user", "tls-password", "local-router") is { } broker)
+        {
+            var configured = broker.Configuration(flags.NetId("local-netid"));
+            return Direct(op, flags, configured, broker.Unreachable);
+        }
         if (flags.Get("local-router") is { } at) return Registered(op, flags, LocalRouter.Parse(at));
         var host = flags.Need("host");
         var tls = Tls.Of(flags, incoming: false);
@@ -97,14 +106,31 @@ static class ClientCommand
     {
         foreach (var name in new[] { "host", "port", "local-netid", "tls-cert", "tls-ca", "tls-fingerprint", "tls-user", "tls-password" })
             if (flags.Get(name) != null) throw new UsageException($"--local-router does not go with --{name}");
+        return Direct(op, flags, router.Program(), _ => null);
+    }
+
+    /// <summary>A client without a router of its own. unreachable says why there is no connection, before anything is sent.</summary>
+    static int Direct(string op, Flags flags, Microsoft.Extensions.Configuration.IConfiguration configuration, Func<int, string?> unreachable)
+    {
         var target = new AmsAddress(AmsNetId.Parse(flags.NetId("target-netid")), (int)flags.Number("target-port", null, 1, 65535));
         var timeout = (int)flags.Number("timeout-ms", 5000, 1, 600000);
         var run = Parse(op, flags, timeout);
+        if (unreachable(timeout) is { } reason) return Fail(op, 6, "connect-failed", null, reason);
         try
         {
-            using var client = new AdsClient(null, new AdsClientSettings(timeout), router.Program(), NullLoggerFactory.Instance);
-            client.Connect(target);
-            var result = run(client);
+            var client = new AdsClient(null, new AdsClientSettings(timeout), configuration, NullLoggerFactory.Instance);
+            object result;
+            try
+            {
+                client.Connect(target);
+                result = run(client);
+            }
+            finally
+            {
+                try { client.Dispose(); }
+                // The packages 7.0.172 fail like this once there was a subscription, after the operation is done.
+                catch (InvalidCastException e) { Console.Error.WriteLine($"dispose: {e.Message}"); }
+            }
             Program.Print(new { schemaVersion = "1.0", adapter = Program.Adapter, operation = op, ok = true, result, error = (object?)null });
             return 0;
         }
@@ -277,6 +303,7 @@ static class ClientCommand
                     lock (samples) return new { samples = samples.ToArray() };
                 };
             }
+#if !MQTT // the older packages have other types for these, and the other adapter tests them
             case "sum-read" or "sum-read-ex" or "sum-read-ex2":
             {
                 var items = Items(flags, i => i is [var g, var o, var l] ? new IgIoSumReadEntry(Number(g), Number(o), Length(l)) : null);
@@ -345,6 +372,7 @@ static class ClientCommand
                     return new { items = added, removed = Handles(delete, delete.ReleaseHandles()).Items };
                 };
             }
+#endif
             default: throw new UsageException("unknown operation");
         }
     }

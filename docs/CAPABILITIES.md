@@ -62,6 +62,25 @@ No server here accepts a login: the router of beckhoff-dotnet takes connections 
 
 The other adapters have none. adslib and pyads reach the router of a computer through the library of TwinCAT, which is not in an image.
 
+## ADS over MQTT
+
+Two adapters have ADS over MQTT and nothing else, so they are not in the other tables.
+
+| | beckhoff-dotnet-mqtt | aioads |
+|---|---|---|
+| Upstream | Beckhoff.TwinCAT.Ads packages 7.0.172 | aioads 0.1.0, with gmqtt 0.10.0 |
+| Client | yes | yes |
+| Server | yes, with the fixtures `baseline` and `types` | no |
+| `read-by-name`, `write-value` | yes | no |
+| `sum-read`, `sum-read-write` | no | yes |
+| `device-info`, `state`, `write-control`, `read`, `write`, `read-raw`, `write-raw`, `read-write`, `read-value`, `symbols`, `symbol-info`, `symbol-version`, `types`, `notify`, `subscribe` | yes | yes |
+
+- **beckhoff-dotnet-mqtt** has the source of beckhoff-dotnet. The package AdsOverMqtt has no release for the version 8 that beckhoff-dotnet uses, so this is the last version 7 of all of them. Its sum commands have other types in that version, and are not offered.
+- **beckhoff-dotnet-mqtt** ends with an exception of the package when a client with a subscription is closed. The operation is done by then, so the adapter gives its result and writes the exception to stderr.
+- **aioads** reads and writes a symbol by its address and uses no handles. It decodes each notification: the adapter gives it a decoder that leaves the bytes, through its interface `ISymbolParser`. It takes no data in `write-control`.
+- **aioads** hides that a device refuses to give its types, and has None for the elements of an array then. `read-value` of the adapter reports the error of the device instead, for a type that is not elementary.
+- aioads has ADS over TCP too, which is not offered here yet.
+
 ## Servers
 
 | Operation | beckhoff-dotnet | ads-rs | ads-async | pyads |

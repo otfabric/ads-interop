@@ -30,8 +30,11 @@ MACHINES = {"amd64": ("x86_64", "amd64"), "arm64": ("aarch64", "arm64")}
 TRUST = {"shared-ca": "common CA", "fingerprint": "fingerprint, with the test target of AdsLib"}
 
 
-def adapters():
-    return re.search(r"^ADAPTERS \?= (.+)$", (ROOT / "Makefile").read_text(), re.M).group(1).split()
+def adapters(suite="matrix"):
+    """The adapters that a suite has, as the Makefile says: those for ADS over MQTT have a suite of their own."""
+    text = (ROOT / "Makefile").read_text()
+    here, mqtt = (re.search(r"^%s \?= (.+)$" % name, text, re.M).group(1).split() for name in ("ADAPTERS", "MQTT_ADAPTERS"))
+    return {"mqtt": mqtt, "smoke": here + mqtt}.get(suite, here)
 
 
 def recorded():
@@ -39,7 +42,7 @@ def recorded():
 
 
 def smoke_problems(doc):
-    for adapter in adapters():
+    for adapter in adapters("smoke"):
         n = sum(1 for r in doc["results"] if adapter in r["roles"].values() and r["outcome"] == "pass")
         if n < 15:
             yield "%s: %d passing results, at least 15 are needed" % (adapter, n)
@@ -66,7 +69,7 @@ def secure_problems(doc):
             yield "%s, %s > %s: %s, and it has to pass" % (rid, *pair, r["outcome"])
 
 
-SUITES = {"smoke": smoke_problems, "matrix": matrix_problems, "secure": secure_problems}
+SUITES = {"smoke": smoke_problems, "matrix": matrix_problems, "secure": secure_problems, "mqtt": lambda doc: selftest.mqtt_problems(doc["results"])}
 
 
 def judge(path, suite, commit, arch):
@@ -79,7 +82,7 @@ def judge(path, suite, commit, arch):
     if not bad:
         for what, got, want in (("commit", doc["gitSha"], (commit,)), ("architecture", doc["host"]["arch"], MACHINES[arch]),
                                 ("version", doc["interopVersion"], (interop_result.version_field(ROOT, "interop_version"),)),
-                                ("adapters", sorted(i["name"] for i in doc["implementations"]), (sorted(adapters()),))):
+                                ("adapters", sorted(i["name"] for i in doc["implementations"]), (sorted(adapters(suite)),))):
             if got not in want:
                 bad.append("%s is %s, not %s" % (what, got, want[0]))
         other = ["%s is not of this suite" % r["id"] for r in doc["results"] if r["suite"] != suite]
@@ -117,6 +120,14 @@ def summary(docs):
     known = sorted({(w["id"], w["evidence"]) for a in archs for w in docs["secure", a].get("waivers", [])})
     if known:
         lines += ["", "Known differences with Secure ADS: %s." % ", ".join("[%s](%s)" % k for k in known)]
+    lines += ["", "### ADS over MQTT", "",
+              "*Direct*: the two talk to each other over the broker alone. *Relay*: a program of this repository stands between them, "
+              "so it shows that each understands the messages of the other, and **not** that they work together.", "",
+              "| Client | Server | Way | %s |" % " | ".join(archs), "|---|---|---|" + "---|" * len(archs)]
+    for client, through, _ in selftest.mqtt_ways():
+        way = {"client": client, "server": selftest.MQTT_SERVER, **({"through": through} if through else {})}
+        lines.append("| %s | %s | %s | %s |" % (client, selftest.MQTT_SERVER, through or "direct",
+                                                " | ".join(count([r for r in docs["mqtt", a]["results"] if r["roles"] == way]) for a in archs)))
     lines += ["", "No TwinCAT runtime or router was tested. The other adapters have no Secure ADS.", ""]
     return "\n".join(lines)
 

@@ -77,6 +77,7 @@ The other cases are not offered by the client or the server. A known difference 
 - [docs/FUNCTIONALITY.md](docs/FUNCTIONALITY.md): 214 features of ADS, which library has them, which were checked by independent implementations, and what go-ads and adsctl lack against all of them.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md): the sum commands, UDP, files, notification times, and every known difference.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#secure-ads): Secure ADS, with Beckhoff's .NET router and AdsLib.
+- [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#ads-over-mqtt): ADS over MQTT, with Beckhoff's .NET packages and aioads.
 - [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md): 16 of the cases are about a contract of go-ads, with a program that is written here.
 
 ## Test
@@ -86,6 +87,7 @@ make check      # versions, fixtures, scripts
 make smoke      # the container contract, for every adapter
 make matrix     # every client against every server
 make secure     # Secure ADS, for the adapters that have it
+make mqtt       # ADS over MQTT, for the adapters that have it
 ```
 
 The results are in `reports/<suite>/results.json`. A release has those of both architectures as `<suite>-<arch>.json`, with a summary in `results.md`; without them, or with a failed or missing test, nothing is released (`scripts/release-results.py`). With the Python package `jsonschema`, every document is checked against its schema.

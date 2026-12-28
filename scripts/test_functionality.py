@@ -116,6 +116,18 @@ class Case(unittest.TestCase):
         docs[2] = implementation("own")
         self.assertIn("In the server it has these, or parts of them, and no reference has: a.one.", "\n".join(self.matrix(docs, {}, adapters=("x", "y")).union()))
 
+    def test_a_reference_without_cases(self):
+        """What it has counts for the union, without its cases. One that is not marked is a product to compare."""
+        docs = [implementation(n) if n in "xw" else implementation(n, **{"a.one": {"client": NO, "server": NO}}) for n in "xyzw"]
+        docs[0]["features"]["a.one"] = {"client": NO, "server": NO}
+        for marked in (False, True):
+            m = self.matrix([*docs[:3], {**docs[3], **({"reference": True} if marked else {})}], {"one.a": {}, "two": {}})
+            self.assertEqual("w" in m.adapters, marked)
+            self.assertNotIn("w", m.results["adapters"])
+            page = m.render()["docs/FUNCTIONALITY.md"]
+            self.assertIn("| [w](functionality/w.md) | 1.0 | C | its own | %s |" % ("for MQTT" if marked else "no"), page)
+            self.assertIn("| At least one reference provides it | %s |" % ("2 of 2 (100 %) | 1 of 2 (50 %)" if marked else "1 of 2 (50 %) | 0 of 2 (0 %)"), page)
+
     def test_union_of_parts(self):
         """x describes, y reads: together they have both, and one that only describes does not match."""
         def cell(*there):

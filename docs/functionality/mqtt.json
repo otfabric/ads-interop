@@ -1,0 +1,1093 @@
+{
+ "schemaVersion": "1.0",
+ "cases": {
+  "by-name.read": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "by-name.unknown": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.bool": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.bool-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.byte": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.byte-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.date": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.date-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.dint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.dint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.dt": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.dt-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.dword": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.dword-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.enum": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.enum-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.grid": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.grid-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.inners": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.inners-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.int": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.int-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.ldate": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.ldate-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.ldt": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.ldt-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.lint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.lint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.lreal": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.lreal-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.ltime": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.ltime-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.ltod": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.ltod-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.lword": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.lword-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.negative": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.negative-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.outer": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.outer-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.real": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.real-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.sint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.sint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.string": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.string-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.time": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.time-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.tod": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.tod-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.udint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.udint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.uint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.uint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.ulint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.ulint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.usint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.usint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.word": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.word-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.wstring": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "bytes.wstring-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "control.write": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "control.write-back": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "control.write-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.bool": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.byte": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.date": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.dint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.dt": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.dword": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.enum": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.grid": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.inners": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.int": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.ldate": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.ldt": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.lint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.lreal": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.ltime": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.ltod": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.lword": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.negative": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.outer": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.real": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.sint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.string": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.time": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.tod": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.udint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.uint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.ulint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.usint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.word": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "decode.wstring": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "device.info": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "device.state": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.bool": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.bool-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.bool-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.byte": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.byte-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.byte-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.date": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.date-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.date-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.dint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.dint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.dint-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.dt": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.dt-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.dt-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.dword": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.dword-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.dword-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.enum": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.enum-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.enum-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.grid": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.grid-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.grid-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.inners": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.inners-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.inners-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.int": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.int-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.int-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ldate": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ldate-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ldate-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ldt": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ldt-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ldt-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.lint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.lint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.lint-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.lreal": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.lreal-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.lreal-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ltime": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ltime-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ltime-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ltod": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ltod-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ltod-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.lword": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.lword-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.lword-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.negative": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.negative-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.negative-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.outer": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.outer-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.outer-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.real": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.real-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.real-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.sint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.sint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.sint-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.string": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.string-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.string-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.time": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.time-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.time-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.tod": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.tod-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.tod-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.udint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.udint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.udint-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.uint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.uint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.uint-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ulint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ulint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.ulint-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.usint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.usint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.usint-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.word": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.word-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.word-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.wstring": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.wstring-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "encode.wstring-readback-value": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "error.timeout": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "file.delete": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "file.read": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "file.read-unknown": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "file.write": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "mqtt.broker-restart": {
+   "aioads > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "known-difference"
+  },
+  "mqtt.direct": {
+   "aioads > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "mqtt.no-broker": {
+   "aioads > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "mqtt.no-device": {
+   "aioads > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "mqtt.other-network": {
+   "aioads > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "mqtt.server-restart": {
+   "aioads > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "nested.member": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "nested.types": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "notify.change": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "known-difference"
+  },
+  "raw.read": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "raw.read-write": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "raw.write": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "raw.write-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.alias1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.array1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.bool1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.byte1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.dint1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.element": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.enum1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.int1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.lint1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.lreal1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.member": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.other-case": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.real1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.sint1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.string1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.struct1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.udint1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.uint1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.unknown-symbol": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "read.wstring1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "subscribe.cyclic": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "subscribe.on-change": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "known-difference"
+  },
+  "subscribe.unknown-symbol": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "sum.handles": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "sum.notify": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "sum.read": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "sum.read-error": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "sum.read-ex": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "sum.read-ex-error": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "sum.read-ex2": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "sum.read-write": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "sum.write": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "sum.write-error": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "sum.write-error-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "dependency"
+  },
+  "sum.write-error-readback-2": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "dependency"
+  },
+  "sum.write-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "dependency"
+  },
+  "sum.write-readback-2": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "dependency",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "dependency"
+  },
+  "symbols.info": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "symbols.info-unknown": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "symbols.upload": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "symbols.version": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "system.state": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "types.declared": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "udp.add-route": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "udp.add-route-refused": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "udp.identify": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "unsupported",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "unsupported"
+  },
+  "value.alias1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.array1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.bool1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.byte1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.dint1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.enum1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.int1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.lint1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.lreal1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.real1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.sint1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.string1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.struct1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "known-difference",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.udint1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.uint1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "value.wstring1": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "write.dint": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "write.dint-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "write.string": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "write.string-readback": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  },
+  "write.unknown-symbol": {
+   "aioads > relay > beckhoff-dotnet-mqtt": "pass",
+   "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": "pass"
+  }
+ }
+}

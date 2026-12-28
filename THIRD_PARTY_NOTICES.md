@@ -6,6 +6,12 @@ The images contain the software below, with unmodified files, under its own lice
 |---|---|---|
 | `ads-interop-beckhoff-dotnet` | [Beckhoff.TwinCAT.Ads](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads) and its Abstractions, Server, SymbolicServer, SystemServer, TcpRouter and ConfigurationProviders packages, 8.0.123 | MIT |
 | | .NET runtime 10.0.12, Microsoft.Extensions and System packages 10.0.16, System.Reactive 7.0.0 | MIT |
+| `ads-interop-beckhoff-dotnet-mqtt` | The same packages of Beckhoff with AdsOverMqtt, 7.0.172 | MIT |
+| | [MQTTnet](https://github.com/dotnet/MQTTnet) and its ManagedClient | MIT |
+| | .NET runtime 10.0.12, Microsoft.Extensions and System packages, System.Reactive | MIT |
+| `ads-interop-aioads` | [aioads](https://pypi.org/project/aioads/) 0.1.0 | MIT |
+| | [gmqtt](https://github.com/wialon/gmqtt) 0.10.0 | MIT |
+| | Python 3.14.11 | PSF-2.0 |
 | `ads-interop-adslib` | [Beckhoff/ADS](https://github.com/Beckhoff/ADS), commit 86429369, 125 commits after v113.0.33 | MIT |
 | | OpenSSL 3, the Debian package `libssl3t64`, linked dynamically | Apache-2.0 (see `/usr/share/doc/libssl3t64`) |
 | | libstdc++ and libgcc, linked statically | GPL-3.0 with the GCC Runtime Library Exception |
@@ -25,6 +31,6 @@ The images contain the software below, with unmodified files, under its own lice
 | | debug, iconv-lite, ms, safer-buffer | MIT |
 | | long | Apache-2.0 |
 
-The adslib and ads-rs images are based on Debian (`debian:trixie-slim`), the ads-client image on `node:26.13.0-trixie-slim`, the ads-async and pyads images on `python:3.14.11-slim-trixie`, the plc4x image on `eclipse-temurin:21.0.13.1_2-jre-alpine-3.24`, and the beckhoff-dotnet image on `dotnet/runtime:10.0.12-alpine3.24`. The packages of those base images keep their licences, in `/usr/share/doc` on Debian.
+The adslib and ads-rs images are based on Debian (`debian:trixie-slim`), the ads-client image on `node:26.13.0-trixie-slim`, the ads-async, pyads and aioads images on `python:3.14.11-slim-trixie`, the plc4x image on `eclipse-temurin:21.0.13.1_2-jre-alpine-3.24`, and the beckhoff-dotnet and beckhoff-dotnet-mqtt images on `dotnet/runtime:10.0.12-alpine3.24`. The packages of those base images keep their licences, in `/usr/share/doc` on Debian.
 
 Beckhoff and TwinCAT are trademarks of Beckhoff Automation. This project is not affiliated with or endorsed by Beckhoff.

@@ -12,6 +12,10 @@
                                               scenarios of docs/TRANSACTIONS.md
     scripts/selftest.py secure <adapter>...   tests/cases.tsv over Secure ADS, for the
                                               adapters that have it, and who is refused
+    scripts/selftest.py mqtt   <adapter>...   the tables of tests/ over ADS over MQTT,
+                                              for the adapters that have it, and what
+                                              happens without the broker or a device.
+                                              RECORD=1 takes over the outcomes
 
 The images are ${REGISTRY}/ads-interop-<adapter>:${VERSION}. The outcome goes to
 reports/<mode>/results.json (interop-result-v1); every document is checked
@@ -333,8 +337,8 @@ class Client:
     to start a container takes many times as long as an operation. Nothing is left in it, as its file
     system is read-only."""
 
-    def __init__(self, net, name, adapter, ip, tls=None):
-        self.net, self.name, self.adapter, self.ip, self.tls = net, name, adapter, ip, tls
+    def __init__(self, net, name, adapter, ip, tls=None, mqtt=None):
+        self.net, self.name, self.adapter, self.ip, self.tls, self.mqtt = net, name, adapter, ip, tls, mqtt
         self.entrypoint = json.loads(docker("inspect", "-f", "{{json .Config.Entrypoint}}", image(adapter)).stdout)
         self.start()
 
@@ -345,10 +349,13 @@ class Client:
     def run(self, server_ip, operation, args, local=None, timeout=60):
         base = {"--host": self.net.prefix + str(server_ip), "--target-netid": DOC["netId"], "--target-port": str(DOC["adsPort"]),
                 "--local-netid": net_id(local or self.ip)}
+        if self.mqtt:
+            del base["--host"]
+            base |= {"--mqtt": self.mqtt[0], "--mqtt-network": self.mqtt[1]}
         if self.tls:
             base |= {"--tls-cert": "/tls/client.pem", "--tls-ca": "/tls/ca.pem"}
         args = list(args)
-        for flag in ("--port", "--target-netid", "--target-port", "--tls-cert", "--tls-ca"):  # a case may have its own
+        for flag in ("--port", "--target-netid", "--target-port", "--tls-cert", "--tls-ca", "--mqtt", "--mqtt-network"):  # a case may have its own
             if flag in args:
                 at = args.index(flag)
                 base[flag] = args[at + 1]
@@ -373,9 +380,11 @@ def net_id(ip):
     return "192.0.2.%d.1.1" % ip
 
 
-def start_server(net, adapter, ip, client_ips, *args, tls=None, command="server"):
+def start_server(net, adapter, ip, client_ips, *args, tls=None, mqtt=None, command="server"):
     name = "%s-server-%d" % (RUN, ip)
     routes = [w for c in client_ips for w in ("--route", "%s=%s%d" % (net_id(c), net.prefix, c))]
+    if mqtt:
+        routes = ["--mqtt", mqtt[0], "--mqtt-network", mqtt[1]]
     if tls and "--tls-cert" not in args:
         args += ("--tls-cert", "/tls/server.pem", "--tls-ca", "/tls/ca.pem")
     docker("run", "-d", "--name", name, "--read-only", "--tmpfs", "/run/ads-interop:uid=10001", "--network", net.name,
@@ -422,11 +431,33 @@ def judge(results, rid, roles, start, want, difference, operation, status, stdou
     return False
 
 
-def pair(net, results, caps, client, server, n, cases, known, fx, tls=None):
+# Differences that depend on which of two messages is faster, with what puts the value back. A pass
+# says nothing about them: their case is repeated until they are seen, and fails when they are not.
+RACES = {"first-sample-before-the-handle": ("write", ["--symbol", "Main.watched", "--data", "0a00"])}
+ATTEMPTS = 5
+
+
+def until_seen(run, operation, args, want, difference, client, fx=BASELINE):
+    """The first answer that is not the expected one, or the last of ATTEMPTS."""
+    p = run(operation, args)
+    if not difference or difference[4] not in RACES:
+        return p
+    for _ in range(ATTEMPTS - 1):
+        if mismatch(want, operation, client, p.returncode, p.stdout, fx):
+            break
+        back = run(*RACES[difference[4]])  # else the case would wait for a change that is none
+        if back.returncode:
+            return back
+        p = run(operation, args)
+    return p
+
+
+def pair(net, results, caps, client, server, n, cases, known, fx, tls=None, mqtt=None, network=None):
+    """Runs the cases of a table. With mqtt, the client is in the network that network says, or in that of the server."""
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
-    roles = {"client": client, "server": server}
-    name = start_server(net, server, server_ip, [ip], *(["--fixture", fx.name] if fx is not BASELINE else []), tls=tls)
-    peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, tls)
+    roles = {"client": client, "server": server, **({"through": RELAY} if network else {})}
+    name = start_server(net, server, server_ip, [ip], *(["--fixture", fx.name] if fx is not BASELINE else []), tls=tls, mqtt=mqtt)
+    peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, tls, mqtt and (mqtt[0], network or mqtt[1]))
     not_done = set()
     for rid, operation, args, expectation in cases:
         start = time.monotonic()
@@ -435,10 +466,11 @@ def pair(net, results, caps, client, server, n, cases, known, fx, tls=None):
             not_done.add(rid)
             results.add(rid, roles, cannot[0], start, cannot[1])
             continue
+        difference = next((k for k in known if k[0] == client and k[1] == server and re.fullmatch(k[2], rid)), None)
         if rid == "error.timeout":
             docker("pause", name)
         try:
-            p = peer.run(server_ip, operation, arguments(args, fx))
+            p = until_seen(lambda *a: peer.run(server_ip, *a), operation, arguments(args, fx), expected(expectation, fx), difference, client, fx)
         except subprocess.TimeoutExpired:
             results.add(rid, roles, "fail", start, "still running after 60 s")
             continue
@@ -446,7 +478,6 @@ def pair(net, results, caps, client, server, n, cases, known, fx, tls=None):
             results.add(rid, roles, "infra-error", start, p.stderr.strip()[-300:] or "docker exit %d" % p.returncode)
             continue
         typ = value_of(expectation, fx)[0] if expectation.startswith("value:") else None
-        difference = next((k for k in known if k[0] == client and k[1] == server and re.fullmatch(k[2], rid)), None)
         reproduced = judge(results, rid, roles, start, expected(expectation, fx), difference, operation, p.returncode, p.stdout, fx, typ)
         if reproduced and expected(difference[3], fx)[0]:
             not_done.add(rid)  # so <case>-readback has nothing to read
@@ -738,6 +769,186 @@ def secure(adapters):
     return results.finish(caps, floor=20 * len(pairs) + 5 * len(targets))
 
 
+# ---- mqtt --------------------------------------------------------------------
+
+BROKER_IP, RELAY_IP = 2, 3
+MQTT_SERVER = "beckhoff-dotnet-mqtt"
+RELAY = "relay"  # in the roles of a result: the two did not talk to each other, so it shows no direct interoperability
+MQTT_CLIENTS = {"beckhoff-dotnet-mqtt": False, "aioads": True}  # and whether the relay is between the two
+MQTT_FIXTURES = ("baseline", "types")
+MQTT_CASES = ("mqtt.direct", "mqtt.other-network", "mqtt.no-device", "mqtt.no-broker", "mqtt.broker-restart", "mqtt.server-restart")
+# Beckhoff's packages answer on <network>/<NetID>/ams, and do not retain their document. aioads listens for answers on
+# <network>/<NetID>/ams/res only, and takes no device whose document it has not seen. Each works with others, and not with
+# the other one. So this program, with the MQTT client of aioads, joins two networks: it repeats the documents, retained,
+# and the messages as they are, those for a client on ams/res.
+MQTT_RELAY = r"""
+import asyncio, sys, gmqtt
+host, clients, pairs = sys.argv[1], set(sys.argv[2].split(",")), dict(p.split("=") for p in sys.argv[3].split(","))
+back = {b: a for a, b in pairs.items()}
+async def main():
+    client = gmqtt.Client("relay")
+    def message(_, topic, payload, qos, properties):
+        net, who, kind = topic.split("/", 2)
+        if kind == "info" and net in pairs and who not in clients:
+            client.publish(pairs[net] + "/" + topic.split("/", 1)[1], payload, retain=True)
+        elif kind == "ams" and net in pairs and who in clients:
+            client.publish("%s/%s/ams/res" % (pairs[net], who), payload)
+        elif kind == "ams" and net in back and who not in clients:
+            client.publish("%s/%s/ams" % (back[net], who), payload)
+    client.on_message = message
+    await client.connect(host)
+    for topic in [*pairs, *back]:
+        client.subscribe(topic + "/#")
+    await asyncio.sleep(0.5)
+    print("ready", flush=True)
+    await asyncio.Event().wait()
+asyncio.run(main())
+"""
+
+
+def broker_image():
+    """The broker of versions.yaml, from the registry that the images are built from."""
+    entry = re.search(r'^  mosquitto:\n(?:    .*\n)*?    image: "([^"]+)"', (ROOT / "versions.yaml").read_text(), re.M)
+    return "%s/%s" % (os.environ.get("BASE_REGISTRY", "docker.io/library"), entry.group(1))
+
+
+def wait_for(name, text, limit=60):
+    deadline = time.monotonic() + limit
+    while text not in (p := docker("logs", name)).stdout + p.stderr:
+        if docker("inspect", "-f", "{{.State.Running}}", name).stdout.strip() != "true" or time.monotonic() > deadline:
+            raise RuntimeError("%s does not get ready: %s" % (name, (p.stdout + p.stderr)[-500:]))
+        time.sleep(0.1)
+
+
+def start_broker(net, name, ip, folder):
+    (Path(folder) / "mosquitto.conf").write_text("listener 1883\nallow_anonymous true\npersistence false\n")
+    docker("run", "-d", "--name", name, "--read-only", "--user", "1883:1883", "--network", net.name, "--ip", net.prefix + str(ip),
+           "--volume", "%s/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro" % folder, "--entrypoint", "mosquitto", broker_image(),
+           "-c", "/mosquitto/config/mosquitto.conf", timeout=300)
+    wait_for(name, " running")
+    return "%s%d:1883" % (net.prefix, ip)
+
+
+def mqtt_cases(net, results, client, server, n, folder):
+    """What the tables do not have, at a broker of its own. A client that the server does not answer has its cases for that."""
+    ip, server_ip, broker_ip = CLIENT_IP + n, SERVER_IP + n, SERVER_IP + n + 50
+    roles, broker = {"client": client, "server": server}, "%s-broker-%d" % (RUN, n)
+    mqtt = (start_broker(net, broker, broker_ip, folder), "Net")
+    name = start_server(net, server, server_ip, [], mqtt=mqtt)
+    peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, mqtt=mqtt)
+    right, silent = {"adsState": DOC["adsState"], "deviceState": DOC["deviceState"]}, MQTT_CLIENTS[client]
+
+    def ask(*args):
+        p = peer.run(server_ip, "state", ["--timeout-ms", "2000", *args])
+        return p, mismatch((0, right, None), "state", client, p.returncode, p.stdout)
+
+    def case(rid, status, *args):
+        start, (p, bad) = time.monotonic(), ask(*args)
+        if status:
+            bad = mismatch((status, None, None), "state", client, p.returncode, p.stdout)
+        results.add(rid, roles, "fail" if bad else "pass", start, bad)
+
+    def difference(rid, start, name, p):
+        bad = mismatch((EXIT["timeout"], None, None), "state", client, p.returncode, p.stdout)
+        waiver = {"id": name + client, "scope": "client@" + client, "evidence": "docs/COMPATIBILITY.md#ads-over-mqtt", "reproduced": not bad}
+        results.waivers[waiver["id"]] = waiver
+        results.add(rid, roles, "fail" if bad else "known-difference", start, bad or "timeout", None if bad else waiver["id"])
+
+    start, (p, bad) = time.monotonic(), ask()
+    if silent:
+        difference("mqtt.direct", start, "answers-on-ams.", p)
+    else:
+        results.add("mqtt.direct", roles, "fail" if bad else "pass", start, bad)
+    case("mqtt.other-network", EXIT["timeout"], "--mqtt-network", "Other")
+    case("mqtt.no-device", EXIT["timeout"], "--target-netid", "192.0.2.250.1.1")
+    case("mqtt.no-broker", EXIT["connect-failed"], "--mqtt", "%s%d:1884" % (net.prefix, broker_ip))
+    start = time.monotonic()
+    if silent:
+        results.add("mqtt.broker-restart", roles, "not-tested", start, "dependency: mqtt.direct has no answer")
+        results.add("mqtt.server-restart", roles, "not-tested", start, "dependency: mqtt.direct has no answer")
+    else:
+        # The packages make no new connection to a broker that was away, so the server is lost until somebody starts it again.
+        docker("restart", "-t", "5", broker)
+        time.sleep(20)
+        difference("mqtt.broker-restart", start, "no-reconnect.", ask()[0])
+        start = time.monotonic()
+        docker("restart", "-t", "5", name)
+        while (bad := ask()[1]) and time.monotonic() < start + 30:
+            time.sleep(0.5)
+        results.add("mqtt.server-restart", roles, "fail" if bad else "pass", start, bad)
+    peer.stop()
+    docker("rm", "-f", name, broker, check=False)
+
+
+def mqtt_suites():
+    """The tables for ADS over MQTT. error.refused is about TCP to the device;
+    mqtt.no-broker is what there is in its place."""
+    return [([c for c in table(name, 4) if c[0] != "error.refused"], fx) for name, fx in SUITES if fx.name in MQTT_FIXTURES]
+
+
+def mqtt_recorded():
+    return json.loads((ROOT / "docs" / "functionality" / "mqtt.json").read_text())["cases"]
+
+
+def mqtt_ways():
+    """(client, what is between it and the server, its cases): the tables run directly or through the relay, and never both."""
+    tables = [c[0] for table_, _ in mqtt_suites() for c in table_]
+    for client, relayed in MQTT_CLIENTS.items():
+        yield client, None, [*([] if relayed else tables), *MQTT_CASES]
+        if relayed:
+            yield client, RELAY, tables
+
+
+def mqtt_problems(rows, recorded=None):
+    """What keeps the results from being complete, and the outcomes that are not the recorded ones."""
+    way, ways = lambda r: (r["roles"]["client"], r["roles"].get("through")), list(mqtt_ways())
+    for client, through, cases in ways:
+        yield from functionality.incomplete([r for r in rows if way(r) == (client, through)], cases, [(client, MQTT_SERVER)])
+    yield from ("%s: no such pair" % r["id"] for r in rows if way(r) not in [w[:2] for w in ways])
+    old = mqtt_recorded() if recorded is None else recorded
+    for case, pairs in functionality.digest({"implementations": [], "results": rows})["cases"].items():
+        for p, outcome in pairs.items():
+            if outcome != old.get(case, {}).get(p):
+                yield "%s, %s: %s, and %s is recorded" % (case, p, outcome, old.get(case, {}).get(p, "nothing"))
+
+
+def mqtt(adapters):
+    if set(adapters) != MQTT_CLIENTS.keys() | {MQTT_SERVER}:
+        raise SystemExit("mqtt needs %s" % ", ".join(sorted(MQTT_CLIENTS.keys() | {MQTT_SERVER})))
+    caps = {a: capabilities(a) for a in adapters}
+    results, known, server = Results("mqtt"), table("mqtt-differences.tsv", 6), MQTT_SERVER
+    declared = {(a, role) for a in caps for role in caps[a].get("mqtt", [])}
+    problems = ["%s %s: declared, and not tested, or the other way round" % d
+                for d in declared ^ ({(a, "client") for a in MQTT_CLIENTS} | {(server, "server")})]
+    if set(caps[server]["fixtures"]) != set(MQTT_FIXTURES):
+        problems.append("%s has other fixtures than MQTT_FIXTURES" % server)
+    (ROOT / "reports").mkdir(exist_ok=True)
+    with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool, \
+            tempfile.TemporaryDirectory(dir=ROOT / "reports") as folder:
+        os.chmod(folder, 0o755)
+        address = start_broker(net, RUN + "-broker", BROKER_IP, folder)
+        plan = [(c, cases, fx, relayed) for c, relayed in MQTT_CLIENTS.items() for cases, fx in mqtt_suites()]
+        relayed = [n for n, p in enumerate(plan) if p[3]]
+        docker("run", "-d", "--name", RUN + "-relay", "--read-only", "--network", net.name, "--ip", net.prefix + str(RELAY_IP), "--entrypoint", "python3",
+               image("aioads"), "-c", MQTT_RELAY, address.partition(":")[0], ",".join(net_id(CLIENT_IP + n) for n in relayed), ",".join("S%d=C%d" % (n, n) for n in relayed))
+        wait_for(RUN + "-relay", "ready")
+        jobs = {pool.submit(pair, net, results, caps, c, server, n, cases, known, fx, None, (address, "S%d" % n), "C%d" % n if between else None): (c, server)
+                for n, (c, cases, fx, between) in enumerate(plan)}
+        for i, c in enumerate(MQTT_CLIENTS):
+            jobs[pool.submit(mqtt_cases, net, results, c, server, len(plan) + i, folder)] = (c, server)
+        broken = [(jobs[job], str(job.exception())) for job in concurrent.futures.as_completed(jobs) if job.exception()]
+    if os.environ.get("RECORD"):
+        doc = functionality.digest({"implementations": [], "results": results.rows})["cases"]
+        (ROOT / "docs" / "functionality" / "mqtt.json").write_text(json.dumps({"schemaVersion": "1.0", "cases": doc}, indent=1) + "\n")
+    problems += mqtt_problems(results.rows)
+    for c, through, _ in mqtt_ways():
+        rows = [r["outcome"] for r in results.rows if (r["roles"]["client"], r["roles"].get("through")) == (c, through)]
+        print("%s > %s, %s: %s" % (c, server, through or "direct", ", ".join("%d %s" % (rows.count(o), o) for o in interop_result.OUTCOMES if o in rows)))
+    for (c, s), why in broken + [(("all", "all"), p) for p in problems]:
+        results.add("harness", {"client": c, "server": s}, "infra-error", time.monotonic(), why)
+    return results.finish(caps, floor=60 * len(MQTT_CLIENTS))
+
+
 # ---- smoke -------------------------------------------------------------------
 
 ADDRESS = ["--host", "127.0.0.1", "--target-netid", "192.0.2.1.1.1", "--target-port", "25000", "--local-netid", "192.0.2.2.1.1"]
@@ -759,6 +970,25 @@ LOCAL = ["client", "state", "--local-router", "127.0.0.1:48900", "--target-netid
 ALONE = [("host", "127.0.0.1"), ("port", "48898"), ("local-netid", "192.0.2.2.1.1"), ("tls-cert", "/none.pem"), ("tls-ca", "/none.pem"),
          ("tls-fingerprint", "00" * 32), ("tls-user", "a"), ("tls-password", "b")]
 PIN = ["--tls-cert", "/none.pem", "--tls-fingerprint", "00" * 32]
+
+
+OVER_MQTT = ["--mqtt", "127.0.0.1:1883", "--mqtt-network", "Net"]
+
+
+def mqtt_usage(caps):
+    """What an adapter for ADS over MQTT refuses, and what the others refuse of it."""
+    if "mqtt" not in caps:
+        if "state" in caps["clientOperations"]:
+            yield "usage.no-mqtt", ["client", "state", *OVER_MQTT, *ADDRESS[2:]]
+        return
+    yield "usage.mqtt-only", ["client", "state", *ADDRESS]
+    yield "usage.mqtt-with-host", ["client", "state", *OVER_MQTT, *ADDRESS]
+    yield "usage.mqtt-without-network", ["client", "state", *OVER_MQTT[:2], *ADDRESS[2:]]
+    yield "usage.mqtt-address", ["client", "state", "--mqtt", "nonsense", *OVER_MQTT[2:], *ADDRESS[2:]]
+    yield "usage.mqtt-network", ["client", "state", *OVER_MQTT[:3], "Net/#", *ADDRESS[2:]]
+    if caps["roles"]["server"]:
+        yield "usage.server-mqtt-only", ["server"]
+        yield "usage.server-mqtt-with-port", ["server", *OVER_MQTT, "--port", "48898"]
 
 
 def new_usage(caps):
@@ -809,7 +1039,7 @@ def malformed_datagrams(name):
     return (invoke, service) != (77, 0x80000001) and "answered the malformed datagram %d (service 0x%x)" % (invoke, service)
 
 
-def smoke_one(net, results, adapter, n):
+def smoke_one(net, results, adapter, n, broker):
     roles = {"adapter": adapter}
 
     def case(rid, problem):
@@ -839,11 +1069,13 @@ def smoke_one(net, results, adapter, n):
             if "identify" not in caps["clientOperations"] or args[1] != "state":
                 continue  # an operation is unsupported, whatever its flags
             args = ["client", "identify", *args[2:]]
+        if "mqtt" in caps and "--host" in args:
+            args = [*args[:2], *OVER_MQTT, *args[args.index("--host") + 2:]]
         def usage(args=args):
             p = run(*args)
             return (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200])
         case(rid, usage)
-    for rid, args in new_usage(caps):
+    for rid, args in [*new_usage(caps), *mqtt_usage(caps)]:
         case(rid, lambda args=args: (p := run(*args)) and (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200]))
     for operation in sorted(({"tool", "log-messages"} | {c[1] for c in sum((table(name, 4) for name, _ in SUITES), [])}) - set(caps["clientOperations"])):
         case("unsupported." + operation, lambda o=operation: mismatch((3, None, None), o, adapter, *(lambda p: (p.returncode, p.stdout))(run("client", o))))
@@ -851,8 +1083,10 @@ def smoke_one(net, results, adapter, n):
         case("unsupported.server", lambda: run("server").returncode != 3 and "want exit 3")
         return
 
+    mqtt = (broker, "Smoke") if "mqtt" in caps else None
+
     def lifecycle():
-        name = start_server(net, adapter, SERVER_IP + n, [])
+        name = start_server(net, adapter, SERVER_IP + n, [], mqtt=mqtt)
         deadline = time.monotonic() + 30
         while (health := docker("inspect", "-f", "{{.State.Health.Status}}", name).stdout.strip()) != "healthy" and time.monotonic() < deadline:
             time.sleep(0.5)
@@ -871,7 +1105,7 @@ def smoke_one(net, results, adapter, n):
 
     def fixtures():
         for name in caps.get("fixtures", ["baseline"]):
-            docker("rm", "-f", start_server(net, adapter, CLIENT_IP + n, [], "--fixture", name))
+            docker("rm", "-f", start_server(net, adapter, CLIENT_IP + n, [], "--fixture", name, mqtt=mqtt))
     case("server.fixtures", fixtures)
     case("server.usage", lambda: run("server", "--route", "nonsense").returncode != 2 and "want exit 2")
     case("server.unknown-fixture", lambda: run("server", "--fixture", "nonsense").returncode != 2 and "want exit 2")
@@ -975,10 +1209,13 @@ def services(net, results, caps, n):
 
 def smoke(adapters):
     results = Results("smoke")
-    with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(4) as pool:
-        for job in [pool.submit(smoke_one, net, results, a, n) for n, a in enumerate(adapters)]:
+    caps = {a: capabilities(a) for a in adapters}
+    (ROOT / "reports").mkdir(exist_ok=True)
+    with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(4) as pool, tempfile.TemporaryDirectory(dir=ROOT / "reports") as folder:
+        os.chmod(folder, 0o755)
+        broker = start_broker(net, RUN + "-broker", BROKER_IP, folder) if any("mqtt" in c for c in caps.values()) else None
+        for job in [pool.submit(smoke_one, net, results, a, n, broker) for n, a in enumerate(adapters)]:
             job.result()
-        caps = {a: capabilities(a) for a in adapters}
         services(net, results, caps, len(adapters))
         routers = [(a, channel) for a in caps for channel in caps[a].get("localRouter", {}).get("router", [])]
         for job in [pool.submit(local_router, net, results, caps, a, channel, n) for n, (a, channel) in enumerate(routers)]:
@@ -987,7 +1224,7 @@ def smoke(adapters):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("smoke", "matrix", "secure"):
+    if len(argv) < 2 or argv[0] not in ("smoke", "matrix", "secure", "mqtt"):
         print(__doc__, file=sys.stderr)
         return 2
     try:
@@ -996,7 +1233,7 @@ def main(argv):
         if os.environ.get("REQUIRE_SCHEMA"):
             raise SystemExit("REQUIRE_SCHEMA is set, but there is no jsonschema package")
         print("note: no jsonschema package, documents are not checked against schemas/")
-    return {"smoke": smoke, "matrix": matrix, "secure": secure}[argv[0]](argv[1:])
+    return {"smoke": smoke, "matrix": matrix, "secure": secure, "mqtt": mqtt}[argv[0]](argv[1:])
 
 
 if __name__ == "__main__":

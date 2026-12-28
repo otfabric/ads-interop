@@ -55,6 +55,13 @@
         "^(client|server|router)$": {"type": "array", "uniqueItems": true, "items": {"enum": ["tcp", "unix"]}}
       }
     },
+    "mqtt": {
+      "description": "The roles that have ADS over MQTT; since contract 1.11. Without it, there is none. With it, the adapter has this only.",
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {"enum": ["client", "server"]}
+    },
     "fixtures": {
       "description": "The fixtures the server can play; since contract 1.5. Without it, baseline.",
       "type": "array",

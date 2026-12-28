@@ -41,6 +41,7 @@
       "type": "string",
       "minLength": 1
     },
+    "reference": {"description": "A reference that has no cases in the matrix.", "const": true},
     "notes": {
       "type": "string"
     },

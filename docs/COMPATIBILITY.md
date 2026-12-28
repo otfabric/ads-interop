@@ -15,6 +15,10 @@ What `make matrix` checks: every client against every server, with the 291 cases
 | ads-async | ads-async | 0.3.1 |
 | plc4x | Apache PLC4X, plc4j-driver-ads | 1.0.0 |
 | pyads | pyads | 3.6.0 |
+| beckhoff-dotnet-mqtt | Beckhoff.TwinCAT.Ads packages, with AdsOverMqtt | 7.0.172 |
+| aioads | aioads | 0.1.0 |
+
+The last two have ADS over MQTT only: see [below](#ads-over-mqtt).
 
 ## Results
 
@@ -136,6 +140,35 @@ A pair of one project is no independent evidence. The test target has a state an
 - No server here accepts a login with a user and a password. The clients of beckhoff-dotnet and adslib have one.
 - The .NET router lets a client in by its certificate and does not look at its routes, nor whether the NetID belongs to the certificate.
 - No TwinCAT runtime was tested.
+
+## ADS over MQTT
+
+`make mqtt` runs the cases of the fixtures `baseline` and `types` through a broker, Mosquitto 2.1.4, and then what happens without a device, a network or the broker.
+
+| Client | Server | Way | Passes | Known differences | Unsupported by a side | Not tested, for what came before |
+|---|---|---|---|---|---|---|
+| beckhoff-dotnet-mqtt | beckhoff-dotnet-mqtt | Direct, one project | 247 | 3 | 18 | 4 |
+| aioads | beckhoff-dotnet-mqtt | Direct | 3 | 1 | 0 | 2 |
+| aioads | beckhoff-dotnet-mqtt | Through a relay | 135 | 17 | 50 | 64 |
+
+**The two do not work together.** The three direct passes are about a missing device, another network and no broker: there is no answer in any of them. What passes through the relay shows that each understands the messages of the other, and is no direct interoperability. The results have `"through": "relay"` in the roles of such a case, `functionality/mqtt.json` has the relay in the name of the pair, and the results of a release count them apart.
+
+| Implementation | Independence | Transport here |
+|---|---|---|
+| beckhoff-dotnet, version 8 | A reference | TCP, Secure ADS |
+| beckhoff-dotnet-mqtt, version 7 | The same project: it adds a transport and no independent evidence | MQTT |
+| aioads | A reference of its own | MQTT; it also has TCP, which is not tested here yet |
+
+What was found:
+
+- **`answers-on-ams`**: the packages of Beckhoff answer on `<network>/<NetID>/ams` and publish the document of a device without the retain flag. aioads listens for answers on `<network>/<NetID>/ams/res` only, and sends nothing to a device whose document it has not seen. So neither knows of the other. `make mqtt` shows that first. Then it puts a program between the two, [in the script](../scripts/selftest.py), that repeats the documents with the flag and the answers on `ams/res`, and changes no message. An implementation that is to work with both has to answer where each of them listens.
+- **`no-reconnect`**: a server of these packages does not come back after the broker was restarted, in two minutes. It has to be started again, and has its place again then.
+- **`first-sample-before-the-handle`**: the server sends the first sample of a subscription before the answer that has the handle, and the client drops a sample for a handle it does not know. A subscription on change then has no first sample, and a cyclic one works. It is a race: now and then the client is fast enough and gets the sample. So `make mqtt` repeats these two cases, 5 times at most, until the loss is seen, and fails when it is not.
+- **`upload-info-of-24-bytes`**: aioads asks for 24 bytes of index group 0xF00F, and the server refuses a length that is not its own, with 1797. So aioads has no list of symbols and no types from this server, and no structures, arrays and enumerations.
+- **`subscribes-to-an-address`**: aioads subscribes to the address of a symbol. The server takes subscriptions to a handle only, and refuses with 1793.
+- **`device-name-of-20-bytes`**: aioads reads 20 bytes for the name of a device, and [there are 16](https://infosys.beckhoff.com/content/1033/tcadscommon/12440288395.html). It fails with a right answer.
+- **`device-state-0-only`**: aioads knows the device state 0 and fails with another one.
+- With TLS and with a login at the broker, nothing was tested. No TwinCAT runtime was tested.
 
 ## Programs at a local router
 

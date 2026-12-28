@@ -13,10 +13,13 @@ PYTHON ?= python3
 RETRY := scripts/retry.sh
 
 ADAPTERS ?= beckhoff-dotnet adslib ads-rs ads-client ads-async plc4x pyads
+# These have ADS over MQTT only, so they are not in the matrix but in make mqtt.
+MQTT_ADAPTERS ?= beckhoff-dotnet-mqtt aioads
+IMAGES := $(ADAPTERS) $(MQTT_ADAPTERS)
 image = $(REGISTRY)/ads-interop-$(1)
 export REGISTRY VERSION
 
-.PHONY: help check validate unittests consumer-check lint images smoke matrix secure selftest capabilities \
+.PHONY: help check validate unittests consumer-check lint images smoke matrix secure mqtt selftest capabilities \
         functionality functionality-check matrix-check record \
         publish-arch publish-manifest digests clean FORCE
 FORCE:
@@ -63,14 +66,14 @@ consumer-check: ## Nothing but documentation names a library under test
 lint: ## shellcheck
 	@$(SHELLCHECK) scripts/*.sh adapters/*/*.sh
 
-images: $(addprefix image-,$(ADAPTERS)) ## Build every adapter image for this machine
+images: $(addprefix image-,$(IMAGES)) ## Build every adapter image for this machine
 
 image-%: FORCE ## Build one adapter image, e.g. image-adslib
 	@$(RETRY) docker build --build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg ADAPTER_VERSION=$(VERSION) \
 		--tag $(call image,$*):$(VERSION) --file adapters/$*/Dockerfile .
 
 smoke: ## The container contract, for every adapter
-	@$(PYTHON) scripts/selftest.py smoke $(ADAPTERS)
+	@BASE_REGISTRY=$(BASE_REGISTRY) $(PYTHON) scripts/selftest.py smoke $(IMAGES)
 
 matrix: ## Every client against every server
 	@$(PYTHON) scripts/selftest.py matrix $(ADAPTERS)
@@ -78,10 +81,13 @@ matrix: ## Every client against every server
 secure: ## Secure ADS, for the adapters that have it
 	@$(PYTHON) scripts/selftest.py secure $(ADAPTERS)
 
-selftest: smoke matrix secure ## smoke, matrix and secure
+mqtt: ## ADS over MQTT, for the adapters that have it
+	@BASE_REGISTRY=$(BASE_REGISTRY) $(PYTHON) scripts/selftest.py mqtt $(MQTT_ADAPTERS)
+
+selftest: smoke matrix secure mqtt ## smoke, matrix, secure and mqtt
 
 capabilities: ## The capability document of every adapter
-	@for a in $(ADAPTERS); do docker run --rm $(call image,$$a):$(VERSION) print-capabilities || exit 1; done
+	@for a in $(IMAGES); do docker run --rm $(call image,$$a):$(VERSION) print-capabilities || exit 1; done
 
 # One adapter on another upstream version than its pin, tested with the others
 # at their pins.
@@ -92,9 +98,10 @@ candidate-%: FORCE ## Test one adapter on CANDIDATE_VERSION, e.g. candidate-ads-
 	@$(RETRY) docker build --build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg ADAPTER_VERSION=candidate \
 		--build-arg UPSTREAM_VERSION=$(CANDIDATE_VERSION) --build-arg UPSTREAM_SHA=$(CANDIDATE_SHA) \
 		--tag $(call image,$*):candidate --file adapters/$*/Dockerfile .
-	@for a in $(filter-out $*,$(ADAPTERS)); do docker tag $(call image,$$a):$(VERSION) $(call image,$$a):candidate || exit 1; done
-	@VERSION=candidate $(PYTHON) scripts/selftest.py smoke $*
-	@VERSION=candidate $(PYTHON) scripts/selftest.py matrix $(ADAPTERS)
+	@for a in $(filter-out $*,$(IMAGES)); do docker tag $(call image,$$a):$(VERSION) $(call image,$$a):candidate || exit 1; done
+	@VERSION=candidate BASE_REGISTRY=$(BASE_REGISTRY) $(PYTHON) scripts/selftest.py smoke $*
+	@VERSION=candidate BASE_REGISTRY=$(BASE_REGISTRY) $(PYTHON) scripts/selftest.py \
+		$(if $(filter $*,$(MQTT_ADAPTERS)),mqtt $(MQTT_ADAPTERS),matrix $(ADAPTERS))
 
 # The release workflow builds and tests on an amd64 and on an arm64 runner,
 # pushes what it tested as <image>:<version>-<arch>, and joins the two.
@@ -103,7 +110,7 @@ ARCHS := amd64 arm64
 
 publish-arch: ## Push the images of this machine as :$(VERSION)-$(ARCH) (release workflow)
 	@echo "$(VERSION)" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "VERSION must be vX.Y.Z"; exit 2; }
-	@for a in $(ADAPTERS); do \
+	@for a in $(IMAGES); do \
 		got=$$(docker image inspect --format '{{.Architecture}}' $(call image,$$a):$(VERSION)) || exit 1; \
 		[ "$$got" = "$(ARCH)" ] || { echo "$$a:$(VERSION) is $$got, not $(ARCH)"; exit 1; }; \
 		docker tag $(call image,$$a):$(VERSION) $(call image,$$a):$(VERSION)-$(ARCH) || exit 1; \
@@ -111,17 +118,17 @@ publish-arch: ## Push the images of this machine as :$(VERSION)-$(ARCH) (release
 	done
 
 publish-manifest: ## Join the images of both architectures into :$(VERSION) (release workflow)
-	@for a in $(ADAPTERS); do \
+	@for a in $(IMAGES); do \
 		$(RETRY) docker buildx imagetools create --tag $(call image,$$a):$(VERSION) \
 			$(foreach arch,$(ARCHS),$(call image,$$a):$(VERSION)-$(arch)) || exit 1; \
 	done
 
 digests: ## "<adapter> <digest>" of the published images of VERSION
-	@for a in $(ADAPTERS); do \
+	@for a in $(IMAGES); do \
 		d=$$($(RETRY) docker buildx imagetools inspect $(call image,$$a):$(VERSION) --format '{{.Manifest.Digest}}') || exit 1; \
 		echo "$$a $$d"; \
 	done
 
 clean: ## Remove the local images and reports
-	@for a in $(ADAPTERS); do docker rmi $(call image,$$a):$(VERSION) 2>/dev/null || true; done
+	@for a in $(IMAGES); do docker rmi $(call image,$$a):$(VERSION) 2>/dev/null || true; done
 	@rm -rf reports
