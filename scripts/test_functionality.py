@@ -10,13 +10,16 @@ import unittest
 import functionality
 
 YES = {"status": "supported", "access": "high", "api": "f", "evidence": "a:1"}
-NO = {"status": "unsupported"}
+NO, NA = {"status": "unsupported"}, {"status": "not-applicable"}
+GAP = {"kind": "evidence", "why": "w"}
 ASPECTS = ["describe", "read", "decode", "encode", "write"]
 
 
 def implementation(name, wire="own", **cells):
     features = {"a.one": {"client": YES, "server": YES}, "b.int": {"client": {**YES, "aspects": dict.fromkeys(ASPECTS, "supported")}, "server": NO}}
     features.update(cells)
+    if name == "own":  # the one without an adapter says why something is not whole
+        features = {i: {r: {"gap": GAP, **c} if c["status"] in ("unsupported", "partial", "raw") else c for r, c in f.items()} for i, f in features.items()}
     return {"schemaVersion": "1.0", "implementation": name, "version": "1.0", "revision": None, "language": "C", "wire": wire, "features": features}
 
 
@@ -142,6 +145,28 @@ class Case(unittest.TestCase):
             self.assertIn("| client | %s | %d |" % (" | ".join(numbers), int(nobody) + 1), "\n".join(m.union()))  # and a.one, which nobody has
         self.assertIn("| b.int | client | part | describe, read | x (part), y (part) |", "\n".join(m.union()))
 
+    def test_standing(self):
+        """Each category, and a reason for all that is not whole."""
+        gap = lambda kind: {"gap": {"kind": kind, "why": "because " + kind}}
+        part = {**YES, "status": "partial", "note": "n"}
+        for own, theirs, kind in ((YES, YES, "parity"), (YES, part, "parity"), ({**part, **gap("evidence")}, YES, "partial"), ({**NO, **gap("implementable")}, YES, "implementable"),
+                                  ({**NO, **gap("evidence")}, NO, "evidence"), ({**NO, **gap("on-purpose")}, NO, "on-purpose"), (YES, NO, "unique"), ({**part, **gap("evidence")}, NO, "unique"),
+                                  (YES, {"status": "unverified"}, "unknown")):
+            docs = [implementation("x", **{"a.one": {"client": theirs, "server": NO}}), implementation("own", **{"a.one": {"client": own, "server": YES}, "b.int": {"client": NA, "server": NA}})]
+            m = self.matrix(docs, {}, adapters=("x",))
+            self.assertEqual(m.standing("own")["a.one", "client"], kind)
+            page = "\n".join(m.union())
+            self.assertIn("**Unique in the server**: a.one.", page)
+            if "gap" in own:
+                self.assertIn("| a.one | client | %s | because %s | %s |" % ("part" if own["status"] == "partial" else "no", own["gap"]["kind"], "x" if theirs == YES else "none"), page)
+        m = self.matrix([implementation("x"), implementation("own", **{"a.one": {"client": NO, "server": {**YES, **gap("evidence")}}})], {}, adapters=("x",))
+        del m.implementations["own"]["features"]["a.one"]["client"]["gap"]
+        problems = "\n".join(m.implementation_problems("own", m.implementations["own"]))
+        self.assertIn("a.one of the client is not whole, and needs a gap with the reason", problems)
+        self.assertIn("a.one of the server has a gap that does not belong there", problems)
+        m = self.matrix([implementation("x"), implementation("own", wire="x")], {}, adapters=("x",))
+        self.assertNotIn("Where own stands", "\n".join(m.union()))  # it says it of the one below it
+
     def test_incomparable(self):
         part = {**YES, "status": "partial", "note": "n"}
         docs = [implementation("x", **{"a.one": {"client": part, "server": YES}}), implementation("y"), implementation("own", **{"a.one": {"client": part, "server": {"status": "not-applicable"}}})]
@@ -156,6 +181,7 @@ class Case(unittest.TestCase):
         docs[0]["features"]["a.one"] = {"client": {**part, "aspects": {"left": "supported", "right": "unsupported"}}, "server": YES}
         for d in (docs[1], docs[2]):
             d["features"]["a.one"] = {"client": {**part, "aspects": {"left": "unsupported", "right": "supported"}}, "server": YES}
+        docs[2]["features"]["a.one"]["client"]["gap"] = GAP
         m.implementations = {d["implementation"]: d for d in docs}
         self.assertEqual(m.problems(), [])
         self.assertEqual(m.against("own", "a.one", "client", ["x", "y"]), ("part", ["left"]))

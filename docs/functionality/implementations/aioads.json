@@ -125,7 +125,12 @@
     "access": "high",
     "api": "AdsGMqttTransport with mqtts://",
     "evidence": "aioads/transport.py:929",
-    "note": "The broker is checked with the authorities of the system. No certificate of the client, no authority of one's own and no pre-shared key. AdsAioMqttTransport has no TLS."
+    "note": "The broker is checked with the authorities of the system. No certificate of the client, no authority of one's own and no pre-shared key. AdsAioMqttTransport has no TLS.",
+    "aspects": {
+     "check-of-the-broker": "partial",
+     "certificate-of-the-client": "unsupported",
+     "pre-shared-key": "unsupported"
+    }
    },
    "server": {
     "status": "not-applicable"

@@ -300,11 +300,15 @@
   },
   "discovery.remote-fingerprint": {
    "client": {
-    "status": "supported",
+    "status": "partial",
     "access": "high",
     "api": "udp::get_info, SysInfo::fingerprint",
     "evidence": "src/udp.rs:48,241,245-296",
-    "note": "From tag 18 of the UDP answer; empty when the answer has none. Nothing for the index group 807"
+    "note": "From tag 18 of the UDP answer; empty when the answer has none. Nothing for the index group 807",
+    "aspects": {
+     "discovery-answer": "supported",
+     "request-over-ads": "unsupported"
+    }
    },
    "server": {
     "status": "unsupported"

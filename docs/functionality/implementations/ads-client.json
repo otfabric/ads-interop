@@ -1339,16 +1339,16 @@
   },
   "type.bit-member": {
    "client": {
-    "status": "supported",
+    "status": "partial",
     "access": "high",
     "api": "Client.getDataType, readValue, writeValue",
     "evidence": "dist/ads-client.js:2452; dist/ads-client.js:2659; dist/ads-client.js:2740; dist/ads-client.js:2921",
-    "note": "Upstream tests a single BIT and 33 BITs around a REAL",
+    "note": "Upstream tests a single BIT and 33 BITs around a REAL. A field of several bits was tried here with a made description: it gives one bit of it, or fails.",
     "aspects": {
      "describe": "supported",
      "read": "supported",
-     "decode": "supported",
-     "encode": "supported",
+     "decode": "partial",
+     "encode": "partial",
      "write": "supported"
     }
    },

@@ -121,7 +121,12 @@
     "access": "high",
     "api": "Route with TlsConfig in AmsTcpIpRouter",
     "evidence": "T:TwinCAT.Ads.TcpRouter.AdsSecureClient; T:TwinCAT.Ads.Configuration.TlsConfig",
-    "note": "Shared CA and self-signed certificates; no shared key (PSK). Run with both by `make secure`; the readme of the package contradicts itself on Secure ADS"
+    "note": "Shared CA and self-signed certificates; no shared key (PSK). Run with both by `make secure`; the readme of the package contradicts itself on Secure ADS",
+    "aspects": {
+     "common-ca": "supported",
+     "fingerprint": "supported",
+     "pre-shared-key": "unsupported"
+    }
    },
    "server": {
     "status": "partial",
@@ -138,12 +143,18 @@
   },
   "transport.mqtt": {
    "client": {
-    "status": "unsupported",
-    "note": "Not in these packages. Beckhoff has a package of its own for it, Beckhoff.TwinCAT.Ads.AdsOverMqtt, with no release for this version. Its last one, 7.0.172, is the adapter beckhoff-dotnet-mqtt: a message is a frame without the AMS/TCP header, and an answer goes to <network>/<NetID>/ams of the one who asked, where the manual has /ams/res"
+    "status": "partial",
+    "note": "Not with this version. The last package for it, 7.0.172, is the adapter beckhoff-dotnet-mqtt: a message is a frame without the AMS/TCP header, and an answer goes to <network>/<NetID>/ams of the one who asked, where the manual has /ams/res",
+    "access": "high",
+    "api": "MqttAmsServerNetFactory, package Beckhoff.TwinCAT.Ads.AdsOverMqtt 7.0.172",
+    "evidence": "T:TwinCAT.Ads.Mqtt.MqttAmsServerNetFactory"
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only the configuration class MqttConfig; the router of these packages does not use it. The server of 7.0.172 has it, with the package of the client: see the adapter beckhoff-dotnet-mqtt"
+    "status": "partial",
+    "note": "Not with this version. The server of 7.0.172 has it, with the package of the client: see the adapter beckhoff-dotnet-mqtt",
+    "access": "high",
+    "api": "MqttAmsServerNetFactory, package Beckhoff.TwinCAT.Ads.AdsOverMqtt 7.0.172",
+    "evidence": "T:TwinCAT.Ads.Mqtt.MqttAmsServerNetFactory"
    }
   },
   "transport.unidirectional-route": {
@@ -161,12 +172,12 @@
   },
   "transport.mqtt-tls": {
    "client": {
-    "status": "unsupported",
-    "note": "Not in these packages. Beckhoff has a package of its own for it, Beckhoff.TwinCAT.Ads.AdsOverMqtt, which was not read"
+    "status": "unverified",
+    "note": "Settings in MqttConfig. The package for MQTT, 7.0.172, was not run with TLS"
    },
    "server": {
-    "status": "unsupported",
-    "note": "Settings in MqttConfig only, and nothing speaks MQTT"
+    "status": "unverified",
+    "note": "Settings in MqttConfig. The package for MQTT, 7.0.172, was not run with TLS"
    }
   },
   "transport.router-note": {
@@ -335,11 +346,15 @@
   },
   "discovery.mqtt": {
    "client": {
-    "status": "unsupported",
-    "note": "Settings in MqttConfig only, and nothing speaks MQTT"
+    "status": "unverified",
+    "note": "Not with this version. Whether the package 7.0.172 lists the devices was not established"
    },
    "server": {
-    "status": "unsupported"
+    "status": "partial",
+    "note": "Not with this version. The server of 7.0.172 publishes its document, without the retain flag: see the adapter beckhoff-dotnet-mqtt",
+    "access": "high",
+    "api": "MqttAmsServerNetFactory, package Beckhoff.TwinCAT.Ads.AdsOverMqtt 7.0.172",
+    "evidence": "T:TwinCAT.Ads.Mqtt.MqttAmsServerNetFactory"
    }
   },
   "discovery.enable-route": {
@@ -374,7 +389,11 @@
     "access": "low",
     "api": "UdpDiscoveryInfo; AdsClient.ReadWrite",
     "evidence": "F:TwinCAT.SystemService.SystemServiceIndexGroup.REMOTE_FINGERPRINT; F:TwinCAT.Ads.Native.UdpDiscoveryTagID.Fingerprint; M:TwinCAT.Ads.Native.UdpDiscoveryMarshaler.Unmarshal",
-    "note": "Constants for the index group and the tag; the caller opens the UDP socket"
+    "note": "Constants for the index group and the tag; the caller opens the UDP socket",
+    "aspects": {
+     "discovery-answer": "raw",
+     "request-over-ads": "raw"
+    }
    },
    "server": {
     "status": "unsupported",
@@ -1797,17 +1816,18 @@
   },
   "type.bit-member": {
    "client": {
-    "status": "supported",
+    "status": "partial",
     "access": "high",
     "api": "SymbolLoaderFactory.Create(..).Symbols; IValueSymbol.ReadValue, WriteValue",
     "evidence": "M:TwinCAT.Ads.TypeSystem.SymbolLoaderFactory.Create; M:TwinCAT.TypeSystem.IValueSymbol.ReadValue; M:TwinCAT.TypeSystem.IValueSymbol.WriteValue; T:TwinCAT.Ads.TypeSystem.BitMappingType; P:TwinCAT.TypeSystem.IMember.BitOffset",
     "aspects": {
      "describe": "supported",
      "read": "supported",
-     "decode": "supported",
-     "encode": "supported",
+     "decode": "partial",
+     "encode": "partial",
      "write": "supported"
-    }
+    },
+    "note": "A field of several bits was tried here with a made description: it asks for as many bits as the type has bytes."
    },
    "server": {
     "status": "partial",

@@ -69,6 +69,11 @@
        "common-ca",
        "fingerprint",
        "pre-shared-key"
+      ],
+      "client": [
+       "common-ca",
+       "fingerprint",
+       "pre-shared-key"
       ]
      }
     },
@@ -91,7 +96,14 @@
      "title": "ADS over MQTT with TLS: certificates or a pre-shared key",
      "mechanism": "TLS to the broker",
      "basis": "documented",
-     "source": "https://infosys.beckhoff.com/content/1033/tc3_grundlagen/17769091979.html"
+     "source": "https://infosys.beckhoff.com/content/1033/tc3_grundlagen/17769091979.html",
+     "aspects": {
+      "client": [
+       "check-of-the-broker",
+       "certificate-of-the-client",
+       "pre-shared-key"
+      ]
+     }
     },
     {
      "id": "transport.router-note",
@@ -214,7 +226,13 @@
      "title": "Fingerprint of the certificate of a remote system",
      "mechanism": "port 10000, index group 807; tag 18 in the discovery",
      "basis": "header",
-     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123"
+     "source": "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.Abstractions/8.0.123",
+     "aspects": {
+      "client": [
+       "discovery-answer",
+       "request-over-ads"
+      ]
+     }
     },
     {
      "id": "discovery.list-routes-udp",

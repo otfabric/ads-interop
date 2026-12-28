@@ -281,7 +281,11 @@
     "access": "high",
     "api": "PlcDiscoveryItem.getAttributes().get(\"fingerprint\")",
     "evidence": "plc4j/drivers/ads/src/main/java/org/apache/plc4x/java/ads/discovery/AdsPlcDiscoverer.java:109-110,140-141; protocols/ads/src/main/resources/protocols/ads/ads-discovery.mspec:93-96,109",
-    "note": "From tag 18 of an answer to the broadcast only: one given device cannot be asked. Nothing for the index group 807"
+    "note": "From tag 18 of an answer to the broadcast only: one given device cannot be asked. Nothing for the index group 807",
+    "aspects": {
+     "discovery-answer": "partial",
+     "request-over-ads": "unsupported"
+    }
    },
    "server": {
     "status": "not-applicable"

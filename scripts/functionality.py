@@ -241,6 +241,9 @@ class Matrix:
                     yield "%s of the %s has an unknown verification" % (i, role)
                 if cell.get("verification") in LEVELS and not cell.get("testEvidence"):
                     yield "%s of the %s is verified without testEvidence" % (i, role)
+                gap = self.gap(name, i, role)
+                if gap == {} or gap is None and "gap" in cell:
+                    yield "%s of the %s %s" % (i, role, "is not whole, and needs a gap with the reason" if gap == {} else "has a gap that does not belong there")
                 aspects = self.parts(i, role)
                 if aspects and offered and (cell.get("aspects", {}).keys() != set(aspects) or not set(cell["aspects"].values()) <= STATUS.keys()):
                     yield "%s of the %s needs the aspects %s" % (i, role, ", ".join(aspects))
@@ -367,6 +370,51 @@ class Matrix:
             return ("part" if any(own for _, own, _ in rows) else "lacks"), [a for a in behind if a]
         return "exceeds" if ahead else "matches" if any(own for _, own, _ in rows) else "nobody", []
 
+    def gap(self, name, feature, role):
+        """What a described implementation lacks of a feature, with the reason, or None. Only one with a protocol stack of its own says it."""
+        doc, f = self.implementations[name], self.features[feature][1]
+        cell = doc["features"][feature][role]
+        if name in self.adapters or doc["wire"] != "own" or f["basis"] == "extension" or cell["status"] in ("supported", "not-applicable"):
+            return None
+        return cell.get("gap", {})
+
+    def standing(self, name):
+        """Where an implementation stands: the category of each feature in each role. A feature that a reference has and this one only partly is partial whatever
+        the reason. One that is missing, for all or only here, counts by what it would take."""
+        here, out = [n for n in self.names() if n in self.adapters], {}
+        for role in ROLES:
+            for i, (_, f) in self.features.items():
+                cell, best = self.implementations[name]["features"][i][role], max(self.rank(n, i, role) for n in here)
+                if f["basis"] == "extension" or cell["status"] == "not-applicable" and not best:
+                    continue
+                how, _ = self.against(name, i, role, here)
+                if how in ("matches", "exceeds"):
+                    unknown = any(self.implementations[n]["features"][i][role]["status"] == "unverified" for n in here)
+                    kind = "parity" if best else "unknown" if unknown else "unique"
+                else:
+                    kind = "partial" if how == "part" else (self.gap(name, i, role) or {}).get("kind", "implementable")
+                out[i, role] = kind
+        return out
+
+    def stand(self, name):
+        """The five categories in numbers, what is unique, and all that is open, with the reason."""
+        here, standing = [n for n in self.names() if n in self.adapters], self.standing(name)
+        out = ["", "#### Where %s stands" % name, "", STAND.rstrip("\n"), "", "| Role | %s |" % " | ".join(KINDS.values()), "|---|%s" % ("---|" * len(KINDS))]
+        out += ["| %s | %s |" % (role, " | ".join(str(sum(k == kind and r == role for (_, r), k in standing.items())) for kind in KINDS)) for role in ROLES]
+        for kind, title in (("implementable", "Open, and implementable"), ("evidence", "Open, and waiting for evidence of the protocol"), ("on-purpose", "Left out on purpose")):
+            rows = {}
+            for i in self.features:
+                for role in ROLES:
+                    gap = self.gap(name, i, role)
+                    if gap and gap["kind"] == kind:
+                        rows.setdefault((i, gap["why"], tuple(n for n in here if self.rank(n, i, role) > self.rank(name, i, role))), []).append((role, STATUS[self.implementations[name]["features"][i][role]["status"]]))
+            out += ["", "**%s**" % title, "", "| Feature | Role | Here | What is missing | References that have more |", "|---|---|---|---|---|"]
+            out += ["| %s | %s | %s | %s | %s |" % (i, ", ".join(r for r, _ in at), " / ".join(st for _, st in at), why, ", ".join(more) or "none") for (i, why, more), at in rows.items()] or ["| none | | | | |"]
+        for kind, title in (("unique", "Unique in the %s"), ("unknown", "Not established for the references, in the %s")):
+            for role in ROLES:
+                out += ["", "**%s**: %s." % (title % role, ", ".join(i for (i, r), k in standing.items() if r == role and k == kind) or "none")]
+        return out
+
     def union(self):
         """How each implementation without an adapter compares with all references together."""
         here, out = [n for n in self.names() if n in self.adapters], ["", "## Against all references together", "", UNION.rstrip("\n")]
@@ -386,6 +434,8 @@ class Matrix:
             out += ["", "| Lacks, whole or in part | Role | Here | Missing parts | References that have them |", "|---|---|---|---|---|"] + lacks
             for line in exceeds:
                 out += ["", line]
+            if self.implementations[name]["wire"] == "own":
+                out += self.stand(name)
         return out
 
     # ---- pages
@@ -522,6 +572,23 @@ TESTS = """Each line has the number of cases of this repository for the feature,
 
 UNION = """The union is what at least one reference provides, whole or in part. Where they have different parts of a feature, each part is compared on its own: the union has all of them, and an implementation that lacks one does not match. Raw access counts for nobody. Matching says that the feature is there to the same extent, not that it was tested: that is in [Tests](#tests).
 """
+
+KINDS = {"parity": "Full parity", "partial": "Partial support", "implementable": "Missing but implementable", "evidence": "Missing protocol evidence", "on-purpose": "Left out on purpose",
+         "unique": "Unique here", "unknown": "Not established"}
+
+STAND = """Each known ADS feature is in one of these for each role. OT Fabric extensions are left out.
+
+- **Full parity**: it has all that any reference has of it, or more.
+- **Partial support**: it has a part, and a reference has more.
+- **Missing but implementable**: Beckhoff describes it, or another implementation shows it.
+- **Missing protocol evidence**: known by name or number only. It is not guessed: a recording of a device or a description would open it.
+- **Left out on purpose**: a decision, with the reason below.
+- **Unique here**: no reference has any of it. That is no proof that it is right: [Tests](#tests) says who confirmed it.
+- **Not established**: it is here, and whether a reference has it is not known.
+
+The lists below also have the features that are there in part, with what they lack.
+"""
+
 
 COVERAGE = """Three questions, each with an answer of its own. OT Fabric extensions are left out.
 

@@ -36,7 +36,7 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | discovery.mqtt | unsupported | unsupported |  |  | D |  |  |
 | discovery.enable-route | unsupported | unsupported |  |  | D |  |  |
 | discovery.test-route | unsupported | unsupported |  |  | D |  |  |
-| discovery.remote-fingerprint | supported | unsupported | `udp::get_info, SysInfo::fingerprint` | src/udp.rs:48,241,245-296 | D S |  | From tag 18 of the UDP answer; empty when the answer has none. Nothing for the index group 807 |
+| discovery.remote-fingerprint | partial | unsupported | `udp::get_info, SysInfo::fingerprint` | src/udp.rs:48,241,245-296 | D S |  | From tag 18 of the UDP answer; empty when the answer has none. Nothing for the index group 807 |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  | ServiceId has only 1 and 6 (src/udp.rs:27-32) |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  | Has the constant for 801, and nothing for TLS |
 | discovery.host-details | partial | unsupported | `udp::get_info` | src/udp.rs:245 | D S |  | The fingerprint only |

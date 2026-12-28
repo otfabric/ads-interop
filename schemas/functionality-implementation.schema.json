@@ -101,6 +101,28 @@
         "note": {
           "type": "string"
         },
+        "gap": {
+          "description": "What is missing, and what it would take.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "why"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "implementable",
+                "evidence",
+                "on-purpose"
+              ]
+            },
+            "why": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
         "deviation": {
           "description": "It is there, but not as documented or not as the others do it.",
           "type": "string",
