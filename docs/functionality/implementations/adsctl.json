@@ -1,8 +1,8 @@
 {
  "schemaVersion": "1.0",
  "implementation": "adsctl",
- "version": "0.20.0",
- "revision": "8591e659208fc6c4554ad630b0809640d7818404",
+ "version": "0.21.0",
+ "revision": "7f174d13d43a74f551a8705b9b26089c8e15f1ed",
  "language": "Go",
  "wire": "go-ads",
  "features": {
@@ -11,7 +11,7 @@
     "status": "supported",
     "access": "high",
     "api": "every command that connects",
-    "evidence": "cmd/device.go:225",
+    "evidence": "cmd/device.go:259",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:227"
    },
@@ -29,7 +29,7 @@
     "status": "supported",
     "access": "high",
     "api": "--target, --source",
-    "evidence": "cmd/device.go:57",
+    "evidence": "cmd/device.go:61",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:227"
    },
@@ -61,7 +61,7 @@
     "status": "supported",
     "access": "high",
     "api": "--timeout",
-    "evidence": "cmd/device.go:89",
+    "evidence": "cmd/device.go:94",
     "verification": "own",
     "testEvidence": "cmd/device_test.go:156"
    },
@@ -75,7 +75,7 @@
     "note": "watch only. Three cuts of the connection to the .NET server.",
     "access": "high",
     "api": "adsctl watch --reconnect",
-    "evidence": "cmd/device.go:246",
+    "evidence": "cmd/device.go:280",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:311"
    },
@@ -88,7 +88,7 @@
     "status": "supported",
     "access": "high",
     "api": "--local-router",
-    "evidence": "cmd/device.go:91",
+    "evidence": "cmd/device.go:96",
     "verification": "behaviour",
     "testEvidence": "interop/local_test.go:16",
     "note": "Experimental. With Beckhoff's .NET router; no TwinCAT router was tested."
@@ -114,7 +114,13 @@
   },
   "transport.ams-serial": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "verification": "own",
+    "api": "adsctl --serial",
+    "evidence": "cmd/serial.go:33",
+    "testEvidence": "cmd/serial_test.go:44",
+    "note": "Experimental. No serial device."
    },
    "server": {
     "status": "unsupported"
@@ -240,7 +246,7 @@
     "status": "supported",
     "access": "high",
     "api": "--local-router=unix:PATH",
-    "evidence": "cmd/device.go:50",
+    "evidence": "cmd/device.go:54",
     "verification": "behaviour",
     "testEvidence": "interop/local_test.go:16",
     "note": "Experimental. With the .NET router."
@@ -527,7 +533,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl info",
-    "evidence": "cmd/device.go:260",
+    "evidence": "cmd/device.go:294",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:227"
    },
@@ -546,7 +552,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl read --group --offset",
-    "evidence": "cmd/device.go:570",
+    "evidence": "cmd/device.go:604",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:232"
    },
@@ -565,7 +571,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl write --group --offset",
-    "evidence": "cmd/device.go:753",
+    "evidence": "cmd/device.go:787",
     "verification": "own",
     "testEvidence": "cmd/device_test.go:78",
     "note": "Against another implementation only by name, and by address in a sum write."
@@ -584,7 +590,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl state",
-    "evidence": "cmd/device.go:320",
+    "evidence": "cmd/device.go:354",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:212"
    },
@@ -602,7 +608,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl control run|stop|reset|config|reconfig",
-    "evidence": "cmd/device.go:412",
+    "evidence": "cmd/device.go:446",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:648",
     "note": "Those five states. No data can be sent with it."
@@ -748,7 +754,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl symbols",
-    "evidence": "cmd/device.go:495",
+    "evidence": "cmd/device.go:529",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:228"
    },
@@ -766,7 +772,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl symbols [text]",
-    "evidence": "cmd/device.go:470",
+    "evidence": "cmd/device.go:504",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:228"
    },
@@ -835,7 +841,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl read",
-    "evidence": "cmd/device.go:717",
+    "evidence": "cmd/device.go:751",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:230"
    },
@@ -853,7 +859,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl write",
-    "evidence": "cmd/device.go:753",
+    "evidence": "cmd/device.go:787",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:229"
    },
@@ -871,7 +877,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl read, write, watch",
-    "evidence": "cmd/device.go:737",
+    "evidence": "cmd/device.go:771",
     "verification": "exchange",
     "testEvidence": "interop/interop_test.go:230",
     "note": "Sent in each command; an error is only logged unless it says that the program changed."
@@ -961,7 +967,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl read Main.motor.speed",
-    "evidence": "cmd/device.go:660",
+    "evidence": "cmd/device.go:694",
     "verification": "own",
     "testEvidence": "cmd/types_test.go:79",
     "note": "The name goes to the device as it is; go-ads read one from the .NET server."
@@ -980,7 +986,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl read Main.list[1]",
-    "evidence": "cmd/device.go:660",
+    "evidence": "cmd/device.go:694",
     "verification": "own",
     "testEvidence": "cmd/types_test.go:84"
    },
@@ -998,7 +1004,7 @@
     "status": "partial",
     "access": "high",
     "api": "adsctl read",
-    "evidence": "cmd/device.go:660",
+    "evidence": "cmd/device.go:694",
     "verification": "none",
     "note": "The name goes to the device unchanged; no test."
    },
@@ -1011,7 +1017,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl read",
-    "evidence": "cmd/device.go:660",
+    "evidence": "cmd/device.go:694",
     "verification": "own",
     "note": "The device resolves the name.",
     "testEvidence": "cmd/serveforward_test.go:99"
@@ -1040,7 +1046,7 @@
     "status": "partial",
     "access": "high",
     "api": "adsctl symbols",
-    "evidence": "cmd/device.go:506",
+    "evidence": "cmd/device.go:540",
     "verification": "own",
     "testEvidence": "cmd/device_test.go:38-39",
     "note": "Names for read-only and persistent; the others as a number in JSON only."
@@ -1216,7 +1222,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl symbols PATTERN",
-    "evidence": "cmd/device.go:492",
+    "evidence": "cmd/device.go:526",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:238"
    },
@@ -1425,7 +1431,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl read",
-    "evidence": "cmd/device.go:655",
+    "evidence": "cmd/device.go:689",
     "verification": "none",
     "note": "Through go-ads. No test here."
    },
@@ -2535,7 +2541,7 @@
     "status": "supported",
     "access": "high",
     "api": "--single-requests",
-    "evidence": "cmd/device.go:61",
+    "evidence": "cmd/device.go:65",
     "verification": "behaviour",
     "testEvidence": "interop/interop_test.go:251",
     "note": "Only with the flag. A write stops at the first item without an answer."
@@ -3023,7 +3029,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl control reset|reconfig -t <netid>:10000",
-    "evidence": "cmd/device.go:412",
+    "evidence": "cmd/device.go:446",
     "verification": "none",
     "note": "The command is tested, not at port 10000."
    },
@@ -3094,7 +3100,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl control run|stop|reset",
-    "evidence": "cmd/device.go:412",
+    "evidence": "cmd/device.go:446",
     "verification": "own",
     "testEvidence": "cmd/device_test.go:85"
    },
@@ -3289,8 +3295,13 @@
   },
   "service.nc": {
    "client": {
-    "status": "unsupported",
-    "note": "No command."
+    "status": "supported",
+    "access": "high",
+    "verification": "own",
+    "api": "adsctl axis list, status, watch, reset, stop",
+    "evidence": "cmd/axis.go:26",
+    "testEvidence": "cmd/axis_test.go:41",
+    "note": "Experimental. No TwinCAT device. No motion."
    },
    "server": {
     "status": "unsupported",
@@ -3351,7 +3362,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl log watch",
-    "evidence": "cmd/log.go:102",
+    "evidence": "cmd/log.go:140",
     "verification": "own",
     "testEvidence": "cmd/service_test.go:571",
     "note": "Experimental. Tested with the server of go-ads only."
@@ -3415,7 +3426,7 @@
     "status": "supported",
     "access": "high",
     "api": "adsctl log write",
-    "evidence": "cmd/log.go:150",
+    "evidence": "cmd/log.go:170",
     "verification": "own",
     "testEvidence": "cmd/service_test.go:571",
     "note": "Experimental. Tested with the server of go-ads only."
@@ -3537,6 +3548,20 @@
    },
    "server": {
     "status": "unsupported"
+   }
+  },
+  "service.capture-analysis": {
+   "client": {
+    "status": "supported",
+    "access": "high",
+    "api": "adsctl capture summary, list",
+    "evidence": "cmd/capture.go:24",
+    "verification": "own",
+    "testEvidence": "cmd/capture_test.go:111",
+    "note": "Experimental."
+   },
+   "server": {
+    "status": "not-applicable"
    }
   }
  }

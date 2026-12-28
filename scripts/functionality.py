@@ -510,6 +510,8 @@ class Matrix:
             out += ["", "Read at revision `%s`." % doc["revision"]]
         if doc.get("notes"):
             out += ["", doc["notes"]]
+        if name not in self.adapters:
+            out += ["", "This implementation has no adapter here. What the columns `Evidence` and `Shown by` say comes from the tests of its own repository. This repository ran none of them."]
         for role in ROLES:
             rows = [(i, c[role]) for i, c in doc["features"].items() if c[role]["status"] != "not-applicable"]
             if not rows:

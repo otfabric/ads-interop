@@ -218,6 +218,7 @@ Read at revision `90916ecc98ef9885a6924b06a53148d0aeb1bb08`.
 | service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
 | service.product-version | unsupported | unsupported |  |  | D |  |  |
 | service.boot-project | unsupported | unsupported |  |  |  |  |  |
+| service.capture-analysis | unsupported | unsupported |  |  |  |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  | Not part of the crate |
 | transaction.status | unsupported | unsupported |  |  |  |  | Not part of the crate |
 | transaction.cancel | unsupported | unsupported |  |  |  |  | Not part of the crate |

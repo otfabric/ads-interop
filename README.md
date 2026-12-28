@@ -64,21 +64,11 @@ Never point a client at a real device: see [SECURITY.md](SECURITY.md).
 
 ## Results
 
-`make matrix` runs 291 cases for every client against every server. CI runs the same matrix on both architectures for every change, and compares each outcome with the recorded one. Passes and known differences, by server:
+`make matrix` runs every case of [tests/](tests) for every client against every server. CI runs the same matrix on both architectures for every change, and compares each outcome with the recorded one. The numbers for each pair are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#results).
 
-| Client | beckhoff-dotnet | ads-async | pyads | ads-rs |
-|---|---|---|---|---|
-| beckhoff-dotnet | 269, 0 | 5, 103 | 92, 11 | 18, 4 |
-| adslib | 106, 77 | 74, 55 | 89, 8 | 16, 0 |
-| ads-rs | 106, 3 | 74, 11 | 92, 11 | 28, 1 |
-| ads-client | 252, 9 | 75, 56 | 92, 11 | 16, 3 |
-| ads-async | 172, 33 | 103, 23 | 84, 7 | 5, 3 |
-| plc4x | 104, 81 | 75, 56 | 92, 11 | 15, 3 |
-| pyads | 188, 27 | 117, 14 | 93, 10 | 17, 3 |
+A known difference is between two references, and never counts as a pass. A pair from one project is no independent evidence: beckhoff-dotnet, ads-rs, ads-async and pyads with themselves. The client of pyads uses AdsLib, so it is no second witness next to adslib. No TwinCAT runtime or Beckhoff device was tested.
 
-The other cases are not offered by the client or the server. A known difference is between two references, and never counts as a pass. No TwinCAT runtime or Beckhoff device was tested.
-
-- [docs/FUNCTIONALITY.md](docs/FUNCTIONALITY.md): 214 features of ADS, which library has them, which were checked by independent implementations, and what go-ads and adsctl lack against all of them.
+- [docs/FUNCTIONALITY.md](docs/FUNCTIONALITY.md): the features of ADS, which library has them, which were checked by independent implementations, and what go-ads and adsctl lack against all of them.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md): the sum commands, UDP, files, notification times, and every known difference.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#secure-ads): Secure ADS, with Beckhoff's .NET router and AdsLib.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#ads-over-mqtt): ADS over MQTT, with Beckhoff's .NET packages and aioads.

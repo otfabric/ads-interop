@@ -218,6 +218,7 @@ Client only, for asyncio, over TCP and MQTT. From the wheel of PyPI. It uses add
 | service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
 | service.product-version | unsupported | unsupported |  |  | D |  |  |
 | service.boot-project | unsupported | unsupported |  |  |  |  |  |
+| service.capture-analysis | unsupported | unsupported |  |  |  |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |

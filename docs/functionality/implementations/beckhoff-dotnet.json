@@ -3148,6 +3148,14 @@
     "note": "An extension of OT Fabric: the adapter has it, with the methods of the package",
     "adapterCode": true
    }
+  },
+  "service.capture-analysis": {
+   "client": {
+    "status": "unsupported"
+   },
+   "server": {
+    "status": "not-applicable"
+   }
   }
  }
 }

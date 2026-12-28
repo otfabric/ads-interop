@@ -2365,6 +2365,15 @@
    "server": {
     "status": "not-applicable"
    }
+  },
+  "service.capture-analysis": {
+   "client": {
+    "status": "unsupported",
+    "note": "A transport of the Go version plays recordings into drivers. It reports nothing about them."
+   },
+   "server": {
+    "status": "not-applicable"
+   }
   }
  }
 }
