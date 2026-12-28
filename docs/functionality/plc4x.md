@@ -218,6 +218,7 @@ Read at revision `ea229918f5d07700e04d7d69ab1645da679cb700`.
 | service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
 | service.product-version | unsupported | unsupported |  |  | D |  |  |
 | service.boot-project | unsupported | unsupported |  |  |  |  |  |
+| service.capture-analysis | unsupported | unsupported |  |  |  |  | A transport of the Go version plays recordings into drivers. It reports nothing about them. |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |

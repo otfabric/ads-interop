@@ -53,7 +53,7 @@ A feature that no reference has can still be here, with the project it is known 
 
 ## Outcomes
 
-`results.json` has one outcome for each case and each pair of a client and a server; the [README](../../README.md#results) has how many. `make check` and `make record` fail when one is missing, there twice, or not of this matrix. The expected ones come from the lists of cases and the roles of the adapters, so an outcome that disappears is noticed whatever it was.
+`results.json` has one outcome for each case and each pair of a client and a server; [COMPATIBILITY.md](../COMPATIBILITY.md#results) has how many. `make check` and `make record` fail when one is missing, there twice, or not of this matrix. The expected ones come from the lists of cases and the roles of the adapters, so an outcome that disappears is noticed whatever it was.
 
 | Outcome | Meaning |
 |---|---|

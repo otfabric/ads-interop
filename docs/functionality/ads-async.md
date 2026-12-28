@@ -218,6 +218,7 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
 | service.product-version | unsupported | unsupported |  |  | D |  |  |
 | service.boot-project | unsupported | unsupported |  |  |  |  |  |
+| service.capture-analysis | unsupported | unsupported |  |  |  |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  | Not part of the package |
 | transaction.status | unsupported | unsupported |  |  |  |  | Not part of the package |
 | transaction.cancel | unsupported | unsupported |  |  |  |  | Not part of the package |

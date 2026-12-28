@@ -220,6 +220,7 @@ Client only. "low" is used where the source has at least the constant of the ind
 | service.host-shutdown | unsupported | unsupported |  |  |  |  |  |
 | service.product-version | unsupported | unsupported |  |  | D |  |  |
 | service.boot-project | unsupported | unsupported |  |  |  |  |  |
+| service.capture-analysis | unsupported | unsupported |  |  |  |  |  |
 | transaction.submit | unsupported | offered |  |  | X P |  | An extension of OT Fabric: the adapter calls the methods one by one |
 | transaction.status | unsupported | offered |  |  | X P |  | An extension of OT Fabric: the adapter calls the methods one by one |
 | transaction.cancel | unsupported | unsupported |  |  | X P |  | An extension of OT Fabric: the adapter calls the methods one by one |

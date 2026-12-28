@@ -719,8 +719,9 @@ OWN = ("**OT Fabric's own stack is not counted here.** It runs behind the same c
        "refuses them, so none of them is in a table, a count or a letter of this page or of the pages below, and `%(adapter)s` is never one of the independent implementations "
        "that confirm a feature. They are published with the run that took them: in the summary and the artefacts of the workflow of [%(build)s](../%(build)s/README.md).")
 
-NOT_RUN_HERE = ("**Not run here.** This implementation has no adapter among the references, so no case of this repository stands behind this page. The letters X, O, C, P, K and R "
-                "are what its own repository says of its own tests, in `verification` and `testEvidence` of the file above.")
+NOT_RUN_HERE = ("**Not run here.** This implementation has no adapter among the references. What the columns `Evidence` and `Shown by` say comes from the tests of its own repository, "
+                "in `verification` and `testEvidence` of the file above: that repository supplies them, and no case that is recorded here stands behind this page. "
+                "Runs of OT Fabric's own stack behind the contract of this repository are reported apart, with the run that took them, and are not recorded here either.")
 
 TESTS = """Each line has the number of cases of this repository for the feature, and the pairs of independent implementations for which all of them that ran pass, as `server: clients`. `Same stack only` has the pairs that pass when no independent pair does, and `Answer only` those where the other side accepts the request and no case shows an effect. Same stack only shows that an implementation agrees with itself, and nothing more. A pair is not independent when both sides are from the same project, or one uses the protocol stack of the other. For the implementations without an adapter here, `client / server` says how their own repositories test them: the four levels against another implementation, `own` only against themselves.
 """

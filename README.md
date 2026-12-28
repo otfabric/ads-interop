@@ -68,7 +68,7 @@ Never point a client at a real device: see [SECURITY.md](SECURITY.md).
 
 ## Results
 
-CI runs `make matrix` on both architectures for every change, and compares each outcome with the recorded one.
+`make matrix` runs every case of [tests/](tests) for every client against every server. CI runs the same matrix on both architectures for every change, and compares each outcome with the recorded one. The numbers for each pair are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#results).
 
 <!-- generated: results -->
 
