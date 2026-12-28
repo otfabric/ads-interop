@@ -438,7 +438,7 @@ def judge(results, rid, roles, start, want, difference, operation, status, stdou
 
 # Differences that depend on which of two messages is faster, with what puts the value back. Their cases
 # run ATTEMPTS times. Each answer is the expected one or exactly the difference, and how often is recorded.
-RACES = {name: ("write", ["--symbol", "Main.watched", "--data", "0a00"]) for name in ("first-sample-before-the-handle", "first-sample-twice")}
+RACES = {name: ("write", ["--symbol", "Main.watched", "--data", "0a00"]) for name in ("first-sample-before-the-handle", "first-sample-twice", "first-sample-twice-inferred")}
 ATTEMPTS = 5
 
 

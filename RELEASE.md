@@ -18,7 +18,7 @@ Contract 1.12.
 
 - aioads sends the name of a symbol in capitals. TwinCAT takes names in any case, and the test server of pyads does not: `pyads-server-case-of-names`.
 - The server of ads-async takes writes to a handle only, has no type table, and gives a `WSTRING` the type ID of a byte. aioads goes by the ID.
-- The .NET server for MQTT now and then sends the first sample of a subscription twice: `first-sample-twice`. `make mqtt` counts it apart, and still fails with any answer that is not documented.
+- The .NET server for MQTT now and then sends the first sample of a subscription twice. This was observed with `notify` (`first-sample-twice`), and is inferred for `subscribe` (`first-sample-twice-inferred`). `make mqtt` counts it apart, and still fails with any answer that is not documented.
 
 No TwinCAT runtime was tested.
 
