@@ -2,8 +2,8 @@
 # Upstream pins and base image digests are release inputs; nothing floats.
 # scripts/check-versions.sh fails when this file disagrees with the Dockerfiles.
 
-interop_version: "0.11.0"
-contract_version: "1.10"       # docs/CONTAINER_CONTRACT.md
+interop_version: "0.12.0"
+contract_version: "1.11"       # docs/CONTAINER_CONTRACT.md
 fixture_schema: "1.0"          # fixtures/schema/ads-fixture.schema.json
 
 protocol:
@@ -60,6 +60,27 @@ implementations:
     wheel_aarch64_sha256: "92ee9a0f19f0d363a2c0f358331849e9598587b96549ac53ce730ea528ab204f"  # linux/arm64
     license: "MIT"
     roles: [server, client]     # the client is a binding of AdsLib, the server is Python
+
+  # The last packages with ADS over MQTT, on the source of the adapter beckhoff-dotnet.
+  beckhoff-dotnet-mqtt:
+    upstream: "Beckhoff.TwinCAT.Ads, .AdsOverMqtt, .SymbolicServer, .SystemServer, .TcpRouter, .ConfigurationProviders"
+    source: "https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads.AdsOverMqtt"
+    version: "7.0.172"          # packages.lock.json has the content hashes
+    license: "MIT"
+    roles: [server, client]
+  aioads:
+    upstream: "aioads, with gmqtt"
+    source: "https://pypi.org/project/aioads/"
+    version: "0.1.0"
+    wheel_sha256: "356f3a14eb91087e00eae19a163dbd1699a81f73fccafea2572094e0f843c75b"
+    license: "MIT"
+    roles: [client]
+
+brokers:                        # for make mqtt, pulled as they are and not part of any image
+  mosquitto:
+    image: "eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4"
+    source: "https://hub.docker.com/_/eclipse-mosquitto"
+    license: "EPL-2.0 OR BSD-3-Clause"
 
 base_images:                    # multi-arch index digests, linux/amd64 and linux/arm64
   debian_trixie_slim: "sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4"

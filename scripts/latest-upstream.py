@@ -64,6 +64,11 @@ def beckhoff_dotnet():
     return newest(index["versions"]), "", "nuget.org"
 
 
+def beckhoff_dotnet_mqtt():
+    index = json.loads(fetch("https://api.nuget.org/v3-flatcontainer/beckhoff.twincat.ads.adsovermqtt/index.json"))
+    return newest(index["versions"]), "", "nuget.org"
+
+
 def adslib():
     tags = git_tags("https://github.com/Beckhoff/ADS.git")
     latest = newest(tags)
@@ -97,6 +102,11 @@ def pyads():
     return newest(v for v, files in package["releases"].items() if files and not all(f["yanked"] for f in files)), "", "PyPI"
 
 
+def aioads():
+    package = json.loads(fetch("https://pypi.org/pypi/aioads/json"))
+    return newest(v for v, files in package["releases"].items() if files and not all(f["yanked"] for f in files)), "", "PyPI"
+
+
 RESOLVERS = {
     "beckhoff-dotnet": beckhoff_dotnet,
     "adslib": adslib,
@@ -105,6 +115,8 @@ RESOLVERS = {
     "ads-async": ads_async,
     "plc4x": plc4x,
     "pyads": pyads,
+    "beckhoff-dotnet-mqtt": beckhoff_dotnet_mqtt,
+    "aioads": aioads,
 }
 
 

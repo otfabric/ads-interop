@@ -2,6 +2,20 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.12.0
+
+ADS over MQTT, with two new adapters and contract 1.11.
+
+- **`beckhoff-dotnet-mqtt`**: server and client on Beckhoff's .NET packages 7.0.172, the last ones that have ADS over MQTT.
+- **`aioads`**: a client on [aioads](https://pypi.org/project/aioads/), a Python library of its own.
+- **`--mqtt` and `--mqtt-network`** say where the broker is and the name of the network. These two adapters have ADS over MQTT only, and the other ones refuse the flags.
+- **`make mqtt`** runs 272 cases for each client through a pinned Mosquitto, and looks at a missing device, another network, no broker and a broker that restarts. A release needs its results.
+- **The two do not work with each other**: they expect answers on different topics. [COMPATIBILITY.md](docs/COMPATIBILITY.md#ads-over-mqtt) has this and what else was found, among it that the .NET server does not come back after a restart of the broker.
+
+For consumers: nothing changes for the other adapters. The versions of their implementations are those of v0.11.0. No TwinCAT runtime was tested.
+
+---
+
 ## v0.11.0
 
 The services of TwinCAT besides the PLC, with two clients for them and contract 1.10.

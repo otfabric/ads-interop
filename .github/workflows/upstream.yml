@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        adapter: [beckhoff-dotnet, adslib, ads-rs, ads-client, ads-async, plc4x, pyads]
+        adapter: [beckhoff-dotnet, adslib, ads-rs, ads-client, ads-async, plc4x, pyads, beckhoff-dotnet-mqtt, aioads]
     steps:
       - uses: actions/checkout@v7
       - name: Resolve the pin against upstream
@@ -54,7 +54,7 @@ jobs:
           name: ${{ matrix.adapter }}
           pinned: ${{ steps.resolve.outputs.pin }}
           latest: ${{ steps.resolve.outputs.latest }}
-          result-pattern: '^matrix: [0-9]+ pass'
+          result-pattern: '^(matrix|mqtt): [0-9]+ pass'
           command: >-
             make images &&
             make "candidate-${{ matrix.adapter }}"

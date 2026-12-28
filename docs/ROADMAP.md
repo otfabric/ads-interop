@@ -1,6 +1,6 @@
 # Roadmap
 
-Done: container contract 1.10, the fixtures `baseline`, `types`, `methods`, `shapes`, `files` and `transactions`, seven adapters, the [functionality matrix](FUNCTIONALITY.md), servers with sum commands, identification and routes over UDP, method calls, and a program for transactions ([TRANSACTIONS.md](TRANSACTIONS.md)), a server that keeps files ([FILES.md](FILES.md)), and Secure ADS with certificates.
+Done: container contract 1.11, the fixtures `baseline`, `types`, `methods`, `shapes`, `files` and `transactions`, seven adapters, the [functionality matrix](FUNCTIONALITY.md), servers with sum commands, identification and routes over UDP, method calls, and a program for transactions ([TRANSACTIONS.md](TRANSACTIONS.md)), a server that keeps files ([FILES.md](FILES.md)), Secure ADS with certificates, and ADS over MQTT with two adapters of its own.
 
 ## Next
 
@@ -14,7 +14,8 @@ Done: container contract 1.10, the fixtures `baseline`, `types`, `methods`, `sha
 - **Another client**: [RuneRoven/go-ads](https://github.com/RuneRoven/go-ads).
 - **ads-async without `compat.py`**, when a release has [pcdshub/ads-async#47](https://github.com/pcdshub/ads-async/pull/47).
 - **Array writes of ads-client and typed writes of AdsLib**, when a release fixes [jisotalo/ads-client#203](https://github.com/jisotalo/ads-client/issues/203) or [Beckhoff/ADS#316](https://github.com/Beckhoff/ADS/issues/316).
-- **ADS over MQTT**, through a broker.
+- **ADS over MQTT with TLS and a login** at the broker.
+- **aioads over TCP**, as an eighth client of the matrix.
 
 The licences are checked when an adapter is added.
 

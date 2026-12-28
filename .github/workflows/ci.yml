@@ -57,6 +57,7 @@ jobs:
       - run: make matrix
       - run: make matrix-check
       - run: make secure
+      - run: make mqtt
       - name: Results
         if: always()
         uses: actions/upload-artifact@v7

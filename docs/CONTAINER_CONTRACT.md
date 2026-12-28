@@ -1,6 +1,6 @@
 # Container contract
 
-Version: **1.10** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`; 1.5 added the operations from `write-control` to `file-list`, the fixture `types` and `fixtures` in the capabilities; 1.6 added `file-append`, `file-rename`, `system-state` and the fixture `files`; 1.7 added Secure ADS: the `--tls-` flags, `tls-target` and `secureAds` in the capabilities; 1.8 added programs at a local router, and the login of Secure ADS; 1.9 added the fixture `shapes`, two methods to the fixture `methods`, and values of unions, bits and VARIANTs; 1.10 added `tool` and `log-messages`.
+Version: **1.11** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`; 1.5 added the operations from `write-control` to `file-list`, the fixture `types` and `fixtures` in the capabilities; 1.6 added `file-append`, `file-rename`, `system-state` and the fixture `files`; 1.7 added Secure ADS: the `--tls-` flags, `tls-target` and `secureAds` in the capabilities; 1.8 added programs at a local router, and the login of Secure ADS; 1.9 added the fixture `shapes`, two methods to the fixture `methods`, and values of unions, bits and VARIANTs; 1.10 added `tool` and `log-messages`. 1.11 added ADS over MQTT: `--mqtt`, `--mqtt-network` and `mqtt` in the capabilities.
 
 Every adapter image has the same commands, documents and exit codes, so a consumer depends on this document and not on an adapter. `make smoke` checks it for every adapter.
 
@@ -9,6 +9,7 @@ Every adapter image has the same commands, documents and exit codes, so a consum
 ```text
 ads-interop server [--fixture NAME] [--port N] [--route NETID=IP]... [--tls-cert FILE --tls-ca FILE] [--local-socket PATH]
 ads-interop server --local-router ADDRESS [--fixture NAME] [--ads-port N]
+ads-interop server --mqtt HOST:PORT --mqtt-network NAME [--fixture NAME]
 ads-interop client <operation> --host HOST [flags]
 ads-interop tls-target [--port N] [--tls-version 1.2|1.3] [--error N] [--ams-allowed 0|1]
 ads-interop print-capabilities
@@ -132,6 +133,20 @@ A program on the computer of an AMS router needs no route: it asks that router f
 - The device then has the NetID of the router, whatever its fixture says. The line `ready` has the address it got.
 - To make a container a program of the computer of another one, start it with `--network container:NAME`, and for a socket with the same volume on `/run/ads-interop`.
 
+## ADS over MQTT
+
+An adapter with `mqtt` in its [capabilities](CAPABILITIES.md) has ADS over MQTT in the roles that it names, and nothing else: without the flags it exits with 2. Another adapter refuses them with 2.
+
+| Flag | Of | Meaning |
+|---|---|---|
+| `--mqtt` | client, server | The broker: `HOST:PORT`. In place of `--host`, `--port`, `--route` and the `--tls-` flags |
+| `--mqtt-network` | client, server | The name of the network, which is the first part of each topic. It has no `+` and no `#` |
+
+- The connection to the broker has no TLS and no login. The broker is not part of an image: `make mqtt` runs the one that [versions.yaml](../versions.yaml) pins.
+- A server answers every client of its network. There are no routes.
+- `connect-failed` means that there is no connection to the broker. A device that is not there is a `timeout`.
+- The NetID of each client and server has to be unique in a network: the topics are made of it.
+
 ## Output
 
 stdout carries JSON only, except for `print-fixture` and `version`. stderr carries diagnostics for people and is not part of the contract. The result of a client is one line ([schema](../schemas/ads-result.schema.json)):
@@ -153,6 +168,6 @@ stdout carries JSON only, except for `print-fixture` and `version`. stderr carri
 | 3 | `unsupported` | The adapter does not have the operation or the role |
 | 4 | `timeout` | No answer, or no notification, in time |
 | 5 | `protocol-error` | Any other failure, such as an answer the library cannot read |
-| 6 | `connect-failed` | No TCP connection |
+| 6 | `connect-failed` | No TCP connection, to the device or to the broker |
 
 An adapter that finds the reason of a failure by connecting once more does so after the failure only.

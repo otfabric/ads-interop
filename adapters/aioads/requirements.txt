@@ -1,0 +1,5 @@
+# aioads and its MQTT client, both pure Python.
+aioads==0.1.0 \
+    --hash=sha256:356f3a14eb91087e00eae19a163dbd1699a81f73fccafea2572094e0f843c75b
+gmqtt==0.10.0 \
+    --hash=sha256:9930a9c679b541fe1456ff4b1b4af3aff0f77b7b5d6b3e751f0bdca241d03ff7

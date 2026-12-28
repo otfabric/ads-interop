@@ -157,12 +157,16 @@ static class ServerCommand
         if (own != null && program == null) throw new UsageException("--ads-port goes with --local-router");
         var channel = flags.Get("local-socket") is { } path ? LocalRouter.Parse("unix:" + path) : null;
 
+        var broker = Broker.Of(flags, "port", "route", "tls-cert", "tls-ca", "local-router", "local-socket", "ads-port");
+
         using var stop = new CancellationTokenSource();
         void Stop(PosixSignalContext c) { c.Cancel = true; stop.Cancel(); }
         using var term = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Stop);
         using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Stop);
 
         if (program != null) return await Registered(fixture, program.Program(), own ?? (ushort)fixture.AdsPort, stop);
+
+        if (broker != null) return await Registered(fixture, broker.Configuration(fixture.NetId), (ushort)fixture.AdsPort, stop);
 
         var configuration = Program.RouterConfiguration(fixture.NetId, port, routes, tls, channel);
         var router = new AmsTcpIpRouter(configuration, tls == null ? NullLoggerFactory.Instance : new Connections());
@@ -202,7 +206,7 @@ static class ServerCommand
         return 0;
     }
 
-    /// <summary>The device alone, as a program at the router of its machine.</summary>
+    /// <summary>The device alone, as a program at the router of its machine or at an MQTT broker.</summary>
     static async Task<int> Registered(Fixture fixture, IConfiguration configuration, ushort port, CancellationTokenSource stop)
     {
         var server = new FixtureServer(fixture, configuration, port);

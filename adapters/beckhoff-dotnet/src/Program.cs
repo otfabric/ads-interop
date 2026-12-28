@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // ads-interop adapter for Beckhoff's TwinCAT.Ads packages: the commands of
-// docs/CONTAINER_CONTRACT.md.
+// docs/CONTAINER_CONTRACT.md. With MQTT defined, it is the adapter
+// beckhoff-dotnet-mqtt: the last packages that have ADS over MQTT, and only that.
 using System.Net;
 using System.Reflection;
 using System.Text.Encodings.Web;
@@ -16,9 +17,22 @@ sealed class UsageException(string message) : Exception(message);
 
 static class Program
 {
+#if MQTT
+    public const string Adapter = "beckhoff-dotnet-mqtt";
+    public static readonly string[] BrokerFlags = ["mqtt", "mqtt-network"];
+#else
     public const string Adapter = "beckhoff-dotnet";
+    public static readonly string[] BrokerFlags = [];
+#endif
     static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
+#if MQTT
+    public static readonly string[] Operations =
+        ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify",
+         "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe"];
+    static readonly string[] ServerOperations = Operations;
+    static readonly string[] Fixtures = ["baseline", "types"];
+#else
     public static readonly string[] Operations =
         ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "call",
          "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "system-state"];
@@ -30,6 +44,7 @@ static class Program
          "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state"];
 
     static readonly string[] Fixtures = ["baseline", "files", "methods", "transactions", "transactions-other-layout", "types"];
+#endif
 
     // Set in Main, before anything of the package can write to the console.
     static TextWriter Out = TextWriter.Null;
@@ -44,7 +59,7 @@ static class Program
         {
             switch (args.Length == 0 ? "server" : args[0])
             {
-                case "server": return await ServerCommand.Run(new Flags(args.Skip(1), "fixture", "port", "route", "tls-cert", "tls-ca", "local-router", "local-socket", "ads-port"));
+                case "server": return await ServerCommand.Run(new Flags(args.Skip(1), ["fixture", "port", "route", "tls-cert", "tls-ca", "local-router", "local-socket", "ads-port", .. BrokerFlags]));
                 case "client": return await ClientCommand.Run(args.Skip(1).ToArray());
                 case "print-capabilities": Capabilities(); return 0;
                 case "print-fixture":
@@ -74,8 +89,12 @@ static class Program
         clientOperations = Operations,
         serverOperations = ServerOperations,
         fixtures = Fixtures,
+#if MQTT
+        mqtt = new[] { "client", "server" },
+#else
         secureAds = new { client = new[] { "shared-ca", "fingerprint" }, server = new[] { "shared-ca" }, login = new[] { "client" } },
         localRouter = new { client = new[] { "tcp", "unix" }, server = new[] { "tcp", "unix" }, router = new[] { "tcp", "unix" } },
+#endif
     });
 
     /// <summary>The configuration of the in-process AMS router, which both roles need.</summary>
@@ -127,6 +146,55 @@ sealed record Tls(string Cert, string? Ca, string? Fingerprint, bool Incoming, s
         foreach (var file in new[] { cert, ca }) if (file != null && !File.Exists(file)) throw new UsageException($"{file} does not exist");
         if ((user == null) != (password == null) || user != null && pin == null) throw new UsageException("--tls-user and --tls-password go together, and with --tls-fingerprint");
         return new Tls(cert, ca, pin, incoming, user, password);
+    }
+}
+
+/// <summary>A broker for ADS over MQTT, and the name of the network there. Without TLS.</summary>
+sealed record Broker(string Host, int Port, string Network)
+{
+    /// <summary>Null without --mqtt. Refuses the flags that do not go with it.</summary>
+    public static Broker? Of(Flags flags, params string[] others)
+    {
+        var (at, network) = (flags.Get("mqtt"), flags.Get("mqtt-network"));
+        if ((at == null) != (network == null)) throw new UsageException("--mqtt and --mqtt-network go together");
+#if MQTT
+        if (at == null) throw new UsageException("--mqtt is required: this adapter has ADS over MQTT only");
+#else
+        if (at == null) return null;
+#endif
+        foreach (var name in others) if (flags.All(name).Any()) throw new UsageException($"--mqtt does not go with --{name}");
+        if (network!.Length == 0 || network.IndexOfAny(['+', '#']) >= 0) throw new UsageException("--mqtt-network has no + and #");
+        return at.LastIndexOf(':') is > 0 and var i && int.TryParse(at[(i + 1)..], out var port) && port is > 0 and < 65536
+            ? new Broker(at[..i], port, network) : throw new UsageException($"--mqtt {at} is not HOST:PORT");
+    }
+
+    public IConfiguration Configuration(string netId)
+    {
+#if MQTT
+        // The package finds its MQTT part by name, so something has to use it.
+        _ = new TwinCAT.Ads.Mqtt.MqttAmsServerNetFactory();
+#endif
+        return new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ChannelProtocol"] = "AdsOverMqtt",
+            ["AmsRouter:ChannelProtocol"] = "AdsOverMqtt",
+            ["AmsRouter:Name"] = "ads-interop",
+            ["AmsRouter:NetId"] = netId,
+            ["AmsRouter:Mqtt:0:Address"] = Host,
+            ["AmsRouter:Mqtt:0:Port"] = Port.ToString(),
+            ["AmsRouter:Mqtt:0:Topic"] = Network,
+        }).Build();
+    }
+
+    /// <summary>Why the broker cannot be reached, or null when it can.</summary>
+    public string? Unreachable(int timeout)
+    {
+        try
+        {
+            using var probe = new System.Net.Sockets.TcpClient();
+            return probe.ConnectAsync(Host, Port).Wait(timeout) ? null : "connect timed out";
+        }
+        catch (AggregateException e) { return e.InnerException!.Message; }
     }
 }
 

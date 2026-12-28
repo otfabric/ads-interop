@@ -42,9 +42,11 @@ def row(suite, rid, client, server, outcome="pass"):
 def rows(suite):
     recorded = release.recorded()
     if suite == "smoke":
-        return [{**row(suite, "case.%d" % i, a, a), "roles": {"server": a}} for a in release.adapters() for i in range(15)]
+        return [{**row(suite, "case.%d" % i, a, a), "roles": {"server": a}} for a in release.adapters("smoke") for i in range(15)]
     if suite == "matrix":
         return [row(suite, case, *pair.split(" > "), outcome) for case, v in recorded.items() for pair, outcome in v.items()]
+    if suite == "mqtt":
+        return [row(suite, case, *pair.split(" > "), outcome) for case, v in selftest.mqtt_recorded().items() for pair, outcome in v.items()]
     differences = {tuple(d[:3]) for d in selftest.table("secure-differences.tsv", 5)}
     out = []
     for c, s in selftest.SECURE_PAIRS["shared-ca"]:
@@ -69,7 +71,7 @@ class ReleaseResults(unittest.TestCase):
                     "schemaVersion": "1.0", "repository": "otfabric/ads-interop", "interopVersion": interop_result.version_field(release.ROOT, "interop_version"),
                     "contractVersion": "1.0", "gitSha": COMMIT, "startedAt": interop_result.now(), "finishedAt": interop_result.now(),
                     "host": {"os": "linux", "arch": machine}, "reproduce": "x", "waivers": [],
-                    "implementations": [{"name": a, "upstream": a, "version": "1.0.0", "license": "MIT", "independent": True} for a in release.adapters()],
+                    "implementations": [{"name": a, "upstream": a, "version": "1.0.0", "license": "MIT", "independent": True} for a in release.adapters(suite)],
                     "results": cls.ROWS[suite]})
 
     def setUp(self):
@@ -119,7 +121,7 @@ class ReleaseResults(unittest.TestCase):
             self.assertEqual(self.run_it("check", COMMIT, arch, self.tmp / ("results-" + arch)), (0, ""))
         self.assertEqual(self.run_it("collect", COMMIT, self.tmp, self.tmp / "out"), (0, ""))
         self.assertEqual(sorted(p.name for p in (self.tmp / "out").iterdir()),
-                         ["matrix-amd64.json", "matrix-arm64.json", "results.md", "secure-amd64.json", "secure-arm64.json", "smoke-amd64.json", "smoke-arm64.json"])
+                         ["matrix-amd64.json", "matrix-arm64.json", "mqtt-amd64.json", "mqtt-arm64.json", "results.md", "secure-amd64.json", "secure-arm64.json", "smoke-amd64.json", "smoke-arm64.json"])
         for suite in release.SUITES:
             for arch in release.MACHINES:
                 self.assertEqual((self.tmp / "out" / ("%s-%s.json" % (suite, arch))).read_bytes(), self.path(suite, arch).read_bytes())
@@ -164,6 +166,13 @@ class ReleaseResults(unittest.TestCase):
                     self.refused("%s.*%s" % (rid, outcome), "secure")
                     self.change("secure", "arm64", lambda d: d.update(results=self.ROWS["secure"]))
 
+    def test_mqtt_case_that_changed(self):
+        for change in (lambda rows: rows.pop(), lambda rows: rows.append(rows[0]),
+                       lambda rows: next(r for r in rows if r["outcome"] == "pass").update(outcome="unsupported", reason="x")):
+            self.change("mqtt", "arm64", lambda d: change(d["results"]))
+            self.refused("no result|2 results|is recorded", "mqtt")
+            self.change("mqtt", "arm64", lambda d: d.update(results=self.ROWS["mqtt"]))
+
     def test_other_run(self):
         self.change("secure", "arm64", lambda d: d.update(gitSha="f" * 40))
         self.refused("commit is", "secure")
@@ -175,7 +184,7 @@ class ReleaseResults(unittest.TestCase):
         self.refused("not of this suite", "secure")
 
     def test_adapter_lost(self):
-        lost = release.adapters()[-1]
+        lost = release.adapters("smoke")[-1]
         self.change("smoke", "arm64", lambda d: d.update(results=[r for r in d["results"] if r["roles"] != {"server": lost}]))
         self.refused("%s: 0 passing" % lost, "smoke")
         self.change("secure", "amd64", lambda d: d["implementations"].pop())
