@@ -29,6 +29,9 @@ except ImportError:
     HAVE_SCHEMA = False
 
 
+COUNTS = "timeout in 2 of 5 attempts, the expected answer in 3"
+
+
 def row(suite, rid, client, server, outcome="pass"):
     dependency = outcome == "dependency"
     r = {"id": "%s.%s" % (suite, rid), "suite": suite, "feature": rid.split(".")[0], "roles": {"client": client, "server": server},
@@ -53,6 +56,8 @@ def rows(suite):
                 client, *through, server = pair.split(" > ")
                 out.append(row(suite, case, client, server, outcome))
                 out[-1]["roles"].update({"through": t for t in through})
+                if not through and selftest.is_race(selftest.table("mqtt-differences.tsv", 6), client, server, case):
+                    out[-1]["reason"] = COUNTS
         return out
     differences = {tuple(d[:3]) for d in selftest.table("secure-differences.tsv", 5)}
     out = []
@@ -136,6 +141,7 @@ class ReleaseResults(unittest.TestCase):
         self.assertRegex(text, r"\| aioads \| beckhoff-dotnet-mqtt \| direct \| 3 pass, .*\n\| aioads \| beckhoff-dotnet-mqtt \| relay \| 135 pass, ")
         self.assertIn("| secure.client-of-another-ca | adslib > beckhoff-dotnet | pass | pass |", text)
         self.assertIn("| secure.name-of-the-server | adslib > beckhoff-dotnet | known-difference | known-difference |", text)
+        self.assertIn("| subscribe.on-change | beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt | %s | %s |" % (COUNTS, COUNTS), text)
         self.assertIn("No TwinCAT runtime or router was tested.", text)
 
     def test_missing(self):
@@ -180,6 +186,24 @@ class ReleaseResults(unittest.TestCase):
             self.change("mqtt", "arm64", lambda d: change(d["results"]))
             self.refused("no result|2 results|is recorded", "mqtt")
             self.change("mqtt", "arm64", lambda d: d.update(results=self.ROWS["mqtt"]))
+
+    def test_a_race_has_two_right_outcomes(self):
+        """Seen or not, a run is good, and it has to say how often. Another outcome is a failure."""
+        never = "timeout in 0 of 5 attempts, the expected answer in 5"
+        for outcome, reason, want in [("pass", never, None), ("known-difference", COUNTS, None), ("known-difference", "timeout", "how often"),
+                                      ("unsupported", "x", "is recorded"), ("fail", "attempt 2: x", "attempt 2")]:
+            with self.subTest(outcome=outcome, reason=reason):
+                def one(d, outcome=outcome, reason=reason):
+                    r = next(r for r in d["results"] if r["id"] == "mqtt.subscribe.on-change" and r["roles"]["client"] == "beckhoff-dotnet-mqtt")
+                    r.update(outcome=outcome, reason=reason)
+                    if outcome != "known-difference":
+                        del r["waiver"]
+                self.change("mqtt", "arm64", one)
+                if want:
+                    self.refused(want, "mqtt")
+                else:
+                    self.assertEqual(self.run_it("check", COMMIT, "arm64", self.tmp / "results-arm64"), (0, ""))
+                self.change("mqtt", "arm64", lambda d: d.update(results=copy.deepcopy(self.ROWS["mqtt"])))
 
     def test_a_relayed_result_is_no_direct_one(self):
         """Neither can stand for the other, and the summary counts them apart."""

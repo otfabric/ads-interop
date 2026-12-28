@@ -128,6 +128,13 @@ def summary(docs):
         way = {"client": client, "server": selftest.MQTT_SERVER, **({"through": through} if through else {})}
         lines.append("| %s | %s | %s | %s |" % (client, selftest.MQTT_SERVER, through or "direct",
                                                 " | ".join(count([r for r in docs["mqtt", a]["results"] if r["roles"] == way]) for a in archs)))
+    lines += ["", "Differences that are a race between two messages, which a run may see or not:", "", "| Case | Client > server | %s |" % " | ".join(archs),
+              "|---|---|" + "---|" * len(archs)]
+    known = selftest.table("mqtt-differences.tsv", 6)
+    rows = lambda arch: {(r["id"].partition(".")[2], r["roles"]["client"], r["roles"]["server"]): r for r in docs["mqtt", arch]["results"]  # noqa: E731
+                         if "through" not in r["roles"]}
+    for case, c, s in sorted(k for k in rows(archs[0]) if selftest.is_race(known, k[1], k[2], k[0])):
+        lines.append("| %s | %s > %s | %s |" % (case, c, s, " | ".join(rows(a)[case, c, s]["reason"] for a in archs)))
     lines += ["", "No TwinCAT runtime or router was tested. The other adapters have no Secure ADS.", ""]
     return "\n".join(lines)
 

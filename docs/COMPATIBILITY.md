@@ -163,7 +163,7 @@ What was found:
 
 - **`answers-on-ams`**: the packages of Beckhoff answer on `<network>/<NetID>/ams` and publish the document of a device without the retain flag. aioads listens for answers on `<network>/<NetID>/ams/res` only, and sends nothing to a device whose document it has not seen. So neither knows of the other. `make mqtt` shows that first. Then it puts a program between the two, [in the script](../scripts/selftest.py), that repeats the documents with the flag and the answers on `ams/res`, and changes no message. An implementation that is to work with both has to answer where each of them listens.
 - **`no-reconnect`**: a server of these packages does not come back after the broker was restarted, in two minutes. It has to be started again, and has its place again then.
-- **`first-sample-before-the-handle`**: the server sends the first sample of a subscription before the answer that has the handle, and the client drops a sample for a handle it does not know. A subscription on change then has no first sample, and a cyclic one works. It is a race: now and then the client is fast enough and gets the sample. So `make mqtt` repeats these two cases, 5 times at most, until the loss is seen, and fails when it is not.
+- **`first-sample-before-the-handle`**: the server sends the first sample of a subscription before the answer that has the handle, and the client drops a sample for a handle it does not know. A subscription on change then has no first sample, and a cyclic one works. It is a race: now and then the client is fast enough and gets the sample. So `make mqtt` runs these two cases 5 times. It takes the right answer and exactly this loss, records how often each came, and fails with any other answer.
 - **`upload-info-of-24-bytes`**: aioads asks for 24 bytes of index group 0xF00F, and the server refuses a length that is not its own, with 1797. So aioads has no list of symbols and no types from this server, and no structures, arrays and enumerations.
 - **`subscribes-to-an-address`**: aioads subscribes to the address of a symbol. The server takes subscriptions to a handle only, and refuses with 1793.
 - **`device-name-of-20-bytes`**: aioads reads 20 bytes for the name of a device, and [there are 16](https://infosys.beckhoff.com/content/1033/tcadscommon/12440288395.html). It fails with a right answer.
@@ -209,7 +209,7 @@ These need no unusual input, and the caller sees no error:
 
 ## Known differences
 
-[tests/known-differences.tsv](../tests/known-differences.tsv) lists them with the exact answer that is expected and where the cause is. They never count as passes, and one that no longer reproduces fails the run. Most are defects or limits of one library; for the first group it is not known here which side TwinCAT agrees with.
+[tests/known-differences.tsv](../tests/known-differences.tsv) lists them with the exact answer that is expected and where the cause is. They never count as passes, and one that no longer reproduces fails the run. The only exception is a difference that is a race between two messages: a run may see it or not, and says how often it did. Most are defects or limits of one library; for the first group it is not known here which side TwinCAT agrees with.
 
 Those of Secure ADS are in [tests/secure-differences.tsv](../tests/secure-differences.tsv), in the same way.
 
