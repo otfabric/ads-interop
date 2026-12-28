@@ -1,8 +1,8 @@
 {
  "schemaVersion": "1.0",
  "implementation": "go-ads",
- "version": "v0.19.0",
- "revision": "87befa9b42fc99e69cf5d9a9ac9d21837e429054",
+ "version": "0.21.0",
+ "revision": "dd25ebe6219b4d69d6d374a5382a79e1ff56376f",
  "language": "Go",
  "wire": "own",
  "features": {
@@ -11,9 +11,9 @@
     "status": "supported",
     "access": "high",
     "api": "client.Dial",
-    "evidence": "client/client.go:131",
+    "evidence": "client/client.go:132",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:328"
+    "testEvidence": "interop/interop_test.go:331"
    },
    "server": {
     "status": "supported",
@@ -21,7 +21,7 @@
     "api": "server.Server.Serve",
     "evidence": "server/host.go:116",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1189"
+    "testEvidence": "interop/interop_test.go:1196"
    }
   },
   "transport.ams-address": {
@@ -31,16 +31,16 @@
     "api": "ams.Addr, client.WithLocalAddr",
     "evidence": "client/options.go:89",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:328",
+    "testEvidence": "interop/interop_test.go:331",
     "note": "The default NetID is the local IPv4 address with .1.1, the port 33000; IPv6 needs WithLocalAddr."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.New",
-    "evidence": "server/server.go:49",
+    "evidence": "server/server.go:58",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1190",
+    "testEvidence": "interop/interop_test.go:1197",
     "note": "One NetID and one AMS port for each server."
    }
   },
@@ -49,15 +49,15 @@
     "status": "supported",
     "access": "high",
     "api": "client.Client (concurrent requests, matched by invoke ID)",
-    "evidence": "client/client.go:474",
+    "evidence": "client/client.go:485",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:536"
+    "testEvidence": "interop/interop_test.go:539"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:431",
+    "evidence": "server/conn.go:433",
     "verification": "own",
     "testEvidence": "e2e/e2e_test.go:62"
    }
@@ -85,7 +85,7 @@
     "api": "client.DialSession",
     "evidence": "client/session.go:106",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:606"
+    "testEvidence": "interop/interop_test.go:609"
    },
    "server": {
     "status": "not-applicable"
@@ -163,7 +163,7 @@
   "transport.mqtt": {
    "client": {
     "status": "unsupported",
-    "note": "After v1.0.0, in a module of its own."
+    "note": "Planned for v0.22.0, in a module of its own."
    },
    "server": {
     "status": "unsupported"
@@ -199,7 +199,7 @@
     "status": "supported",
     "access": "high",
     "api": "client.ErrRouterStopped",
-    "evidence": "client/client.go:644",
+    "evidence": "client/client.go:661",
     "verification": "own",
     "testEvidence": "client/local_test.go:65",
     "note": "A stopped router ends the connection; the other notes change nothing."
@@ -210,7 +210,13 @@
   },
   "transport.relative-net-id": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "client.IO.Devices",
+    "evidence": "client/ethercat.go:60",
+    "verification": "own",
+    "testEvidence": "client/system_test.go:282",
+    "note": "Resolved for the I/O devices and EtherCAT masters."
    },
    "server": {
     "status": "not-applicable"
@@ -277,15 +283,15 @@
     "api": "discovery.Identify",
     "evidence": "discovery/discovery.go:135",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:215"
+    "testEvidence": "interop/interop_test.go:218"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "discovery.Responder",
-    "evidence": "discovery/responder.go:62",
+    "evidence": "discovery/responder.go:70",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:262",
+    "testEvidence": "interop/interop_test.go:265",
     "note": "Answers host name and TwinCAT version only, no OS version or fingerprint. AdsLib, ads-rs and ads-async understand it."
    }
   },
@@ -303,7 +309,7 @@
     "status": "supported",
     "access": "high",
     "api": "discovery.Responder",
-    "evidence": "discovery/responder.go:144",
+    "evidence": "discovery/responder.go:165",
     "verification": "own",
     "testEvidence": "discovery/discovery_test.go:198",
     "note": "On loopback only."
@@ -316,16 +322,16 @@
     "api": "discovery.AddRoute",
     "evidence": "discovery/route.go:51",
     "verification": "exchange",
-    "testEvidence": "interop/interop_test.go:220",
+    "testEvidence": "interop/interop_test.go:223",
     "note": "ads-rs checks the user and keeps no route, so installing one is not shown. The password goes in clear; the encrypted form is not implemented."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "discovery.NewResponder with a RouteHandler",
-    "evidence": "discovery/responder.go:166",
+    "evidence": "discovery/responder.go:187",
     "verification": "exchange",
-    "testEvidence": "interop/interop_test.go:267",
+    "testEvidence": "interop/interop_test.go:270",
     "note": "The handler decides. The route is not added to a server.Server, whose routes are fixed when it is made."
    }
   },
@@ -370,13 +376,13 @@
     "note": "Index group 801."
    },
    "server": {
-    "status": "raw",
-    "access": "low",
-    "api": "server.Server.HandleChange with adscodec.ParseRouteEntry",
-    "evidence": "server/server.go:83",
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeRoutes",
+    "evidence": "server/services.go:312",
     "verification": "own",
-    "testEvidence": "e2e/e2e_test.go:193",
-    "note": "The application keeps the table; the module has the codec and the numbers."
+    "testEvidence": "server/services_test.go:671",
+    "note": "Experimental. The application keeps the table and decides. No adapter manages routes over ADS."
    }
   },
   "discovery.remove-route-ads": {
@@ -390,13 +396,13 @@
     "note": "Index group 802."
    },
    "server": {
-    "status": "raw",
-    "access": "low",
-    "api": "server.Server.HandleChange",
-    "evidence": "server/server.go:83",
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeRoutes",
+    "evidence": "server/services.go:312",
     "verification": "own",
-    "testEvidence": "e2e/e2e_test.go:203",
-    "note": "The application keeps the table."
+    "testEvidence": "server/services_test.go:671",
+    "note": "Experimental. The application keeps the table and decides. No adapter manages routes over ADS."
    }
   },
   "discovery.list-routes-ads": {
@@ -410,13 +416,13 @@
     "note": "Read from Beckhoff's package SystemServer."
    },
    "server": {
-    "status": "raw",
-    "access": "low",
-    "api": "server.Server.HandleRead with adscodec.RouteEntry.Append",
-    "evidence": "server/server.go:77",
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeRoutes",
+    "evidence": "server/services.go:312",
     "verification": "own",
-    "testEvidence": "e2e/e2e_test.go:185",
-    "note": "The application keeps the table."
+    "testEvidence": "server/services_test.go:671",
+    "note": "Experimental. The application keeps the table and decides. No adapter manages routes over ADS."
    }
   },
   "discovery.mqtt": {
@@ -460,8 +466,13 @@
     "note": "Only tag 18 of the discovery answer, as text: the fingerprint of the device that answers. Tested with a made answer after one that PLC4X recorded. Index group 807 is missing."
    },
    "server": {
-    "status": "unsupported",
-    "note": "discovery.Info has no fingerprint."
+    "status": "partial",
+    "access": "high",
+    "api": "discovery.Info.Fingerprint",
+    "evidence": "discovery/responder.go:34",
+    "verification": "own",
+    "testEvidence": "discovery/discovery_test.go:495",
+    "note": "In the discovery answer. The request over ADS (807) is not known."
    }
   },
   "discovery.list-routes-udp": {
@@ -491,10 +502,15 @@
     "api": "discovery.Identify",
     "evidence": "discovery/discovery.go:112",
     "verification": "own",
-    "testEvidence": "discovery/discovery_test.go:486"
+    "testEvidence": "discovery/discovery_test.go:487"
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "discovery.Info.FQDN, Description",
+    "evidence": "discovery/responder.go:29",
+    "verification": "own",
+    "testEvidence": "discovery/discovery_test.go:495"
    }
   },
   "discovery.nat-route": {
@@ -550,7 +566,7 @@
     "api": "client.Device.Info",
     "evidence": "client/device.go:41",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:329"
+    "testEvidence": "interop/interop_test.go:332"
    },
    "server": {
     "status": "supported",
@@ -558,7 +574,7 @@
     "api": "server.WithInfo",
     "evidence": "server/options.go:89",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1189"
+    "testEvidence": "interop/interop_test.go:1196"
    }
   },
   "command.read": {
@@ -568,15 +584,15 @@
     "api": "client.Device.Read",
     "evidence": "client/device.go:81",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:388"
+    "testEvidence": "interop/interop_test.go:391"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.AddSymbol; server.HandleRead for other index groups",
-    "evidence": "server/conn.go:532",
+    "evidence": "server/conn.go:542",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1205"
+    "testEvidence": "interop/interop_test.go:1212"
    }
   },
   "command.write": {
@@ -586,15 +602,15 @@
     "api": "client.Device.Write",
     "evidence": "client/device.go:94",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:450"
+    "testEvidence": "interop/interop_test.go:453"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Symbol.Writable; server.HandleChange for other index groups",
-    "evidence": "server/conn.go:642",
+    "evidence": "server/conn.go:652",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1236"
+    "testEvidence": "interop/interop_test.go:1243"
    }
   },
   "command.read-state": {
@@ -604,15 +620,15 @@
     "api": "client.Device.State",
     "evidence": "client/device.go:54",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:332"
+    "testEvidence": "interop/interop_test.go:335"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.SetState",
-    "evidence": "server/server.go:65",
+    "evidence": "server/server.go:74",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1190"
+    "testEvidence": "interop/interop_test.go:1197"
    }
   },
   "command.write-control": {
@@ -629,7 +645,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.HandleControl",
-    "evidence": "server/server.go:182",
+    "evidence": "server/server.go:236",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:649"
    }
@@ -639,23 +655,23 @@
     "status": "supported",
     "access": "high",
     "api": "client.Device.Subscribe",
-    "evidence": "client/subscription.go:96",
+    "evidence": "client/subscription.go:100",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:478"
+    "testEvidence": "interop/interop_test.go:481"
    },
    "server": {
-    "status": "partial",
+    "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:73",
+    "evidence": "server/notify.go:74",
     "verification": "partial",
     "testEvidence": "interop/reference_test.go:394",
-    "note": "For its symbols by address or handle, and for the symbol version (0xF008); an index group with a handler gives 0x702. Two of the four transmission modes. The .NET client needs WithCompatibility(DotNetAddNotification).",
+    "note": "For its symbols by address or handle, for the symbol version (0xF008), and with Publish for an index group of the application. That last one has tests of its own only.",
     "aspects": {
      "by-address": "supported",
      "by-handle": "supported",
      "symbol-version": "supported",
-     "group-of-the-application": "unsupported",
+     "group-of-the-application": "supported",
      "sends-samples": "supported"
     }
    }
@@ -665,17 +681,17 @@
     "status": "supported",
     "access": "high",
     "api": "client.Subscription.Unsubscribe",
-    "evidence": "client/subscription.go:449",
+    "evidence": "client/subscription.go:456",
     "verification": "exchange",
-    "testEvidence": "interop/interop_test.go:510"
+    "testEvidence": "interop/interop_test.go:513"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:219",
+    "evidence": "server/notify.go:235",
     "verification": "exchange",
-    "testEvidence": "interop/interop_test.go:1263",
+    "testEvidence": "interop/interop_test.go:1270",
     "note": "The .NET adapter and ads-client delete and would fail on an error."
    }
   },
@@ -684,18 +700,18 @@
     "status": "supported",
     "access": "high",
     "api": "client.Subscription",
-    "evidence": "client/subscription.go:272",
+    "evidence": "client/subscription.go:279",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:501",
+    "testEvidence": "interop/interop_test.go:504",
     "note": "The .NET server needs WithCompatibility(DotNetNotificationLength)."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:385",
+    "evidence": "server/notify.go:405",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1263"
+    "testEvidence": "interop/interop_test.go:1270"
    }
   },
   "command.read-write": {
@@ -705,16 +721,16 @@
     "api": "client.Device.ReadWrite",
     "evidence": "client/device.go:101",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:365",
+    "testEvidence": "interop/interop_test.go:368",
     "note": "Exercised through Open; a raw call only in own tests."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.HandleChange; services of its own",
-    "evidence": "server/conn.go:720",
+    "evidence": "server/conn.go:730",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1203",
+    "testEvidence": "interop/interop_test.go:1210",
     "aspects": {
      "symbols": "supported",
      "sums": "supported",
@@ -737,7 +753,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server.SetState",
-    "evidence": "server/conn.go:562",
+    "evidence": "server/conn.go:572",
     "verification": "own",
     "testEvidence": "server/batch_test.go:295"
    }
@@ -747,7 +763,7 @@
     "status": "supported",
     "access": "high",
     "api": "adscodec.ReturnCode.Error",
-    "evidence": "adscodec/codes.go:257",
+    "evidence": "adscodec/codes.go:260",
     "verification": "own",
     "testEvidence": "adscodec/adscodec_test.go:126",
     "note": "Every code in Beckhoff's list."
@@ -770,7 +786,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:567",
+    "evidence": "server/conn.go:577",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:680"
    }
@@ -782,16 +798,16 @@
     "api": "client.Device.Symbols, client.Device.Types",
     "evidence": "client/symbol.go:48",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:335",
+    "testEvidence": "interop/interop_test.go:338",
     "note": "Only the counts and sizes of symbols and types are used. No fallback to 0xF00C on a device without 0xF00F."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:569",
+    "evidence": "server/conn.go:579",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1223"
+    "testEvidence": "interop/interop_test.go:1230"
    }
   },
   "symbol.upload": {
@@ -801,16 +817,16 @@
     "api": "client.Device.Symbols",
     "evidence": "client/symbol.go:25",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:287-319",
+    "testEvidence": "interop/interop_test.go:290-322",
     "note": "In one read, which has to fit one frame (16 MiB by default)."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.AddSymbol",
-    "evidence": "server/conn.go:576",
+    "evidence": "server/conn.go:586",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1229"
+    "testEvidence": "interop/interop_test.go:1236"
    }
   },
   "symbol.info-by-name": {
@@ -827,7 +843,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:769",
+    "evidence": "server/conn.go:779",
     "verification": "own",
     "testEvidence": "server/server_test.go:213"
    }
@@ -839,13 +855,13 @@
     "api": "client.Device.Symbol",
     "evidence": "client/symbol.go:91",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:755"
+    "testEvidence": "interop/interop_test.go:758"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:773",
+    "evidence": "server/conn.go:783",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:661"
    }
@@ -857,15 +873,15 @@
     "api": "client.Device.Open",
     "evidence": "client/symbol.go:223",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:365"
+    "testEvidence": "interop/interop_test.go:368"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:779",
+    "evidence": "server/conn.go:789",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1203"
+    "testEvidence": "interop/interop_test.go:1210"
    }
   },
   "symbol.handle-read": {
@@ -873,17 +889,17 @@
     "status": "supported",
     "access": "high",
     "api": "client.Handle.Read",
-    "evidence": "client/symbol.go:337",
+    "evidence": "client/symbol.go:338",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:369"
+    "testEvidence": "interop/interop_test.go:372"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:547",
+    "evidence": "server/conn.go:557",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1203"
+    "testEvidence": "interop/interop_test.go:1210"
    }
   },
   "symbol.handle-write": {
@@ -891,17 +907,17 @@
     "status": "supported",
     "access": "high",
     "api": "client.Handle.Write",
-    "evidence": "client/symbol.go:347",
+    "evidence": "client/symbol.go:348",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:495"
+    "testEvidence": "interop/interop_test.go:498"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:655",
+    "evidence": "server/conn.go:665",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1233"
+    "testEvidence": "interop/interop_test.go:1240"
    }
   },
   "symbol.handle-release": {
@@ -909,17 +925,17 @@
     "status": "supported",
     "access": "high",
     "api": "client.Handle.Close",
-    "evidence": "client/symbol.go:376",
+    "evidence": "client/symbol.go:377",
     "verification": "exchange",
-    "testEvidence": "interop/interop_test.go:391"
+    "testEvidence": "interop/interop_test.go:394"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:664",
+    "evidence": "server/conn.go:674",
     "verification": "exchange",
-    "testEvidence": "interop/interop_test.go:1203",
+    "testEvidence": "interop/interop_test.go:1210",
     "note": "The .NET adapter and ads-client release and would fail on an error."
    }
   },
@@ -930,15 +946,15 @@
     "api": "client.Device.ReadByName",
     "evidence": "client/symbol.go:146",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:536"
+    "testEvidence": "interop/interop_test.go:539"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:765",
+    "evidence": "server/conn.go:775",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1253",
+    "testEvidence": "interop/interop_test.go:1260",
     "note": "Read only, as items of 0xF082."
    }
   },
@@ -949,13 +965,13 @@
     "api": "client.Revision, client.Device.Types",
     "evidence": "client/revision.go:102",
     "verification": "exchange",
-    "testEvidence": "interop/interop_test.go:345"
+    "testEvidence": "interop/interop_test.go:348"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:560",
+    "evidence": "server/conn.go:570",
     "verification": "exchange",
     "testEvidence": "interop/reference_test.go:663"
    }
@@ -974,7 +990,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:175",
+    "evidence": "server/notify.go:176",
     "verification": "behaviour",
     "testEvidence": "server/batch_test.go:228",
     "note": "A subscription to 0xF008 gets the new number. PLC4X needs it to open a symbol."
@@ -1002,14 +1018,14 @@
     "api": "client.Device.Open(\"Main.s.a\")",
     "evidence": "client/symbol.go:223",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:444",
+    "testEvidence": "interop/interop_test.go:447",
     "note": "The device finds the name."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/member.go:38",
+    "evidence": "server/member.go:41",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:657"
    }
@@ -1021,13 +1037,13 @@
     "api": "client.Device.Open(\"Main.a[1]\")",
     "evidence": "client/symbol.go:223",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:444"
+    "testEvidence": "interop/interop_test.go:447"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/member.go:106",
+    "evidence": "server/member.go:146",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:658",
     "note": "a[1,2] only; a[1][2] for an array of arrays by its own types."
@@ -1047,7 +1063,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/member.go:69",
+    "evidence": "server/member.go:78",
     "verification": "behaviour",
     "testEvidence": "interop/shapes_test.go:56",
     "note": "Bits of a structure, with .NET and ads-client. A bit of an integer by its number is tested with package client."
@@ -1055,12 +1071,13 @@
   },
   "symbol.dereference": {
    "client": {
-    "status": "partial",
+    "status": "supported",
     "access": "high",
-    "api": "client.Device.Open",
-    "evidence": "client/symbol.go:223",
-    "verification": "none",
-    "note": "A name such as Main.p^.x goes to the device unchanged. No test. The value of a pointer itself is decoded as a number only."
+    "api": "client.Read, Write of a name with ^",
+    "evidence": "client/parts.go:56",
+    "verification": "own",
+    "note": "The device resolves the name. Tested with a symbol of that name in package server.",
+    "testEvidence": "server/parts_test.go:74"
    },
    "server": {
     "status": "unsupported",
@@ -1082,9 +1099,9 @@
     "note": "The clients of .NET and ads-client read them and decode by TcEncoding.",
     "access": "high",
     "api": "server.Symbol",
-    "evidence": "server/table.go:32",
+    "evidence": "server/table.go:35",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:905"
+    "testEvidence": "interop/interop_test.go:908"
    }
   },
   "symbol.flags": {
@@ -1101,10 +1118,10 @@
     "status": "partial",
     "access": "high",
     "api": "server.AddSymbol",
-    "evidence": "server/table.go:128",
+    "evidence": "server/table.go:181",
     "verification": "own",
     "testEvidence": "server/server_test.go:135",
-    "note": "Read-only, the address flags of the type and attributes; persistent and others cannot be set."
+    "note": "Read-only, persistent, the address flags of the type and attributes; others cannot be set."
    }
   },
   "symbol.static-address": {
@@ -1123,7 +1140,7 @@
     "api": "server.Server.AddArea, ValueAt, SetValueAt",
     "evidence": "server/area.go:72",
     "verification": "partial",
-    "testEvidence": "interop/interop_test.go:818",
+    "testEvidence": "interop/interop_test.go:821",
     "note": "%M with other clients; inputs, outputs and bits with package client.",
     "aspects": {
      "memory": "supported",
@@ -1145,9 +1162,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddSymbol",
-    "evidence": "server/conn.go:780",
+    "evidence": "server/conn.go:790",
     "verification": "partial",
-    "testEvidence": "interop/interop_test.go:933",
+    "testEvidence": "interop/interop_test.go:936",
     "note": "ads-client asks this way for each handle."
    }
   },
@@ -1185,7 +1202,7 @@
     "status": "raw",
     "access": "low",
     "api": "server.Server.HandleReadWrite",
-    "evidence": "server/server.go:155",
+    "evidence": "server/server.go:165",
     "verification": "own",
     "testEvidence": "server/json_test.go:20",
     "note": "The application answers it."
@@ -1269,7 +1286,7 @@
     "status": "raw",
     "access": "low",
     "api": "server.Server.HandleReadWrite",
-    "evidence": "server/server.go:155",
+    "evidence": "server/server.go:165",
     "verification": "own",
     "testEvidence": "server/json_test.go:43",
     "note": "The application answers it."
@@ -1395,15 +1412,15 @@
     "api": "client.Device.Types",
     "evidence": "client/types.go:163",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:339"
+    "testEvidence": "interop/interop_test.go:342"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes",
-    "evidence": "server/conn.go:578",
+    "evidence": "server/conn.go:588",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1217"
+    "testEvidence": "interop/interop_test.go:1224"
    }
   },
   "type-table.by-name": {
@@ -1413,14 +1430,14 @@
     "api": "client.Device.Type",
     "evidence": "client/symbol.go:163",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:536",
+    "testEvidence": "interop/interop_test.go:539",
     "note": "A Session uses it to check a definition."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/conn.go:731",
+    "evidence": "server/conn.go:741",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:635"
    }
@@ -1432,15 +1449,15 @@
     "api": "adscodec.DataType.Members",
     "evidence": "adscodec/datatype.go:49",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:376"
+    "testEvidence": "interop/interop_test.go:379"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1217"
+    "testEvidence": "interop/interop_test.go:1224"
    }
   },
   "type-table.enum-values": {
@@ -1450,13 +1467,13 @@
     "api": "adscodec.DataType.Enum, client.Types.EnumName",
     "evidence": "client/types.go:64",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:348"
+    "testEvidence": "interop/interop_test.go:351"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "own",
     "testEvidence": "server/types_test.go:81",
     "note": "The foreign clients gave the number of an enumeration, not its name."
@@ -1476,9 +1493,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server.AddTypes",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:905"
+    "testEvidence": "interop/interop_test.go:908"
    }
   },
   "type-table.guid": {
@@ -1507,15 +1524,15 @@
     "api": "client.Types.Method, adscodec.Method",
     "evidence": "client/types.go:69",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1030"
+    "testEvidence": "interop/interop_test.go:1033"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.HandleMethod",
-    "evidence": "server/method.go:77",
+    "evidence": "server/method.go:78",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1078"
+    "testEvidence": "interop/interop_test.go:1081"
    }
   },
   "type-table.inheritance": {
@@ -1533,9 +1550,9 @@
     "note": "The application says whether an entry has the members of its base. .NET and ads-client read the whole form alike.",
     "access": "high",
     "api": "server.Server.AddTypes",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "partial",
-    "testEvidence": "interop/interop_test.go:905",
+    "testEvidence": "interop/interop_test.go:908",
     "aspects": {
      "name-of-the-base": "supported",
      "members-of-the-base": "partial"
@@ -1553,16 +1570,17 @@
     "note": "With three real project files; never compared with the type table of a device with the same build."
    },
    "server": {
-    "status": "partial",
+    "status": "supported",
     "access": "high",
-    "api": "tmc.File.Types with server.AddTypes",
-    "evidence": "server/table.go:208",
-    "verification": "none",
-    "note": "The types of a file can be given to a server; symbols, methods and values by hand. No test does it.",
+    "api": "server.Server.AddTypes, AddSymbols",
+    "evidence": "server/table.go:145",
+    "verification": "behaviour",
+    "testEvidence": "interop/project_test.go:17",
     "aspects": {
      "types": "supported",
-     "symbols": "unsupported"
-    }
+     "symbols": "supported"
+    },
+    "note": "The .NET client and ads-client list, read and write the symbols. Methods need a handler."
    }
   },
   "type-table.string-encoding": {
@@ -1579,9 +1597,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.WithUTF8Strings, server.WithUTF8Names",
-    "evidence": "server/table.go:362",
+    "evidence": "server/table.go:391",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:933",
+    "testEvidence": "interop/interop_test.go:936",
     "note": "The .NET client asks for it and reads the text right."
    }
   },
@@ -1659,7 +1677,7 @@
     "api": "adscodec.EncodeValue, client.Read[T]",
     "evidence": "adscodec/value.go:47",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:376, interop/interop_test.go:420",
+    "testEvidence": "interop/interop_test.go:379, interop/interop_test.go:423",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1672,9 +1690,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddSymbol",
-    "evidence": "server/table.go:95",
+    "evidence": "server/table.go:121",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1217",
+    "testEvidence": "interop/interop_test.go:1224",
     "note": "read and describe independently verified; written only by own clients.",
     "aspects": {
      "describe": "supported",
@@ -1706,9 +1724,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddSymbol",
-    "evidence": "server/table.go:95",
+    "evidence": "server/table.go:121",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1217, interop/interop_test.go:1233",
+    "testEvidence": "interop/interop_test.go:1224, interop/interop_test.go:1240",
     "note": "read, and write of a DINT, independently verified.",
     "aspects": {
      "describe": "supported",
@@ -1739,9 +1757,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddSymbol",
-    "evidence": "server/table.go:95",
+    "evidence": "server/table.go:121",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1217",
+    "testEvidence": "interop/interop_test.go:1224",
     "note": "read independently verified; write own.",
     "aspects": {
      "describe": "supported",
@@ -1773,9 +1791,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddSymbol",
-    "evidence": "server/table.go:95",
+    "evidence": "server/table.go:121",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1217",
+    "testEvidence": "interop/interop_test.go:1224",
     "note": "read independently verified; write own. Latin-1.",
     "aspects": {
      "describe": "supported",
@@ -1806,9 +1824,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddSymbol",
-    "evidence": "server/table.go:95",
+    "evidence": "server/table.go:121",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1217",
+    "testEvidence": "interop/interop_test.go:1224",
     "note": "read independently verified; write own.",
     "aspects": {
      "describe": "supported",
@@ -1840,7 +1858,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Symbol",
-    "evidence": "server/table.go:95",
+    "evidence": "server/table.go:121",
     "verification": "behaviour",
     "aspects": {
      "describe": "supported",
@@ -1873,7 +1891,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Symbol",
-    "evidence": "server/table.go:95",
+    "evidence": "server/table.go:121",
     "verification": "behaviour",
     "aspects": {
      "describe": "supported",
@@ -1906,7 +1924,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Symbol",
-    "evidence": "server/table.go:95",
+    "evidence": "server/table.go:121",
     "verification": "behaviour",
     "aspects": {
      "describe": "supported",
@@ -1925,7 +1943,7 @@
     "api": "client.Variable, client.Types.EnumName",
     "evidence": "adscodec/types.go:904",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:348, interop/interop_test.go:420",
+    "testEvidence": "interop/interop_test.go:351, interop/interop_test.go:423",
     "note": "By number and by name.",
     "aspects": {
      "describe": "supported",
@@ -1939,9 +1957,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1217",
+    "testEvidence": "interop/interop_test.go:1224",
     "note": "read independently verified; write own.",
     "aspects": {
      "describe": "supported",
@@ -1959,7 +1977,7 @@
     "api": "client.Variable",
     "evidence": "adscodec/types.go:388",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:376",
+    "testEvidence": "interop/interop_test.go:379",
     "aspects": {
      "describe": "supported",
      "read": "supported",
@@ -1972,9 +1990,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1217",
+    "testEvidence": "interop/interop_test.go:1224",
     "note": "read independently verified; write not tested.",
     "aspects": {
      "describe": "supported",
@@ -2006,7 +2024,7 @@
     "status": "partial",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "none",
     "note": "Declared as an alias; the bounds are not checked.",
     "aspects": {
@@ -2022,7 +2040,7 @@
     "api": "client.Variable",
     "evidence": "adscodec/types.go:584",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:376, interop/interop_test.go:420",
+    "testEvidence": "interop/interop_test.go:379, interop/interop_test.go:423",
     "note": "All aspects independently verified, one structure. Written as a whole; refused when bytes are not explained by a member.",
     "aspects": {
      "describe": "supported",
@@ -2036,7 +2054,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:501",
     "aspects": {
@@ -2068,7 +2086,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:569",
     "aspects": {
@@ -2087,7 +2105,7 @@
     "api": "client.Variable",
     "evidence": "adscodec/types.go:388",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:376, interop/interop_test.go:420",
+    "testEvidence": "interop/interop_test.go:379, interop/interop_test.go:423",
     "note": "All aspects independently verified, one dimension of INT.",
     "aspects": {
      "describe": "supported",
@@ -2101,9 +2119,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1217",
+    "testEvidence": "interop/interop_test.go:1224",
     "note": "read independently verified.",
     "aspects": {
      "describe": "supported",
@@ -2134,7 +2152,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:569",
     "note": "Elements by name a[0,2].",
@@ -2167,7 +2185,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:569",
     "aspects": {
@@ -2200,7 +2218,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:569",
     "aspects": {
@@ -2233,7 +2251,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/member.go:69",
+    "evidence": "server/member.go:78",
     "verification": "behaviour",
     "testEvidence": "interop/shapes_test.go:56",
     "aspects": {
@@ -2264,7 +2282,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
     "testEvidence": "interop/shapes_test.go:17",
     "note": "With .NET and ads-client, by member.",
@@ -2295,7 +2313,7 @@
     "status": "partial",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "own",
     "testEvidence": "server/safety_test.go:169",
     "note": "Bytes; not writable through a typed client.",
@@ -2308,26 +2326,26 @@
   },
   "type.reference": {
    "client": {
-    "status": "partial",
+    "status": "supported",
     "access": "high",
     "api": "client.Variable, adscodec.Types.Decode",
     "evidence": "adscodec/datatype.go:517",
     "verification": "own",
-    "testEvidence": "adscodec/types_test.go:193",
-    "note": "The address as a number; a write is refused on purpose, also with WritePointer.",
+    "testEvidence": "server/parts_test.go:115",
+    "note": "By its own name, which stands for the variable behind it, as in the tests of ads-client. Inside a structure it is an address, and a write is refused on purpose.",
     "aspects": {
      "describe": "supported",
      "read": "supported",
      "decode": "supported",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "encode": "supported",
+     "write": "supported"
     }
    },
    "server": {
     "status": "partial",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "none",
     "note": "Bytes only.",
     "aspects": {
@@ -2358,9 +2376,9 @@
     "status": "partial",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "partial",
-    "testEvidence": "interop/interop_test.go:1078",
+    "testEvidence": "interop/interop_test.go:1081",
     "note": "The description with methods is independently verified through calls.",
     "aspects": {
      "describe": "supported",
@@ -2377,20 +2395,20 @@
     "evidence": "adscodec/types.go:388",
     "verification": "own",
     "testEvidence": "adscodec/types_test.go:195, adscodec/signature_test.go:128",
-    "note": "Bytes, not even an address; a write is refused.",
+    "note": "An address as a number. Writing takes client.WritePointer. What it points to is not read.",
     "aspects": {
      "describe": "supported",
      "read": "supported",
      "decode": "partial",
-     "encode": "unsupported",
-     "write": "unsupported"
+     "encode": "supported",
+     "write": "supported"
     }
    },
    "server": {
     "status": "partial",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "own",
     "testEvidence": "server/safety_test.go:71",
     "note": "Bytes only.",
@@ -2455,7 +2473,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes, server.AddSymbol",
-    "evidence": "server/member.go:69",
+    "evidence": "server/member.go:78",
     "verification": "own",
     "testEvidence": "server/supplied_test.go:134",
     "aspects": {
@@ -2487,9 +2505,9 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server.HandleSymbol",
-    "evidence": "server/server.go:97",
+    "evidence": "server/server.go:106",
     "verification": "partial",
-    "testEvidence": "interop/interop_test.go:920",
+    "testEvidence": "interop/interop_test.go:923",
     "note": "The .NET client reads one element by name.",
     "aspects": {
      "describe": "supported",
@@ -2520,7 +2538,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server.HandleSymbol",
-    "evidence": "server/server.go:97",
+    "evidence": "server/server.go:106",
     "verification": "behaviour",
     "testEvidence": "interop/shapes_test.go:67",
     "note": "With the .NET client. ads-client reads it at an address, which it does not have.",
@@ -2559,9 +2577,9 @@
     "status": "supported",
     "access": "high",
     "api": "client.Device.SumRead",
-    "evidence": "client/sum.go:31",
+    "evidence": "client/sum.go:32",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:761"
+    "testEvidence": "interop/interop_test.go:764"
    },
    "server": {
     "status": "supported",
@@ -2569,7 +2587,7 @@
     "api": "server.Server",
     "evidence": "server/sum.go:81",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1249"
+    "testEvidence": "interop/interop_test.go:1256"
    }
   },
   "sum.write": {
@@ -2577,9 +2595,9 @@
     "status": "supported",
     "access": "high",
     "api": "client.Device.SumWrite",
-    "evidence": "client/sum.go:116",
+    "evidence": "client/sum.go:128",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:819"
+    "testEvidence": "interop/interop_test.go:822"
    },
    "server": {
     "status": "supported",
@@ -2587,7 +2605,7 @@
     "api": "server.Server",
     "evidence": "server/sum.go:81",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1241"
+    "testEvidence": "interop/interop_test.go:1248"
    }
   },
   "sum.read-write": {
@@ -2595,9 +2613,9 @@
     "status": "supported",
     "access": "high",
     "api": "client.Device.SumReadWrite",
-    "evidence": "client/sum.go:144",
+    "evidence": "client/sum.go:212",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:832"
+    "testEvidence": "interop/interop_test.go:835"
    },
    "server": {
     "status": "supported",
@@ -2605,7 +2623,7 @@
     "api": "server.Server",
     "evidence": "server/sum.go:81",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1253"
+    "testEvidence": "interop/interop_test.go:1260"
    }
   },
   "sum.read-ex": {
@@ -2614,9 +2632,9 @@
     "note": "With ads-rs, and an item that fails.",
     "access": "high",
     "api": "client.Device.SumReadEx",
-    "evidence": "client/sum.go:82",
+    "evidence": "client/sum.go:94",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:858"
+    "testEvidence": "interop/interop_test.go:861"
    },
    "server": {
     "status": "supported",
@@ -2633,9 +2651,9 @@
     "note": "No server that others wrote has it.",
     "access": "high",
     "api": "client.Device.SumReadEx2",
-    "evidence": "client/sum.go:89",
+    "evidence": "client/sum.go:101",
     "verification": "own",
-    "testEvidence": "client/sum_test.go:18"
+    "testEvidence": "client/sum_test.go:19"
    },
    "server": {
     "status": "supported",
@@ -2660,7 +2678,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:85",
+    "evidence": "server/notify.go:86",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:669",
     "note": "With ads-rs and the .NET client. A sample can come before the answer."
@@ -2673,13 +2691,13 @@
     "api": "client.Device.SumUnsubscribe",
     "evidence": "client/sumsubscribe.go:156",
     "verification": "own",
-    "testEvidence": "client/sumsubscribe_test.go:46"
+    "testEvidence": "client/sumsubscribe_test.go:48"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:111",
+    "evidence": "server/notify.go:112",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:669"
    }
@@ -2691,7 +2709,7 @@
     "api": "adscodec.SumResult.Err",
     "evidence": "adscodec/sum.go:7",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:820, interop/interop_test.go:833",
+    "testEvidence": "interop/interop_test.go:823, interop/interop_test.go:836",
     "note": "For sum write, sum read-write and sum read with lengths. A failing item of 0xF080 only against recorded answers of devices."
    },
    "server": {
@@ -2700,7 +2718,7 @@
     "api": "server.Server",
     "evidence": "server/sum.go:81",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1249, interop/interop_test.go:1253"
+    "testEvidence": "interop/interop_test.go:1256, interop/interop_test.go:1260"
    }
   },
   "sum.handle-get": {
@@ -2779,13 +2797,13 @@
   },
   "sum.split": {
    "client": {
-    "status": "partial",
+    "status": "supported",
     "access": "high",
-    "api": "client.Device.SumReadAll, client.ReadMany",
-    "evidence": "client/sum.go:49",
+    "api": "client.Device.SumReadAll, SumWriteAll",
+    "evidence": "client/sum.go:164",
     "verification": "own",
-    "testEvidence": "client/many_test.go:162",
-    "note": "Reads only: a part of a split write could succeed."
+    "testEvidence": "client/sum_test.go:194",
+    "note": "A write stops after a command that fails as a whole, and the error says what is known about each item."
    },
    "server": {
     "status": "not-applicable"
@@ -2821,7 +2839,7 @@
     "status": "supported",
     "access": "high",
     "api": "client.WithSingleRequests",
-    "evidence": "client/single.go:34",
+    "evidence": "client/single.go:35",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:133",
     "note": "Only when the caller asks for it: without the option, the error is returned. A write stops at the first item whose outcome is unknown."
@@ -2843,7 +2861,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:146",
+    "evidence": "server/notify.go:147",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:706"
    }
@@ -2855,20 +2873,20 @@
     "api": "client.SubscribeRequest",
     "evidence": "client/subscription.go:37",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:478"
+    "testEvidence": "interop/interop_test.go:481"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:146",
+    "evidence": "server/notify.go:147",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1263"
+    "testEvidence": "interop/interop_test.go:1270"
    }
   },
   "notification.in-context": {
    "client": {
-    "status": "partial",
+    "status": "supported",
     "note": "The modes are sent. No server here takes them.",
     "access": "high",
     "api": "client.Device.Subscribe",
@@ -2877,7 +2895,7 @@
     "aspects": {
      "modes-5-and-6": "supported",
      "other-numbers": "supported",
-     "context-by-number": "unsupported"
+     "context-by-number": "supported"
     }
    },
    "server": {
@@ -2899,7 +2917,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:146",
+    "evidence": "server/notify.go:147",
     "verification": "own",
     "testEvidence": "server/batch_test.go:79"
    }
@@ -2909,15 +2927,15 @@
     "status": "supported",
     "access": "high",
     "api": "client.Device.Subscribe",
-    "evidence": "client/subscription.go:96",
+    "evidence": "client/subscription.go:100",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:569"
+    "testEvidence": "interop/interop_test.go:572"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:158",
+    "evidence": "server/notify.go:159",
     "verification": "own",
     "testEvidence": "server/server_test.go:304, e2e/e2e_test.go:110"
    }
@@ -2927,16 +2945,16 @@
     "status": "supported",
     "access": "high",
     "api": "client.Sample.Time",
-    "evidence": "client/subscription.go:52",
+    "evidence": "client/subscription.go:54",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:501",
+    "testEvidence": "interop/interop_test.go:504",
     "note": "Checked to within an hour."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:449",
+    "evidence": "server/notify.go:490",
     "verification": "behaviour",
     "testEvidence": "interop/reference_test.go:706",
     "note": "The clients report times that are one cycle apart. The clocks were not compared."
@@ -2956,7 +2974,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:449",
+    "evidence": "server/notify.go:490",
     "verification": "own",
     "testEvidence": "server/batch_test.go:79"
    }
@@ -2968,7 +2986,7 @@
     "api": "client.Variable.Subscribe",
     "evidence": "client/variable.go:269",
     "verification": "partial",
-    "testEvidence": "interop/interop_test.go:478",
+    "testEvidence": "interop/interop_test.go:481",
     "note": "Values as Go types. Once the client found that the PLC program changed, a sample has an error and no value. The subscription by name is tested with references, the conversion with package server."
    },
    "server": {
@@ -2982,15 +3000,15 @@
     "note": "Close alone tells the device nothing.",
     "access": "high",
     "api": "client.Client.Shutdown",
-    "evidence": "client/subscription.go:475",
+    "evidence": "client/subscription.go:482",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:521"
+    "testEvidence": "interop/interop_test.go:524"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.Server",
-    "evidence": "server/notify.go:247",
+    "evidence": "server/notify.go:263",
     "verification": "own",
     "testEvidence": "server/server_test.go:344",
     "note": "At the end of the connection."
@@ -3004,7 +3022,7 @@
     "api": "client.Session.Subscribe",
     "evidence": "client/session.go:433",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:606"
+    "testEvidence": "interop/interop_test.go:609"
    },
    "server": {
     "status": "not-applicable"
@@ -3015,7 +3033,7 @@
     "status": "supported",
     "access": "high",
     "api": "client.Subscription.Lost, client.Sample.Lost, client.FailOnOverflow",
-    "evidence": "client/subscription.go:578",
+    "evidence": "client/subscription.go:585",
     "verification": "own",
     "testEvidence": "client/client_test.go:533, client/client_test.go:582",
     "note": "Samples dropped by the client. What a device leaves out cannot be seen."
@@ -3026,7 +3044,7 @@
     "api": "server.Server.Stats Delayed",
     "evidence": "server/host.go:386",
     "verification": "own",
-    "testEvidence": "server/server_test.go:789",
+    "testEvidence": "server/server_test.go:790",
     "note": "Counted on the server; the client is not told."
    }
   },
@@ -3054,7 +3072,7 @@
     "status": "supported",
     "access": "high",
     "api": "client.Device.SubscribeState",
-    "evidence": "client/subscription.go:193",
+    "evidence": "client/subscription.go:200",
     "verification": "own",
     "testEvidence": "server/batch_test.go:263"
    },
@@ -3062,7 +3080,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server.SetState",
-    "evidence": "server/notify.go:182",
+    "evidence": "server/notify.go:183",
     "verification": "own",
     "testEvidence": "server/batch_test.go:263"
    }
@@ -3088,16 +3106,16 @@
     "api": "client.Device.OpenMethod, client.MethodHandle.Call, client.Device.CallMethod",
     "evidence": "client/method.go:175",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1035",
+    "testEvidence": "interop/interop_test.go:1038",
     "note": "Experimental. The layout is that of the .NET server; no TwinCAT device was tried."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.HandleMethod",
-    "evidence": "server/method.go:188",
+    "evidence": "server/method.go:189",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1078"
+    "testEvidence": "interop/interop_test.go:1081"
    }
   },
   "rpc.signature": {
@@ -3107,15 +3125,15 @@
     "api": "client.Types.Method, client.MethodHandle.Method",
     "evidence": "client/types.go:69",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1030"
+    "testEvidence": "interop/interop_test.go:1033"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.AddTypes",
-    "evidence": "server/table.go:208",
+    "evidence": "server/table.go:232",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1078"
+    "testEvidence": "interop/interop_test.go:1081"
    }
   },
   "rpc.elementary": {
@@ -3125,16 +3143,16 @@
     "api": "adscodec.MethodCodec",
     "evidence": "adscodec/method.go:291",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1035",
+    "testEvidence": "interop/interop_test.go:1038",
     "note": "BOOL, SINT, INT, UDINT, DINT, LREAL, BYTE of the fixture."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.HandleMethod",
-    "evidence": "server/method.go:77",
+    "evidence": "server/method.go:78",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1078"
+    "testEvidence": "interop/interop_test.go:1081"
    }
   },
   "rpc.return": {
@@ -3144,15 +3162,15 @@
     "api": "client.MethodResult.Return",
     "evidence": "client/method.go:175",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1035"
+    "testEvidence": "interop/interop_test.go:1038"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.HandleMethod",
-    "evidence": "server/method.go:188",
+    "evidence": "server/method.go:189",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1078"
+    "testEvidence": "interop/interop_test.go:1081"
    }
   },
   "rpc.outputs": {
@@ -3162,15 +3180,15 @@
     "api": "client.MethodResult.Outputs",
     "evidence": "client/method.go:175",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1035"
+    "testEvidence": "interop/interop_test.go:1038"
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.HandleMethod",
-    "evidence": "server/method.go:188",
+    "evidence": "server/method.go:189",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1078"
+    "testEvidence": "interop/interop_test.go:1081"
    }
   },
   "rpc.struct": {
@@ -3180,16 +3198,16 @@
     "api": "adscodec.MethodCodec",
     "evidence": "adscodec/method.go:291",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1035",
+    "testEvidence": "interop/interop_test.go:1038",
     "note": "As input and as return value."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.HandleMethod",
-    "evidence": "server/method.go:188",
+    "evidence": "server/method.go:189",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1078"
+    "testEvidence": "interop/interop_test.go:1081"
    }
   },
   "rpc.array": {
@@ -3199,16 +3217,16 @@
     "api": "client.Device.OpenMethod, client.MethodHandle.Call",
     "evidence": "client/method.go:175",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1030",
+    "testEvidence": "interop/interop_test.go:1033",
     "note": "Experimental. With the .NET server, and with the bytes of an encoder of ads-interop."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.HandleMethod",
-    "evidence": "server/method.go:77",
+    "evidence": "server/method.go:78",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1071",
+    "testEvidence": "interop/interop_test.go:1074",
     "note": "With .NET and ads-client."
    }
   },
@@ -3219,16 +3237,16 @@
     "api": "adscodec.MethodCodec",
     "evidence": "adscodec/method.go:291",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1035",
+    "testEvidence": "interop/interop_test.go:1038",
     "note": "STRING; no fixture has WSTRING."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.HandleMethod",
-    "evidence": "server/method.go:188",
+    "evidence": "server/method.go:189",
     "verification": "behaviour",
-    "testEvidence": "interop/interop_test.go:1078"
+    "testEvidence": "interop/interop_test.go:1081"
    }
   },
   "rpc.in-out": {
@@ -3245,7 +3263,7 @@
     "status": "supported",
     "access": "high",
     "api": "server.HandleMethod",
-    "evidence": "server/method.go:77",
+    "evidence": "server/method.go:78",
     "verification": "own",
     "testEvidence": "server/method_test.go:203"
    }
@@ -3270,7 +3288,7 @@
     "note": "Experimental. Read from ads-rs, which has one file that never changes, and from the files of ads-interop, which AdsLib reads alike.",
     "access": "high",
     "api": "client.Files.ReadFile",
-    "evidence": "client/file.go:333",
+    "evidence": "client/file.go:334",
     "verification": "partial",
     "testEvidence": "interop/files_test.go:176, interop/files_test.go:161"
    },
@@ -3290,7 +3308,7 @@
     "note": "Experimental. Writes only with the file server of ads-interop, by the same maintainer; AdsLib reads the content back.",
     "access": "high",
     "api": "client.Files.ReadFile, WriteFile, AppendFile",
-    "evidence": "client/file.go:545",
+    "evidence": "client/file.go:546",
     "verification": "partial",
     "testEvidence": "interop/files_test.go:176"
    },
@@ -3320,7 +3338,7 @@
     "note": "Experimental. The same.",
     "access": "high",
     "api": "client.Files.DeleteFile, RenameFile",
-    "evidence": "client/file.go:654",
+    "evidence": "client/file.go:655",
     "verification": "partial",
     "testEvidence": "interop/files_test.go:176"
    },
@@ -3340,7 +3358,7 @@
     "note": "Experimental. The same.",
     "access": "high",
     "api": "client.Files.List, Stat",
-    "evidence": "client/file.go:366",
+    "evidence": "client/file.go:367",
     "verification": "partial",
     "testEvidence": "interop/files_test.go:176"
    },
@@ -3356,22 +3374,42 @@
   },
   "service.start-process": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.SystemService.StartProgram",
+    "evidence": "client/computer.go:121",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeComputer",
+    "evidence": "server/services.go:405",
+    "verification": "behaviour",
+    "testEvidence": "interop/services_test.go:96",
+    "note": "Experimental. With Beckhoff's adstool. The application starts it, or not."
    }
   },
   "service.registry": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.SystemService.Registry",
+    "evidence": "client/registry.go:24",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:423",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeRegistry",
+    "evidence": "server/registry.go:258",
+    "verification": "behaviour",
+    "testEvidence": "interop/services_test.go:105",
+    "note": "Experimental. With Beckhoff's adstool. Export, import and deletion; one value by name with recorded requests only."
    }
   },
   "service.target-info": {
@@ -3385,8 +3423,13 @@
     "testEvidence": "interop/files_test.go:201"
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeComputer",
+    "evidence": "server/services.go:405",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:275",
+    "note": "Experimental. The bytes are as recorded."
    }
   },
   "service.system-state": {
@@ -3402,10 +3445,10 @@
     "status": "supported",
     "access": "high",
     "api": "server.Server.HandleControl",
-    "evidence": "server/server.go:182",
+    "evidence": "server/server.go:236",
     "verification": "own",
     "note": "A device at port 10000 next to the PLC, through a Router.",
-    "testEvidence": "server/server_test.go:409",
+    "testEvidence": "server/server_test.go:410",
     "aspects": {
      "state-change-of-a-device": "supported",
      "port-10000": "supported"
@@ -3414,32 +3457,66 @@
   },
   "service.license": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "partial",
+    "access": "high",
+    "api": "client.Client.Licenses",
+    "evidence": "client/router.go:58",
+    "verification": "own",
+    "testEvidence": "client/realtime_test.go:114",
+    "note": "Experimental. Reads the licences and the three identities. Does not handle licence files.",
+    "aspects": {
+     "read": "supported",
+     "handle-files": "unsupported"
+    }
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "partial",
+    "access": "high",
+    "api": "server.Server.ServeLicenses",
+    "evidence": "server/services.go:250",
+    "verification": "behaviour",
+    "testEvidence": "interop/services_test.go:74",
+    "note": "Experimental. With Beckhoff's adstool. Reading only."
    }
   },
   "service.rt-info": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.Client.Realtime",
+    "evidence": "client/realtime.go:44",
+    "verification": "own",
+    "testEvidence": "server/capture_services_test.go:22",
+    "note": "Experimental. No other server has it: tested with package server, and with recorded requests of devices."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeRealtime",
+    "evidence": "server/services.go:152",
+    "verification": "partial",
+    "testEvidence": "interop/services_test.go:78",
+    "note": "Experimental. With Beckhoff's adstool. Settings, latency and its reset; the load with recorded requests only."
    }
   },
   "service.time": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.SystemService.Time, LocalTime",
+    "evidence": "client/computer.go:58",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:248",
+    "note": "Experimental. No other server has it: tested with package server. Known from tcads-rs only, with other offsets than the function of Beckhoff."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeComputer",
+    "evidence": "server/services.go:405",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:248",
+    "note": "Experimental. "
    }
   },
   "service.plc-control": {
@@ -3449,26 +3526,36 @@
     "api": "client.Device.WriteControl",
     "evidence": "client/device.go:68",
     "verification": "own",
-    "testEvidence": "server/server_test.go:413",
+    "testEvidence": "server/server_test.go:414",
     "note": "Run, stop and reset are ADS states. Never sent to another implementation."
    },
    "server": {
     "status": "supported",
     "access": "high",
     "api": "server.HandleControl",
-    "evidence": "server/server.go:182",
+    "evidence": "server/server.go:236",
     "verification": "own",
-    "testEvidence": "server/server_test.go:409"
+    "testEvidence": "server/server_test.go:410"
    }
   },
   "service.router-info": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.Client.RouterService",
+    "evidence": "client/router.go:23",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeRouterInfo",
+    "evidence": "server/services.go:208",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. "
    }
   },
   "service.event-logger": {
@@ -3483,12 +3570,22 @@
   },
   "service.io-devices": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.Client.IO",
+    "evidence": "client/ethercat.go:62",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:519",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeIO",
+    "evidence": "server/ethercat.go:27",
+    "verification": "partial",
+    "testEvidence": "interop/services_test.go:81",
+    "note": "Experimental. With Beckhoff's adstool. It shows EtherCAT masters only."
    }
   },
   "service.file-manage": {
@@ -3503,12 +3600,22 @@
   },
   "service.time-set": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "partial",
+    "access": "high",
+    "api": "client.SystemService.SetTime",
+    "evidence": "client/computer.go:79",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:248",
+    "note": "Experimental. No other server has it: tested with package server. Sets a time that the caller gives; not the adjustment to the real-time clock with offset 4."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "partial",
+    "access": "high",
+    "api": "server.Server.ServeComputer",
+    "evidence": "server/services.go:405",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:248",
+    "note": "Experimental. The same."
    }
   },
   "service.system-state-info": {
@@ -3528,22 +3635,42 @@
   },
   "service.net-info": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "partial",
+    "access": "high",
+    "api": "client.SystemService.HostName",
+    "evidence": "client/computer.go:51",
+    "verification": "own",
+    "testEvidence": "server/capture_services_test.go:22",
+    "note": "Experimental. No other server has it: tested with package server, and with recorded requests of devices. The name of the computer only: what the adapters have in their fields is not known."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "partial",
+    "access": "high",
+    "api": "server.Server.ServeComputer",
+    "evidence": "server/services.go:405",
+    "verification": "own",
+    "testEvidence": "server/capture_services_test.go:22",
+    "note": "Experimental. The same."
    }
   },
   "service.shared-cores": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.SystemService.SetSharedCores",
+    "evidence": "client/computer.go:175",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeComputer",
+    "evidence": "server/services.go:405",
+    "verification": "behaviour",
+    "testEvidence": "interop/services_test.go:88",
+    "note": "Experimental. With Beckhoff's adstool. "
    }
   },
   "service.persistent-data": {
@@ -3558,42 +3685,82 @@
   },
   "service.coe": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.EtherCATSlave.ReadObject, WriteObject, Objects",
+    "evidence": "client/ethercat.go:391",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:620",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeMailbox",
+    "evidence": "server/ethercat.go:244",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:620",
+    "note": "Experimental. "
    }
   },
   "service.soe": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.EtherCATSlave.ReadParameter, WriteParameter",
+    "evidence": "client/ethercat.go:442",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:620",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeMailbox",
+    "evidence": "server/ethercat.go:244",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:620",
+    "note": "Experimental. "
    }
   },
   "service.ethercat-master": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.Client.EtherCATMaster",
+    "evidence": "client/ethercat.go:130",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:519",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Only as raw handlers of the application; no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeEtherCAT",
+    "evidence": "server/ethercat.go:87",
+    "verification": "partial",
+    "testEvidence": "interop/services_test.go:82",
+    "note": "Experimental. With Beckhoff's adstool. Addresses and states of the slaves; the rest with package client."
    }
   },
   "service.ipc-diagnostics": {
    "client": {
-    "status": "unsupported",
-    "note": "Only as raw Device.Read, Write and ReadWrite; no constants, no codec."
+    "status": "supported",
+    "access": "high",
+    "api": "client.Diagnosis",
+    "evidence": "client/ethercat.go:490",
+    "verification": "own",
+    "testEvidence": "client/system_test.go:332",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported",
-    "note": "Not answered. The server refuses handlers for 0xF000-0xFFFF."
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeMailbox",
+    "evidence": "server/ethercat.go:244",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:620",
+    "note": "Experimental. "
    }
   },
   "service.nc": {
@@ -3639,7 +3806,7 @@
     "status": "supported",
     "access": "high",
     "api": "adscodec.SystemState.Flags, adscodec.SystemFlags.Names",
-    "evidence": "adscodec/file.go:245",
+    "evidence": "adscodec/file.go:248",
     "verification": "own",
     "testEvidence": "adscodec/file_test.go:161",
     "note": "The names are those of the .NET package."
@@ -3650,24 +3817,48 @@
   },
   "service.target-project": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "client.SystemService.Platform, Project",
+    "evidence": "client/computer.go:45",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. No other server has it: tested with package server. The GUID of the project is open."
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeComputer",
+    "evidence": "server/services.go:405",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. "
    }
   },
   "service.system-log": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "client.Client.Log",
+    "evidence": "client/log.go:37",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:322",
+    "note": "Experimental. No other server has it: tested with package server, and with recorded requests of devices."
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeLog",
+    "evidence": "server/log.go:42",
+    "verification": "partial",
+    "testEvidence": "interop/services_test.go:146",
+    "note": "Experimental. With ads-async: time, port, sender and text; it does not give the kind."
    }
   },
   "service.file-stat": {
    "client": {
     "status": "unsupported",
-    "note": "Files.Stat uses the search, 133"
+    "note": "Files.Stat has the same facts from the search (133). The layout in ads-async contradicts itself."
    },
    "server": {
     "status": "unsupported"
@@ -3675,70 +3866,162 @@
   },
   "service.pci-scan": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "client.RouterService.SearchPCI",
+    "evidence": "client/router.go:39",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeRouterInfo",
+    "evidence": "server/services.go:208",
+    "verification": "behaviour",
+    "testEvidence": "interop/services_test.go:79",
+    "note": "Experimental. With Beckhoff's adstool. "
    }
   },
   "service.ethercat-dc-diagnosis": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "client.EtherCATMaster.Clocks, StartClocks, StopClocks, ClearClocks",
+    "evidence": "client/ethercat.go:297",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:519",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeEtherCAT",
+    "evidence": "server/ethercat.go:87",
+    "verification": "behaviour",
+    "testEvidence": "interop/services_test.go:83",
+    "note": "Experimental. With Beckhoff's adstool. "
    }
   },
   "service.ethercat-command": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "client.EtherCATMaster.Command, ChangeCommand",
+    "evidence": "client/ethercat.go:323",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:519",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeEtherCAT",
+    "evidence": "server/ethercat.go:87",
+    "verification": "partial",
+    "testEvidence": "interop/services_test.go:81",
+    "note": "Experimental. With Beckhoff's adstool. One command, which counts the slaves."
    }
   },
   "service.system-log-write": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "client.Log.Write",
+    "evidence": "client/log.go:56",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:322",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeLog",
+    "evidence": "server/log.go:42",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:322",
+    "note": "Experimental. "
    }
   },
   "service.task-data": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "client.Client.Task",
+    "evidence": "client/realtime.go:99",
+    "verification": "own",
+    "testEvidence": "server/capture_services_test.go:22",
+    "note": "Experimental. No other server has it: tested with package server, and with recorded requests of devices."
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeTask",
+    "evidence": "server/services.go:189",
+    "verification": "own",
+    "testEvidence": "server/capture_services_test.go:22",
+    "note": "Experimental. The bytes are as recorded."
    }
   },
   "service.cpu-load": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "client.Realtime.Load, LoadLimit",
+    "evidence": "client/realtime.go:49",
+    "verification": "own",
+    "testEvidence": "server/capture_services_test.go:22",
+    "note": "Experimental. No other server has it: tested with package server, and with recorded requests of devices."
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeRealtime",
+    "evidence": "server/services.go:152",
+    "verification": "own",
+    "testEvidence": "server/capture_services_test.go:22",
+    "note": "Experimental. The bytes are as recorded."
    }
   },
   "service.host-shutdown": {
    "client": {
-    "status": "raw",
-    "access": "low",
-    "api": "Device.WriteControl",
-    "note": "No function of its own",
-    "evidence": "client/device.go:68"
+    "status": "supported",
+    "access": "high",
+    "api": "client.SystemService.ShutDown",
+    "evidence": "client/computer.go:149",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeComputer",
+    "evidence": "server/services.go:405",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. The application does it, or not."
    }
   },
   "service.product-version": {
    "client": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "client.SystemService.ProductVersion",
+    "evidence": "client/computer.go:34",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. No other server has it: tested with package server."
    },
    "server": {
-    "status": "unsupported"
+    "status": "supported",
+    "access": "high",
+    "api": "server.Server.ServeComputer",
+    "evidence": "server/services.go:405",
+    "verification": "own",
+    "testEvidence": "server/services_test.go:66",
+    "note": "Experimental. "
    }
   },
   "transaction.submit": {
