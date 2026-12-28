@@ -33,6 +33,7 @@
 | `aspects` | The parts of a feature, each with a `status` of its own. For the clients of a category with `aspects`, `describe`: gives the description of the type. `read`: gets the bytes. `decode`, `encode`: converts them. `write`: writes a value of the type. A feature can also have `aspects` of its own for a role, in `features.json` |
 | `deviation` | The feature is there, and what it does differs from the documentation or the other implementations: a server that lets the client wait instead of answering an ADS error, for example. That is not `unsupported` |
 | `verification`, `testEvidence` | For an implementation without an adapter here: how far its own repository tested it, and where. With another implementation: `behaviour`, `partial`, `deviations` or `exchange`, see [Levels](#levels). With itself: `own`. Not at all: `none` |
+| `reference` | `true` for a reference without cases in the matrix, such as aioads, which only `make mqtt` runs. Its features count for the [union](#the-union), and its page shows no test |
 | `adapterCode` | `true` when the adapter here makes the cases of the feature pass, not the library |
 
 `raw` needs something in the library for the feature: a constant, a structure or an example. Without it the feature is `unsupported`, although a request with other numbers could carry its bytes too.

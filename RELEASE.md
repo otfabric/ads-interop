@@ -10,6 +10,7 @@ ADS over MQTT, with two new adapters and contract 1.11.
 - **`aioads`**: a client on [aioads](https://pypi.org/project/aioads/), a Python library of its own.
 - **`--mqtt` and `--mqtt-network`** say where the broker is and the name of the network. These two adapters have ADS over MQTT only, and the other ones refuse the flags.
 - **`make mqtt`** runs 272 cases for each client through a pinned Mosquitto, and looks at a missing device, another network, no broker and a broker that restarts. A release needs its results.
+- **aioads in the [functionality matrix](docs/FUNCTIONALITY.md)**, from its source and without cases: `reference` in its data marks that. Some faults of its decoder were seen with made-up data: WSTRING, arrays with three dimensions, BIT members and aliases of structures.
 - **The two do not work with each other**: they expect answers on different topics. [COMPATIBILITY.md](docs/COMPATIBILITY.md#ads-over-mqtt) has this and what else was found, among it that the .NET server does not come back after a restart of the broker.
 
 For consumers: nothing changes for the other adapters. The versions of their implementations are those of v0.11.0. No TwinCAT runtime was tested.

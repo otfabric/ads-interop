@@ -82,7 +82,8 @@ class Matrix:
         self.differences = read_table(tests / "known-differences.tsv", 6)
         self.versions = (root / "versions.yaml").read_text(encoding="utf-8")
         self.features = {f["id"]: (c, f) for c in self.categories for f in c["features"]}
-        self.adapters = self.results["adapters"]
+        # A reference without cases in the matrix is one all the same: its features count for the union.
+        self.adapters = {**self.results["adapters"], **{n: d["version"] for n, d in self.implementations.items() if d.get("reference")}}
         self.capabilities = self.results.get("capabilities", {})
         self.previous = read_json(data / "previous.json") if (data / "previous.json").exists() else None
         lost = tests / "lost-coverage.tsv"
@@ -325,7 +326,7 @@ class Matrix:
         meant = [i for i, c in cells.items() if c["status"] != "not-applicable"]
         there = [i for i in meant if cells[i]["status"] in ("supported", "partial")]
         return (len(meant), len(there), sum(cells[i]["status"] == "supported" for i in there), sum(cells[i]["status"] == "raw" for i in meant),
-                sum(self.exposes(name, i, role) for i in there) if name in self.adapters else None,
+                sum(self.exposes(name, i, role) for i in there) if name in self.results["adapters"] else None,
                 collections.Counter(filter(None, (self.level(name, i, role) for i in there))))
 
     def coverage(self):
@@ -409,7 +410,7 @@ class Matrix:
         for n in names:
             d = self.implementations[n]
             stack = "its own" if d["wire"] == "own" else "the client uses that of %s" % d["wire"]
-            out.append("| [%s](functionality/%s.md) | %s | %s | %s | %s |" % (n, n, d["version"], d["language"], stack, "yes" if n in self.adapters else "no"))
+            out.append("| [%s](functionality/%s.md) | %s | %s | %s | %s |" % (n, n, d["version"], d["language"], stack, "yes" if n in self.results["adapters"] else "for MQTT" if n in self.adapters else "no"))
         out += self.coverage()
         out += self.union()
         out += ["", "## Support", "", "Each cell is client / server."]
@@ -465,7 +466,7 @@ class Matrix:
                 continue
             out += ["", "## %s" % role.capitalize(), "", "| Feature | Library | Adapter here | Function | Evidence | Shown by | Deviation | Note |", "|---|---|---|---|---|---|---|---|"]
             for i, cell in sorted(rows, key=lambda r: list(self.features).index(r[0])):
-                adapter = "–" if name not in self.adapters else "offered" if self.exposes(name, i, role) else "unsupported"
+                adapter = "–" if name not in self.results["adapters"] else "offered" if self.exposes(name, i, role) else "unsupported"
                 out.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (i, cell["status"], adapter, code(cell.get("api")), text(cell.get("evidence")),
                                                                 self.evidence(name, i, role), text(cell.get("deviation")), text(cell.get("note"))))
         return "\n".join(out) + "\n"
