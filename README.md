@@ -15,6 +15,8 @@ Independent implementations of ADS, the protocol of Beckhoff TwinCAT devices, in
 | `ads-async` | ads-async (Python, SLAC), 0.3.1 | server, client |
 | `plc4x` | Apache PLC4X (Java), 1.0.0 | client |
 | `pyads` | pyads (Python), 3.6.0 | server; client on AdsLib |
+| `aioads` | aioads (Python), 0.1.0 | client, over TCP and MQTT |
+| `beckhoff-dotnet-mqtt` | Beckhoff's .NET packages, 7.0.172, the last with ADS over MQTT | server, client, over MQTT only |
 
 **Release:** [v0.12.0](https://github.com/otfabric/ads-interop/releases/tag/v0.12.0), with container contract 1.11.
 
