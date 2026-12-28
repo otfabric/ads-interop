@@ -22,7 +22,7 @@ const OPERATIONS: [&str; 28] = [
     "file-list", "file-append",
 ];
 /// The rest of the contract, and why the crate cannot do it.
-const UNSUPPORTED: [(&str, &str); 8] = [
+const UNSUPPORTED: [(&str, &str); 9] = [
     ("read-value", "the crate decodes no value by its declared type"),
     ("write-value", "the crate encodes no value by its declared type"),
     ("call", "the crate has no function for method calls"),
@@ -31,6 +31,7 @@ const UNSUPPORTED: [(&str, &str); 8] = [
     ("system-state", "the crate has no function for index group 240"),
     ("tool", "the crate has no program of this kind"),
     ("log-messages", "the crate has no function for the logger"),
+    ("switch-route", "the crate has no function for routes over MQTT"),
 ];
 /// What the crate's test device has an answer for. Its name and version are its
 /// own, and it knows one symbol, SYMBOL, and one file, /etc/passwd: 888 zeros,

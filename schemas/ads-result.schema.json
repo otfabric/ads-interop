@@ -37,7 +37,7 @@
       {"if": {"properties": {"operation": {"const": "device-info"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/deviceInfo"}}}},
       {"if": {"properties": {"operation": {"const": "state"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/state"}}}},
       {"if": {"properties": {"operation": {"enum": ["read", "read-raw", "read-write", "read-by-name", "file-read"]}}}, "then": {"properties": {"result": {"$ref": "#/$defs/data"}}}},
-      {"if": {"properties": {"operation": {"enum": ["write", "write-raw", "add-route", "write-control", "write-value", "file-write", "file-delete", "file-append", "file-rename"]}}}, "then": {"properties": {"result": {"maxProperties": 0}}}},
+      {"if": {"properties": {"operation": {"enum": ["write", "write-raw", "add-route", "write-control", "write-value", "file-write", "file-delete", "file-append", "file-rename", "switch-route"]}}}, "then": {"properties": {"result": {"maxProperties": 0}}}},
       {"if": {"properties": {"operation": {"const": "read-value"}}}, "then": {"properties": {"result": {"required": ["value"], "additionalProperties": false, "properties": {"value": {}}}}}},
       {"if": {"properties": {"operation": {"const": "symbols"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/symbols"}}}},
       {"if": {"properties": {"operation": {"const": "notify"}}}, "then": {"properties": {"result": {"$ref": "#/$defs/samples"}}}},
@@ -59,7 +59,7 @@
   },
   "$defs": {
     "operation": {"enum": ["device-info", "state", "read", "write", "read-raw", "write-raw", "read-value", "symbols", "notify", "sum-read", "sum-write", "sum-read-write", "identify", "add-route", "call",
-      "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state", "tool", "log-messages"]},
+      "write-control", "read-write", "write-value", "read-by-name", "symbol-info", "types", "symbol-version", "subscribe", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify", "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename", "system-state", "tool", "log-messages", "switch-route"]},
     "hex": {"type": "string", "pattern": "^([0-9a-f]{2})*$"},
     "u32": {"type": "integer", "minimum": 0, "maximum": 4294967295},
     "deviceInfo": {

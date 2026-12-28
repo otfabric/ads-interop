@@ -12,6 +12,7 @@ Contract 1.12.
 ### Added
 
 - **aioads over TCP**, as the eighth client of `make matrix`, with its own protocol stack. 218 cases pass with four servers, and 122 are known differences. `print-capabilities` has `"tcp": true` for an adapter that has TCP beside MQTT.
+- **`switch-route`**: aioads enables and disables a route over MQTT of a device. No server here has that service.
 
 ### Found
 

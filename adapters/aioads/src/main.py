@@ -30,6 +30,7 @@ from aioads.commands.ads_write import AdsWriteCommand
 from aioads.commands.ads_write_state import AdsWriteStateCommand
 from aioads.commands.errors import AdsCommandError
 from aioads.errors import AdsAmsHeaderError
+from aioads.functions.ads_enable_route import AdsEnableRoute, RouteSwitch
 from aioads.functions.ads_sum_read import AdsSumRead
 from aioads.functions.ads_sum_read_write import AdsSumReadWrite
 from aioads.functions.ads_symbol_table_version import SymbolTableVersion
@@ -44,7 +45,7 @@ OPERATIONS = {
     "read-value": ["--symbol"], "symbols": [], "symbol-info": ["--symbol"], "symbol-version": [], "types": [],
     "notify": ["--symbol", "--data"],
     "subscribe": ["--symbol", "--mode", "--cycle-ms", "--max-delay-ms", "--count", "--writes"],
-    "sum-read": ["--items"], "sum-read-write": ["--items"],
+    "sum-read": ["--items"], "sum-read-write": ["--items"], "switch-route": ["--route", "--switch"],
 }
 UNSUPPORTED = ["sum-write", "call", "read-by-name", "write-value", "sum-read-ex", "sum-read-ex2", "sum-handles", "sum-notify",
                "identify", "add-route", "file-read", "file-write", "file-delete", "file-list", "file-append", "file-rename",
@@ -106,6 +107,16 @@ def host(flag, value):
     return value
 
 
+def route(flag, value):
+    if not re.fullmatch(r"[!-~]+", value):
+        raise Usage("%s is not a route" % flag)
+    return value
+
+
+def switch(flag, value):
+    return RouteSwitch(number(1, 4)(flag, value))
+
+
 def network(flag, value):
     if not value or set(value) & set("+#"):
         raise Usage("%s is empty, or has + or #" % flag)
@@ -121,6 +132,7 @@ PARSERS = {
     "--mqtt": broker, "--mqtt-network": network, "--target-port": number(1, 65535), "--timeout-ms": number(1, 600000),
     "--target-netid": net_id, "--local-netid": net_id, "--length": number(1, 1 << 20), "--index-group": U32, "--index-offset": U32,
     "--ads-state": number(0, 65535), "--device-state": number(0, 65535), "--data": data, "--mode": mode, "--count": number(1, 10000),
+    "--route": route, "--switch": switch,
     "--cycle-ms": number(0, 429496), "--max-delay-ms": number(0, 429496),
     "--writes": lambda flag, value: [data(flag, v) for v in value.split(",")] if value else [],
 }
@@ -275,6 +287,11 @@ async def sum_read_write(c, f):
     return results(await AdsSumReadWrite(**at(c), dispatcher=c.dispatcher, commands=commands, batch_size=c.sum_batch_size).execute())
 
 
+async def switch_route(c, f):
+    await AdsEnableRoute(**at(c), route=f["route"], switch=f["switch"]).execute()
+    return {}
+
+
 async def samples(c, f):
     """The samples as (FILETIME, bytes)."""
     limit, arrived, out = f["timeout-ms"] / 1000, asyncio.Queue(), []
@@ -315,7 +332,7 @@ async def notify(c, f):
 RUN = {"device-info": device_info, "state": state, "write-control": write_control, "read": read, "write": write, "read-raw": read_raw,
        "write-raw": write_raw, "read-write": read_write, "read-value": read_value, "symbols": symbols, "symbol-info": symbol_info,
        "symbol-version": symbol_version, "types": types, "sum-read": sum_read, "sum-read-write": sum_read_write, "notify": notify,
-       "subscribe": subscribe}
+       "subscribe": subscribe, "switch-route": switch_route}
 
 
 async def run(operation, f):

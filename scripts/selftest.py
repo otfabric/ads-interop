@@ -1107,7 +1107,7 @@ def smoke_one(net, results, adapter, n, broker):
         case(rid, usage)
     for rid, args in [*new_usage(caps), *mqtt_usage(caps)]:
         case(rid, lambda args=args: (p := run(*args)) and (p.returncode != 2 or p.stdout) and "want exit 2 and nothing on stdout, got %d %r" % (p.returncode, p.stdout[:200]))
-    for operation in sorted(({"tool", "log-messages"} | {c[1] for c in sum((table(name, 4) for name, _ in SUITES), [])}) - set(caps["clientOperations"])):
+    for operation in sorted(({"tool", "log-messages", "switch-route"} | {c[1] for c in sum((table(name, 4) for name, _ in SUITES), [])}) - set(caps["clientOperations"])):
         case("unsupported." + operation, lambda o=operation: mismatch((3, None, None), o, adapter, *(lambda p: (p.returncode, p.stdout))(run("client", o))))
     if not caps["roles"]["server"]:
         case("unsupported.server", lambda: run("server").returncode != 3 and "want exit 3")
@@ -1201,9 +1201,10 @@ def services(net, results, caps, n):
     server, ip = "beckhoff-dotnet", SERVER_IP + n
     tools = [a for a in caps if "tool" in caps[a]["clientOperations"]]
     logs = [a for a in caps if "log-messages" in caps[a]["clientOperations"]]
-    if not tools + logs:
+    routes = [a for a in caps if "switch-route" in caps[a]["clientOperations"]]
+    if not tools + logs + routes:
         return
-    ips = {a: CLIENT_IP + n + i for i, a in enumerate(tools + logs)}
+    ips = {a: CLIENT_IP + n + i for i, a in enumerate(tools + logs + routes)}
     start_server(net, server, ip, ips.values(), "--fixture", "files")
 
     def case(rid, adapter, operation, args, want):
@@ -1235,6 +1236,12 @@ def services(net, results, caps, n):
         case("tool.no-connection", a, "tool", ["--port", "9", "--", "state"], lambda status, doc: status != 6 and "got %d %s" % (status, doc))
     for a in logs:
         case("log.no-logger", a, "log-messages", ["--target-port", "100", "--count", "1", "--timeout-ms", "1000"], lambda status, doc: status != 4 and "got %d %s" % (status, doc))
+
+    for a in routes:
+        args = ["--target-port", "10000", "--route", "MQTT:broker.example:Net", "--switch"]
+        # The request arrives, and this server has no such service.
+        case("route.no-service", a, "switch-route", [*args, "1"], lambda status, doc: (status != 1 or not doc["error"]["adsError"]) and "got %d %s" % (status, doc))
+        case("route.no-such-switch", a, "switch-route", [*args, "5"], lambda status, doc: (status != 2 or doc) and "want exit 2 and no document")
 
 
 def smoke(adapters):

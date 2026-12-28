@@ -29,6 +29,7 @@ An operation is declared when the library makes or reads the protocol data. Whet
 | `system-state` | yes | no | no | no | no | no | no | no |
 | `tool` | no | yes | no | no | no | no | no | no |
 | `log-messages` | no | no | no | no | yes | no | no | no |
+| `switch-route` | no | no | no | no | no | no | no | yes |
 
 - **beckhoff-dotnet** subscribes in a sum command to handles only: `sum-notify` with another index group is `unsupported`. It has numbers for the file services and no functions; `system-state` is a function of the package.
 - **adslib** has no function for sum commands: a caller would have to pack the items itself, which is not done here. `read-value` and `write-value` take the elementary types. It gives only the NetID of a device it identifies, and no sizes in `file-list`. `tool` is `adstool`, built from the same commit and not changed. It is built from a commit after its last release, which has no function to rename a file.

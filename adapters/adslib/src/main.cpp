@@ -60,6 +60,7 @@ static const char *const OPERATIONS[] = {
 /** The rest of the contract, and why it is not here. */
 static const std::map<std::string, const char *> UNSUPPORTED = {
 	{ "log-messages", "AdsLib has no function for the logger" },
+	{ "switch-route", "AdsLib has no function for routes over MQTT" },
 	{ "call", "AdsLib has no function for method calls" },
 	{ "types", "AdsLib does not upload types" },
 	{ "sum-read", "AdsLib has a structure for an item, and no function that makes the command" },
