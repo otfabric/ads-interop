@@ -217,6 +217,7 @@ Packages Beckhoff.TwinCAT.Ads, .Abstractions, .Server, .SymbolicServer, .SystemS
 | service.cpu-load | unsupported | unsupported |  |  |  |  |  |
 | service.host-shutdown | raw | unsupported | `AdsClient.WriteControl` | M:TwinCAT.Ads.AdsClient.WriteControl(TwinCAT.Ads.StateInfo) | S |  | The state is there, no function of its own |
 | service.product-version | raw | unsupported | `AdsClient.Read` | F:TwinCAT.SystemService.SystemServiceIndexGroup.PRODUCT_VERSION; M:TwinCAT.Ads.AdsClient.ReadWrite(System.UInt32,System.Memory{System.Byte},System.ReadOnlyMemory{System.Byte}) | D S |  | A constant only |
+| service.boot-project | unsupported | unsupported |  |  |  |  |  |
 | transaction.submit | unsupported | offered |  |  | X O |  | An extension of OT Fabric: the adapter has it, with the methods of the package |
 | transaction.status | unsupported | offered |  |  | X O |  | An extension of OT Fabric: the adapter has it, with the methods of the package |
 | transaction.cancel | unsupported | unsupported |  |  | X O |  | An extension of OT Fabric: the adapter has it, with the methods of the package |

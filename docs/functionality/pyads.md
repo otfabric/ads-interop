@@ -219,6 +219,7 @@ The client wraps AdsLib 113.0.34-1 (submodule 67886519fcec58546be316b3846b1edcb2
 | service.cpu-load | unsupported | unsupported |  |  |  |  |  |
 | service.host-shutdown | raw | unsupported | `Connection.write_control` | src/pyads/constants.py:312 | S |  | A constant |
 | service.product-version | unsupported | unsupported |  |  | D |  |  |
+| service.boot-project | unsupported | unsupported |  |  |  |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |

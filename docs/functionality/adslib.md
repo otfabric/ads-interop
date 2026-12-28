@@ -219,6 +219,7 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | service.cpu-load | unsupported | unsupported |  |  |  |  |  |
 | service.host-shutdown | raw | unsupported | `AdsDevice::SetState` | AdsLib/standalone/AdsDef.h:347 | S |  | A constant |
 | service.product-version | unsupported | unsupported |  |  | D |  |  |
+| service.boot-project | unsupported | unsupported |  |  |  |  |  |
 | transaction.submit | unsupported | unsupported |  |  |  |  |  |
 | transaction.status | unsupported | unsupported |  |  |  |  |  |
 | transaction.cancel | unsupported | unsupported |  |  |  |  |  |
