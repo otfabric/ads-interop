@@ -97,11 +97,16 @@
   },
   "transport.secure-ads": {
    "client": {
-    "status": "supported",
+    "status": "partial",
     "access": "high",
     "api": "GatewayConfig, TlsConfig; AdsAddRouteSharedCa, AdsAddRouteSelfSigned",
     "evidence": "AdsLib/TlsConfig.h:20, AdsLib/AdsLib.cpp:285",
-    "note": "With a build that has OpenSSL. A shared CA, or a self-signed certificate with a fingerprint. With a CA it does not compare the name in the certificate. No pre-shared key. Run by `make secure`"
+    "note": "With a build that has OpenSSL. A shared CA, or a self-signed certificate with a fingerprint. With a CA it does not compare the name in the certificate. No pre-shared key. Run by `make secure`",
+    "aspects": {
+     "common-ca": "supported",
+     "fingerprint": "supported",
+     "pre-shared-key": "unsupported"
+    }
    },
    "server": {
     "status": "not-applicable"
@@ -277,11 +282,15 @@
   },
   "discovery.remote-fingerprint": {
    "client": {
-    "status": "supported",
+    "status": "partial",
     "access": "high",
     "api": "bhf::ads::GetRemoteFingerprint",
     "evidence": "AdsLib/AdsLib.cpp:212",
-    "note": "From tag 18 of the discovery. Not run here"
+    "note": "From tag 18 of the discovery. Not run here",
+    "aspects": {
+     "discovery-answer": "supported",
+     "request-over-ads": "unsupported"
+    }
    },
    "server": {
     "status": "not-applicable"

@@ -18,7 +18,7 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | transport.local-router | partial | unsupported | `AdsDevice, built with USE_TWINCAT_ROUTER` | AdsLib/AdsLib.h:8 | S |  | Only the build that links the TwinCAT router library, not the standalone build. |
 | transport.own-router | supported | unsupported | `AdsLib standalone: AmsRouter, bhf::ads::AddLocalRoute` | AdsLib/standalone/AmsRouter.cpp:32 | S |  | 128 local ports, from 30000. |
 | transport.ams-serial | unsupported | unsupported |  |  | D |  |  |
-| transport.secure-ads | supported | unsupported | `GatewayConfig, TlsConfig; AdsAddRouteSharedCa, AdsAddRouteSelfSigned` | AdsLib/TlsConfig.h:20, AdsLib/AdsLib.cpp:285 | D S |  | With a build that has OpenSSL. A shared CA, or a self-signed certificate with a fingerprint. With a CA it does not compare the name in the certificate. No pre-shared key. Run by `make secure` |
+| transport.secure-ads | partial | unsupported | `GatewayConfig, TlsConfig; AdsAddRouteSharedCa, AdsAddRouteSelfSigned` | AdsLib/TlsConfig.h:20, AdsLib/AdsLib.cpp:285 | D S |  | With a build that has OpenSSL. A shared CA, or a self-signed certificate with a fingerprint. With a CA it does not compare the name in the certificate. No pre-shared key. Run by `make secure` |
 | transport.mqtt | unsupported | unsupported |  |  | D |  |  |
 | transport.unidirectional-route | unsupported | unsupported |  |  | D |  |  |
 | transport.mqtt-tls | unsupported | unsupported |  |  | D |  |  |
@@ -38,7 +38,7 @@ Client only: the source has no function that answers a request. Beckhoff's own l
 | discovery.mqtt | unsupported | unsupported |  |  | D |  |  |
 | discovery.enable-route | unsupported | unsupported |  |  | D |  |  |
 | discovery.test-route | unsupported | unsupported |  |  | D |  |  |
-| discovery.remote-fingerprint | supported | unsupported | `bhf::ads::GetRemoteFingerprint` | AdsLib/AdsLib.cpp:212 | D S |  | From tag 18 of the discovery. Not run here |
+| discovery.remote-fingerprint | partial | unsupported | `bhf::ads::GetRemoteFingerprint` | AdsLib/AdsLib.cpp:212 | D S |  | From tag 18 of the discovery. Not run here |
 | discovery.list-routes-udp | unsupported | unsupported |  |  | D |  |  |
 | discovery.add-secure-route | unsupported | unsupported |  |  | D |  |  |
 | discovery.host-details | partial | unsupported | `AdsTool netid, bhf::ads::GetRemoteFingerprint` | AdsLib/AdsLib.cpp:212 | D S |  | The fingerprint only |
