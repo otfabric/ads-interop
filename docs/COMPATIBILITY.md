@@ -1,41 +1,76 @@
 # Compatibility
 
-What `make matrix` checks: every client against every server, with the 312 cases of [tests/](../tests). CI runs it on linux/amd64 and linux/arm64, and compares every outcome with the recorded one. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
+What `make matrix` checks: every client against every server, with the cases of [tests/](../tests). CI runs it on linux/amd64 and linux/arm64, and compares every outcome with the recorded one. The expected bytes come from [scripts/fixture.py](../scripts/fixture.py), which shares no code with an adapter.
 
 [FUNCTIONALITY.md](FUNCTIONALITY.md) has the same results by feature, with what each library has beyond them.
 
 ## Versions
 
+<!-- generated: versions -->
+
 | Adapter | Upstream | Version |
 |---|---|---|
-| beckhoff-dotnet | Beckhoff.TwinCAT.Ads packages | 8.0.123 |
-| adslib | Beckhoff/ADS | 86429369, 125 commits after v113.0.33 |
-| ads-rs | ads crate | 0.4.4 |
+| beckhoff-dotnet | Beckhoff.TwinCAT.Ads, .SymbolicServer, .SystemServer, .TcpRouter, .ConfigurationProviders | 8.0.123 |
+| adslib | Beckhoff AdsLib | v113.0.33-125-g86429369 |
+| ads-rs | ads (ads-rs) | 0.4.4 |
 | ads-client | ads-client | 2.2.0 |
 | ads-async | ads-async | 0.3.1 |
 | plc4x | Apache PLC4X, plc4j-driver-ads | 1.0.0 |
 | pyads | pyads | 3.6.0 |
-| beckhoff-dotnet-mqtt | Beckhoff.TwinCAT.Ads packages, with AdsOverMqtt | 7.0.172 |
-| aioads | aioads | 0.1.0 |
+| beckhoff-dotnet-mqtt | Beckhoff.TwinCAT.Ads, .AdsOverMqtt, .SymbolicServer, .SystemServer, .TcpRouter, .ConfigurationProviders | 7.0.172 |
+| aioads | aioads, with gmqtt | 0.1.0 |
 
-The last two have ADS over MQTT: see [below](#ads-over-mqtt). beckhoff-dotnet-mqtt has nothing else.
+<!-- /generated -->
+
+The pins are those of [versions.yaml](../versions.yaml). adslib is built from a commit after its last release, as git describes it. The last two have ADS over MQTT: see [below](#ads-over-mqtt). beckhoff-dotnet-mqtt has nothing else.
 
 ## Results
 
-Passes and known differences, by server. The rest of the 312 cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)).
+<!-- generated: results -->
 
-| Client | beckhoff-dotnet | ads-async | pyads | ads-rs |
+`make matrix` has 312 cases for each of the 32 pairs of a client and a server. Passes and known differences, by server:
+
+| Client | beckhoff-dotnet | ads-rs | ads-async | pyads |
 |---|---|---|---|---|
-| beckhoff-dotnet | 272, 0 | 5, 103 | 92, 11 | 18, 4 |
-| adslib | 126, 80 | 74, 55 | 88, 9 | 16, 0 |
-| ads-rs | 122, 4 | 74, 11 | 92, 11 | 28, 1 |
-| ads-client | 254, 9 | 75, 56 | 92, 11 | 16, 3 |
-| ads-async | 172, 35 | 103, 23 | 84, 7 | 5, 3 |
-| plc4x | 104, 81 | 75, 56 | 92, 11 | 15, 3 |
-| pyads | 188, 27 | 117, 14 | 93, 10 | 17, 3 |
-| aioads | 136, 17 | 64, 44 | 9, 58 | 9, 3 |
+| beckhoff-dotnet | 272, 0 = | 18, 4 | 5, 103 | 92, 11 |
+| adslib | 126, 80 | 16, 0 | 74, 55 | 88, 9 |
+| ads-rs | 122, 4 | 28, 1 = | 74, 11 | 92, 11 |
+| ads-client | 254, 9 | 16, 3 | 75, 56 | 92, 11 |
+| ads-async | 172, 35 | 5, 3 | 103, 23 = | 84, 7 |
+| plc4x | 104, 81 | 15, 3 | 75, 56 | 92, 11 |
+| pyads | 188, 27 | 17, 3 | 117, 14 | 93, 10 |
+| aioads | 136, 17 | 9, 3 | 64, 44 | 9, 58 |
 
-A pair from one project is no independent evidence: beckhoff-dotnet, ads-rs, ads-async and pyads with themselves. The client of pyads uses AdsLib, so it is no second witness next to adslib. No TwinCAT runtime was tested.
+`=` marks a pair with the same protocol engine on both sides: it shows that the engine agrees with itself.
+
+<!-- /generated -->
+
+The rest of the cases is not offered by the client or the server ([CAPABILITIES.md](CAPABILITIES.md)). No TwinCAT runtime was tested.
+
+### What is counted
+
+Three things are counted, each by its own rule, and never added up:
+
+<!-- generated: measurements -->
+
+| Measurement | Counting rule | `make matrix` |
+|---|---|---|
+| Interoperability test results | Every executed adapter pairing | 32 pairs of 8 client adapters and 4 server adapters, 312 cases each |
+| Independent protocol engines | Each distinct engine once per role | 7 client engines, 4 server engines |
+| Independent verification | Pairings between genuinely different protocol engines | 25 pairs of engines, in 29 of the adapter pairs; 3 adapter pairs have the same engine on both sides |
+
+One engine behind several adapters: Beckhoff AdsLib (clients: adslib, pyads).
+
+The same engine on both sides: ads-async > ads-async, ads-rs > ads-rs, beckhoff-dotnet > beckhoff-dotnet.
+
+<!-- /generated -->
+
+The protocol engine of an adapter is the code that makes and reads the ADS frames. [versions.yaml](../versions.yaml) declares it for each role (`engine`, `engine_client`, `engine_server`), and [functionality/engines.json](functionality/engines.json) has it for every recorded pair, with `sameEngine`.
+
+- **The same engine on both sides** is no independent evidence: beckhoff-dotnet, ads-rs and ads-async with themselves, the client of AdsLib with the test target of AdsLib in [Secure ADS](#secure-ads), and beckhoff-dotnet-mqtt with itself in [ADS over MQTT](#ads-over-mqtt). Such a pair shows that an engine agrees with itself.
+- **One engine behind two adapters** counts once: the client of pyads is a binding of AdsLib, so `adslib > X` and `pyads > X` are one pair of engines for the same server X. The two .NET adapters are one engine family, in versions 8 and 7.
+- **The server of pyads is an engine of its own**, written in Python. `pyads > pyads` is therefore a pair of different engines, though both adapters carry one name: the client side is AdsLib's C++ code, which the pyads wheel bundles and calls, and the server side is the Python test server of pyads, which shares no protocol code with it. An adapter's name says who packaged it, not which code speaks the protocol. It is the same pair of engines as `adslib > pyads`, so it adds an adapter pair and no pair of engines.
+- Wrappers, language bindings and versions of a library that share an engine are all run, and every one of their results is kept: they are valuable compatibility evidence, because a binding or a version can fail where the engine does not. They count once where independent verification is counted.
 
 ## Sum commands
 
@@ -132,7 +167,7 @@ No server here has the registry, licences, the real-time system, EtherCAT or the
 | beckhoff-dotnet | adslib, test target | fingerprint | 5 | 0 |
 | adslib | adslib, test target | fingerprint | 5 | 0 |
 
-A pair of one project is no independent evidence. The test target has a state and nothing else, and takes any certificate: it is what Beckhoff wrote for the unit tests of AdsLib, and shows only what a client does. What a server refuses is shown by the .NET router alone.
+A pair with the same engine on both sides is no independent evidence: beckhoff-dotnet with itself, and the client of AdsLib with the test target of AdsLib. The test target has a state and nothing else, and takes any certificate: it is what Beckhoff wrote for the unit tests of AdsLib, and shows only what a client does. What a server refuses is shown by the .NET router alone.
 
 - Each case of `baseline` has the outcome that it has without TLS, and the run fails when one has another. The four pairs are fixed: an adapter that no longer declares its part fails the run.
 - A refusal only counts when it was seen, and for the right reason: what the router says about the connection it rejected, what the test target got, and why the .NET client refuses. AdsLib gives an error code and no reason.
@@ -144,20 +179,26 @@ A pair of one project is no independent evidence. The test target has a state an
 
 ## ADS over MQTT
 
-`make mqtt` runs the cases of the fixtures `baseline` and `types` through a broker, Mosquitto 2.1.4, and then what happens without a device, a network or the broker.
+`make mqtt` runs the cases of the fixtures `baseline` and `types` through a broker, the Mosquitto that [versions.yaml](../versions.yaml) pins, and then what happens without a device, a network or the broker.
+
+<!-- generated: mqtt-results -->
 
 | Client | Server | Way | Passes | Known differences | Unsupported by a side | Not tested, for what came before |
 |---|---|---|---|---|---|---|
-| beckhoff-dotnet-mqtt | beckhoff-dotnet-mqtt | Direct, one project | 247 | 3 | 18 | 4 |
+| beckhoff-dotnet-mqtt | beckhoff-dotnet-mqtt | Direct, same engine | 247 | 3 | 18 | 4 |
 | aioads | beckhoff-dotnet-mqtt | Direct | 3 | 1 | 0 | 2 |
 | aioads | beckhoff-dotnet-mqtt | Through a relay | 135 | 17 | 50 | 64 |
+
+Directly over the broker, the same three measurements: adapter pairs 2; client engines 2, server engines 1; pairs of different engines 1.
+
+<!-- /generated -->
 
 **The two do not work together.** The three direct passes are about a missing device, another network and no broker: there is no answer in any of them. What passes through the relay shows that each understands the messages of the other, and is no direct interoperability. The results have `"through": "relay"` in the roles of such a case, `functionality/mqtt.json` has the relay in the name of the pair, and the results of a release count them apart.
 
 | Implementation | Independence | Transport here |
 |---|---|---|
 | beckhoff-dotnet, version 8 | A reference | TCP, Secure ADS |
-| beckhoff-dotnet-mqtt, version 7 | The same project: it adds a transport and no independent evidence | MQTT |
+| beckhoff-dotnet-mqtt, version 7 | The same engine family: it adds a transport and a version, which is compatibility evidence, and no independent verification | MQTT |
 | aioads | A reference of its own | TCP, MQTT |
 
 What was found:
@@ -258,3 +299,14 @@ Defects and limits of a client:
 - **`plc4x-no-error-number`**: when one item of a sum command fails, the driver gives no ADS error for any of them.
 
 Seen as well, with a client that is not an adapter: the .NET server keeps the notifications of a client whose connection closed, and sends them to the next connection from the same AMS address. A consumer should delete its notifications, and ignore handles it does not know.
+
+## OT Fabric's own stack
+
+`ghcr.io/otfabric/ads-interop-otfabric` is go-ads behind the same contract ([own/go-ads/README.md](../own/go-ads/README.md)). It is no reference and never one of the independent implementations, and nothing on this page counts it. What a result with it is worth depends on the pair, and on the protocol engine that each side declares in `versions.yaml`, not on the name of an adapter:
+
+- **The engine of go-ads on every side** is internal evidence: the engine agrees with itself. The result says `"evidenceClass": "internal"`, and in the terms of the [functionality matrix](FUNCTIONALITY.md) it is at most the letter O. Anything that wraps go-ads is the same engine.
+- **go-ads with another engine** is independent verification of go-ads. The result says `"evidenceClass": "independent"`. It is evidence about go-ads and no second opinion about the reference.
+- **adsctl with go-ads** is the full stack end to end, and internal, because adsctl wraps go-ads. It is not run here; adsctl has those tests.
+- **Recorded device traffic** is a category of its own, apart from both: it says what a device sent, not whether two live implementations agree. No result here has it.
+- No table above has any of these results, and no number. They are in `reports/gate/` of a run of `own/go-ads/Makefile`, they say `"gate": "otfabric"`, and `scripts/functionality.py record` refuses them. They are published in the summary and the artefacts of the workflow **Own stack (go-ads)**, the two classes apart, and go-ads records its claims from there in its own repository.
+- Its known differences are apart from the tables of `tests/`, in `own/go-ads/`, with the same columns. Where a reference does with it what it does with another server, the line has the id of this page.

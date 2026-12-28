@@ -16,6 +16,16 @@ concurrency:
 jobs:
   changes:
     uses: otfabric/.github/.github/workflows/pr-changes.yml@v3.10.0
+    with:
+      # Markdown that `make check` reads or generates counts as code: the notes
+      # of interop_version, the pages of scripts/functionality.py, the documents
+      # with a generated part, and those that a table of tests/ cites.
+      code-paths: |
+        README.md
+        RELEASE.md
+        AGENTS.md
+        THIRD_PARTY_NOTICES.md
+        docs/*.md
 
   ci:
     needs: changes

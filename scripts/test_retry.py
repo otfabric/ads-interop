@@ -70,5 +70,22 @@ class Retry(unittest.TestCase):
                 self.assertEqual((done.returncode, len(count.read_text().splitlines())), (code, runs), done.stderr)
 
 
+
+class Commit(unittest.TestCase):
+    """What scripts/latest-upstream.py prints as a commit goes into a command of the workflow."""
+
+    def test_only_a_commit(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("latest_upstream", RETRY.parent / "latest-upstream.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        sha = "86429369ae9ab01c51ab12c551fb72a7a7caa398"
+        self.assertEqual(module.commit(sha), sha)
+        for bad in ("", None, sha[:39], sha + "0", sha.upper(), sha[:39] + "\n", "$(id)" + sha[5:], sha[:20] + '";x="' + sha[25:]):
+            self.assertEqual(module.commit(bad), "", bad)
+        self.assertIsNone(module.key("1.2.3; id"))
+        self.assertIsNone(module.key("1.2.3-rc1"))
+
+
 if __name__ == "__main__":
     unittest.main()

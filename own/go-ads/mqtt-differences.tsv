@@ -1,0 +1,10 @@
+# Known differences of the pairs with OT Fabric's own stack over MQTT, as tests/mqtt-differences.tsv has them for the
+# references: client, server, cases, what comes instead, id, evidence. See known-differences.tsv here.
+aioads	otfabric	control\.write-readback	protocol-error	device-state-0-only	docs/COMPATIBILITY.md#ads-over-mqtt
+aioads	otfabric	device\.info	protocol-error	device-name-of-20-bytes	docs/COMPATIBILITY.md#ads-over-mqtt
+aioads	otfabric	sum\.read-write	{"items": [{"adsError": 0, "data": "01000000"}, {"adsError": 1808, "data": ""}, {"adsError": 1794, "data": ""}]}	handle-is-not-77	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/test/mod.rs
+otfabric	otfabric	sum\.read-write	{"items": [{"adsError": 0, "data": "01000000"}, {"adsError": 1808, "data": ""}, {"adsError": 1794, "data": ""}]}	handle-is-not-77	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/test/mod.rs
+beckhoff-dotnet-mqtt	otfabric	decode\.lword	{"value": "AAAAAAAAAAA="}	go-ads-server-no-elementary-types	https://github.com/otfabric/go-ads/blob/b0ce0fd537f799e5c288c122d5d4f7e67db89e69/server/table.go
+beckhoff-dotnet-mqtt	otfabric	encode\.lword	protocol-error	go-ads-server-no-elementary-types	https://github.com/otfabric/go-ads/blob/b0ce0fd537f799e5c288c122d5d4f7e67db89e69/server/table.go
+otfabric	beckhoff-dotnet-mqtt	notify\.change	{"samples": ["0a00", "0a00"]}	first-sample-twice	docs/COMPATIBILITY.md#ads-over-mqtt
+otfabric	beckhoff-dotnet-mqtt	subscribe\.on-change	samples:0a00,0a00,0c00	first-sample-twice-inferred	docs/COMPATIBILITY.md#ads-over-mqtt

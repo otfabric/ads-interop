@@ -2,7 +2,7 @@
 
 ## What this is
 
-Independent ADS implementations in containers behind one contract, used as oracles by go-ads and adsctl. Adapters: beckhoff-dotnet, ads-rs, ads-async and pyads (server and client), adslib, ads-client, plc4x and aioads (clients), and beckhoff-dotnet-mqtt for ADS over MQTT. Profile: **interoperability**.
+Independent ADS implementations in containers behind one contract, used as oracles by go-ads and adsctl. Adapters: beckhoff-dotnet, ads-rs, ads-async and pyads (server and client), adslib, ads-client, plc4x and aioads (clients), and beckhoff-dotnet-mqtt (server and client over MQTT only). `own/go-ads` is OT Fabric's own stack behind the same contract: no reference, in no release, and its results are never recorded. Profile: **interoperability**.
 
 ## Organisation standards
 
@@ -19,6 +19,7 @@ This repository follows **otfabric/engineering policy 1.11**, profile **interope
 | What works between adapters | docs/COMPATIBILITY.md, docs/FUNCTIONALITY.md (generated) |
 | What each implementation has | docs/functionality/implementations/ |
 | Pins | versions.yaml, checked by `make validate` |
+| How it is tested, and how a release judges results | TESTING.md |
 | What comes next | docs/ROADMAP.md |
 
 ## Hard rules
@@ -35,7 +36,7 @@ This repository follows **otfabric/engineering policy 1.11**, profile **interope
 
 - `make check` after any change.
 - `make images selftest` after a change to an adapter, a fixture, a schema or a case; `make image-<adapter>` rebuilds one.
-- `make record` after a matrix run whose outcomes should change, and `make wire` after a change to what a client sends. A pass that is lost needs a line in tests/lost-coverage.tsv that says why.
+- `make record` after a matrix run whose outcomes should change, and `make wire` after a change to what a client sends. Both write the numbers of README.md and docs/COMPATIBILITY.md between `<!-- generated: ... -->` and `<!-- /generated -->`: never edit those by hand, run `make functionality`. A pass that is lost needs a line in tests/lost-coverage.tsv that says why.
 - `make candidate-<adapter> CANDIDATE_VERSION=...` tests another upstream version.
 
 ## Git and releases

@@ -1,0 +1,10 @@
+# What the own stack says about a Secure ADS connection that is refused, as ROUTER_SAYS and CLIENT_SAYS of
+# scripts/selftest.py have it for the .NET packages: side, client, server, case, regular expression.
+# "router" is what the server says, "client" what the client says, and "client-early" a client that ends the handshake
+# when it has seen the certificate of the server, before it sends its own. "*" is every client or server.
+router	*	otfabric	secure.client-of-another-ca	the certificate is not trusted: x509: certificate signed by unknown authority
+router	*	otfabric	secure.without-tls	first record does not look like a TLS handshake
+router	adslib	otfabric	secure.server-of-another-ca	TLS: local error: tls: bad record MAC
+client	otfabric	*	secure.server-of-another-ca	the certificate is not trusted: x509: certificate signed by unknown authority
+client	otfabric	*	secure.name-of-the-server	the certificate is not trusted: x509: certificate is valid for .+, not \S+
+client-early	otfabric	*	fingerprint.another	the certificate is not trusted: it has the fingerprint [0-9a-f]{64}

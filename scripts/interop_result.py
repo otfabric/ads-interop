@@ -22,6 +22,7 @@ import re
 import subprocess
 import sys
 
+REPOSITORY = "otfabric/ads-interop"
 OUTCOMES = ("pass", "fail", "unsupported", "not-tested", "known-difference", "infra-error")
 SCHEMA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "schemas", "interop-result-v1.schema.json")
 
@@ -58,6 +59,47 @@ def repo_digest(image, docker=("docker",)):
         return None
     digests = json.loads(p.stdout or "[]")
     return digests[0] if digests else None
+
+
+def evidence(root, text, sha=None):
+    """The evidence of a waiver as a URL. A line of a table that points at a document of this repository, because the
+    difference is an observation of this harness and no upstream page has it, gets the URL of that document at the
+    commit of the run."""
+    if re.match(r"https?://", text):
+        return text
+    return "https://github.com/%s/blob/%s/%s" % (REPOSITORY, sha or git_sha(root), text)
+
+
+CLASSES = {"independent": "independent verification, another engine on the other side", "internal": "internal, the same engine on every side"}
+
+
+def classify(results, engines):
+    """Says of each result with the engine of our own stack on a side what kind of evidence it is. It is derived from
+    the pair and from the engine that each side declares, never from the name of an adapter: "internal" when the same
+    engine is on every side (our stack with itself, or with anything that wraps its engine), "independent" when another
+    engine is on the other side. A result without an engine of ours gets nothing: it is one of the references among
+    each other.
+
+    engines is {adapter: {"client": engine, "server": engine, "own": bool}}, as functionality.engines gives it: an
+    adapter can have another engine as client than as server, and a role that is neither (one adapter alone) has
+    both. An adapter that is not in it has an engine of its own, with its name. What stands between the two
+    ("through") is no side, and "<adapter>, registered" is that adapter."""
+    ours = {e[role] for e in engines.values() if e["own"] for role in ("client", "server")}
+    for r in results:
+        found = set()
+        for role, text in r["roles"].items():
+            name = text.partition(",")[0]
+            entry = engines.get(name, {"client": name, "server": name})
+            found |= {entry[role]} if role in ("client", "server") else set() if role == "through" else {entry["client"], entry["server"]}
+        r.pop("evidenceClass", None)
+        if found & ours:
+            r["evidenceClass"] = "internal" if found <= ours else "independent"
+    return results
+
+
+def by_class(results):
+    """{class: summary} of the results that classify marked, in the order of CLASSES."""
+    return {c: summarize([r for r in results if r.get("evidenceClass") == c]) for c in CLASSES if any(r.get("evidenceClass") == c for r in results)}
 
 
 def summarize(results):

@@ -15,6 +15,11 @@ ARG BASE_REGISTRY=docker.io/library
 ARG DEBIAN_DIGEST=sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4
 
 FROM ${BASE_REGISTRY}/debian:trixie-slim@${DEBIAN_DIGEST} AS build
+# The packages of Debian are not pinned one by one, here and in the runtime stage: Debian removes a version from its
+# archive when the next one is there, so a pinned version stops building, and the next one is a security fix of the
+# same release. The base image is pinned by digest, and what a release contains is fixed by the digest of its image
+# (manifest.json), not by this file. The compiler does not get into the image; libssl3t64 does, and its version is in
+# the image: dpkg -s libssl3t64.
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates g++ git make cmake libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 # The version as git describes it, and its commit.

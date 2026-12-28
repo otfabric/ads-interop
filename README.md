@@ -62,33 +62,74 @@ The notes of every [release](https://github.com/otfabric/ads-interop/releases) h
 
 Never point a client at a real device: see [SECURITY.md](SECURITY.md).
 
+## OT Fabric's own stack
+
+`ghcr.io/otfabric/ads-interop-otfabric` is [go-ads](https://github.com/otfabric/go-ads) behind the same contract, client and server, so you can test your stack against ours the way we test ours against yours. Despite the name it shares with the reference images, it is **not an independent implementation** and not part of a release of this repository: its tags are go-ads versions, it is not in `manifest.json`, and no result with it is in the tables below or in the [functionality matrix](docs/FUNCTIONALITY.md). See [own/go-ads/README.md](own/go-ads/README.md).
+
 ## Results
 
 `make matrix` runs every case of [tests/](tests) for every client against every server. CI runs the same matrix on both architectures for every change, and compares each outcome with the recorded one. The numbers for each pair are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#results).
 
-A known difference is between two references, and never counts as a pass. A pair from one project is no independent evidence: beckhoff-dotnet, ads-rs, ads-async and pyads with themselves. The client of pyads uses AdsLib, so it is no second witness next to adslib. No TwinCAT runtime or Beckhoff device was tested.
+<!-- generated: results -->
+
+`make matrix` has 312 cases for each of the 32 pairs of a client and a server. Passes and known differences, by server:
+
+| Client | beckhoff-dotnet | ads-rs | ads-async | pyads |
+|---|---|---|---|---|
+| beckhoff-dotnet | 272, 0 = | 18, 4 | 5, 103 | 92, 11 |
+| adslib | 126, 80 | 16, 0 | 74, 55 | 88, 9 |
+| ads-rs | 122, 4 | 28, 1 = | 74, 11 | 92, 11 |
+| ads-client | 254, 9 | 16, 3 | 75, 56 | 92, 11 |
+| ads-async | 172, 35 | 5, 3 | 103, 23 = | 84, 7 |
+| plc4x | 104, 81 | 15, 3 | 75, 56 | 92, 11 |
+| pyads | 188, 27 | 17, 3 | 117, 14 | 93, 10 |
+| aioads | 136, 17 | 9, 3 | 64, 44 | 9, 58 |
+
+`=` marks a pair with the same protocol engine on both sides: it shows that the engine agrees with itself.
+
+<!-- /generated -->
+
+The other cases are not offered by the client or the server. A known difference is between two references, and never counts as a pass. No TwinCAT runtime or Beckhoff device was tested.
+
+Three things are counted, each by its own rule, and never added up:
+
+<!-- generated: measurements -->
+
+| Measurement | Counting rule | `make matrix` |
+|---|---|---|
+| Interoperability test results | Every executed adapter pairing | 32 pairs of 8 client adapters and 4 server adapters, 312 cases each |
+| Independent protocol engines | Each distinct engine once per role | 7 client engines, 4 server engines |
+| Independent verification | Pairings between genuinely different protocol engines | 25 pairs of engines, in 29 of the adapter pairs; 3 adapter pairs have the same engine on both sides |
+
+One engine behind several adapters: Beckhoff AdsLib (clients: adslib, pyads).
+
+The same engine on both sides: ads-async > ads-async, ads-rs > ads-rs, beckhoff-dotnet > beckhoff-dotnet.
+
+<!-- /generated -->
+
+The protocol engine of each adapter, for each role, is in [versions.yaml](versions.yaml). A pair with the same engine on both sides is no independent evidence: beckhoff-dotnet, ads-rs and ads-async with themselves. The client of pyads is a binding of AdsLib, so pyads and adslib are one client engine and no two witnesses; the server of pyads is an engine of its own. Wrappers, language bindings and versions of a library that share an engine are all run, and every one of their results is kept: they are valuable compatibility evidence, because a binding or a version can fail where the engine does not. They count once where independent verification is counted.
 
 - [docs/FUNCTIONALITY.md](docs/FUNCTIONALITY.md): the features of ADS, which library has them, which were checked by independent implementations, and what go-ads and adsctl lack against all of them.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md): the sum commands, UDP, files, notification times, and every known difference.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#secure-ads): Secure ADS, with Beckhoff's .NET router and AdsLib.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#ads-over-mqtt): ADS over MQTT, with Beckhoff's .NET packages and aioads.
-- [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md): 16 of the cases are about a contract of go-ads, with a program that is written here.
+- [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md): some of the cases are about a contract of go-ads, with a program that is written here.
 
 ## Test
 
 ```bash
-make check      # versions, fixtures, scripts
-make smoke      # the container contract, for every adapter
+make check      # versions, fixtures, scripts, generated pages; no Docker
+make smoke      # the container contract, for every adapter and each of its transports
 make matrix     # every client against every server
 make secure     # Secure ADS, for the adapters that have it
 make mqtt       # ADS over MQTT, for the adapters that have it
 ```
 
-The results are in `reports/<suite>/results.json`. A release has those of both architectures as `<suite>-<arch>.json`, with a summary in `results.md`; without them, or with a failed or missing test, nothing is released (`scripts/release-results.py`). With the Python package `jsonschema`, every document is checked against its schema.
+The results are in `reports/<suite>/results.json`. A release has those of both architectures as `<suite>-<arch>.json`, with a summary in `results.md`; without them, or with a failed or missing test, nothing is released (`scripts/release-results.py`). With the Python package `jsonschema`, every document is checked against its schema. [TESTING.md](TESTING.md) has what each run needs, its switches, and how a release judges the results.
 
 ## Documentation
 
-[REQUIREMENTS.md](REQUIREMENTS.md) · [docs/CONTAINER_CONTRACT.md](docs/CONTAINER_CONTRACT.md) · [docs/CAPABILITIES.md](docs/CAPABILITIES.md) · [docs/FUNCTIONALITY.md](docs/FUNCTIONALITY.md) · [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) · [docs/FIXTURES.md](docs/FIXTURES.md) · [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md) · [docs/ROADMAP.md](docs/ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [RELEASE.md](RELEASE.md)
+[REQUIREMENTS.md](REQUIREMENTS.md) · [TESTING.md](TESTING.md) · [docs/CONTAINER_CONTRACT.md](docs/CONTAINER_CONTRACT.md) · [docs/CAPABILITIES.md](docs/CAPABILITIES.md) · [docs/FUNCTIONALITY.md](docs/FUNCTIONALITY.md) · [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) · [docs/FIXTURES.md](docs/FIXTURES.md) · [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md) · [docs/ROADMAP.md](docs/ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [RELEASE.md](RELEASE.md)
 
 ## License
 

@@ -1,6 +1,11 @@
 # Differences between two references that are not a defect of this harness:
 # client, server, case (a regular expression), what happens instead, id, evidence.
 # A line that no longer reproduces fails the run: remove it then.
+# The last column is the evidence: a URL of the upstream source at the pinned commit, of an upstream issue, or of the
+# package. Where the difference is an observation of this harness and no upstream page has it (a package without
+# public source, or an issue that nobody filed), it names the section of a document here that describes what was
+# seen, as docs/<name>.md#<anchor>. make check fails when that section is gone, and a result has its URL at the
+# commit of the run. Upstream issues that are known are in docs/COMPATIBILITY.md and docs/ROADMAP.md.
 adslib	beckhoff-dotnet	symbols\.upload	ads-error 1793	adslib-old-upload-info	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/SymbolAccess.cpp
 ads-rs	beckhoff-dotnet	notify\.change	timeout	dotnet-server-notification-length	https://github.com/birkenfeld/ads-rs/blob/90916ecc98ef9885a6924b06a53148d0aeb1bb08/src/client.rs
 beckhoff-dotnet	ads-async	(read|write)\..+	ads-error 1796	dotnet-client-needs-symbol-list	https://github.com/pcdshub/ads-async/blob/7aa39244e9657904f97a21d7754230d5bb7ff8c7/ads_async/protocol.py

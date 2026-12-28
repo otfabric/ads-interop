@@ -33,4 +33,6 @@ The images contain the software below, with unmodified files, under its own lice
 
 The adslib and ads-rs images are based on Debian (`debian:trixie-slim`), the ads-client image on `node:26.13.0-trixie-slim`, the ads-async, pyads and aioads images on `python:3.14.11-slim-trixie`, the plc4x image on `eclipse-temurin:21.0.13.1_2-jre-alpine-3.24`, and the beckhoff-dotnet and beckhoff-dotnet-mqtt images on `dotnet/runtime:10.0.12-alpine3.24`. The packages of those base images keep their licences, in `/usr/share/doc` on Debian.
 
+`ads-interop-otfabric` is OT Fabric's own stack and not an image of a release ([own/go-ads/README.md](own/go-ads/README.md)). It is based on `debian:trixie-slim` and contains [go-ads](https://github.com/otfabric/go-ads) and its module `adsmqtt` (MIT), the [Eclipse Paho MQTT Go client](https://github.com/eclipse-paho/paho.mqtt.golang) (EPL-2.0 OR BSD-3-Clause), [gorilla/websocket](https://github.com/gorilla/websocket) (BSD-2-Clause), `golang.org/x/net` and `golang.org/x/sync` (BSD-3-Clause) and the Go runtime and standard library (BSD-3-Clause), in the versions that `/licenses/BUNDLED-MODULES.txt` of the image lists.
+
 Beckhoff and TwinCAT are trademarks of Beckhoff Automation. This project is not affiliated with or endorsed by Beckhoff.

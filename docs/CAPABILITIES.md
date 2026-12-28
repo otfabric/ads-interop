@@ -4,6 +4,8 @@
 
 An operation is declared when the library makes or reads the protocol data. Whether it works against a given peer is a result, not a capability: see [COMPATIBILITY.md](COMPATIBILITY.md). What each library has beyond these operations is in [FUNCTIONALITY.md](FUNCTIONALITY.md).
 
+The adapters in the tables below are the references, and each declares `upstream.independentEngine: true`. One more adapter name exists: `otfabric`, OT Fabric's own stack behind the same contract, built apart from the references in [own/go-ads](../own/go-ads/README.md). It declares `upstream.independentEngine: false`, is in no table of this page and in no release, and its page says what it offers.
+
 ## Clients
 
 | Operation | beckhoff-dotnet | adslib | ads-rs | ads-client | ads-async | plc4x | pyads | aioads |
@@ -115,6 +117,22 @@ The sum read is 0xF080, and 0xF083 in ads-rs. Only the server of beckhoff-dotnet
   - It serves one connection after the other: a second one waits until the first is closed.
   - It ends with exit code 1 on a sum command whose items do not fit its data.
   - Its device name and version are its own, so `device-info` is not declared.
+
+## Limits of the code that is written here
+
+An adapter adds no protocol logic. Where this repository has code of its own that takes part in a test, a pass says that a library agrees with that code, and the code has limits:
+
+| Code | What it is | Limits |
+|---|---|---|
+| The file server, [Files.cs](../adapters/beckhoff-dotnet/src/Files.cs) | Index groups 120 to 133 and 240 of the system service of beckhoff-dotnet, written from Beckhoff's AdsLib and documentation ([FILES.md](FILES.md)) | In memory, and gone with the container. 64 MiB for all files together, 64 open files and 64 lists; beyond that the answer is 1802 (0x70A) or 1814 (0x716). Binary mode only. No request makes or removes a directory. It is our reading of the sources, **not what TwinCAT does**: `adapterCode` in the functionality matrix |
+| The transactions program, [Transactions.cs](../adapters/beckhoff-dotnet/src/Transactions.cs) | The program of the fixture `transactions`, for a contract that is not from Beckhoff ([TRANSACTIONS.md](TRANSACTIONS.md)) | C#, and no PLC code. 8 records, 2 of them for `Cancel`; one decision in each cycle of 10 ms; one structure of four members. An online change moves a counter and nothing else. It shows nothing about when a method runs on a device |
+| The relay for ADS over MQTT, in [selftest.py](../scripts/selftest.py) | A program between aioads and Beckhoff's packages, which do not hear each other ([COMPATIBILITY.md](COMPATIBILITY.md#ads-over-mqtt)) | For `make mqtt` only, and in no image. It repeats the documents of devices, retained, and the messages as they are, between two networks that it is told. No TLS, no login, one broker. What passes through it is **no direct interoperability**, and is recorded with the relay in the name of the pair |
+| The relay of `make wire`, in [wire.py](../scripts/wire.py) | Copies the bytes between a client and a server and prints each AMS packet | It reads the AMS header and the times of a subscription, changes nothing, and is for TCP only. The letter W of the functionality matrix means that a request was seen, not that it was right |
+| The answers on UDP of ads-rs, in its adapter | Put together from the message type of the crate, as the crate's own test does | One user and one password, see [CONTAINER_CONTRACT.md](CONTAINER_CONTRACT.md#server). The routes change the answer and let nobody in |
+| The expected bytes, [fixture.py](../scripts/fixture.py) | Lays out the symbols and types of a fixture, with no code of an adapter | The types that the fixtures use, and the alignment that [FIXTURES.md](FIXTURES.md) describes. A layout that TwinCAT would choose otherwise is not found by it |
+| The certificates, [certificates.py](../scripts/certificates.py) | A CA, a second CA and a certificate for each name, made for each run | P-256 only, valid for 30 days, IP addresses as the only names, no revocation. The keys of the CAs are deleted when the certificates are made |
+
+None of it is a product, and none is hardened against a peer that is not one of these tests ([SECURITY.md](../SECURITY.md)).
 
 ## Changes to a library
 

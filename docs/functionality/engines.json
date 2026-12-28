@@ -1,0 +1,268 @@
+{
+ "schemaVersion": "1.0",
+ "generated": "by make functionality from versions.yaml and the recorded outcomes: do not edit",
+ "engines": {
+  "beckhoff-dotnet": {
+   "client": "Beckhoff.TwinCAT.Ads",
+   "server": "Beckhoff.TwinCAT.Ads"
+  },
+  "adslib": {
+   "client": "Beckhoff AdsLib",
+   "server": "Beckhoff AdsLib"
+  },
+  "ads-rs": {
+   "client": "ads (ads-rs)",
+   "server": "ads (ads-rs)"
+  },
+  "ads-client": {
+   "client": "ads-client",
+   "server": "ads-client"
+  },
+  "ads-async": {
+   "client": "ads-async",
+   "server": "ads-async"
+  },
+  "plc4x": {
+   "client": "Apache PLC4X, plc4j-driver-ads",
+   "server": "Apache PLC4X, plc4j-driver-ads"
+  },
+  "pyads": {
+   "client": "Beckhoff AdsLib",
+   "server": "pyads"
+  },
+  "beckhoff-dotnet-mqtt": {
+   "client": "Beckhoff.TwinCAT.Ads",
+   "server": "Beckhoff.TwinCAT.Ads"
+  },
+  "aioads": {
+   "client": "aioads",
+   "server": "aioads"
+  }
+ },
+ "matrix": {
+  "pairs": {
+   "ads-async > ads-async": {
+    "clientEngine": "ads-async",
+    "serverEngine": "ads-async",
+    "sameEngine": true
+   },
+   "ads-async > ads-rs": {
+    "clientEngine": "ads-async",
+    "serverEngine": "ads (ads-rs)",
+    "sameEngine": false
+   },
+   "ads-async > beckhoff-dotnet": {
+    "clientEngine": "ads-async",
+    "serverEngine": "Beckhoff.TwinCAT.Ads",
+    "sameEngine": false
+   },
+   "ads-async > pyads": {
+    "clientEngine": "ads-async",
+    "serverEngine": "pyads",
+    "sameEngine": false
+   },
+   "ads-client > ads-async": {
+    "clientEngine": "ads-client",
+    "serverEngine": "ads-async",
+    "sameEngine": false
+   },
+   "ads-client > ads-rs": {
+    "clientEngine": "ads-client",
+    "serverEngine": "ads (ads-rs)",
+    "sameEngine": false
+   },
+   "ads-client > beckhoff-dotnet": {
+    "clientEngine": "ads-client",
+    "serverEngine": "Beckhoff.TwinCAT.Ads",
+    "sameEngine": false
+   },
+   "ads-client > pyads": {
+    "clientEngine": "ads-client",
+    "serverEngine": "pyads",
+    "sameEngine": false
+   },
+   "ads-rs > ads-async": {
+    "clientEngine": "ads (ads-rs)",
+    "serverEngine": "ads-async",
+    "sameEngine": false
+   },
+   "ads-rs > ads-rs": {
+    "clientEngine": "ads (ads-rs)",
+    "serverEngine": "ads (ads-rs)",
+    "sameEngine": true
+   },
+   "ads-rs > beckhoff-dotnet": {
+    "clientEngine": "ads (ads-rs)",
+    "serverEngine": "Beckhoff.TwinCAT.Ads",
+    "sameEngine": false
+   },
+   "ads-rs > pyads": {
+    "clientEngine": "ads (ads-rs)",
+    "serverEngine": "pyads",
+    "sameEngine": false
+   },
+   "adslib > ads-async": {
+    "clientEngine": "Beckhoff AdsLib",
+    "serverEngine": "ads-async",
+    "sameEngine": false
+   },
+   "adslib > ads-rs": {
+    "clientEngine": "Beckhoff AdsLib",
+    "serverEngine": "ads (ads-rs)",
+    "sameEngine": false
+   },
+   "adslib > beckhoff-dotnet": {
+    "clientEngine": "Beckhoff AdsLib",
+    "serverEngine": "Beckhoff.TwinCAT.Ads",
+    "sameEngine": false
+   },
+   "adslib > pyads": {
+    "clientEngine": "Beckhoff AdsLib",
+    "serverEngine": "pyads",
+    "sameEngine": false
+   },
+   "aioads > ads-async": {
+    "clientEngine": "aioads",
+    "serverEngine": "ads-async",
+    "sameEngine": false
+   },
+   "aioads > ads-rs": {
+    "clientEngine": "aioads",
+    "serverEngine": "ads (ads-rs)",
+    "sameEngine": false
+   },
+   "aioads > beckhoff-dotnet": {
+    "clientEngine": "aioads",
+    "serverEngine": "Beckhoff.TwinCAT.Ads",
+    "sameEngine": false
+   },
+   "aioads > pyads": {
+    "clientEngine": "aioads",
+    "serverEngine": "pyads",
+    "sameEngine": false
+   },
+   "beckhoff-dotnet > ads-async": {
+    "clientEngine": "Beckhoff.TwinCAT.Ads",
+    "serverEngine": "ads-async",
+    "sameEngine": false
+   },
+   "beckhoff-dotnet > ads-rs": {
+    "clientEngine": "Beckhoff.TwinCAT.Ads",
+    "serverEngine": "ads (ads-rs)",
+    "sameEngine": false
+   },
+   "beckhoff-dotnet > beckhoff-dotnet": {
+    "clientEngine": "Beckhoff.TwinCAT.Ads",
+    "serverEngine": "Beckhoff.TwinCAT.Ads",
+    "sameEngine": true
+   },
+   "beckhoff-dotnet > pyads": {
+    "clientEngine": "Beckhoff.TwinCAT.Ads",
+    "serverEngine": "pyads",
+    "sameEngine": false
+   },
+   "plc4x > ads-async": {
+    "clientEngine": "Apache PLC4X, plc4j-driver-ads",
+    "serverEngine": "ads-async",
+    "sameEngine": false
+   },
+   "plc4x > ads-rs": {
+    "clientEngine": "Apache PLC4X, plc4j-driver-ads",
+    "serverEngine": "ads (ads-rs)",
+    "sameEngine": false
+   },
+   "plc4x > beckhoff-dotnet": {
+    "clientEngine": "Apache PLC4X, plc4j-driver-ads",
+    "serverEngine": "Beckhoff.TwinCAT.Ads",
+    "sameEngine": false
+   },
+   "plc4x > pyads": {
+    "clientEngine": "Apache PLC4X, plc4j-driver-ads",
+    "serverEngine": "pyads",
+    "sameEngine": false
+   },
+   "pyads > ads-async": {
+    "clientEngine": "Beckhoff AdsLib",
+    "serverEngine": "ads-async",
+    "sameEngine": false
+   },
+   "pyads > ads-rs": {
+    "clientEngine": "Beckhoff AdsLib",
+    "serverEngine": "ads (ads-rs)",
+    "sameEngine": false
+   },
+   "pyads > beckhoff-dotnet": {
+    "clientEngine": "Beckhoff AdsLib",
+    "serverEngine": "Beckhoff.TwinCAT.Ads",
+    "sameEngine": false
+   },
+   "pyads > pyads": {
+    "clientEngine": "Beckhoff AdsLib",
+    "serverEngine": "pyads",
+    "sameEngine": false
+   }
+  },
+  "adapterPairs": 32,
+  "differentEngineAdapterPairs": 29,
+  "enginePairs": 25,
+  "clientEngines": [
+   "Apache PLC4X, plc4j-driver-ads",
+   "Beckhoff AdsLib",
+   "Beckhoff.TwinCAT.Ads",
+   "ads (ads-rs)",
+   "ads-async",
+   "ads-client",
+   "aioads"
+  ],
+  "serverEngines": [
+   "Beckhoff.TwinCAT.Ads",
+   "ads (ads-rs)",
+   "ads-async",
+   "pyads"
+  ]
+ },
+ "mqtt": {
+  "direct": {
+   "pairs": {
+    "aioads > beckhoff-dotnet-mqtt": {
+     "clientEngine": "aioads",
+     "serverEngine": "Beckhoff.TwinCAT.Ads",
+     "sameEngine": false
+    },
+    "beckhoff-dotnet-mqtt > beckhoff-dotnet-mqtt": {
+     "clientEngine": "Beckhoff.TwinCAT.Ads",
+     "serverEngine": "Beckhoff.TwinCAT.Ads",
+     "sameEngine": true
+    }
+   },
+   "adapterPairs": 2,
+   "differentEngineAdapterPairs": 1,
+   "enginePairs": 1,
+   "clientEngines": [
+    "Beckhoff.TwinCAT.Ads",
+    "aioads"
+   ],
+   "serverEngines": [
+    "Beckhoff.TwinCAT.Ads"
+   ]
+  },
+  "relayed": {
+   "pairs": {
+    "aioads > relay > beckhoff-dotnet-mqtt": {
+     "clientEngine": "aioads",
+     "serverEngine": "Beckhoff.TwinCAT.Ads",
+     "sameEngine": false
+    }
+   },
+   "adapterPairs": 1,
+   "differentEngineAdapterPairs": 1,
+   "enginePairs": 1,
+   "clientEngines": [
+    "aioads"
+   ],
+   "serverEngines": [
+    "Beckhoff.TwinCAT.Ads"
+   ]
+  }
+ }
+}

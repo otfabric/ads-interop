@@ -2,7 +2,7 @@
 
 Version: **1.12** (`contract_version` in [versions.yaml](../versions.yaml)). A breaking change bumps the major version, an addition the minor one. 1.1 added `sum-write`, `sum-read-write` and `serverOperations`; 1.2 added `identify` and `add-route`; 1.3 added `call` and the fixture `methods`; 1.4 added the fixtures `transactions` and `transactions-other-layout`; 1.5 added the operations from `write-control` to `file-list`, the fixture `types` and `fixtures` in the capabilities; 1.6 added `file-append`, `file-rename`, `system-state` and the fixture `files`; 1.7 added Secure ADS: the `--tls-` flags, `tls-target` and `secureAds` in the capabilities; 1.8 added programs at a local router, and the login of Secure ADS; 1.9 added the fixture `shapes`, two methods to the fixture `methods`, and values of unions, bits and VARIANTs; 1.10 added `tool` and `log-messages`. 1.11 added ADS over MQTT: `--mqtt`, `--mqtt-network` and `mqtt` in the capabilities; 1.12 added `tcp` for an adapter with both, and `switch-route`.
 
-Every adapter image has the same commands, documents and exit codes, so a consumer depends on this document and not on an adapter. `make smoke` checks it for every adapter.
+Every adapter image has the same commands, documents and exit codes, so a consumer depends on this document and not on an adapter. `make smoke` checks it for every adapter, and the life of its server once for every transport that the adapter declares ([TESTING.md](../TESTING.md#what-smoke-checks-for-each-transport)).
 
 ## Commands
 
@@ -17,7 +17,23 @@ ads-interop print-fixture [NAME]
 ads-interop version
 ```
 
-The image name is `ghcr.io/otfabric/ads-interop-<adapter>`. Images run as user 10001, work with a read-only root file system (a server needs a writable `/run/ads-interop`), and carry the licences of what they contain in `/licenses`.
+The image name is `ghcr.io/otfabric/ads-interop-<adapter>`. The adapters are those of [CAPABILITIES.md](CAPABILITIES.md), which are the references, and `otfabric`: OT Fabric's own stack behind this contract, which declares `upstream.independentEngine: false`, is no reference and is in no release ([own/go-ads/README.md](../own/go-ads/README.md)). Images run as user 10001, work with a read-only root file system (a server needs a writable `/run/ads-interop`), and carry the licences of what they contain in `/licenses`.
+
+## Commands without a device
+
+They need no network and no flags, and `make smoke` runs them with `--network none` and a read-only root file system.
+
+| Command | stdout | Exit code |
+|---|---|---|
+| `print-capabilities` | One JSON line, the document of [CAPABILITIES.md](CAPABILITIES.md) ([schema](../schemas/ads-capabilities.schema.json)). Its `adapter` is the name of the adapter | 0 |
+| `print-fixture [NAME]` | The file `fixtures/NAME/fixture.json` as it is in the image, byte for byte; `baseline` without a name. Every image has every fixture, also those that its server cannot play: `fixtures` in the capabilities says which it can | 0 |
+| `print-fixture NAME`, and the image has no such fixture | Nothing. stderr says so, in words for people | 1 |
+| `version` | One line of text for people. Its first word is the name of the adapter, and the second the version of the adapter image. What follows is free: the adapters here add the name and the version of the library in brackets, as in `adslib v0.13.0 (AdsLib 113.0.33-125-g86429369)`. A program reads `print-capabilities` instead | 0 |
+| Another command | Nothing | 2 |
+
+An image that is started without a command prints its capabilities.
+
+The exit code 1 of `print-fixture` is not the `ads-error` of the [table below](#exit-codes): that table is about a client, and no device is asked here. A caller tells the two apart by the command it ran.
 
 ## Server
 
@@ -164,7 +180,7 @@ stdout carries JSON only, except for `print-fixture` and `version`. stderr carri
 | Code | `error.code` | Meaning |
 |---|---|---|
 | 0 | | Success |
-| 1 | `ads-error` | The device answered with the ADS error in `adsError` |
+| 1 | `ads-error` | A client: the device answered with the ADS error in `adsError`. `print-fixture`: the image has no fixture of that name, and stdout is empty |
 | 2 | | Usage error; nothing was sent, and stdout is empty |
 | 3 | `unsupported` | The adapter does not have the operation or the role |
 | 4 | `timeout` | No answer, or no notification, in time |

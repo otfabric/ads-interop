@@ -1,6 +1,6 @@
 # Roadmap
 
-Done: container contract 1.12, the fixtures `baseline`, `types`, `methods`, `shapes`, `files` and `transactions`, nine adapters, eight of them clients of the matrix, the [functionality matrix](FUNCTIONALITY.md), servers with sum commands, identification and routes over UDP, method calls, and a program for transactions ([TRANSACTIONS.md](TRANSACTIONS.md)), a server that keeps files ([FILES.md](FILES.md)), Secure ADS with certificates, and ADS over MQTT with two adapters of its own.
+Done: the [container contract](CONTAINER_CONTRACT.md), the fixtures `baseline`, `types`, `methods`, `shapes`, `files` and `transactions`, the adapters of the [README](../README.md), the [functionality matrix](FUNCTIONALITY.md), servers with sum commands, identification and routes over UDP, method calls, and a program for transactions ([TRANSACTIONS.md](TRANSACTIONS.md)), a server that keeps files ([FILES.md](FILES.md)), Secure ADS with certificates, ADS over MQTT with two adapters of its own, and OT Fabric's own stack behind the contract, apart from the references ([own/go-ads](../own/go-ads/README.md)).
 
 ## Next
 
