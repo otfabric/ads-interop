@@ -17,10 +17,18 @@
                                               happens without the broker or a device.
                                               RECORD=1 takes over the outcomes
 
-The images are ${REGISTRY}/ads-interop-<adapter>:${VERSION}. The outcome goes to
-reports/<mode>/results.json (interop-result-v1); every document is checked
-against schemas/ when the jsonschema package is installed, and
-REQUIRE_SCHEMA=1 makes the package mandatory. ONLY=<regular expression> runs the
+The images are ${REGISTRY}/ads-interop-<adapter>:${VERSION}, or what
+ADAPTER_IMAGE_<adapter> says for one (a "-" of the name is a "_" there). The
+outcome goes to reports/<mode>/results.json (interop-result-v1); every document
+is checked against schemas/ when the jsonschema package is installed, and
+REQUIRE_SCHEMA=1 makes the package mandatory.
+
+GATE=<adapter> tests one adapter that is not among those of a release: matrix,
+secure and mqtt run the pairs with it only, as the adapters declare them, and
+compare nothing with the recorded outcomes. Its results say "gate", go to
+reports/gate/<mode>, and are never evidence for the functionality matrix.
+GATE_TABLES=<directory> adds the lines of its files to the tables of tests/
+with the same names, so the known differences of such an adapter stay with it. ONLY=<regular expression> runs the
 cases of the matrix whose IDs start like it, prints them, and writes them to
 reports/part, which counts as no evidence.
 
@@ -49,7 +57,9 @@ import transactions
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = os.environ.get("REGISTRY", "ghcr.io/otfabric")
 VERSION = os.environ.get("VERSION", "dev")
-RUN = "ads-interop-%d" % os.getpid()
+RUN = "%s-%d" % (os.environ.get("RUN_PREFIX", "ads-interop"), os.getpid())  # of the names of its containers and its network
+GATE = os.environ.get("GATE")
+REPORTS = ROOT / "reports" / "gate" if GATE else ROOT / "reports"
 
 
 class Fixture:
@@ -72,7 +82,7 @@ SERVER_IP, CLIENT_IP = 10, 110  # of the first pair; the next ones count up
 
 
 def image(adapter):
-    return "%s/ads-interop-%s:%s" % (REGISTRY, adapter, VERSION)
+    return os.environ.get("ADAPTER_IMAGE_" + adapter.replace("-", "_")) or "%s/ads-interop-%s:%s" % (REGISTRY, adapter, VERSION)
 
 
 def docker(*args, timeout=60, check=True):
@@ -131,14 +141,31 @@ def capabilities(adapter):
 # ---- cases -------------------------------------------------------------------
 
 def table(name, columns):
-    rows = []
-    for line in (ROOT / "tests" / name).read_text().splitlines():
-        if line and not line.startswith("#"):
-            row = line.split("\t")
-            if len(row) != columns:
-                raise SystemExit("tests/%s: %r has %d columns, not %d" % (name, row[0], len(row), columns))
-            rows.append(row)
+    """The lines of a table of tests/, and behind them those of the file with its name in GATE_TABLES."""
+    rows, more = [], os.environ.get("GATE_TABLES")
+    for path in [ROOT / "tests" / name, *([Path(more) / name] if more else [])]:
+        for line in path.read_text().splitlines() if path.exists() or path.parent == ROOT / "tests" else ():
+            if line and not line.startswith("#"):
+                row = line.split("\t")
+                if len(row) != columns:
+                    raise SystemExit("%s: %r has %d columns, not %d" % (path, row[0], len(row), columns))
+                rows.append(row)
     return rows
+
+
+def extra(name, columns):
+    """The lines of a table that tests/ does not have: of the file with that name in GATE_TABLES, if there is one."""
+    path = Path(os.environ.get("GATE_TABLES") or ROOT / "tests") / name
+    rows = [line.split("\t") for line in path.read_text().splitlines() if line and not line.startswith("#")] if path.exists() else []
+    for row in rows:
+        if len(row) != columns:
+            raise SystemExit("%s: %r has %d columns, not %d" % (path, row[0], len(row), columns))
+    return rows
+
+
+def gated(pairs):
+    """The pairs that a run tests: with GATE, those with that adapter."""
+    return [p for p in pairs if not GATE or GATE in p]
 
 
 def value_of(word, fx):
@@ -318,9 +345,11 @@ class Results:
                "contractVersion": interop_result.version_field(ROOT, "contract_version"),
                "gitSha": interop_result.git_sha(str(ROOT)), "startedAt": self.started, "finishedAt": interop_result.now(),
                "host": interop_result.host(), "implementations": implementations, "waivers": list(self.waivers.values()),
-               "reproduce": "VERSION=%s scripts/selftest.py %s %s" % (VERSION, self.suite, " ".join(adapters)),
+               "reproduce": "%sVERSION=%s scripts/selftest.py %s %s" % ("GATE=%s " % GATE if GATE else "", VERSION, self.suite, " ".join(adapters)),
                "results": sorted(self.rows, key=lambda r: (sorted(r["roles"].items()), r["id"]))}
-        out = ROOT / "reports" / self.suite
+        if GATE:
+            doc["gate"] = GATE
+        out = REPORTS / self.suite
         out.mkdir(parents=True, exist_ok=True)
         interop_result.write(out / "results.json", doc)
         bad = interop_result.schema_errors(doc) + interop_result.problems(doc, floor)
@@ -398,9 +427,13 @@ def start_server(net, adapter, ip, client_ips, *args, tls=None, mqtt=None, comma
     return name
 
 
-def why_not(rid, operation, client, server, caps, fx, not_done):
+ON_UDP = ("identify", "add-route")  # no connection: neither TLS nor a broker carries them
+
+
+def why_not(rid, operation, client, server, caps, fx, not_done, connection=None):
     """(outcome, reason) of a case that cannot run; None when it can. Unsupported is what a side does not declare. Not
-    tested is what this run cannot tell: a case before it did not do its part, or the server has no such fixture."""
+    tested is what this run cannot tell: a case before it did not do its part, the server has no such fixture, or the
+    run is about a connection (Secure ADS, a broker) and the operation is one on UDP."""
     first = rid.partition("-readback")[0]  # <case>-readback checks what <case> wrote
     if first in not_done:
         return "not-tested", "dependency: %s wrote nothing" % first
@@ -410,6 +443,8 @@ def why_not(rid, operation, client, server, caps, fx, not_done):
         return "not-tested", "fixture: the server of %s has no %s" % (server, fx.name)
     if operation not in caps[server]["serverOperations"]:
         return "unsupported", "the server of %s does not declare %s" % (server, operation)
+    if connection and operation in ON_UDP:
+        return "not-tested", "transport: %s is on UDP, and this run is about %s" % (operation, connection)
     return None
 
 
@@ -484,7 +519,7 @@ def pair(net, results, caps, client, server, n, cases, known, fx, tls=None, mqtt
     not_done = set()
     for rid, operation, args, expectation in cases:
         start = time.monotonic()
-        cannot = why_not(rid, operation, client, server, caps, fx, not_done)
+        cannot = why_not(rid, operation, client, server, caps, fx, not_done, "Secure ADS" if tls else "ADS over MQTT" if mqtt else None)
         if cannot:
             not_done.add(rid)
             results.add(rid, roles, cannot[0], start, cannot[1])
@@ -512,10 +547,14 @@ def pair(net, results, caps, client, server, n, cases, known, fx, tls=None, mqtt
     docker("rm", "-f", name, check=False)
 
 
-def scenario(net, results, client, server, n, test):
-    """One scenario of transactions.py, with a server of its own."""
+def scenario(net, results, client, server, n, test, known=()):
+    """One scenario of transactions.py, with a server of its own. A known difference of one is another ADS error for a
+    write that the program refuses, "ads-error N": the scenario then runs with that number, and checks all the rest."""
     ip, server_ip, start = CLIENT_IP + n, SERVER_IP + n, time.monotonic()
     roles, rid = {"client": client, "server": server}, transactions.name(test)
+    difference = next((k for k in known if k[0] == client and k[1] == server and re.fullmatch(k[2], rid)), None)
+    if difference and not re.fullmatch(r"ads-error \d+", difference[3]):
+        raise SystemExit("%s, %s > %s: a known difference of a scenario is \"ads-error N\", not %r" % (rid, client, server, difference[3]))
     name = start_server(net, server, server_ip, [ip], "--fixture", "transactions")
     peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip)
 
@@ -529,9 +568,15 @@ def scenario(net, results, client, server, n, test):
             raise transactions.Failed(bad)
         return p.returncode, doc
     try:
-        test(transactions.Bench(run))
-        results.add(rid, roles, "pass", start)
+        if difference:
+            test(transactions.Bench(run, int(difference[3].split()[1])))
+            results.add(rid, roles, "known-difference", start, difference[3], waive(results, client, difference, True))
+        else:
+            test(transactions.Bench(run))
+            results.add(rid, roles, "pass", start)
     except (transactions.Failed, ValueError, KeyError) as e:
+        if difference:  # as it is listed, and with the error of the contract too: somebody has to look
+            waive(results, client, difference, False)
         results.add(rid, roles, "fail", start, "%s: %s" % (type(e).__name__, e))
     peer.stop()
     docker("rm", "-f", name, check=False)
@@ -546,7 +591,7 @@ def matrix(adapters):
     for a in adapters:
         if caps[a]["roles"]["server"] and "serverOperations" not in caps[a]:
             raise SystemExit("%s: a server without serverOperations" % a)
-    pairs = [(c, s) for s in adapters if caps[s]["roles"]["server"] for c in adapters if caps[c]["roles"]["client"]]
+    pairs = gated([(c, s) for s in adapters if caps[s]["roles"]["server"] for c in adapters if caps[c]["roles"]["client"]])
     scenarios = [t for t in transactions.SCENARIOS if not only or re.match(only, transactions.name(t))]
     with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(10, os.cpu_count() or 4)) as pool:
         jobs, n = {}, 0
@@ -567,7 +612,7 @@ def matrix(adapters):
             missing = [a for a, key in ((c, "clientOperations"), (s, "serverOperations")) if "call" not in caps[a][key]]
             if not missing:
                 for test in scenarios:
-                    jobs[pool.submit(scenario, net, results, c, s, n, test)] = (c, s)
+                    jobs[pool.submit(scenario, net, results, c, s, n, test, known)] = (c, s)
                     n += 1
             for test in scenarios if missing else ():
                 results.add(transactions.name(test), {"client": c, "server": s}, "unsupported", time.monotonic(), "%s does not declare call" % missing[0])
@@ -579,7 +624,7 @@ def matrix(adapters):
         results.add("harness", {"client": "all", "server": "all"}, "infra-error", time.monotonic(), bad)
     for row in results.rows if only else ():
         print("%-20s %-16s %-16s %-30s %s" % (row["outcome"], row["roles"]["client"], row["roles"]["server"], row["id"].partition(".")[2], row.get("reason", "")))
-    out = ROOT / "reports" / results.suite
+    out = REPORTS / results.suite
     out.mkdir(parents=True, exist_ok=True)
     (out / "capabilities.json").write_text(json.dumps(caps, indent=1) + "\n")
     return results.finish(caps, floor=1 if only else 20 * len(pairs))
@@ -625,9 +670,29 @@ CLIENT_SAYS = {
     ("fingerprint.not-allowed", "beckhoff-dotnet"): r"doesn't allow AMS communication",
 }
 REFUSED = (1, 4, 5)  # not 6: with that, there was no connection to refuse
+SAYS_SERVER = "beckhoff-dotnet"  # whose words ROUTER_SAYS has, and whom the clients of CLIENT_SAYS talk about
 
 
-def judge_client(rid, client, status, doc, answered):
+def says(side, rid, client, server):
+    """The regular expression for what the "router" or the "client" has to say about a refusal, or None. A client says
+    the same to every server. An adapter of GATE_TABLES has its words in secure-says.tsv: side, client, server, case,
+    regular expression, with "*" for every client or server. The side "client-early" is a client that refuses a
+    server before it sends its own certificate: see refuses_early."""
+    for row in extra("secure-says.tsv", 5):
+        if row[0] in (side, side + "-early") and row[1] in ("*", client) and row[2] in ("*", server) and row[3] == rid:
+            return row[4]
+    if side == "router":
+        return (ROUTER_SAYS.get((rid, client)) or ROUTER_SAYS.get((rid, "*"))) if server == SAYS_SERVER else None
+    return CLIENT_SAYS.get((rid, client))
+
+
+def refuses_early(rid, client, server):
+    """Whether a client is known to end the handshake as soon as it has seen the certificate of the server, so that a
+    test target never sees a certificate of the client. Then its own words are what shows why: secure-says.tsv."""
+    return any(row[0] == "client-early" and row[1] == client and row[2] in ("*", server) and row[3] == rid for row in extra("secure-says.tsv", 5))
+
+
+def judge_client(rid, client, status, doc, answered, server=SAYS_SERVER):
     """Why what a client says is not what it has to be, or None."""
     if answered:
         if status or doc["result"] != {"adsState": DOC["adsState"], "deviceState": DOC["deviceState"]}:
@@ -635,38 +700,43 @@ def judge_client(rid, client, status, doc, answered):
         return None
     if status not in REFUSED or doc["ok"] is not False:
         return "it is not refused"
-    says = CLIENT_SAYS.get((rid, client))
-    if says and not re.search(says, doc["error"]["message"]):
-        return "it does not say %r" % says
+    said = says("client", rid, client, server)
+    if said and not re.search(said, doc["error"]["message"]):
+        return "it does not say %r" % said
     return None
 
 
-def judge_router(rid, client, netid, events, answered):
+def judge_router(rid, client, netid, events, answered, server=SAYS_SERVER):
     """What is missing or wrong in the events of a server of the shared CA, or None."""
     accepted = [e for e in events if e["accepted"]]
     if answered:
-        good = [e for e in accepted if (e["netId"], e["certificate"]) == (netid, "CN=client")]
+        # A library that does not tell whose certificate it accepted has null there: tests/not-given.tsv.
+        certificate = None if [server, "connection", "certificate"] in table("not-given.tsv", 3) else "CN=client"
+        good = [e for e in accepted if (e["netId"], e["certificate"]) == (netid, certificate)]
         return None if len(good) == len(accepted) == 1 else "no connection, or another one, was accepted"
     if accepted:
         return "a connection was accepted"
     if not events:
         return "no connection was seen"
-    says = ROUTER_SAYS.get((rid, client)) or ROUTER_SAYS.get((rid, "*"))
-    if says:
-        says %= {"netid": re.escape(netid)} if "%(" in says else {}
-        if not any(re.search(says, e["reason"] or "") for e in events):
-            return "no connection was rejected with %r" % says
-    elif (rid, client) not in CLIENT_SAYS:
+    said = says("router", rid, client, server)
+    if said:
+        said %= {"netid": re.escape(netid)} if "%(" in said else {}
+        if not any(re.search(said, e["reason"] or "") for e in events):
+            return "no connection was rejected with %r" % said
+    elif not says("client", rid, client, server):
         return "nothing shows why this client is refused"
     return None
 
 
-def judge_target(rid, netid, events):
+def judge_target(rid, netid, events, early=False):
     """What is missing or wrong in the events of a test target, or None. A client that failed looks whether the port
-    is open: that is a connection without TLS, and shows nothing."""
+    is open: that is a connection without TLS, and shows nothing. early is a client that refuses before it sends its
+    certificate (refuses_early): the target then has to have seen a connection, and nobody who told who it is."""
     tries = [e for e in events if e["clientCertificate"] and e["tlsVersion"]]
     known = [e for e in events if e["identified"]]
     requests = sum(e["requests"] for e in events)
+    if early and rid == "fingerprint.another" and not tries:
+        return None if events and not known and not requests else "no connection was seen, or the client told who it is"
     if not tries:
         return "no TLS connection with a certificate was seen"
     version = "1.3" if rid == "fingerprint.tls-1.3" else "1.2"
@@ -705,8 +775,8 @@ def shared_ca(net, results, client, server, n, tls):
         p = peer.run(server_ip, "state", args)
         difference = next((k for k in table("secure-differences.tsv", 5) if k[:3] == [client, server, rid]), None)
         answered = rid == "secure.trusted" or difference is not None  # the difference is always that the client has its answer
-        events, bad = observed(name, lambda e: judge_router(rid, client, net_id(ip), e, answered))
-        bad = judge_client(rid, client, p.returncode, json.loads(p.stdout), answered) or bad
+        events, bad = observed(name, lambda e: judge_router(rid, client, net_id(ip), e, answered, server))
+        bad = judge_client(rid, client, p.returncode, json.loads(p.stdout), answered, server) or bad
         if bad:
             bad = "%s%s; exit %d: %s; server: %s" % ("tests/secure-differences.tsv says it is answered: " if difference else "", bad, p.returncode, p.stdout.strip()[:400], events)
         if difference:
@@ -731,8 +801,8 @@ def fingerprints(net, results, client, target, n, tls):
         peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, tls)
         p = peer.run(server_ip, "state", ["--target-netid", ready["netId"], "--target-port", "851", "--tls-ca", None,
                                           "--tls-fingerprint", ("0" if pin[0] != "0" else "1") + pin[1:] if change else pin])
-        events, bad = observed(name, lambda e: judge_target(rid, net_id(ip), e))
-        bad = judge_client(rid, client, p.returncode, json.loads(p.stdout), rid.startswith("fingerprint.tls-")) or bad
+        events, bad = observed(name, lambda e: judge_target(rid, net_id(ip), e, refuses_early(rid, client, target)))
+        bad = judge_client(rid, client, p.returncode, json.loads(p.stdout), rid.startswith("fingerprint.tls-"), target) or bad
         results.add(rid, roles, "fail" if bad else "pass", start,
                     "%s; exit %d: %s; target: %s" % (bad, p.returncode, p.stdout.strip()[:400], events) if bad else None)
         peer.stop()
@@ -746,36 +816,41 @@ def advertised(caps):
             "fingerprint": {(c, s) for s in able("testTarget", "fingerprint") for c in able("client", "fingerprint")}}
 
 
-def secure_problems(rows, caps, cases, differences, recorded):
+def secure_problems(rows, caps, cases, differences, recorded, tested=None):
     """What keeps the results from being complete: pairs, cases and known differences that are missing or too many, and
     cases with another outcome than without TLS (recorded: {case: {"client > server": outcome}}). With caps None, what the
-    adapters declare is not looked at: the run did that."""
-    for mode, pairs in advertised(caps).items() if caps is not None else ():
+    adapters declare is not looked at: the run did that. tested is for a run with GATE: its pairs, in place of
+    SECURE_PAIRS, which are what the adapters declare. Nothing is recorded for them without TLS."""
+    for mode, pairs in advertised(caps).items() if caps is not None and tested is None else ():
         for p in sorted(pairs ^ set(SECURE_PAIRS[mode])):
             yield "%s > %s, %s: %s" % (*p, mode, "declared, and not in SECURE_PAIRS" if p in pairs else "no longer declared")
     of = lambda r: (r["roles"]["client"], r["roles"]["server"])  # noqa: E731
-    ours = {p for pairs in SECURE_PAIRS.values() for p in pairs}
-    yield from ("%s: a pair that is not in SECURE_PAIRS" % r["id"] for r in rows if of(r) not in ours)
+    wanted_pairs = SECURE_PAIRS if tested is None else tested
+    ours = {p for pairs in wanted_pairs.values() for p in pairs}
+    yield from ("%s: a pair that is not tested" % r["id"] for r in rows if of(r) not in ours)
     for mode, wanted in (("shared-ca", [*cases, *SHARED_CA]), ("fingerprint", list(FINGERPRINT))):
-        yield from functionality.incomplete([r for r in rows if of(r) in SECURE_PAIRS[mode]], wanted, SECURE_PAIRS[mode])
+        yield from functionality.incomplete([r for r in rows if of(r) in wanted_pairs[mode]], wanted, wanted_pairs[mode])
     found = {(*k.split(" > "), rid): o for rid, v in functionality.digest({"implementations": [], "results": rows})["cases"].items() for k, o in v.items()}
     for client, server, rid, *_ in differences:
-        if found.get((client, server, rid)) != "known-difference":
+        if (client, server) in ours and found.get((client, server, rid)) != "known-difference":
             yield "%s, %s > %s: a known difference that was not seen" % (rid, client, server)
-    for (c, s, rid), outcome in sorted(found.items()):
+    for (c, s, rid), outcome in sorted(found.items()) if tested is None else ():
         if rid in cases and outcome != recorded.get(rid, {}).get("%s > %s" % (c, s)):
             yield "%s, %s > %s: %s, and %s without TLS" % (rid, c, s, outcome, recorded.get(rid, {}).get("%s > %s" % (c, s)))
 
 
 def secure(adapters):
     needed = {a for pairs in SECURE_PAIRS.values() for p in pairs for a in p}
-    if needed - set(adapters):
+    if needed - set(adapters) and not GATE:
         raise SystemExit("secure needs %s" % ", ".join(sorted(needed)))
     caps = {a: capabilities(a) for a in adapters}
     results = Results("secure")
     known, cases = table("known-differences.tsv", 6), table("cases.tsv", 4)
     recorded = json.loads((ROOT / "docs" / "functionality" / "results.json").read_text())["cases"]
-    pairs, targets = SECURE_PAIRS["shared-ca"], SECURE_PAIRS["fingerprint"]
+    pairs, targets, tested = SECURE_PAIRS["shared-ca"], SECURE_PAIRS["fingerprint"], None
+    if GATE:  # every pair with it that the adapters declare
+        tested = {mode: sorted(gated(declared)) for mode, declared in advertised(caps).items()}
+        pairs, targets = tested["shared-ca"], tested["fingerprint"]
     (ROOT / "reports").mkdir(exist_ok=True)
     with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool, \
             tempfile.TemporaryDirectory(dir=ROOT / "reports") as tls:
@@ -790,7 +865,7 @@ def secure(adapters):
             jobs[pool.submit(fingerprints, net, results, c, s, n, tls)] = (c, s)
             n += 1
         broken = [(jobs[job], str(job.exception())) for job in concurrent.futures.as_completed(jobs) if job.exception()]
-    problems = list(secure_problems(results.rows, caps, [c[0] for c in cases], table("secure-differences.tsv", 5), recorded))
+    problems = list(secure_problems(results.rows, caps, [c[0] for c in cases], table("secure-differences.tsv", 5), recorded, tested))
     for (c, s), why in broken + [(("all", "all"), p) for p in problems]:
         results.add("harness", {"client": c, "server": s}, "infra-error", time.monotonic(), why)
     return results.finish(caps, floor=20 * len(pairs) + 5 * len(targets))
@@ -863,7 +938,10 @@ def mqtt_cases(net, results, client, server, n, folder):
     mqtt = (start_broker(net, broker, broker_ip, folder), "Net")
     name = start_server(net, server, server_ip, [], mqtt=mqtt)
     peer = Client(net, "%s-client-%d" % (RUN, ip), client, ip, mqtt=mqtt)
-    right, silent = {"adsState": DOC["adsState"], "deviceState": DOC["deviceState"]}, MQTT_CLIENTS[client]
+    # What is known of the server of the release: a client that listens on ams/res has no answer of it, and it makes no
+    # new connection to a broker that was away. Another server has to answer, and to come back.
+    right, beckhoff = {"adsState": DOC["adsState"], "deviceState": DOC["deviceState"]}, server == MQTT_SERVER
+    silent = beckhoff and MQTT_CLIENTS.get(client, False)
 
     def ask(*args):
         p = peer.run(server_ip, "state", ["--timeout-ms", "2000", *args])
@@ -897,7 +975,10 @@ def mqtt_cases(net, results, client, server, n, folder):
         # The packages make no new connection to a broker that was away, so the server is lost until somebody starts it again.
         docker("restart", "-t", "5", broker)
         time.sleep(20)
-        difference("mqtt.broker-restart", start, "no-reconnect.", ask()[0])
+        if beckhoff:
+            difference("mqtt.broker-restart", start, "no-reconnect.", ask()[0])
+        else:
+            results.add("mqtt.broker-restart", roles, "fail" if (bad := ask()[1]) else "pass", start, bad)
         start = time.monotonic()
         docker("restart", "-t", "5", name)
         while (bad := ask()[1]) and time.monotonic() < start + 30:
@@ -945,7 +1026,37 @@ def mqtt_problems(rows, recorded=None):
                 yield "%s, %s: %s, and %s is recorded" % (case, p, outcome, old.get(case, {}).get(p, "nothing"))
 
 
+def mqtt_gate(adapters):
+    """With GATE: every pair with that adapter that the adapters declare, all of them directly, and nothing of what is
+    recorded. Its server has to answer every client on the topic that the client listens on, so there is no relay."""
+    caps = {a: capabilities(a) for a in adapters}
+    results, known = Results("mqtt"), table("mqtt-differences.tsv", 6)
+    able = lambda role: [a for a in adapters if role in caps[a].get("mqtt", [])]  # noqa: E731
+    pairs = gated([(c, s) for s in able("server") for c in able("client")])
+    (ROOT / "reports").mkdir(exist_ok=True)
+    with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool, \
+            tempfile.TemporaryDirectory(dir=ROOT / "reports") as folder:
+        os.chmod(folder, 0o755)
+        address = start_broker(net, RUN + "-broker", BROKER_IP, folder)
+        plan = [(c, s, cases, fx) for c, s in pairs for cases, fx in mqtt_suites() if fx.name in caps[s].get("fixtures", ["baseline"])]
+        jobs = {pool.submit(pair, net, results, caps, c, s, n, cases, known, fx, None, (address, "S%d" % n)): (c, s) for n, (c, s, cases, fx) in enumerate(plan)}
+        for i, (c, s) in enumerate(pairs):
+            jobs[pool.submit(mqtt_cases, net, results, c, s, len(plan) + i, folder)] = (c, s)
+        broken = [(jobs[job], str(job.exception())) for job in concurrent.futures.as_completed(jobs) if job.exception()]
+    problems = []
+    for c, s in pairs:
+        wanted = [case[0] for cases, fx in mqtt_suites() if fx.name in caps[s].get("fixtures", ["baseline"]) for case in cases] + list(MQTT_CASES)
+        rows = [r for r in results.rows if (r["roles"]["client"], r["roles"]["server"]) == (c, s)]
+        problems += functionality.incomplete(rows, wanted, [(c, s)])
+        print("%s > %s: %s" % (c, s, ", ".join("%d %s" % (n, o) for o in interop_result.OUTCOMES if (n := [r["outcome"] for r in rows].count(o)))))
+    for (c, s), why in broken + [(("all", "all"), p) for p in problems]:
+        results.add("harness", {"client": c, "server": s}, "infra-error", time.monotonic(), why)
+    return results.finish(caps, floor=60 * len(pairs))
+
+
 def mqtt(adapters):
+    if GATE:
+        return mqtt_gate(adapters)
     if set(adapters) != MQTT_CLIENTS.keys() | {MQTT_SERVER}:
         raise SystemExit("mqtt needs %s" % ", ".join(sorted(MQTT_CLIENTS.keys() | {MQTT_SERVER})))
     caps = {a: capabilities(a) for a in adapters}
@@ -1023,7 +1134,8 @@ def mqtt_usage(caps):
     yield "usage.mqtt-address", ["client", "state", "--mqtt", "nonsense", *OVER_MQTT[2:], *ADDRESS[2:]]
     yield "usage.mqtt-network", ["client", "state", *OVER_MQTT[:3], "Net/#", *ADDRESS[2:]]
     if caps["roles"]["server"]:
-        yield "usage.server-mqtt-only", ["server"]
+        if "tcp" not in caps:
+            yield "usage.server-mqtt-only", ["server"]
         yield "usage.server-mqtt-with-port", ["server", *OVER_MQTT, "--port", "48898"]
 
 
@@ -1119,7 +1231,7 @@ def smoke_one(net, results, adapter, n, broker):
         case("unsupported.server", lambda: run("server").returncode != 3 and "want exit 3")
         return
 
-    mqtt = (broker, "Smoke") if "mqtt" in caps else None
+    mqtt = (broker, "Smoke") if "mqtt" in caps and "tcp" not in caps else None  # one with both is a server on TCP without the flags
 
     def lifecycle():
         name = start_server(net, adapter, SERVER_IP + n, [], mqtt=mqtt)
@@ -1241,7 +1353,9 @@ def services(net, results, caps, n):
         case("tool.no-command", a, "tool", [], lambda status, doc: (status != 2 or doc) and "want exit 2 and no document")
         case("tool.no-connection", a, "tool", ["--port", "9", "--", "state"], lambda status, doc: status != 6 and "got %d %s" % (status, doc))
     for a in logs:
-        case("log.no-logger", a, "log-messages", ["--target-port", "100", "--count", "1", "--timeout-ms", "1000"], lambda status, doc: status != 4 and "got %d %s" % (status, doc))
+        # No message comes. A client that reads the answer of the router to its subscription has that: no such port.
+        case("log.no-logger", a, "log-messages", ["--target-port", "100", "--count", "1", "--timeout-ms", "1000"],
+             lambda status, doc: status != 4 and (status != 1 or doc["error"]["adsError"] != 6) and "got %d %s" % (status, doc))
 
     for a in routes:
         args = ["--target-port", "10000", "--route", "MQTT:broker.example:Net", "--switch"]
@@ -1276,6 +1390,8 @@ def main(argv):
         if os.environ.get("REQUIRE_SCHEMA"):
             raise SystemExit("REQUIRE_SCHEMA is set, but there is no jsonschema package")
         print("note: no jsonschema package, documents are not checked against schemas/")
+    if GATE and GATE not in argv[1:]:
+        raise SystemExit("GATE is %s, which is not among the adapters" % GATE)
     return {"smoke": smoke, "matrix": matrix, "secure": secure, "mqtt": mqtt}[argv[0]](argv[1:])
 
 

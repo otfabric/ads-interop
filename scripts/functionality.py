@@ -66,6 +66,28 @@ def incomplete(rows, cases, pairs):
         + [(k, "no such case or pair") for k in seen.keys() - want.keys()] + [(k, "%d results" % n) for k, n in seen.items() if n > 1]))
 
 
+def own_implementations(root=ROOT):
+    """The adapters of versions.yaml that are OT Fabric's own stack, and so no references."""
+    names, inside = [], False
+    for line in (root / "versions.yaml").read_text(encoding="utf-8").splitlines():
+        if not line.startswith((" ", "#")) and line.strip():
+            inside = line.startswith("own_implementations:")
+        elif inside and (m := re.fullmatch(r"  ([a-z0-9-]+):", line.split("#")[0].rstrip())):
+            names.append(m.group(1))
+    return names
+
+
+def not_evidence(results, own):
+    """Why results are no evidence for the matrix: they were taken for one implementation that is not a reference, or
+    one of our own is in them. Such a run shows that a stack agrees with the references, for its own maintainers; it
+    never adds to what the references confirm among each other."""
+    if results.get("gate"):
+        yield "the results are those of a run for %s only (gate), not of the references among each other" % results["gate"]
+    for i in results.get("implementations", []):
+        if i["name"] in own:
+            yield "%s (%s) is our own stack and no reference: its results are never recorded" % (i["name"], i.get("upstream", "?"))
+
+
 def every_pair(capabilities):
     return [(c, s) for c, a in sorted(capabilities.items()) if "clientOperations" in a for s, b in sorted(capabilities.items()) if "serverOperations" in b]
 
@@ -642,7 +664,7 @@ def main(argv):
         results = read_json(path)
         fixtures = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "fixtures").glob("*/fixture.json"))}
         new = digest(results, read_json(path.with_name("capabilities.json")), fixtures)
-        bad = list(incomplete(results["results"], every_case(ROOT), every_pair(new["capabilities"])))
+        bad = list(not_evidence(results, own_implementations())) + list(incomplete(results["results"], every_case(ROOT), every_pair(new["capabilities"])))
         if argv[0] == "record":
             bad += interop_result.problems(results)
             if not bad:

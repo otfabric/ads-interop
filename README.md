@@ -62,6 +62,10 @@ The notes of every [release](https://github.com/otfabric/ads-interop/releases) h
 
 Never point a client at a real device: see [SECURITY.md](SECURITY.md).
 
+## OT Fabric's own stack
+
+`ghcr.io/otfabric/ads-interop-otfabric` is [go-ads](https://github.com/otfabric/go-ads) behind the same contract, client and server, so you can test your stack against ours the way we test ours against yours. Despite the name it shares with the reference images, it is **not an independent implementation** and not part of a release of this repository: its tags are go-ads versions, it is not in `manifest.json`, and no result with it is in the tables below or in the [functionality matrix](docs/FUNCTIONALITY.md). See [own/go-ads/README.md](own/go-ads/README.md).
+
 ## Results
 
 `make matrix` runs 291 cases for every client against every server. CI runs the same matrix on both architectures for every change, and compares each outcome with the recorded one. Passes and known differences, by server:

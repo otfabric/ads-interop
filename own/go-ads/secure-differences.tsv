@@ -1,0 +1,2 @@
+# What a client does with Secure ADS that another one refuses, as tests/secure-differences.tsv: client, server, case, id, evidence.
+adslib	otfabric	secure.name-of-the-server	adslib-ignores-the-name	https://github.com/Beckhoff/ADS/blob/86429369ae9ab01c51ab12c551fb72a7a7caa398/AdsLib/standalone/TlsSocket.cpp

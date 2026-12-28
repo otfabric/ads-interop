@@ -44,8 +44,9 @@ def digest(values):
 class Bench:
     """One client and one server. run(operation, *flags) gives the exit status and the document."""
 
-    def __init__(self, run):
+    def __init__(self, run, denied=ACCESS_DENIED):
         self.run = run
+        self.denied = denied  # the ADS error for a write to what the program has; another one is a known difference
 
     def ok(self, operation, *flags):
         status, doc = self.run(operation, *flags)
@@ -235,7 +236,7 @@ def protected(b):
             for operation, where in (("write", ("--symbol", path)), ("write-raw", address)):
                 status, doc = b.run(operation, *where, *data)
                 # The package refuses some addresses itself, with an error of its own.
-                if status != 1 or (doc["error"]["adsError"] != ACCESS_DENIED and (operation == "write" or path in ("Main.active", "Main.log"))):
+                if status != 1 or (doc["error"]["adsError"] != b.denied and (operation == "write" or path in ("Main.active", "Main.log"))):
                     raise Failed("%s of %s: exit %d: %s" % (operation, path, status, doc))
             if path.startswith("Main.") and typ.startswith("ST_"):
                 end = 0

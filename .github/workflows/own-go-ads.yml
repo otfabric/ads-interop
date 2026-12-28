@@ -1,0 +1,208 @@
+name: Own stack (go-ads)
+run-name: "Build ads-interop-otfabric from the latest go-ads, by @${{ github.actor }} on ${{ github.ref_name }}"
+
+# Manual only. Builds ghcr.io/otfabric/ads-interop-otfabric from the latest
+# go-ads release, tests it against the contract and against the reference
+# images of the latest harness release and, when run from main, publishes it
+# as :<go-ads version> and :latest.
+#
+# Nothing is committed, and nothing else waits for this: no pin to bump, no
+# release, no schedule. So no release loop can form (own/go-ads/README.md).
+# The harness Release workflow and manifest.json do not contain this image,
+# and its results are never recorded in the functionality matrix: they say
+# "independent": false and "gate": "otfabric".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: own-go-ads
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/otfabric/ads-interop-otfabric
+  BASE_REGISTRY: mirror.gcr.io/library
+  UPSTREAM_REPOSITORY: https://github.com/otfabric/go-ads.git
+
+jobs:
+  version:
+    name: Resolve versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      upstream: ${{ steps.version.outputs.upstream }}
+      revision: ${{ steps.version.outputs.revision }}
+      mqtt: ${{ steps.version.outputs.mqtt }}
+      harness: ${{ steps.version.outputs.harness }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: version
+        name: The latest go-ads, and the harness release to test against
+        env:
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref_name }}
+        run: |
+          latest() {  # the highest vX.Y.Z among the tags with a prefix
+            git ls-remote --tags --refs "${UPSTREAM_REPOSITORY}" "$1v[0-9]*" \
+              | sed "s,.*refs/tags/$1,," | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1
+          }
+          upstream=$(latest "")
+          [ -n "${upstream}" ] || { echo "::error::no go-ads release found"; exit 1; }
+          # The module for ADS over MQTT is in a directory of the same repository, with releases of its own.
+          mqtt=$(latest "adsmqtt/")
+          [ -n "${mqtt}" ] || { echo "::error::no release of go-ads/adsmqtt found"; exit 1; }
+          # An annotated tag has a peeled line, with the commit.
+          revision=$(git ls-remote --tags "${UPSTREAM_REPOSITORY}" "refs/tags/${upstream}^{}" | cut -f1)
+          [ -n "${revision}" ] || revision=$(git ls-remote --tags "${UPSTREAM_REPOSITORY}" "refs/tags/${upstream}" | cut -f1)
+          harness=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+          [ -n "${harness}" ] || { echo "::error::no harness release found"; exit 1; }
+          if [ "${REF}" = "main" ]; then publish="yes: ${IMAGE}:${upstream} and ${IMAGE}:latest"; else publish="no: not run from main"; fi
+          {
+            echo "upstream=${upstream}"
+            echo "revision=${revision}"
+            echo "mqtt=${mqtt}"
+            echo "harness=${harness}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "## Versions"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| go-ads (latest release) | \`${upstream}\` |"
+            echo "| go-ads commit | \`${revision}\` |"
+            echo "| go-ads/adsmqtt (latest release) | \`${mqtt}\` |"
+            echo "| Image tag | \`${upstream}\` |"
+            echo "| Reference images (latest harness release) | \`${harness}\` |"
+            echo "| This repository | \`${REF}\` at \`${SHA}\` |"
+            echo "| Publish | ${publish} |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build, test (${{ matrix.arch }})
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      VERSION: ${{ needs.version.outputs.harness }}
+      UPSTREAM: ${{ needs.version.outputs.upstream }}
+      REVISION: ${{ needs.version.outputs.revision }}
+      MQTT: ${{ needs.version.outputs.mqtt }}
+      LOCAL: ghcr.io/otfabric/ads-interop-otfabric:ci
+      REQUIRE_SCHEMA: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema==4.26.0
+
+      # The build runs gofmt, go vet and the unit tests with the race detector.
+      - name: Build from go-ads ${{ needs.version.outputs.upstream }}
+        run: |
+          scripts/retry.sh make -f own/go-ads/Makefile image IMAGE="${LOCAL}" BASE_REGISTRY="${BASE_REGISTRY}" \
+            UPSTREAM_VERSION="${UPSTREAM}" UPSTREAM_SHA="${REVISION}" UPSTREAM_MQTT_VERSION="${MQTT}"
+
+      - name: What was built
+        run: |
+          docker run --rm "${LOCAL}" print-capabilities > capabilities.json
+          {
+            echo "## ${{ matrix.arch }}"
+            echo
+            jq -r '"- adapter \(.adapterVersion), upstream \(.upstream.name) \(.upstream.version), commit `\(.upstream.revision)`, independent engine: \(.upstream.independentEngine)"' capabilities.json
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$(jq -r '.upstream.version' capabilities.json)" = "${UPSTREAM#v}" ] || { echo "::error::the image does not report go-ads ${UPSTREAM}"; exit 1; }
+          [ "$(jq -r '.upstream.revision' capabilities.json)" = "${REVISION}" ] || { echo "::error::the image does not report commit ${REVISION}"; exit 1; }
+          [ "$(jq -r '.upstream.independentEngine' capabilities.json)" = "false" ] || { echo "::error::the image claims an independent engine"; exit 1; }
+
+      - name: Pull the reference images of ${{ needs.version.outputs.harness }}
+        run: scripts/retry.sh make -f own/go-ads/Makefile references
+
+      # The tests are those of this commit, with the tables of own/go-ads that belong to them; the references are
+      # those of the release. Only the pairs with this image run (GATE), so nothing here judges a reference.
+      - name: The contract
+        run: make -f own/go-ads/Makefile smoke IMAGE="${LOCAL}" BASE_REGISTRY="${BASE_REGISTRY}"
+      - name: With every reference in both roles, and with itself
+        run: make -f own/go-ads/Makefile interop IMAGE="${LOCAL}"
+      - name: Secure ADS
+        run: make -f own/go-ads/Makefile secure IMAGE="${LOCAL}"
+      - name: ADS over MQTT
+        run: make -f own/go-ads/Makefile mqtt IMAGE="${LOCAL}" BASE_REGISTRY="${BASE_REGISTRY}"
+
+      - name: Results
+        if: always()
+        run: |
+          {
+            echo
+            echo "Not independent evidence: every pair has go-ads on one side or on both."
+            echo
+            echo "| Run | pass | known difference | unsupported | not tested | fail | infra-error |"
+            echo "|---|---|---|---|---|---|---|"
+            for run in smoke matrix secure mqtt; do
+              [ -f "reports/gate/${run}/results.json" ] || continue
+              jq -r --arg run "${run}" '.summary | "| \($run) | \(.pass) | \(.["known-difference"]) | \(.unsupported) | \(.["not-tested"]) | \(.fail) | \(.["infra-error"]) |"' "reports/gate/${run}/results.json"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload documents
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: own-go-ads-documents-${{ matrix.arch }}
+          path: reports/gate/
+          if-no-files-found: ignore
+
+      - name: Push the tested image as <version>-<arch>
+        if: github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCH: ${{ matrix.arch }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
+          docker tag "${LOCAL}" "${IMAGE}:${UPSTREAM}-${ARCH}"
+          scripts/retry.sh docker push --quiet "${IMAGE}:${UPSTREAM}-${ARCH}"
+
+  publish:
+    name: Publish ${{ needs.version.outputs.upstream }} and latest
+    needs: [version, build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      UPSTREAM: ${{ needs.version.outputs.upstream }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Join the architectures
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
+          scripts/retry.sh docker buildx imagetools create --tag "${IMAGE}:${UPSTREAM}" --tag "${IMAGE}:latest" \
+            "${IMAGE}:${UPSTREAM}-amd64" "${IMAGE}:${UPSTREAM}-arm64"
+          digest=$(scripts/retry.sh docker buildx imagetools inspect "${IMAGE}:${UPSTREAM}" --format '{{.Manifest.Digest}}')
+          {
+            echo "## Published"
+            echo
+            echo "- \`${IMAGE}:${UPSTREAM}\`"
+            echo "- \`${IMAGE}:latest\`"
+            echo "- \`${IMAGE}@${digest}\`"
+          } | tee -a "$GITHUB_STEP_SUMMARY"

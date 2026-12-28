@@ -58,10 +58,13 @@ unittests: ## Tests of the scripts
 
 # REQUIREMENTS.md R1. The pattern is split so that this file does not match itself.
 CONSUMER := go-a[d]s|adsct[l]
-consumer-check: ## Nothing but documentation names a library under test
-	@for d in adapters fixtures schemas scripts tests compose.yaml versions.yaml Makefile; do \
+consumer-check: ## Nothing but documentation names a library under test; own/ and its entry in versions.yaml are the exception
+	@for d in adapters fixtures schemas scripts tests compose.yaml Makefile; do \
 		[ ! -e $$d ] || ! grep -rInE '$(CONSUMER)' $$d || { echo "consumer-specific reference found (REQUIREMENTS.md R1)"; exit 1; }; \
 	done
+	@! awk '/^[^ #]/ { own = /^own_implementations:/ } !own && !/^#/' versions.yaml | grep -nE '$(CONSUMER)' \
+		|| { echo "consumer-specific reference found in versions.yaml outside own_implementations (REQUIREMENTS.md R1)"; exit 1; }
+	@echo "ok   nothing names a library under test"
 
 lint: ## shellcheck
 	@$(SHELLCHECK) scripts/*.sh adapters/*/*.sh

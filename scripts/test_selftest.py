@@ -4,10 +4,13 @@
 hand, and of how scripts/selftest.py reads cases and judges answers."""
 
 import json
+import os
 import subprocess
 import re
+import tempfile
 import time
 import unittest
+from pathlib import Path
 
 import fixture
 import selftest
@@ -345,6 +348,134 @@ class SecureEvidence(unittest.TestCase):
             ("secure.name-of-the-server", NET, 4, pin, False, False),
         ]:
             self.assertEqual(selftest.judge_client(rid, client, status, doc, answered) is None, good, (rid, client, doc))
+
+
+class Gate(unittest.TestCase):
+    """A run for one adapter that is not of a release: its image, its pairs, and its own tables."""
+
+    OWN = "otfabric"
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.addCleanup(lambda env=dict(os.environ): (os.environ.clear(), os.environ.update(env)))
+        self.addCleanup(setattr, selftest, "GATE", selftest.GATE)
+        os.environ["GATE_TABLES"] = self.folder.name
+
+    def write(self, name, *rows):
+        (Path(self.folder.name) / name).write_text("# a comment\n" + "".join("\t".join(r) + "\n" for r in rows))
+
+    def test_image(self):
+        os.environ.pop("ADAPTER_IMAGE_ads_rs", None)
+        self.assertEqual(selftest.image("ads-rs"), "%s/ads-interop-ads-rs:%s" % (selftest.REGISTRY, selftest.VERSION))
+        os.environ["ADAPTER_IMAGE_ads_rs"] = "example.test/one:two"
+        self.assertEqual(selftest.image("ads-rs"), "example.test/one:two")
+        self.assertEqual(selftest.image("adslib"), "%s/ads-interop-adslib:%s" % (selftest.REGISTRY, selftest.VERSION))
+
+    def test_pairs(self):
+        pairs = [(c, s) for c in (NET, ADSLIB, self.OWN) for s in (NET, self.OWN)]
+        self.assertEqual(selftest.gated(pairs), pairs)
+        selftest.GATE = self.OWN
+        self.assertEqual(selftest.gated(pairs), [(NET, self.OWN), (ADSLIB, self.OWN), (self.OWN, NET), (self.OWN, self.OWN)])
+
+    def test_tables(self):
+        before = selftest.table("known-differences.tsv", 6)
+        row = [self.OWN, NET, "state", "status=1", "an-id", "https://example.test/evidence"]
+        self.write("known-differences.tsv", row)
+        self.assertEqual(selftest.table("known-differences.tsv", 6), before + [row])
+        self.assertEqual(selftest.table("cases.tsv", 4), [r for r in selftest.table("cases.tsv", 4)])  # no such file there
+        self.write("known-differences.tsv", row[:5])
+        with self.assertRaises(SystemExit):
+            selftest.table("known-differences.tsv", 6)
+        del os.environ["GATE_TABLES"]
+        self.assertEqual(selftest.table("known-differences.tsv", 6), before)
+
+    def test_what_is_said(self):
+        case = "secure.client-of-another-ca"
+        self.assertIn("UnknownCert", selftest.says("router", case, NET, NET))
+        self.assertIsNone(selftest.says("router", case, NET, self.OWN))  # the words of another server are not its words
+        self.assertIsNone(selftest.says("client", case, self.OWN, NET))
+        self.assertIn("not trusted", selftest.says("client", "secure.server-of-another-ca", NET, self.OWN))  # a client says the same to all
+        self.write("secure-says.tsv", ["router", "*", self.OWN, case, "bad certificate"], ["client", self.OWN, "*", case, "refused"])
+        self.assertEqual(selftest.says("router", case, ADSLIB, self.OWN), "bad certificate")
+        self.assertEqual(selftest.says("client", case, self.OWN, NET), "refused")
+        self.assertIn("UnknownCert", selftest.says("router", case, NET, NET))
+        self.write("secure-says.tsv", ["router", "*", self.OWN, case])
+        with self.assertRaises(SystemExit):
+            selftest.says("router", case, NET, self.OWN)
+
+    def test_refusal_by_another_server(self):
+        netid, case = SecureEvidence.ID, "secure.client-of-another-ca"
+        refused = SecureEvidence.router(reason="tls: bad certificate")
+        self.assertIsNotNone(selftest.judge_router(case, NET, netid, [refused], False, self.OWN))  # nothing shows why
+        self.write("secure-says.tsv", ["router", "*", self.OWN, case, "bad certificate"])
+        self.assertIsNone(selftest.judge_router(case, NET, netid, [refused], False, self.OWN))
+        self.assertIsNotNone(selftest.judge_router(case, NET, netid, [SecureEvidence.router(reason="closed")], False, self.OWN))
+        self.assertIsNotNone(selftest.judge_router(case, NET, netid, [], False, self.OWN))
+        self.assertIsNotNone(selftest.judge_router(case, NET, netid, [refused], False))  # the server of the release says more
+
+    def test_refusal_before_the_certificate(self):
+        case, netid = "fingerprint.another", SecureEvidence.ID
+        probe = SecureEvidence.seen("", False, False, "0.0.0.0.1.1", 0)
+        self.assertFalse(selftest.refuses_early(case, self.OWN, ADSLIB))
+        self.assertIsNotNone(selftest.judge_target(case, netid, [probe]))
+        self.write("secure-says.tsv", ["client-early", self.OWN, "*", case, "has the fingerprint"])
+        self.assertTrue(selftest.refuses_early(case, self.OWN, ADSLIB))
+        self.assertFalse(selftest.refuses_early(case, NET, ADSLIB))
+        self.assertFalse(selftest.refuses_early("fingerprint.not-allowed", self.OWN, ADSLIB))
+        self.assertEqual(selftest.says("client", case, self.OWN, ADSLIB), "has the fingerprint")  # its words are what counts then
+        self.assertIsNone(selftest.judge_target(case, netid, [probe], True))
+        self.assertIsNotNone(selftest.judge_target(case, netid, [], True))  # it never came
+        self.assertIsNotNone(selftest.judge_target(case, netid, [probe, SecureEvidence.seen(source=netid, requests=1)], True))
+        self.assertIsNotNone(selftest.judge_target("fingerprint.not-allowed", netid, [probe], True))  # only for that case
+
+    def test_udp_is_not_tested_over_a_connection(self):
+        caps = {"x": {"clientOperations": ["identify", "state"]}, "y": {"serverOperations": ["identify", "state"]}}
+        ask = lambda operation, connection=None: selftest.why_not("a", operation, "x", "y", caps, selftest.BASELINE, set(), connection)  # noqa: E731
+        self.assertIsNone(ask("identify"))
+        self.assertIsNone(ask("state", "Secure ADS"))
+        self.assertEqual(ask("identify", "Secure ADS")[0], "not-tested")
+
+    def test_scenario_difference(self):
+        def run(operation, *flags):
+            return 1, {"error": {"adsError": 1796}}
+        self.assertEqual(transactions.Bench(run).denied, transactions.ACCESS_DENIED)
+        self.assertEqual(transactions.Bench(run, 1796).denied, 1796)
+
+    def test_certificate_not_given(self):
+        netid = SecureEvidence.ID
+        named, unnamed = SecureEvidence.router(True, None, netid, "CN=client"), SecureEvidence.router(True, None, netid, None)
+        self.assertIsNone(selftest.judge_router("secure.trusted", NET, netid, [named], True, self.OWN))
+        self.assertIsNotNone(selftest.judge_router("secure.trusted", NET, netid, [unnamed], True, self.OWN))
+        self.write("not-given.tsv", [self.OWN, "connection", "certificate"])
+        self.assertIsNone(selftest.judge_router("secure.trusted", NET, netid, [unnamed], True, self.OWN))
+        self.assertIsNotNone(selftest.judge_router("secure.trusted", NET, netid, [named], True, self.OWN))  # then it is null
+        self.assertIsNotNone(selftest.judge_router("secure.trusted", NET, netid, [unnamed], True, NET))
+        self.assertIsNotNone(selftest.judge_router("secure.trusted", NET, netid, [{**unnamed, "netId": "192.0.2.9.1.1"}], True, self.OWN))
+
+    def test_secure_pairs_are_the_declared_ones(self):
+        tested = {"shared-ca": [(self.OWN, NET), (NET, self.OWN)], "fingerprint": [(self.OWN, ADSLIB)]}
+        rows = [{"id": "secure." + rid, "roles": {"client": c, "server": s}, "outcome": "pass"}
+                for mode, cases in (("shared-ca", ["a", *selftest.SHARED_CA]), ("fingerprint", selftest.FINGERPRINT)) for c, s in tested[mode] for rid in cases]
+        problems = lambda rows, differences=(): list(selftest.secure_problems(rows, {}, ["a"], differences, {}, tested))  # noqa: E731
+        self.assertEqual(problems(rows), [])  # nothing is recorded for them without TLS, and nothing is compared
+        self.assertTrue(any("no result" in p for p in problems(rows[1:])))
+        self.assertTrue(any("not tested" in p for p in problems(rows + [{"id": "secure.a", "roles": {"client": NET, "server": NET}, "outcome": "pass"}])))
+        # A known difference of a pair that did not run is not missed; one of a pair that ran is.
+        self.assertEqual(problems(rows, [[ADSLIB, NET, "secure.name-of-the-server", "id", "evidence"]]), [])
+        self.assertTrue(any("was not seen" in p for p in problems(rows, [[self.OWN, NET, "secure.trusted", "id", "evidence"]])))
+
+    def test_smoke_of_a_server_on_tcp_and_mqtt(self):
+        ids = lambda caps: [i for i, _ in selftest.mqtt_usage(caps)]  # noqa: E731
+        roles = {"roles": {"client": True, "server": True}, "mqtt": ["client", "server"]}
+        self.assertIn("usage.server-mqtt-only", ids(roles))
+        self.assertNotIn("usage.server-mqtt-only", ids({**roles, "tcp": True}))  # "server" alone is its server on TCP
+        self.assertIn("usage.server-mqtt-with-port", ids({**roles, "tcp": True}))
+
+    def test_needs_the_adapter(self):
+        selftest.GATE = self.OWN
+        with self.assertRaises(SystemExit):
+            selftest.main(["matrix", NET, ADSLIB])
 
 
 if __name__ == "__main__":

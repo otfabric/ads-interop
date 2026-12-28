@@ -258,3 +258,11 @@ Defects and limits of a client:
 - **`plc4x-no-error-number`**: when one item of a sum command fails, the driver gives no ADS error for any of them.
 
 Seen as well, with a client that is not an adapter: the .NET server keeps the notifications of a client whose connection closed, and sends them to the next connection from the same AMS address. A consumer should delete its notifications, and ignore handles it does not know.
+
+## OT Fabric's own stack
+
+`ghcr.io/otfabric/ads-interop-otfabric` is go-ads behind the same contract ([own/go-ads/README.md](../own/go-ads/README.md)). It is no reference, and nothing on this page counts it:
+
+- No table above has it, and no number. Its results are in `reports/gate/` of a run of `own/go-ads/Makefile`, they say `"gate": "otfabric"` and `"independent": false`, and `scripts/functionality.py record` refuses them.
+- A pair with it is never one of the pairs of independent implementations of the [functionality matrix](FUNCTIONALITY.md). What it passes against itself is at most the letter O there, and what it passes against a reference is evidence about go-ads, which go-ads records in its own repository.
+- Its known differences are apart from the tables of `tests/`, in `own/go-ads/`, with the same columns. Where a reference does with it what it does with another server, the line has the id of this page.

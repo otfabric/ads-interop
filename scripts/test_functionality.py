@@ -224,6 +224,19 @@ class Case(unittest.TestCase):
         self.assertIn("no such", "".join(functionality.incomplete(rows + [{**rows[0], "id": "matrix.c"}], cases, pairs)))
         self.assertIn("lists of cases", "".join(functionality.incomplete(rows, ["a", "a", "b"], pairs)))
 
+    def test_own_results_are_no_evidence(self):
+        own = functionality.own_implementations()
+        self.assertEqual(own, ["otfabric"])
+        # A wrapper around a reference says independent false too, and is recorded: it is in the lists of a release.
+        references = [{"name": "x", "upstream": "X", "independent": True}, {"name": "w", "upstream": "W", "independent": False}]
+        self.assertEqual(list(functionality.not_evidence({"implementations": references}, own)), [])
+        self.assertIn("gate", "".join(functionality.not_evidence({"gate": "x", "implementations": references}, own)))
+        bad = list(functionality.not_evidence({"implementations": references + [{"name": "otfabric", "upstream": "Y", "independent": False}]}, own))
+        self.assertEqual(len(bad), 1)
+        self.assertIn("otfabric (Y) is our own stack", bad[0])
+        # Nor is it among the implementations that the pages count as references with an adapter.
+        self.assertNotIn("otfabric", functionality.Matrix().adapters)
+
     def test_record_has_every_outcome(self):
         m = functionality.Matrix()
         cases = functionality.every_case(functionality.ROOT)

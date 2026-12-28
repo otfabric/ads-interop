@@ -1,0 +1,3 @@
+# What the own stack does not give, as tests/not-given.tsv has it for the references: adapter, operation, field.
+# The server of go-ads tells that a Secure ADS connection was accepted, and not with which certificate (README.md).
+otfabric	connection	certificate
