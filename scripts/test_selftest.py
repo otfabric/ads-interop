@@ -4,6 +4,7 @@
 hand, and of how scripts/selftest.py reads cases and judges answers."""
 
 import json
+import subprocess
 import re
 import time
 import unittest
@@ -62,6 +63,25 @@ class Judge(unittest.TestCase):
         self.assertEqual(self.judged(known, 4, late), ("known-difference", True))
         for status, out in [(0, late), (1, late), (4, ""), (4, late.replace('"write"', '"read"')), (4, late.replace('"a"', '"b"')), (0, good)]:
             self.assertEqual(self.judged(known, status, out), ("fail", False), out)
+
+    def test_until_seen(self):
+        """A difference that is a race is looked for more than once, each time from the same value; no other one is."""
+        def reply(status, out=""):
+            return subprocess.CompletedProcess([], status, out)
+        good, lost = reply(0, answer({"data": "01"})), reply(4)
+        race, other = (["a", "b", "x", "timeout", name, "-"] for name in ("first-sample-before-the-handle", "why"))
+        for difference, back, answers, want, asked in [
+            (race, 0, [lost], lost, 1), (race, 0, [good, good, lost], lost, 3), (race, 0, [good] * 9, good, selftest.ATTEMPTS),
+            (race, 4, [good, good], None, 1), (other, 0, [good, lost], good, 1), (None, 0, [good, lost], good, 1),
+        ]:
+            calls, left = [], list(answers)
+
+            def run(operation, args):
+                calls.append(operation)
+                return reply(back, "put back") if operation == "write" else left.pop(0)
+            got = selftest.until_seen(run, "read", [], (0, {"data": "01"}, None), difference, "a")
+            self.assertEqual(calls, (["read", "write"] * 9)[:2 * asked - (want is not None)])
+            self.assertEqual(got.stdout if want is None else got, "put back" if want is None else want)
 
     def test_mismatch(self):
         error = {"code": "ads-error", "adsError": 1808, "message": "no"}

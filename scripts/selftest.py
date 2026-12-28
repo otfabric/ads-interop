@@ -431,6 +431,27 @@ def judge(results, rid, roles, start, want, difference, operation, status, stdou
     return False
 
 
+# Differences that depend on which of two messages is faster, with what puts the value back. A pass
+# says nothing about them: their case is repeated until they are seen, and fails when they are not.
+RACES = {"first-sample-before-the-handle": ("write", ["--symbol", "Main.watched", "--data", "0a00"])}
+ATTEMPTS = 5
+
+
+def until_seen(run, operation, args, want, difference, client, fx=BASELINE):
+    """The first answer that is not the expected one, or the last of ATTEMPTS."""
+    p = run(operation, args)
+    if not difference or difference[4] not in RACES:
+        return p
+    for _ in range(ATTEMPTS - 1):
+        if mismatch(want, operation, client, p.returncode, p.stdout, fx):
+            break
+        back = run(*RACES[difference[4]])  # else the case would wait for a change that is none
+        if back.returncode:
+            return back
+        p = run(operation, args)
+    return p
+
+
 def pair(net, results, caps, client, server, n, cases, known, fx, tls=None, mqtt=None, network=None):
     """Runs the cases of a table. With mqtt, the client is in the network that network says, or in that of the server."""
     ip, server_ip = CLIENT_IP + n, SERVER_IP + n
@@ -445,10 +466,11 @@ def pair(net, results, caps, client, server, n, cases, known, fx, tls=None, mqtt
             not_done.add(rid)
             results.add(rid, roles, cannot[0], start, cannot[1])
             continue
+        difference = next((k for k in known if k[0] == client and k[1] == server and re.fullmatch(k[2], rid)), None)
         if rid == "error.timeout":
             docker("pause", name)
         try:
-            p = peer.run(server_ip, operation, arguments(args, fx))
+            p = until_seen(lambda *a: peer.run(server_ip, *a), operation, arguments(args, fx), expected(expectation, fx), difference, client, fx)
         except subprocess.TimeoutExpired:
             results.add(rid, roles, "fail", start, "still running after 60 s")
             continue
@@ -456,7 +478,6 @@ def pair(net, results, caps, client, server, n, cases, known, fx, tls=None, mqtt
             results.add(rid, roles, "infra-error", start, p.stderr.strip()[-300:] or "docker exit %d" % p.returncode)
             continue
         typ = value_of(expectation, fx)[0] if expectation.startswith("value:") else None
-        difference = next((k for k in known if k[0] == client and k[1] == server and re.fullmatch(k[2], rid)), None)
         reproduced = judge(results, rid, roles, start, expected(expectation, fx), difference, operation, p.returncode, p.stdout, fx, typ)
         if reproduced and expected(difference[3], fx)[0]:
             not_done.add(rid)  # so <case>-readback has nothing to read
