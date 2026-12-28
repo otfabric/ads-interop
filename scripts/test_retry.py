@@ -5,6 +5,7 @@
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -57,6 +58,16 @@ class Retry(unittest.TestCase):
         done, requests = self.fetch(404)
         self.assertNotEqual(done.returncode, 0)
         self.assertEqual((done.stdout, requests), ("", 1))
+
+    def test_a_wrong_checksum(self):
+        """A download with another checksum is fetched again, and never accepted: it stays an error."""
+        script = 'echo x >> "$1"; [ $(wc -l < "$1") -ge "$2" ] || { echo "ERROR: digest mismatch sha256:aa: sha256:0d" >&2; exit 1; }'
+        for good_at, code, runs in [(2, 0, 2), (9, 1, 3)]:
+            with self.subTest(good_at), tempfile.TemporaryDirectory() as tmp:
+                count = Path(tmp) / "count"
+                done = subprocess.run([RETRY, "sh", "-c", script, "sh", str(count), str(good_at)],
+                                      env={**os.environ, "RETRY_ATTEMPTS": "3", "RETRY_DELAY": "0"}, capture_output=True, text=True, timeout=60)
+                self.assertEqual((done.returncode, len(count.read_text().splitlines())), (code, runs), done.stderr)
 
 
 if __name__ == "__main__":
