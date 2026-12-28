@@ -64,24 +64,32 @@ class Judge(unittest.TestCase):
         for status, out in [(0, late), (1, late), (4, ""), (4, late.replace('"write"', '"read"')), (4, late.replace('"a"', '"b"')), (0, good)]:
             self.assertEqual(self.judged(known, status, out), ("fail", False), out)
 
-    def test_until_seen(self):
-        """A difference that is a race is looked for more than once, each time from the same value; no other one is."""
+    def test_race(self):
+        """A race may give either answer, and the row says how often each came. Any other answer is a failure."""
         def reply(status, out=""):
             return subprocess.CompletedProcess([], status, out)
-        good, lost = reply(0, answer({"data": "01"})), reply(4)
-        race, other = (["a", "b", "x", "timeout", name, "-"] for name in ("first-sample-before-the-handle", "why"))
-        for difference, back, answers, want, asked in [
-            (race, 0, [lost], lost, 1), (race, 0, [good, good, lost], lost, 3), (race, 0, [good] * 9, good, selftest.ATTEMPTS),
-            (race, 4, [good, good], None, 1), (other, 0, [good, lost], good, 1), (None, 0, [good, lost], good, 1),
+        good, wrong = reply(0, answer({"data": "01"})), reply(0, answer({"data": "02"}))
+        lost = reply(4, answer(error={"code": "timeout", "adsError": None, "message": "no"}))
+        back, not_back = reply(0, answer({}, operation="write")), reply(4, answer(error={"code": "timeout", "adsError": None, "message": "no"}, operation="write"))
+        difference = ["a", "b", "x", "timeout", "first-sample-before-the-handle", "https://example.com"]
+        for write, answers, outcome, reason in [
+            (back, [lost] * 5, "known-difference", "timeout in 5 of 5 attempts, the expected answer in 0"),
+            (back, [good, lost, good, good, lost], "known-difference", "timeout in 2 of 5 attempts, the expected answer in 3"),
+            (back, [good] * 5, "pass", "timeout in 0 of 5 attempts, the expected answer in 5"),
+            (back, [good, lost, wrong], "fail", "attempt 3: .+"),
+            (back, [good, reply(1, "")], "fail", "attempt 2: .+"),
+            (not_back, [good], "fail", "attempt 2, the value before it: .+"),
         ]:
-            calls, left = [], list(answers)
+            results, calls, left = selftest.Results("mqtt"), [], list(answers)
 
             def run(operation, args):
                 calls.append(operation)
-                return reply(back, "put back") if operation == "write" else left.pop(0)
-            got = selftest.until_seen(run, "read", [], (0, {"data": "01"}, None), difference, "a")
-            self.assertEqual(calls, (["read", "write"] * 9)[:2 * asked - (want is not None)])
-            self.assertEqual(got.stdout if want is None else got, "put back" if want is None else want)
+                return write if operation == "write" else left.pop(0)
+            seen = selftest.race(results, "x.y", {"client": "a", "server": "b"}, 0, run, "read", [], (0, {"data": "01"}, None), difference)
+            row = results.rows[0]
+            self.assertEqual((row["outcome"], seen, "waiver" in row, bool(results.waivers)), (outcome, *[outcome == "known-difference"] * 3))
+            self.assertRegex(row["reason"], "^%s$" % reason)
+            self.assertEqual((calls, left), ((["read", "write"] * 5)[:len(calls)], []))
 
     def test_mismatch(self):
         error = {"code": "ads-error", "adsError": 1808, "message": "no"}

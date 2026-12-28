@@ -413,6 +413,12 @@ def why_not(rid, operation, client, server, caps, fx, not_done):
     return None
 
 
+def waive(results, client, difference, reproduced):
+    name = "%s.%s" % (difference[4], client)
+    results.waivers[name] = {"id": name, "scope": "client@" + client, "evidence": difference[5], "reproduced": reproduced}
+    return name
+
+
 def judge(results, rid, roles, start, want, difference, operation, status, stdout, fx=BASELINE, typ=None):
     """Adds the outcome of one answer, and returns whether it is the known difference, a row of tests/known-differences.tsv."""
     client = roles["client"]
@@ -421,35 +427,47 @@ def judge(results, rid, roles, start, want, difference, operation, status, stdou
         results.add(rid, roles, "fail" if bad else "pass", start, bad)
         return False
     other = mismatch(expected(difference[3], fx), operation, client, status, stdout, fx, typ)
-    waiver = {"id": "%s.%s" % (difference[4], client), "scope": "client@" + client, "evidence": difference[5], "reproduced": other is None}
-    results.waivers[waiver["id"]] = waiver
+    waiver = waive(results, client, difference, other is None)
     if other is None:
-        results.add(rid, roles, "known-difference", start, difference[3], waiver["id"])
+        results.add(rid, roles, "known-difference", start, difference[3], waiver)
         return True
     # Listed for this very case, so a pass is a change that somebody has to look at.
     results.add(rid, roles, "fail", start, bad or "passes, and tests/known-differences.tsv lists it")
     return False
 
 
-# Differences that depend on which of two messages is faster, with what puts the value back. A pass
-# says nothing about them: their case is repeated until they are seen, and fails when they are not.
+# Differences that depend on which of two messages is faster, with what puts the value back. Their cases
+# run ATTEMPTS times. Each answer is the expected one or exactly the difference, and how often is recorded.
 RACES = {"first-sample-before-the-handle": ("write", ["--symbol", "Main.watched", "--data", "0a00"])}
 ATTEMPTS = 5
 
 
-def until_seen(run, operation, args, want, difference, client, fx=BASELINE):
-    """The first answer that is not the expected one, or the last of ATTEMPTS."""
-    p = run(operation, args)
-    if not difference or difference[4] not in RACES:
-        return p
-    for _ in range(ATTEMPTS - 1):
-        if mismatch(want, operation, client, p.returncode, p.stdout, fx):
-            break
-        back = run(*RACES[difference[4]])  # else the case would wait for a change that is none
-        if back.returncode:
-            return back
+def race(results, rid, roles, start, run, operation, args, want, difference, fx=BASELINE):
+    """Adds the outcome of a case whose difference is a race, and returns whether the difference was seen."""
+    client, seen = roles["client"], 0
+    for n in range(ATTEMPTS):
+        if n:  # else the case would wait for a change that is none
+            back = run(*RACES[difference[4]])
+            bad = mismatch((0, {}, None), RACES[difference[4]][0], client, back.returncode, back.stdout, fx)
+            if bad:
+                results.add(rid, roles, "fail", start, "attempt %d, the value before it: %s" % (n + 1, bad))
+                return False
         p = run(operation, args)
-    return p
+        bad = mismatch(want, operation, client, p.returncode, p.stdout, fx)
+        if bad and mismatch(expected(difference[3], fx), operation, client, p.returncode, p.stdout, fx):
+            results.add(rid, roles, "fail", start, "attempt %d: %s" % (n + 1, bad))
+            return False
+        seen += bool(bad)
+    counts = "%s in %d of %d attempts, the expected answer in %d" % (difference[3], seen, ATTEMPTS, ATTEMPTS - seen)
+    if not seen:
+        results.add(rid, roles, "pass", start, counts)
+        return False
+    results.add(rid, roles, "known-difference", start, counts, waive(results, client, difference, True))
+    return True
+
+
+def is_race(known, client, server, rid):
+    return any(k[0] == client and k[1] == server and k[4] in RACES and re.fullmatch(k[2], rid) for k in known)
 
 
 def pair(net, results, caps, client, server, n, cases, known, fx, tls=None, mqtt=None, network=None):
@@ -470,7 +488,10 @@ def pair(net, results, caps, client, server, n, cases, known, fx, tls=None, mqtt
         if rid == "error.timeout":
             docker("pause", name)
         try:
-            p = until_seen(lambda *a: peer.run(server_ip, *a), operation, arguments(args, fx), expected(expectation, fx), difference, client, fx)
+            if difference and difference[4] in RACES:
+                race(results, rid, roles, start, lambda *a: peer.run(server_ip, *a), operation, arguments(args, fx), expected(expectation, fx), difference, fx)
+                continue
+            p = peer.run(server_ip, operation, arguments(args, fx))
         except subprocess.TimeoutExpired:
             results.add(rid, roles, "fail", start, "still running after 60 s")
             continue
@@ -905,9 +926,15 @@ def mqtt_problems(rows, recorded=None):
     for client, through, cases in ways:
         yield from functionality.incomplete([r for r in rows if way(r) == (client, through)], cases, [(client, MQTT_SERVER)])
     yield from ("%s: no such pair" % r["id"] for r in rows if way(r) not in [w[:2] for w in ways])
-    old = mqtt_recorded() if recorded is None else recorded
+    old, known = mqtt_recorded() if recorded is None else recorded, table("mqtt-differences.tsv", 6)
+    races = {r["id"].partition(".")[2]: r for r in rows if "through" not in r["roles"] and is_race(known, r["roles"]["client"], r["roles"]["server"], r["id"].partition(".")[2])}
+    for case, r in races.items():
+        if r["outcome"] in functionality.RAN and " of %d attempts" % ATTEMPTS not in r.get("reason", ""):
+            yield "%s: a race, and nothing says how often each answer came" % case
     for case, pairs in functionality.digest({"implementations": [], "results": rows})["cases"].items():
         for p, outcome in pairs.items():
+            if case in races and p == "%s > %s" % (races[case]["roles"]["client"], races[case]["roles"]["server"]) and outcome in functionality.RAN:
+                continue  # either answer is right, and the row says how often each came
             if outcome != old.get(case, {}).get(p):
                 yield "%s, %s: %s, and %s is recorded" % (case, p, outcome, old.get(case, {}).get(p, "nothing"))
 
