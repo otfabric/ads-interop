@@ -4,8 +4,8 @@ run-name: "Build ads-interop-otfabric from the latest go-ads, by @${{ github.act
 # Manual only. Builds ghcr.io/otfabric/ads-interop-otfabric from the latest
 # go-ads release, tests it against the contract and against the reference
 # images of the latest harness release and, when run from main, publishes it
-# as :<go-ads version>-r<number of this run>, which is never replaced, and
-# moves :latest to it. Another build of the same version is another tag.
+# as :<go-ads version>-r<number of this run>.<attempt>, which is never replaced,
+# and moves :latest to it. Another build of the same version is another tag.
 #
 # Nothing is committed, and nothing else waits for this: no pin to bump, no
 # release, no schedule. So no release loop can form (own/go-ads/README.md).
@@ -39,7 +39,7 @@ jobs:
       revision: ${{ steps.version.outputs.revision }}
       mqtt: ${{ steps.version.outputs.mqtt }}
       harness: ${{ steps.version.outputs.harness }}
-      build: ${{ steps.version.outputs.upstream }}-r${{ github.run_number }}
+      build: ${{ steps.version.outputs.upstream }}-r${{ github.run_number }}.${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -49,7 +49,7 @@ jobs:
         env:
           SHA: ${{ github.sha }}
           REF: ${{ github.ref_name }}
-          RUN: ${{ github.run_number }}
+          RUN: ${{ github.run_number }}.${{ github.run_attempt }}
         run: |
           latest() {  # the highest vX.Y.Z among the tags with a prefix
             git ls-remote --tags --refs "${UPSTREAM_REPOSITORY}" "$1v[0-9]*" \
@@ -161,15 +161,15 @@ jobs:
             echo "**Internal**: the engine of go-ads on every side. Neither is recorded in the functionality matrix of this repository,"
             echo "and the image is never one of its independent implementations. adsctl with go-ads is not run here."
             echo
-            echo "| Run | Evidence | Cases | Passed | Documented difference | Unsupported or not tested | Failed |"
-            echo "|---|---|---:|---:|---:|---:|---:|"
+            echo "| Run | Evidence | Cases | Passed | Documented difference | Unsupported | Not tested | Failed | Infrastructure error |"
+            echo "|---|---|---:|---:|---:|---:|---:|---:|---:|"
             for run in smoke matrix secure mqtt; do
               [ -f "reports/gate/${run}/results.json" ] || continue
               for class in independent internal; do
                 jq -r --arg run "${run}" --arg class "${class}" '
                   [.results[] | select(.evidenceClass == $class) | .outcome] as $o
                   | def n(x): [$o[] | select(. == x)] | length;
-                  "| \($run) | \(if $class == "independent" then "independent verification" else "internal" end) | \($o | length) | \(n("pass")) | \(n("known-difference")) | \(n("unsupported") + n("not-tested")) | \(n("fail") + n("infra-error")) |"
+                  "| \($run) | \(if $class == "independent" then "independent verification" else "internal" end) | \($o | length) | \(n("pass")) | \(n("known-difference")) | \(n("unsupported")) | \(n("not-tested")) | \(n("fail")) | \(n("infra-error")) |"
                 ' "reports/gate/${run}/results.json"
               done
             done
@@ -183,7 +183,7 @@ jobs:
           path: reports/gate/
           if-no-files-found: ignore
 
-      - name: Push the tested image as <version>-r<run>-<arch>
+      - name: Push the tested image as <version>-r<run>.<attempt>-<arch>
         if: github.ref == 'refs/heads/main'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -191,8 +191,7 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: |
           printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
-          docker tag "${LOCAL}" "${IMAGE}:${BUILD}-${ARCH}"
-          scripts/retry.sh docker push --quiet "${IMAGE}:${BUILD}-${ARCH}"
+          scripts/push-image.sh "${LOCAL}" "${IMAGE}:${BUILD}-${ARCH}"
 
   publish:
     name: Publish ${{ needs.version.outputs.build }} and latest

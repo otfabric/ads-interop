@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.resolve.outputs.tag }}
-      build: ${{ steps.resolve.outputs.tag }}-build.${{ github.run_id }}
+      build: ${{ steps.resolve.outputs.tag }}-build.${{ github.run_id }}.${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
       - id: resolve

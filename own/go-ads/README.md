@@ -30,7 +30,7 @@ docker run --rm --network ads --ip 10.90.0.20 ghcr.io/otfabric/ads-interop-adsli
 
 The server prints `{"event":"ready",...}` and writes `/run/ads-interop/ready`, which is also its health check. `print-capabilities` says what it can do, and with which go-ads.
 
-`<tag>` is a go-ads version such as `v0.28.0`, or `latest`, the newest one published. A rebuild of a version replaces its tag, so pin the digest if you need an exact build. The digest is in the summary of the [workflow run](https://github.com/otfabric/ads-interop/actions/workflows/own-go-ads.yml).
+`<tag>` is a build of a go-ads version such as `v0.29.0-r12.1`, with the number of the workflow run and its attempt, or `latest`, the newest one published. Only `latest` moves; the tag of a build is never replaced. Tags without a run, such as `v0.28.0`, are from before that rule. The digest is in the summary of the [workflow run](https://github.com/otfabric/ads-interop/actions/workflows/own-go-ads.yml).
 
 | | |
 |---|---|
@@ -74,16 +74,16 @@ make -f own/go-ads/Makefile smoke interop secure mqtt
 
 With go-ads v0.28.0 (`adsmqtt` v0.2.0) against the references of v0.13.0, on linux/arm64, 2026-12-29:
 
-| Run | Evidence | Pairs | Cases | Passed | Documented difference | Unsupported or not tested | Failed |
-|---|---|---:|---:|---:|---:|---:|---:|
-| smoke | independent verification | 2 | 51 | 51 | 0 | 0 | 0 |
-| | internal | 1 | 69 | 69 | 0 | 0 | 0 |
-| interop | independent verification | 12 | 3744 | 2124 | 226 | 1394 | 0 |
-| | internal | 1 | 312 | 310 | 2 | 0 | 0 |
-| secure | independent verification | 4 | 275 | 224 | 8 | 43 | 0 |
-| | internal | 1 | 90 | 86 | 1 | 3 | 0 |
-| mqtt | independent verification | 3 | 816 | 656 | 5 | 155 | 0 |
-| | internal | 1 | 272 | 268 | 1 | 3 | 0 |
+| Run | Evidence | Pairs | Cases | Passed | Documented difference | Unsupported | Not tested | Failed | Infrastructure error |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| smoke | independent verification | 2 | 51 | 51 | 0 | 0 | 0 | 0 | 0 |
+| | internal | 1 | 69 | 69 | 0 | 0 | 0 | 0 | 0 |
+| interop | independent verification | 12 | 3744 | 2124 | 226 | 704 | 690 | 0 | 0 |
+| | internal | 1 | 312 | 310 | 2 | 0 | 0 | 0 | 0 |
+| secure | independent verification | 4 | 275 | 224 | 8 | 32 | 11 | 0 | 0 |
+| | internal | 1 | 90 | 86 | 1 | 0 | 3 | 0 | 0 |
+| mqtt | independent verification | 3 | 816 | 656 | 5 | 83 | 72 | 0 | 0 |
+| | internal | 1 | 272 | 268 | 1 | 0 | 3 | 0 | 0 |
 
 Smoke has 71 passes more, of beckhoff-dotnet alone: it is checked as the other side, and those are no result about go-ads. The smoke line is of the contract checks as they are now, with a lifecycle for every transport, against beckhoff-dotnet 8.0.123 built here. Unsupported is what one side does not declare, and not tested what a run cannot tell, as everywhere here: neither is a pass.
 

@@ -157,8 +157,7 @@ publish-arch: ## Push the images of this machine as :$(BUILD)-$(ARCH) (release w
 	@for a in $(IMAGES); do \
 		got=$$(docker image inspect --format '{{.Architecture}}' $(call image,$$a):$(VERSION)) || exit 1; \
 		[ "$$got" = "$(ARCH)" ] || { echo "$$a:$(VERSION) is $$got, not $(ARCH)"; exit 1; }; \
-		docker tag $(call image,$$a):$(VERSION) $(call image,$$a):$(BUILD)-$(ARCH) || exit 1; \
-		$(RETRY) docker push --quiet $(call image,$$a):$(BUILD)-$(ARCH) || exit 1; \
+		scripts/push-image.sh $(call image,$$a):$(VERSION) $(call image,$$a):$(BUILD)-$(ARCH) || exit 1; \
 	done
 
 publish-manifest: ## Join the images of both architectures into :$(VERSION), which is never replaced (release workflow)
