@@ -45,8 +45,8 @@ The basis of a feature is `documented` when a page or manual of Beckhoff describ
 | [beckhoff-dotnet](functionality/beckhoff-dotnet.md) | 8.0.123 | C# | Beckhoff.TwinCAT.Ads | yes |
 | [plc4x](functionality/plc4x.md) | 1.0.0 | Java | Apache PLC4X, plc4j-driver-ads | yes |
 | [pyads](functionality/pyads.md) | 3.6.0 | Python | client: Beckhoff AdsLib<br>server: pyads | yes |
-| [adsctl](functionality/adsctl.md) | 0.21.0 | Go | that of go-ads | no |
-| [go-ads](functionality/go-ads.md) | 0.27.0 | Go | its own | no |
+| [adsctl](functionality/adsctl.md) | 0.23.0 | Go | that of go-ads | no |
+| [go-ads](functionality/go-ads.md) | 0.28.0 | Go | its own | no |
 
 Three things are counted, each by its own rule, and never added up. Adapters that share an engine, as a binding, a wrapper or another version of one library, are all run and all shown: they are compatibility evidence of their own. They count once where independent verification is counted.
 
