@@ -31,7 +31,7 @@ When a number in a document is wrong after a change, do not edit it: run `make f
 
 | Variable | For | Effect |
 |---|---|---|
-| `REQUIRE_SCHEMA=1` | all | Without the Python package `jsonschema`, documents are not checked against `schemas/`, and a line says so. With this set, a run without the package fails, `make check` included. CI and the release set it. Install `jsonschema==4.26.0`, the version of the workflows |
+| `REQUIRE_SCHEMA=1` | all | Without the Python package `jsonschema`, documents are not checked against `schemas/`, and a line says so. With this set, a run without the package fails, `make check` included. CI and the release set it. `pip install --require-hashes -r scripts/requirements.txt` installs what the workflows use |
 | `VERSION`, `REGISTRY` | runs with Docker | The images are `${REGISTRY}/ads-interop-<adapter>:${VERSION}`; `dev` and `ghcr.io/otfabric` by default |
 | `BASE_REGISTRY` | `make images`, smoke, mqtt | Where the base images and the broker come from; they are pinned by digest |
 | `ADAPTER_IMAGE_<adapter>` | runs with Docker | Another image for one adapter; a `-` of the name is a `_` here |

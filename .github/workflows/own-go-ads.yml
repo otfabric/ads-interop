@@ -108,10 +108,12 @@ jobs:
       REQUIRE_SCHEMA: "1"
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install jsonschema==4.26.0
+      - run: pip install --require-hashes -r scripts/requirements.txt
 
       # The build runs gofmt, go vet and the unit tests with the race detector.
       - name: Build from go-ads ${{ needs.version.outputs.upstream }}
@@ -200,6 +202,8 @@ jobs:
       UPSTREAM: ${{ needs.version.outputs.upstream }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Join the architectures
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}

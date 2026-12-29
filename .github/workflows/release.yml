@@ -46,6 +46,11 @@ jobs:
               echo "::error::$tag exists: raise interop_version"; exit 1
             fi
           fi
+          # Also for a tag that is pushed again, or a run that is repeated: the images of a release stay what they are.
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "$tag" <<< "$releases"; then
+            echo "::error::$tag is released: raise interop_version"; exit 1
+          fi
           if scripts/release-notes.sh "$tag" | grep -i '^\*\*Status:\*\* draft'; then
             echo "::error::the notes of $tag are a draft"; exit 1
           fi
@@ -70,10 +75,12 @@ jobs:
       VERSION: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install jsonschema==4.26.0
+      - run: pip install --require-hashes -r scripts/requirements.txt
       # For the unit tests of the adapters under own/, which make check runs.
       - uses: actions/setup-go@v7
         with:
@@ -120,10 +127,12 @@ jobs:
       VERSION: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install jsonschema==4.26.0
+      - run: pip install --require-hashes -r scripts/requirements.txt
       - uses: actions/download-artifact@v7
         with:
           pattern: results-*
