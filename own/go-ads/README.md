@@ -30,7 +30,7 @@ docker run --rm --network ads --ip 10.90.0.20 ghcr.io/otfabric/ads-interop-adsli
 
 The server prints `{"event":"ready",...}` and writes `/run/ads-interop/ready`, which is also its health check. `print-capabilities` says what it can do, and with which go-ads.
 
-`<tag>` is a go-ads version such as `v0.27.0`, or `latest`, the newest one published. A rebuild of a version replaces its tag, so pin the digest if you need an exact build. The digest is in the summary of the [workflow run](https://github.com/otfabric/ads-interop/actions/workflows/own-go-ads.yml).
+`<tag>` is a go-ads version such as `v0.28.0`, or `latest`, the newest one published. A rebuild of a version replaces its tag, so pin the digest if you need an exact build. The digest is in the summary of the [workflow run](https://github.com/otfabric/ads-interop/actions/workflows/own-go-ads.yml).
 
 | | |
 |---|---|
@@ -72,17 +72,17 @@ make -f own/go-ads/Makefile smoke interop secure mqtt
 
 `test` is the unit tests of the adapter, without Docker; `make check` of the repository runs them too. `smoke` is the contract, with beckhoff-dotnet as the server for the services that this image does not serve; the server starts, answers one request and stops once on every transport that the image declares: TCP, Secure ADS, ADS over MQTT, and as a router over TCP and over a Unix socket. `interop` is the matrix of `tests/`: this image as client against every reference server, every reference client against this image as server, and this image against itself. `secure` and `mqtt` are the same for Secure ADS and for ADS over MQTT, for the adapters that declare them. No pair of two references runs. The results go to `reports/gate/<run>/results.json`.
 
-With go-ads v0.27.0 (`adsmqtt` v0.1.0) against the references of v0.13.0, on linux/arm64, 2026-12-28:
+With go-ads v0.28.0 (`adsmqtt` v0.2.0) against the references of v0.13.0, on linux/arm64, 2026-12-29:
 
 | Run | Evidence | Pairs | pass | known difference | unsupported | not tested | fail |
 |---|---|---|---|---|---|---|---|
 | smoke | independent verification | 2 | 51 | 0 | 0 | 0 | 0 |
 | | internal | 1 | 69 | 0 | 0 | 0 | 0 |
-| interop | independent verification | 12 | 2040 | 272 | 704 | 728 | 0 |
-| | internal | 1 | 308 | 4 | 0 | 0 | 0 |
-| secure | independent verification | 4 | 223 | 9 | 32 | 11 | 0 |
+| interop | independent verification | 12 | 2124 | 226 | 704 | 690 | 0 |
+| | internal | 1 | 310 | 2 | 0 | 0 | 0 |
+| secure | independent verification | 4 | 224 | 8 | 32 | 11 | 0 |
 | | internal | 1 | 86 | 1 | 0 | 3 | 0 |
-| mqtt | independent verification | 3 | 652 | 7 | 83 | 74 | 0 |
+| mqtt | independent verification | 3 | 656 | 5 | 83 | 72 | 0 |
 | | internal | 1 | 268 | 1 | 0 | 3 | 0 |
 
 Smoke has 71 passes more, of beckhoff-dotnet alone: it is checked as the other side, and those are no result about go-ads. The smoke line is of the contract checks as they are now, with a lifecycle for every transport, against beckhoff-dotnet 8.0.123 built here. Unsupported is what one side does not declare, and not tested what a run cannot tell, as everywhere here: neither is a pass.
@@ -97,12 +97,8 @@ Smoke has 71 passes more, of beckhoff-dotnet alone: it is checked as the other s
 
 | id | What happens |
 |---|---|
-| `go-ads-server-no-elementary-types` | The server has no entries for elementary types, neither in the list of types (0xF00E) nor by name (0xF011). The .NET client then reads an LWORD as bytes and cannot write it; ULINT and the others work |
-| `go-ads-server-sum-read-ex-failed-item` | In the answer to 0xF083 a failed item has the length 0 and still as many zeros as were asked for. The .NET client goes on by the lengths, and reads the next item from those zeros |
-| `go-ads-server-array-symbol-type-65` | The entry of a symbol that is an array has the data type 65. pyads and ads-async have no type for that number; pyads reads such an array from the server of ads-async (`pyads-flat-arrays`) |
-| `go-ads-server-refuses-with-1796` | A write to a symbol that is not writable is answered with 1796 (0x704), and an application cannot choose another error. [TRANSACTIONS.md](../../docs/TRANSACTIONS.md) asks for 1827 (0x723). The scenario `protected` runs with 1796 and checks all the rest |
 | `go-ads-server-lists-no-dots` | A list of files has no `.` and `..`, which `store.list` expects |
-| `go-ads-list-without-dots`, `go-ads-list-ends-at-not-found` | The client leaves `.` and `..` out of a list, and takes "not found" for the end of one, so a directory that does not exist is an empty list |
-| `go-ads-file-lookup-first` | The client looks a file up before it reads, writes or deletes it. The server of ads-rs has no such index group and answers 1794 |
+| `go-ads-list-without-dots` | The client leaves `.` and `..` out of a list |
+| `go-ads-file-lookup-first` | The client looks a file up before it writes or deletes it. The server of ads-rs has no such index group and answers 1794 |
 
 In Secure ADS the client ends the handshake when it has seen a certificate with another fingerprint, before it sends its own, so a test target sees no certificate of it (`client-early` in secure-says.tsv).

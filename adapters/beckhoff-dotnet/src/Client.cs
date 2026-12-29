@@ -292,16 +292,14 @@ static class ClientCommand
                 var (symbol, data) = (flags.Need("symbol"), flags.Hex("data"));
                 return c =>
                 {
-                    var samples = new List<string>();
-                    using var arrived = new SemaphoreSlim(0);
-                    c.AdsNotification += (_, e) => { lock (samples) samples.Add(Hex(e.Data)); arrived.Release(); };
+                    var samples = new Samples<string>(c, e => Hex(e.Data));
                     var handle = c.AddDeviceNotification(symbol, data.Length, new NotificationSettings(AdsTransMode.OnChange, 50, 0), null);
-                    if (!arrived.Wait(timeout)) throw new TimeoutException("no first notification");
+                    if (!samples.Wait(handle, 1, timeout)) throw new TimeoutException("no first notification");
                     var variable = c.CreateVariableHandle(symbol);
                     c.Write(variable, data);
-                    if (!arrived.Wait(timeout)) throw new TimeoutException("no notification of the change");
+                    if (!samples.Wait(handle, 2, timeout)) throw new TimeoutException("no notification of the change");
                     c.DeleteDeviceNotification(handle);
-                    lock (samples) return new { samples = samples.ToArray() };
+                    return new { samples = samples.Of(handle) };
                 };
             }
 #if !MQTT // the older packages have other types for these, and the other adapter tests them
@@ -428,36 +426,57 @@ static class ClientCommand
         var writes = flags.Get("writes")?.Split(',').Select(w => Flags.ParseHex("writes", w)).ToArray() ?? [];
         return c =>
         {
-            var samples = new List<object>();
-            c.AdsNotification += (_, e) =>
-            {
-                lock (samples)
-                {
-                    samples.Add(new { data = Hex(e.Data), timestamp = e.TimeStamp.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'") });
-                    Monitor.PulseAll(samples);
-                }
-            };
+            var samples = new Samples<object>(c, e => new { data = Hex(e.Data), timestamp = e.TimeStamp.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'") });
+            var handle = c.AddDeviceNotification(symbol, c.ReadSymbol(symbol).ByteSize, settings, null);
             void Wait(int wanted)
             {
-                lock (samples)
-                    while (samples.Count < wanted)
-                        if (!Monitor.Wait(samples, timeout)) throw new TimeoutException($"notification {samples.Count + 1} did not arrive");
+                if (!samples.Wait(handle, wanted, timeout)) throw new TimeoutException($"notification {samples.Of(handle).Length + 1} did not arrive");
             }
-            var handle = c.AddDeviceNotification(symbol, c.ReadSymbol(symbol).ByteSize, settings, null);
             Wait(1);
             var variable = writes.Length > 0 ? c.CreateVariableHandle(symbol) : 0;
             foreach (var data in writes)
             {
-                int before;
-                lock (samples) before = samples.Count;
+                var before = samples.Of(handle).Length;
                 c.Write(variable, data);
                 Wait(before + 1);
             }
             Wait(count);
             if (writes.Length > 0) c.DeleteVariableHandle(variable);
             c.DeleteDeviceNotification(handle);
-            lock (samples) return new { samples = samples.Take(count).ToArray() };
+            return new { samples = samples.Of(handle).Take(count).ToArray() };
         };
+    }
+
+    // Samples has what each notification of a client got. The package has one of its own, for the version of the
+    // symbols (index group 0xF008), and its samples come to the same event.
+    sealed class Samples<T>
+    {
+        readonly List<(uint Handle, T Value)> got = [];
+
+        public Samples(AdsClient c, Func<AdsNotificationEventArgs, T> value) => c.AdsNotification += (_, e) =>
+        {
+            var v = value(e);
+            lock (got)
+            {
+                got.Add((e.Handle, v));
+                Monitor.PulseAll(got);
+            }
+        };
+
+        public T[] Of(uint handle)
+        {
+            lock (got) return got.Where(s => s.Handle == handle).Select(s => s.Value).ToArray();
+        }
+
+        public bool Wait(uint handle, int wanted, int each)
+        {
+            lock (got)
+            {
+                while (Of(handle).Length < wanted)
+                    if (!Monitor.Wait(got, each)) return false;
+                return true;
+            }
+        }
     }
 
     // PlcOpenTypes: with TimeSpan and DateTime a value could lose digits.
