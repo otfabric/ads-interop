@@ -97,12 +97,8 @@ Smoke has 71 passes more, of beckhoff-dotnet alone: it is checked as the other s
 
 | id | What happens |
 |---|---|
-| `go-ads-server-no-elementary-types` | The server has no entries for elementary types, neither in the list of types (0xF00E) nor by name (0xF011). The .NET client then reads an LWORD as bytes and cannot write it; ULINT and the others work |
-| `go-ads-server-sum-read-ex-failed-item` | In the answer to 0xF083 a failed item has the length 0 and still as many zeros as were asked for. The .NET client goes on by the lengths, and reads the next item from those zeros |
-| `go-ads-server-array-symbol-type-65` | The entry of a symbol that is an array has the data type 65. pyads and ads-async have no type for that number; pyads reads such an array from the server of ads-async (`pyads-flat-arrays`) |
-| `go-ads-server-refuses-with-1796` | A write to a symbol that is not writable is answered with 1796 (0x704), and an application cannot choose another error. [TRANSACTIONS.md](../../docs/TRANSACTIONS.md) asks for 1827 (0x723). The scenario `protected` runs with 1796 and checks all the rest |
 | `go-ads-server-lists-no-dots` | A list of files has no `.` and `..`, which `store.list` expects |
-| `go-ads-list-without-dots`, `go-ads-list-ends-at-not-found` | The client leaves `.` and `..` out of a list, and takes "not found" for the end of one, so a directory that does not exist is an empty list |
-| `go-ads-file-lookup-first` | The client looks a file up before it reads, writes or deletes it. The server of ads-rs has no such index group and answers 1794 |
+| `go-ads-list-without-dots` | The client leaves `.` and `..` out of a list |
+| `go-ads-file-lookup-first` | The client looks a file up before it writes or deletes it. The server of ads-rs has no such index group and answers 1794 |
 
 In Secure ADS the client ends the handshake when it has seen a certificate with another fingerprint, before it sends its own, so a test target sees no certificate of it (`client-early` in secure-says.tsv).

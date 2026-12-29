@@ -387,7 +387,11 @@ func newDevice(ctx context.Context, f Fixture, addr ams.Addr) (*server.Server, e
 		if err != nil {
 			return nil, err
 		}
-		if err := s.AddSymbol(server.Symbol{Name: sym.Name, Type: sym.Type, Data: data, Writable: writable(f.Name, sym.Name)}); err != nil {
+		symbol := server.Symbol{Name: sym.Name, Type: sym.Type, Data: data, Writable: writable(f.Name, sym.Name)}
+		if program != nil && !symbol.Writable {
+			symbol.Refusal = adscodec.CodeAccessDenied // what docs/TRANSACTIONS.md has for what the program protects
+		}
+		if err := s.AddSymbol(symbol); err != nil {
 			return nil, err
 		}
 	}
