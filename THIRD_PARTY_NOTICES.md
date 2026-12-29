@@ -5,10 +5,10 @@ The images contain the software below, with unmodified files, under its own lice
 | Image | Contains | Licence |
 |---|---|---|
 | `ads-interop-beckhoff-dotnet` | [Beckhoff.TwinCAT.Ads](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads) and its Abstractions, Server, SymbolicServer, SystemServer, TcpRouter and ConfigurationProviders packages, 8.0.123 | MIT |
-| | .NET runtime 10.0.12, Microsoft.Extensions and System packages 10.0.16, System.Reactive 7.0.0 | MIT |
+| | .NET runtime 10.0.16, Microsoft.Extensions and System packages 10.0.16, System.Reactive 7.0.0 | MIT |
 | `ads-interop-beckhoff-dotnet-mqtt` | The same packages of Beckhoff with AdsOverMqtt, 7.0.172 | MIT |
 | | [MQTTnet](https://github.com/dotnet/MQTTnet) and its ManagedClient 4.3.7.1207 | MIT |
-| | .NET runtime 10.0.12, Microsoft.Extensions and System packages 10.0.3, System.Reactive 6.1.0 | MIT |
+| | .NET runtime 10.0.16, Microsoft.Extensions and System packages 10.0.3, System.Reactive 6.1.0 | MIT |
 | `ads-interop-aioads` | [aioads](https://pypi.org/project/aioads/) 0.1.0 | MIT |
 | | [gmqtt](https://github.com/wialon/gmqtt) 0.10.0 | MIT |
 | | Python 3.14.11 | PSF-2.0 |
@@ -31,7 +31,7 @@ The images contain the software below, with unmodified files, under its own lice
 | | debug, iconv-lite, ms, safer-buffer | MIT |
 | | long | Apache-2.0 |
 
-The adslib and ads-rs images are based on Debian (`debian:trixie-slim`), the ads-client image on `node:26.13.0-trixie-slim`, the ads-async, pyads and aioads images on `python:3.14.11-slim-trixie`, the plc4x image on `eclipse-temurin:21.0.13.1_2-jre-alpine-3.24`, and the beckhoff-dotnet and beckhoff-dotnet-mqtt images on `dotnet/runtime:10.0.12-alpine3.24`. The packages of those base images keep their licences, in `/usr/share/doc` on Debian.
+The adslib and ads-rs images are based on Debian (`debian:trixie-slim`), the ads-client image on `node:26.15.1-trixie-slim`, the ads-async, pyads and aioads images on `python:3.14.11-slim-trixie`, the plc4x image on `eclipse-temurin:21.0.13.1_2-jre-alpine-3.24`, and the beckhoff-dotnet and beckhoff-dotnet-mqtt images on `dotnet/runtime:10.0.16-alpine3.24`. The packages of those base images keep their licences, in `/usr/share/doc` on Debian.
 
 `ads-interop-otfabric` is OT Fabric's own stack and not an image of a release ([own/go-ads/README.md](own/go-ads/README.md)). It is based on `debian:trixie-slim` and contains [go-ads](https://github.com/otfabric/go-ads) and its module `adsmqtt` (MIT), the [Eclipse Paho MQTT Go client](https://github.com/eclipse-paho/paho.mqtt.golang) (EPL-2.0 OR BSD-3-Clause), [gorilla/websocket](https://github.com/gorilla/websocket) (BSD-2-Clause), `golang.org/x/net` and `golang.org/x/sync` (BSD-3-Clause) and the Go runtime and standard library (BSD-3-Clause), in the versions that `/licenses/BUNDLED-MODULES.txt` of the image lists.
 

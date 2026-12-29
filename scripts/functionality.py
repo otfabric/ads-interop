@@ -581,6 +581,9 @@ class Matrix:
                                                         for s in servers)))
         if any(mark(c, s) for c, s in pairs):
             results += ["", "`=` marks a pair with the same protocol engine on both sides: it shows that the engine agrees with itself."]
+        # What a case that did not run was missing is recorded as "dependency": not tested.
+        recorded = [{"dependency": "not-tested"}.get(o, o) for outcomes in self.results["cases"].values() for o in outcomes.values()]
+        results += [""] + interop_result.category_table({"`make matrix`": interop_result.summarize([{"outcome": o} for o in recorded])})
         measurements = self.measurement_lines()
         versions = ["| Adapter | Upstream | Version |", "|---|---|---|"]
         versions += ["| %s | %s | %s |" % (name, pin.get("upstream", ""), pin.get("version", "")) for name, pin in pins("implementations", self.versions).items()]

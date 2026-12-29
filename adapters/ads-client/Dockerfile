@@ -10,10 +10,10 @@
 # The registry of the base images. The digests are of the multi-arch index, so
 # a mirror of Docker Hub serves exactly the same images.
 ARG BASE_REGISTRY=docker.io/library
-# node:26.13.0-trixie-slim, multi-arch index (linux/amd64 and linux/arm64).
-ARG NODE_DIGEST=sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072
+# node:26.15.1-trixie-slim, multi-arch index (linux/amd64 and linux/arm64).
+ARG NODE_DIGEST=sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 
-FROM ${BASE_REGISTRY}/node:26.13.0-trixie-slim@${NODE_DIGEST} AS build
+FROM ${BASE_REGISTRY}/node:26.15.1-trixie-slim@${NODE_DIGEST} AS build
 ARG UPSTREAM_VERSION=2.2.0
 ARG ADAPTER_VERSION=dev
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false NPM_CONFIG_FUND=false NPM_CONFIG_AUDIT=false
@@ -43,7 +43,7 @@ RUN set -eu; \
     done
 COPY adapters/ads-client/src ./src
 
-FROM ${BASE_REGISTRY}/node:26.13.0-trixie-slim@${NODE_DIGEST} AS runtime
+FROM ${BASE_REGISTRY}/node:26.15.1-trixie-slim@${NODE_DIGEST} AS runtime
 ARG ADAPTER_VERSION=dev
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin interop \
     && printf '%s\n' '#!/bin/sh' 'exec node /opt/ads-interop/src/main.js "$@"' > /usr/local/bin/ads-interop \

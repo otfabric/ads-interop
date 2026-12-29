@@ -65,6 +65,20 @@ class Verdict(unittest.TestCase):
         self.assertEqual(set(d["summary"].values()), {1})
         self.assertEqual(set(d["summary"]), set(ir.OUTCOMES))
 
+    def test_the_four_categories(self):
+        """Every outcome is in exactly one, and a test without a result is a failure."""
+        self.assertEqual(sorted(o for outcomes in ir.CATEGORIES.values() for o in outcomes), sorted(ir.OUTCOMES))
+        a = {"pass": 3, "fail": 0, "unsupported": 1, "not-tested": 1, "known-difference": 1, "infra-error": 0}
+        b = {**dict.fromkeys(ir.OUTCOMES, 0), "infra-error": 1, "fail": 1}
+        self.assertEqual(ir.categories(b), {"Passed": 0, "Documented difference": 0, "Unsupported or not tested": 0, "Failed": 2})
+        self.assertEqual(ir.category_table({"one": a}),
+                         ["| | Cases | Passed | Documented difference | Unsupported or not tested | Failed |", "|---|---:|---:|---:|---:|---:|", "| one | 6 | 3 | 1 | 2 | 0 |",
+                          "| Share | 100.00 % | 50.00 % | 16.67 % | 33.33 % | 0.00 % |", "", "4 cases were exercised, and 75.00 % of them passed without a documented difference."])
+        both = ir.category_table({"one": a, "two": b})
+        self.assertEqual(both[4:6], ["| **Total** | 8 | 3 | 1 | 2 | 2 |", "| Share | 100.00 % | 37.50 % | 12.50 % | 25.00 % | 25.00 % |"])
+        nothing = ir.category_table({"none": dict.fromkeys(ir.OUTCOMES, 0)})
+        self.assertEqual(nothing[-1], "0 cases were exercised, and - of them passed without a documented difference.")
+
     def test_schema_accepts_and_rejects(self):
         good = doc(result("pass"), result("known-difference", waiver="w"),
                    waivers=[{"id": "w", "evidence": "https://example.com/x", "reproduced": True}])

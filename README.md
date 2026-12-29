@@ -40,7 +40,7 @@ To build them from this checkout instead, with GNU make and Python 3, leave `VER
 
 ### Pin the images
 
-A tag can move, a digest cannot: a test suite pulls by digest. These are the digests of v0.13.0, each of an index with both architectures:
+A test suite pulls by digest. The tag of a release is never replaced, but only a digest proves which image ran. These are the digests of v0.13.0, each of an index with both architectures:
 
 | Image | Digest |
 |---|---|
@@ -86,6 +86,13 @@ Never point a client at a real device: see [SECURITY.md](SECURITY.md).
 | aioads | 136, 17 | 9, 3 | 64, 44 | 9, 58 |
 
 `=` marks a pair with the same protocol engine on both sides: it shows that the engine agrees with itself.
+
+| | Cases | Passed | Documented difference | Unsupported or not tested | Failed |
+|---|---:|---:|---:|---:|---:|
+| `make matrix` | 9984 | 2727 | 763 | 6494 | 0 |
+| Share | 100.00 % | 27.31 % | 7.64 % | 65.04 % | 0.00 % |
+
+3490 cases were exercised, and 78.14 % of them passed without a documented difference.
 
 <!-- /generated -->
 

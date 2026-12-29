@@ -143,6 +143,8 @@ def summary(docs):
              "| Suite | %s |" % " | ".join(archs), "|---|" + "---|" * len(archs)]
     for suite in SUITES:
         lines.append("| %s | %s |" % (suite, " | ".join(count(docs[suite, a]["results"]) for a in archs)))
+    for a in archs:
+        lines += ["", "### Outcomes, %s" % a, ""] + interop_result.category_table({s: interop_result.summarize(docs[s, a]["results"]) for s in SUITES})
     declared = functionality.engines(ROOT)
     kind = lambda c, s: "same engine" if functionality.same_engine(declared, c, s) else "different engines"  # noqa: E731
     lines += ["", "Only a pass is a pass. *unsupported*: a side does not have it. *not-tested*: something before it was missing. "

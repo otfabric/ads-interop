@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.resolve.outputs.tag }}
+      build: ${{ steps.resolve.outputs.tag }}-build.${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
       - id: resolve
@@ -73,6 +74,7 @@ jobs:
             runner: ubuntu-24.04-arm
     env:
       VERSION: ${{ needs.version.outputs.tag }}
+      BUILD: ${{ needs.version.outputs.build }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -104,7 +106,7 @@ jobs:
       - name: The digests of the pushed images, in the results
         shell: bash
         run: |
-          make -s digests VERSION="${VERSION}-${{ matrix.arch }}" | tee digests-arch.txt
+          make -s digests VERSION="${BUILD}-${{ matrix.arch }}" | tee digests-arch.txt
           scripts/release-results.py images digests-arch.txt reports
       # Whatever the outcome: the evidence of the release, or of why there is none.
       - name: Results
@@ -125,6 +127,7 @@ jobs:
       packages: write
     env:
       VERSION: ${{ needs.version.outputs.tag }}
+      BUILD: ${{ needs.version.outputs.build }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -133,7 +136,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --require-hashes -r scripts/requirements.txt
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: results-*
           path: results

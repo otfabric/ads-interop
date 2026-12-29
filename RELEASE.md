@@ -2,6 +2,37 @@
 
 Each release has a section here: a heading with the version, what changed for users, and a closing `---` line. The Release workflow publishes that section as the notes of the GitHub release, and stops when it is missing. The version is `interop_version` in [versions.yaml](versions.yaml).
 
+## v0.14.0
+
+**Date:** 2026-12-29
+**Previous release:** v0.13.0
+
+Contract 1.12, as before. The versions of all implementations are those of v0.13.0, on newer base images.
+
+### Added
+
+- **An image of our own stack**, [`ads-interop-otfabric`](own/go-ads/README.md): go-ads behind the same contract. It has a workflow of its own, is not part of this release, and is no independent implementation.
+- **Independent verification is counted by protocol engine**, and no longer by the name of an adapter. A pair with one engine on both sides is marked, and does not count.
+- **Four outcomes in every report**: passed, documented difference, unsupported or not tested, and failed, with their share of all cases and of those that ran. `results.json` keeps its finer outcomes.
+- **`evidenceClass`** in a result with our own stack on a side: `independent` or `internal`. The field is optional.
+- **`make smoke` starts, asks and stops each server once for every transport** that its adapter declares, and checks `version` and a fixture that does not exist against the contract. The contract now describes the commands that need no device.
+
+### Changed
+
+- **A published tag is never replaced.** The release stops when a tag is there with other images. Each build of our own image has a tag of its own, `<go-ads version>-r<run>`, and only `latest` moves.
+- **Base images**: Debian trixie-slim of now, Rust 1.101.0, Node 26.15.1, .NET 10.0.16 and Maven 3.10.3. The Java and Rust programs of this repository have Gson 2.15.0, SLF4J 2.0.20 and serde_json 1.0.157.
+- **The build compares Beckhoff's licence** with the text that was read.
+- **The Python packages of the workflows** are installed with hashes only.
+
+### Fixed
+
+- **`subscribe` and `notify` of `beckhoff-dotnet`** could report a sample of a subscription that the package makes for itself. They now report those of their own handle only.
+- **A run for one adapter fails when no pair ran**, and a release cannot be made twice.
+
+For consumers: move the digests together. No operation, flag or document of the contract changed. No TwinCAT runtime was tested.
+
+---
+
 ## v0.13.0
 
 **Date:** 2026-12-28

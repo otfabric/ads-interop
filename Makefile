@@ -149,19 +149,22 @@ candidate-%: FORCE ## Test one adapter on CANDIDATE_VERSION, e.g. candidate-ads-
 ARCH  ?= $(shell uname -m | sed -e 's/^x86_64$$/amd64/' -e 's/^aarch64$$/arm64/')
 ARCHS := amd64 arm64
 
-publish-arch: ## Push the images of this machine as :$(VERSION)-$(ARCH) (release workflow)
+# What an unfinished release pushed: a run that is started again has a build of its own.
+BUILD ?= $(VERSION)
+
+publish-arch: ## Push the images of this machine as :$(BUILD)-$(ARCH) (release workflow)
 	@echo "$(VERSION)" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "VERSION must be vX.Y.Z"; exit 2; }
 	@for a in $(IMAGES); do \
 		got=$$(docker image inspect --format '{{.Architecture}}' $(call image,$$a):$(VERSION)) || exit 1; \
 		[ "$$got" = "$(ARCH)" ] || { echo "$$a:$(VERSION) is $$got, not $(ARCH)"; exit 1; }; \
-		docker tag $(call image,$$a):$(VERSION) $(call image,$$a):$(VERSION)-$(ARCH) || exit 1; \
-		$(RETRY) docker push --quiet $(call image,$$a):$(VERSION)-$(ARCH) || exit 1; \
+		docker tag $(call image,$$a):$(VERSION) $(call image,$$a):$(BUILD)-$(ARCH) || exit 1; \
+		$(RETRY) docker push --quiet $(call image,$$a):$(BUILD)-$(ARCH) || exit 1; \
 	done
 
-publish-manifest: ## Join the images of both architectures into :$(VERSION) (release workflow)
+publish-manifest: ## Join the images of both architectures into :$(VERSION), which is never replaced (release workflow)
 	@for a in $(IMAGES); do \
-		$(RETRY) docker buildx imagetools create --tag $(call image,$$a):$(VERSION) \
-			$(foreach arch,$(ARCHS),$(call image,$$a):$(VERSION)-$(arch)) || exit 1; \
+		scripts/join-images.sh $(call image,$$a):$(VERSION) \
+			$(foreach arch,$(ARCHS),$(call image,$$a):$(BUILD)-$(arch)) || exit 1; \
 	done
 
 digests: ## "<adapter> <digest>" of the published images of VERSION

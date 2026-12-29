@@ -22,7 +22,7 @@ path = "src/server.rs"
 
 [dependencies]
 ads = { version = "=0.4.4" }
-serde_json = { version = "=1.0.151", default-features = false, features = ["std"] }
+serde_json = { version = "=1.0.157", default-features = false, features = ["std"] }
 libc = { version = "=0.2.192", default-features = false }
 # What the sources of the ads crate use, for src/server.rs. The versions are
 # those the crate itself resolves to in Cargo.lock; once_cell is for its tests.

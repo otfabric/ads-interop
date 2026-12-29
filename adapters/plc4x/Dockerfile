@@ -10,13 +10,13 @@
 # The registry of the base images. The digests are of the multi-arch index, so
 # a mirror of Docker Hub serves exactly the same images.
 ARG BASE_REGISTRY=docker.io/library
-# maven:3.9.16-eclipse-temurin-21-alpine, multi-arch index (linux/amd64 and linux/arm64).
-ARG MAVEN_DIGEST=sha256:308cba8b638ed7e4658cea3f8399066219466211c805f6d5728c3c9c7614661b
+# maven:3.10.3-eclipse-temurin-21-alpine, multi-arch index (linux/amd64 and linux/arm64).
+ARG MAVEN_DIGEST=sha256:b89cbcae2f19f63762f2d10964c2e3d87000ad8532ff04c4cebc19ef0d115f2e
 # eclipse-temurin:21.0.13.1_2-jre-alpine-3.24, multi-arch index (linux/amd64 and linux/arm64).
 ARG JRE_DIGEST=sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
 
 # Jars and classes are the same for every architecture.
-FROM --platform=$BUILDPLATFORM ${BASE_REGISTRY}/maven:3.9.16-eclipse-temurin-21-alpine@${MAVEN_DIGEST} AS build
+FROM --platform=$BUILDPLATFORM ${BASE_REGISTRY}/maven:3.10.3-eclipse-temurin-21-alpine@${MAVEN_DIGEST} AS build
 ARG UPSTREAM_VERSION=1.0.0
 WORKDIR /src
 COPY adapters/plc4x/pom.xml adapters/plc4x/checksums.sha256 adapters/plc4x/fetch.sh ./

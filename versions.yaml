@@ -17,7 +17,7 @@
 # against the other shows that the engine agrees with itself. The evidence
 # class of a result with our own stack is derived from this (TESTING.md).
 
-interop_version: "0.13.0"
+interop_version: "0.14.0"
 contract_version: "1.12"       # docs/CONTAINER_CONTRACT.md
 fixture_schema: "1.0"          # fixtures/schema/ads-fixture.schema.json
 
@@ -137,12 +137,12 @@ brokers:                        # for make mqtt, pulled as they are and not part
     license: "EPL-2.0 OR BSD-3-Clause"
 
 base_images:                    # multi-arch index digests, linux/amd64 and linux/arm64
-  debian_trixie_slim: "sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4"
+  debian_trixie_slim: "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
   golang_1_27_5_trixie: "sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50"   # the build stage of own/
-  rust_1_99_0_slim_trixie: "sha256:2752b332db73fdbb7dc576f06c82ed1f312005784ef913d7e04a28f5f55dc581"
+  rust_1_101_0_slim_trixie: "sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97"
   python_3_14_11_slim_trixie: "sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0"
-  node_26_13_0_trixie_slim: "sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072"
-  dotnet_sdk_10_0_401_noble: "sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317"
-  dotnet_runtime_10_0_12_alpine3_24: "sha256:c13f5945240d31ae6cdc99e2c7d48c355d3e78bc98ef1415e9482ce193eef32e"
-  maven_3_9_16_eclipse_temurin_21_alpine: "sha256:308cba8b638ed7e4658cea3f8399066219466211c805f6d5728c3c9c7614661b"
+  node_26_15_1_trixie_slim: "sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e"
+  dotnet_sdk_10_0_405_noble: "sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60"
+  dotnet_runtime_10_0_16_alpine3_24: "sha256:38a23567ebfee147f276c2bca135aaef63899ac076bfd304222803bbcba5f896"
+  maven_3_10_3_eclipse_temurin_21_alpine: "sha256:b89cbcae2f19f63762f2d10964c2e3d87000ad8532ff04c4cebc19ef0d115f2e"
   eclipse_temurin_21_0_13_1_2_jre_alpine_3_24: "sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70"
