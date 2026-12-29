@@ -109,6 +109,32 @@ def summarize(results):
     return summary
 
 
+# The four categories of every published report. An infra-error is a test without a result that counts: a failure.
+CATEGORIES = {"Passed": ("pass",), "Documented difference": ("known-difference",), "Unsupported or not tested": ("unsupported", "not-tested"),
+              "Failed": ("fail", "infra-error")}
+
+
+def categories(summary):
+    """{category: number} of a summary, every category also when it is 0."""
+    return {name: sum(summary[o] for o in outcomes) for name, outcomes in CATEGORIES.items()}
+
+
+def category_table(summaries):
+    """The lines of a table with the four categories of each named summary and of all together, and what was exercised:
+    the cases that ran on both sides, so a case that a side does not have is neither a pass nor hidden."""
+    rows = [(name, categories(s)) for name, s in summaries.items()]
+    total = {c: sum(row[c] for _, row in rows) for c in CATEGORIES}
+    cases = sum(total.values())
+    line = lambda name, row: "| %s | %d | %s |" % (name, sum(row.values()), " | ".join(str(row[c]) for c in CATEGORIES))  # noqa: E731
+    share = lambda n, of: "%.2f %%" % (100 * n / of) if of else "-"  # noqa: E731
+    lines = ["| | Cases | %s |" % " | ".join(CATEGORIES), "|---|" + "---:|" * (1 + len(CATEGORIES))] + [line(*row) for row in rows]
+    if len(rows) > 1:
+        lines.append(line("**Total**", total))
+    lines.append("| Share | %s | %s |" % (share(cases, cases), " | ".join(share(total[c], cases) for c in CATEGORIES)))
+    ran = cases - total["Unsupported or not tested"]
+    return lines + ["", "%d cases were exercised, and %s of them passed without a documented difference." % (ran, share(total["Passed"], ran))]
+
+
 def problems(doc, floor=1):
     """Why the run failed; an empty list when it passed."""
     gate = doc.get("gate")

@@ -12,7 +12,7 @@
 # a mirror of Docker Hub serves exactly the same images.
 ARG BASE_REGISTRY=docker.io/library
 # debian:trixie-slim, multi-arch index (linux/amd64 and linux/arm64).
-ARG DEBIAN_DIGEST=sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4
+ARG DEBIAN_DIGEST=sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 FROM ${BASE_REGISTRY}/debian:trixie-slim@${DEBIAN_DIGEST} AS build
 # The packages of Debian are not pinned one by one, here and in the runtime stage: Debian removes a version from its

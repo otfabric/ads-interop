@@ -11,10 +11,10 @@
 # The .NET images come from the Microsoft registry: BASE_REGISTRY, which every
 # adapter build receives, does not apply.
 ARG BASE_REGISTRY=docker.io/library
-ARG DOTNET_SDK_DIGEST=sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
-ARG DOTNET_RUNTIME_DIGEST=sha256:c13f5945240d31ae6cdc99e2c7d48c355d3e78bc98ef1415e9482ce193eef32e
+ARG DOTNET_SDK_DIGEST=sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60
+ARG DOTNET_RUNTIME_DIGEST=sha256:38a23567ebfee147f276c2bca135aaef63899ac076bfd304222803bbcba5f896
 
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.401-noble@${DOTNET_SDK_DIGEST} AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@${DOTNET_SDK_DIGEST} AS build
 ARG UPSTREAM_VERSION=8.0.123
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 NUGET_XMLDOC_MODE=skip
 WORKDIR /src
@@ -33,7 +33,7 @@ RUN dotnet publish -c Release --no-restore -p:AdsVersion="${UPSTREAM_VERSION}" -
 COPY adapters/beckhoff-dotnet/collect-licenses.sh ./
 RUN sh collect-licenses.sh /licenses
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0.12-alpine3.24@${DOTNET_RUNTIME_DIGEST} AS runtime
+FROM mcr.microsoft.com/dotnet/runtime:10.0.16-alpine3.24@${DOTNET_RUNTIME_DIGEST} AS runtime
 ARG ADAPTER_VERSION=dev
 RUN adduser -D -H -u 10001 -s /sbin/nologin interop \
     && mkdir -p /run/ads-interop /licenses/dotnet \

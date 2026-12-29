@@ -60,7 +60,7 @@ No release loop can form (`otfabric/engineering` ADR-0012). This image is built 
 
 ## Publishing
 
-Run the **Own stack (go-ads)** workflow by hand, from `main`. It finds the latest releases of go-ads and of `adsmqtt` and the latest harness release, and prints them. On both architectures it builds the image, which runs the unit tests of the adapter with the race detector, then runs everything below, and publishes `:<go-ads version>` and `:latest`. Run from a branch, it stops before publishing. Nothing runs it automatically, so after a go-ads release the image stays on the old version until someone does.
+Run the **Own stack (go-ads)** workflow by hand, from `main`. It finds the latest releases of go-ads and of `adsmqtt` and the latest harness release, and prints them. On both architectures it builds the image, which runs the unit tests of the adapter with the race detector, then runs everything below, and publishes `:<go-ads version>-r<number of the run>`, such as `v0.28.0-r9`. Such a tag is never replaced: a second build of the same version, for a change of the adapter, is another tag, so an earlier result can be repeated with the image that gave it. Only `:latest` moves. (Builds until 2026-12-29 were published as `:<go-ads version>`, and the last one of a version replaced the one before.) Run from a branch, it stops before publishing. Nothing runs it automatically, so after a go-ads release the image stays on the old version until someone does.
 
 ## Test it here
 
@@ -74,16 +74,16 @@ make -f own/go-ads/Makefile smoke interop secure mqtt
 
 With go-ads v0.28.0 (`adsmqtt` v0.2.0) against the references of v0.13.0, on linux/arm64, 2026-12-29:
 
-| Run | Evidence | Pairs | pass | known difference | unsupported | not tested | fail |
-|---|---|---|---|---|---|---|---|
-| smoke | independent verification | 2 | 51 | 0 | 0 | 0 | 0 |
-| | internal | 1 | 69 | 0 | 0 | 0 | 0 |
-| interop | independent verification | 12 | 2124 | 226 | 704 | 690 | 0 |
-| | internal | 1 | 310 | 2 | 0 | 0 | 0 |
-| secure | independent verification | 4 | 224 | 8 | 32 | 11 | 0 |
-| | internal | 1 | 86 | 1 | 0 | 3 | 0 |
-| mqtt | independent verification | 3 | 656 | 5 | 83 | 72 | 0 |
-| | internal | 1 | 268 | 1 | 0 | 3 | 0 |
+| Run | Evidence | Pairs | Cases | Passed | Documented difference | Unsupported or not tested | Failed |
+|---|---|---:|---:|---:|---:|---:|---:|
+| smoke | independent verification | 2 | 51 | 51 | 0 | 0 | 0 |
+| | internal | 1 | 69 | 69 | 0 | 0 | 0 |
+| interop | independent verification | 12 | 3744 | 2124 | 226 | 1394 | 0 |
+| | internal | 1 | 312 | 310 | 2 | 0 | 0 |
+| secure | independent verification | 4 | 275 | 224 | 8 | 43 | 0 |
+| | internal | 1 | 90 | 86 | 1 | 3 | 0 |
+| mqtt | independent verification | 3 | 816 | 656 | 5 | 155 | 0 |
+| | internal | 1 | 272 | 268 | 1 | 3 | 0 |
 
 Smoke has 71 passes more, of beckhoff-dotnet alone: it is checked as the other side, and those are no result about go-ads. The smoke line is of the contract checks as they are now, with a lifecycle for every transport, against beckhoff-dotnet 8.0.123 built here. Unsupported is what one side does not declare, and not tested what a run cannot tell, as everywhere here: neither is a pass.
 

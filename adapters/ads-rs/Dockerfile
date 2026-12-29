@@ -12,12 +12,12 @@
 # The registry of the base images. The digests are of the multi-arch index, so
 # a mirror of Docker Hub serves exactly the same images.
 ARG BASE_REGISTRY=docker.io/library
-# rust:1.99.0-slim-trixie, multi-arch index (linux/amd64 and linux/arm64).
-ARG RUST_DIGEST=sha256:2752b332db73fdbb7dc576f06c82ed1f312005784ef913d7e04a28f5f55dc581
+# rust:1.101.0-slim-trixie, multi-arch index (linux/amd64 and linux/arm64).
+ARG RUST_DIGEST=sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97
 # debian:trixie-slim, multi-arch index (linux/amd64 and linux/arm64).
-ARG DEBIAN_DIGEST=sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4
+ARG DEBIAN_DIGEST=sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
-FROM ${BASE_REGISTRY}/rust:1.99.0-slim-trixie@${RUST_DIGEST} AS build
+FROM ${BASE_REGISTRY}/rust:1.101.0-slim-trixie@${RUST_DIGEST} AS build
 ARG UPSTREAM_VERSION=0.4.4
 ARG ADAPTER_VERSION=dev
 WORKDIR /src/adapter

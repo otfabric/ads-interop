@@ -4,7 +4,8 @@ run-name: "Build ads-interop-otfabric from the latest go-ads, by @${{ github.act
 # Manual only. Builds ghcr.io/otfabric/ads-interop-otfabric from the latest
 # go-ads release, tests it against the contract and against the reference
 # images of the latest harness release and, when run from main, publishes it
-# as :<go-ads version> and :latest.
+# as :<go-ads version>-r<number of this run>, which is never replaced, and
+# moves :latest to it. Another build of the same version is another tag.
 #
 # Nothing is committed, and nothing else waits for this: no pin to bump, no
 # release, no schedule. So no release loop can form (own/go-ads/README.md).
@@ -38,6 +39,7 @@ jobs:
       revision: ${{ steps.version.outputs.revision }}
       mqtt: ${{ steps.version.outputs.mqtt }}
       harness: ${{ steps.version.outputs.harness }}
+      build: ${{ steps.version.outputs.upstream }}-r${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,6 +49,7 @@ jobs:
         env:
           SHA: ${{ github.sha }}
           REF: ${{ github.ref_name }}
+          RUN: ${{ github.run_number }}
         run: |
           latest() {  # the highest vX.Y.Z among the tags with a prefix
             git ls-remote --tags --refs "${UPSTREAM_REPOSITORY}" "$1v[0-9]*" \
@@ -62,7 +65,8 @@ jobs:
           [ -n "${revision}" ] || revision=$(git ls-remote --tags "${UPSTREAM_REPOSITORY}" "refs/tags/${upstream}" | cut -f1)
           harness=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
           [ -n "${harness}" ] || { echo "::error::no harness release found"; exit 1; }
-          if [ "${REF}" = "main" ]; then publish="yes: ${IMAGE}:${upstream} and ${IMAGE}:latest"; else publish="no: not run from main"; fi
+          BUILD_TAG="${upstream}-r${RUN}"
+          if [ "${REF}" = "main" ]; then publish="yes: ${IMAGE}:${BUILD_TAG} and ${IMAGE}:latest"; else publish="no: not run from main"; fi
           {
             echo "upstream=${upstream}"
             echo "revision=${revision}"
@@ -77,7 +81,7 @@ jobs:
             echo "| go-ads (latest release) | \`${upstream}\` |"
             echo "| go-ads commit | \`${revision}\` |"
             echo "| go-ads/adsmqtt (latest release) | \`${mqtt}\` |"
-            echo "| Image tag | \`${upstream}\` |"
+            echo "| Image tag | \`${BUILD_TAG}\` |"
             echo "| Reference images (latest harness release) | \`${harness}\` |"
             echo "| This repository | \`${REF}\` at \`${SHA}\` |"
             echo "| Publish | ${publish} |"
@@ -104,6 +108,7 @@ jobs:
       UPSTREAM: ${{ needs.version.outputs.upstream }}
       REVISION: ${{ needs.version.outputs.revision }}
       MQTT: ${{ needs.version.outputs.mqtt }}
+      BUILD: ${{ needs.version.outputs.build }}
       LOCAL: ghcr.io/otfabric/ads-interop-otfabric:ci
       REQUIRE_SCHEMA: "1"
     steps:
@@ -156,15 +161,15 @@ jobs:
             echo "**Internal**: the engine of go-ads on every side. Neither is recorded in the functionality matrix of this repository,"
             echo "and the image is never one of its independent implementations. adsctl with go-ads is not run here."
             echo
-            echo "| Run | Evidence | pass | known difference | unsupported | not tested | fail | infra-error |"
-            echo "|---|---|---|---|---|---|---|---|"
+            echo "| Run | Evidence | Cases | Passed | Documented difference | Unsupported or not tested | Failed |"
+            echo "|---|---|---:|---:|---:|---:|---:|"
             for run in smoke matrix secure mqtt; do
               [ -f "reports/gate/${run}/results.json" ] || continue
               for class in independent internal; do
                 jq -r --arg run "${run}" --arg class "${class}" '
                   [.results[] | select(.evidenceClass == $class) | .outcome] as $o
                   | def n(x): [$o[] | select(. == x)] | length;
-                  "| \($run) | \(if $class == "independent" then "independent verification" else "internal" end) | \(n("pass")) | \(n("known-difference")) | \(n("unsupported")) | \(n("not-tested")) | \(n("fail")) | \(n("infra-error")) |"
+                  "| \($run) | \(if $class == "independent" then "independent verification" else "internal" end) | \($o | length) | \(n("pass")) | \(n("known-difference")) | \(n("unsupported") + n("not-tested")) | \(n("fail") + n("infra-error")) |"
                 ' "reports/gate/${run}/results.json"
               done
             done
@@ -178,7 +183,7 @@ jobs:
           path: reports/gate/
           if-no-files-found: ignore
 
-      - name: Push the tested image as <version>-<arch>
+      - name: Push the tested image as <version>-r<run>-<arch>
         if: github.ref == 'refs/heads/main'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -186,11 +191,11 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: |
           printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
-          docker tag "${LOCAL}" "${IMAGE}:${UPSTREAM}-${ARCH}"
-          scripts/retry.sh docker push --quiet "${IMAGE}:${UPSTREAM}-${ARCH}"
+          docker tag "${LOCAL}" "${IMAGE}:${BUILD}-${ARCH}"
+          scripts/retry.sh docker push --quiet "${IMAGE}:${BUILD}-${ARCH}"
 
   publish:
-    name: Publish ${{ needs.version.outputs.upstream }} and latest
+    name: Publish ${{ needs.version.outputs.build }} and latest
     needs: [version, build]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -199,7 +204,7 @@ jobs:
       contents: read
       packages: write
     env:
-      UPSTREAM: ${{ needs.version.outputs.upstream }}
+      BUILD: ${{ needs.version.outputs.build }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -210,13 +215,14 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: |
           printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
-          scripts/retry.sh docker buildx imagetools create --tag "${IMAGE}:${UPSTREAM}" --tag "${IMAGE}:latest" \
-            "${IMAGE}:${UPSTREAM}-amd64" "${IMAGE}:${UPSTREAM}-arm64"
-          digest=$(scripts/retry.sh docker buildx imagetools inspect "${IMAGE}:${UPSTREAM}" --format '{{.Manifest.Digest}}')
+          scripts/join-images.sh "${IMAGE}:${BUILD}" "${IMAGE}:${BUILD}-amd64" "${IMAGE}:${BUILD}-arm64"
+          digest=$(scripts/retry.sh docker buildx imagetools inspect "${IMAGE}:${BUILD}" --format '{{.Manifest.Digest}}')
+          # The one tag that moves.
+          scripts/retry.sh docker buildx imagetools create --tag "${IMAGE}:latest" "${IMAGE}@${digest}"
           {
             echo "## Published"
             echo
-            echo "- \`${IMAGE}:${UPSTREAM}\`"
+            echo "- \`${IMAGE}:${BUILD}\`"
             echo "- \`${IMAGE}:latest\`"
             echo "- \`${IMAGE}@${digest}\`"
           } | tee -a "$GITHUB_STEP_SUMMARY"
