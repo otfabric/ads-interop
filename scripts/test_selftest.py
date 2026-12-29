@@ -378,6 +378,18 @@ class Gate(unittest.TestCase):
         selftest.GATE = self.OWN
         self.assertEqual(selftest.gated(pairs), [(NET, self.OWN), (ADSLIB, self.OWN), (self.OWN, NET), (self.OWN, self.OWN)])
 
+    def test_promised_pairs(self):
+        selftest.promised("mqtt", [], [NET])  # a run without GATE has its own tables
+        selftest.GATE = self.OWN
+        with self.assertRaises(SystemExit):  # no table
+            selftest.promised("mqtt", [], [self.OWN, NET])
+        self.write("pairs.tsv", ["mqtt", self.OWN, self.OWN], ["mqtt", self.OWN, NET], ["mqtt", self.OWN, ADSLIB], ["matrix", NET, self.OWN])
+        selftest.promised("mqtt", [(self.OWN, NET), (self.OWN, self.OWN)], [self.OWN, NET])  # adslib is not in the run
+        for pairs, said in (([], "no longer declared"), ([(self.OWN, self.OWN)], "no longer declared"),
+                            ([(self.OWN, NET), (self.OWN, self.OWN), (NET, self.OWN)], "not in pairs.tsv")):
+            with self.assertRaisesRegex(SystemExit, said):
+                selftest.promised("mqtt", pairs, [self.OWN, NET])
+
     def test_tables(self):
         before = selftest.table("known-differences.tsv", 6)
         row = [self.OWN, NET, "state", "status=1", "an-id", "https://example.test/evidence"]

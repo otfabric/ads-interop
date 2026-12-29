@@ -1,0 +1,24 @@
+# suite	client	server: the pairs that a run of this image has to have. The images declare what they can; a pair that is
+# missing or new fails the run (scripts/selftest.py, promised).
+matrix	ads-async	otfabric
+matrix	ads-client	otfabric
+matrix	ads-rs	otfabric
+matrix	adslib	otfabric
+matrix	aioads	otfabric
+matrix	beckhoff-dotnet	otfabric
+matrix	otfabric	ads-async
+matrix	otfabric	ads-rs
+matrix	otfabric	beckhoff-dotnet
+matrix	otfabric	otfabric
+matrix	otfabric	pyads
+matrix	plc4x	otfabric
+matrix	pyads	otfabric
+secure	adslib	otfabric
+secure	beckhoff-dotnet	otfabric
+secure	otfabric	adslib
+secure	otfabric	beckhoff-dotnet
+secure	otfabric	otfabric
+mqtt	aioads	otfabric
+mqtt	beckhoff-dotnet-mqtt	otfabric
+mqtt	otfabric	beckhoff-dotnet-mqtt
+mqtt	otfabric	otfabric

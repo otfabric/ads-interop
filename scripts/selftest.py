@@ -168,6 +168,19 @@ def gated(pairs):
     return [p for p in pairs if not GATE or GATE in p]
 
 
+def promised(suite, pairs, adapters):
+    """With GATE, stops when the pairs are not those of pairs.tsv in GATE_TABLES (suite, client, server), as far as their
+    adapters are in this run: an image that no longer declares something has to fail here and not to shrink the test."""
+    if not GATE:
+        return
+    wanted = {(c, s) for name, c, s in extra("pairs.tsv", 3) if name == suite and {c, s} <= set(adapters)}
+    if not wanted:
+        raise SystemExit("%s: pairs.tsv has no pair for %s" % (suite, ", ".join(adapters)))
+    wrong = ["%s > %s: %s" % (*p, "no longer declared" if p in wanted else "declared, and not in pairs.tsv") for p in sorted(wanted ^ set(pairs))]
+    if wrong:
+        raise SystemExit("%s: %s" % (suite, "; ".join(wrong)))
+
+
 def value_of(word, fx):
     """<keyword>:<symbol>[=<JSON>] -> (type, value)"""
     name, _, value = word.partition(":")[2].partition("=")
@@ -597,6 +610,7 @@ def matrix(adapters):
         if caps[a]["roles"]["server"] and "serverOperations" not in caps[a]:
             raise SystemExit("%s: a server without serverOperations" % a)
     pairs = gated([(c, s) for s in adapters if caps[s]["roles"]["server"] for c in adapters if caps[c]["roles"]["client"]])
+    promised("matrix", pairs, adapters)
     scenarios = [t for t in transactions.SCENARIOS if not only or re.match(only, transactions.name(t))]
     with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(10, os.cpu_count() or 4)) as pool:
         jobs, n = {}, 0
@@ -856,6 +870,7 @@ def secure(adapters):
     if GATE:  # every pair with it that the adapters declare
         tested = {mode: sorted(gated(declared)) for mode, declared in advertised(caps).items()}
         pairs, targets = tested["shared-ca"], tested["fingerprint"]
+        promised("secure", pairs + targets, adapters)
     (ROOT / "reports").mkdir(exist_ok=True)
     with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool, \
             tempfile.TemporaryDirectory(dir=ROOT / "reports") as tls:
@@ -1038,6 +1053,7 @@ def mqtt_gate(adapters):
     results, known = Results("mqtt"), table("mqtt-differences.tsv", 6)
     able = lambda role: [a for a in adapters if role in caps[a].get("mqtt", [])]  # noqa: E731
     pairs = gated([(c, s) for s in able("server") for c in able("client")])
+    promised("mqtt", pairs, adapters)
     (ROOT / "reports").mkdir(exist_ok=True)
     with Network(RUN) as net, concurrent.futures.ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool, \
             tempfile.TemporaryDirectory(dir=ROOT / "reports") as folder:

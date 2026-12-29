@@ -89,6 +89,8 @@ Smoke has 71 passes more, of beckhoff-dotnet alone: it is checked as the other s
 
 ## Known differences
 
+[pairs.tsv](pairs.tsv) has the pairs that a run must have. The images declare what they can, and a pair that is missing or new fails the run, so a run cannot shrink unseen.
+
 [known-differences.tsv](known-differences.tsv), [mqtt-differences.tsv](mqtt-differences.tsv), [secure-differences.tsv](secure-differences.tsv) and [secure-says.tsv](secure-says.tsv) are for the pairs with this image what the tables of `tests/` are for the references. They are read after those, only in a run with `GATE_TABLES`, and a line that no longer reproduces fails the run. A known difference is never a pass. There are three kinds:
 
 1. **What a reference does with any server.** The same id and evidence as in `tests/known-differences.tsv` and [COMPATIBILITY.md](../../docs/COMPATIBILITY.md): `adslib-few-types`, `plc4x-needs-online-change-count`, `pyads-server-symbol-strings`, `ads-client-multi-array-size` and so on. Some are seen here for the first time, because this server gives a client what another server does not: AdsLib writes a SINT and a LINT as text (`adslib-writes-text`, COMPATIBILITY.md "Values that arrive wrong"), plc4x reads an LDATE and an LDT 1000 times too large (`plc4x-long-dates-times-1000`) and an enumeration as an empty object (`plc4x-enum-without-value`). The write of 24 bytes that ads-client sends for an array of 12 (`ads-client-multi-array-size`) overwrites the variable behind it here, as COMPATIBILITY.md says of a server that takes a write over several variables.
