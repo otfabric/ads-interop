@@ -18,7 +18,7 @@ Independent implementations of ADS, the protocol of Beckhoff TwinCAT devices, in
 | `aioads` | aioads (Python), 0.1.0 | client, over TCP and MQTT |
 | `beckhoff-dotnet-mqtt` | Beckhoff's .NET packages, 7.0.172, the last with ADS over MQTT | server, client, over MQTT only |
 
-**Release:** [v0.13.0](https://github.com/otfabric/ads-interop/releases/tag/v0.13.0), with container contract 1.12.
+**Release:** [v0.14.0](https://github.com/otfabric/ads-interop/releases/tag/v0.14.0), with container contract 1.12.
 
 It serves [go-ads](https://github.com/otfabric/go-ads) and [adsctl](https://github.com/otfabric/adsctl), but depends on neither, and any other ADS implementation can use it ([REQUIREMENTS.md](REQUIREMENTS.md)).
 
@@ -27,7 +27,7 @@ It serves [go-ads](https://github.com/otfabric/go-ads) and [adsctl](https://gith
 You need Docker. The images are public, for linux/amd64 and linux/arm64:
 
 ```bash
-export VERSION=v0.13.0
+export VERSION=v0.14.0
 docker compose run --rm client state
 docker compose run --rm client read --symbol Main.int1 --length 2
 CLIENT=ads-rs docker compose run --rm client symbols
@@ -40,19 +40,19 @@ To build them from this checkout instead, with GNU make and Python 3, leave `VER
 
 ### Pin the images
 
-A test suite pulls by digest. The tag of a release is never replaced, but only a digest proves which image ran. These are the digests of v0.13.0, each of an index with both architectures:
+A test suite pulls by digest. The tag of a release is never replaced, but only a digest proves which image ran. These are the digests of v0.14.0, each of an index with both architectures:
 
 | Image | Digest |
 |---|---|
-| `ghcr.io/otfabric/ads-interop-beckhoff-dotnet:v0.13.0` | `sha256:9a697d4637e70f24c7b37b707559a43ded85086dc1934a0d54927371a4fe6690` |
-| `ghcr.io/otfabric/ads-interop-adslib:v0.13.0` | `sha256:38c85e1b4ba28ed8f26d5edd3cd86a728d38ea119e479b2d8521133bf6b5fc90` |
-| `ghcr.io/otfabric/ads-interop-ads-rs:v0.13.0` | `sha256:2f6a1e5f0ea17c4ce8cdb816504d4e97f67d9ca5e7d985f871c0fd1e00bd13c7` |
-| `ghcr.io/otfabric/ads-interop-ads-client:v0.13.0` | `sha256:707c664640e605746fdec1e40007691c1b46ae49767cc8ad1bece64bf67cc6b4` |
-| `ghcr.io/otfabric/ads-interop-ads-async:v0.13.0` | `sha256:dc27fcec1c55642582304822b80169396ef6a344e7ac57b3170f6853677b1f52` |
-| `ghcr.io/otfabric/ads-interop-plc4x:v0.13.0` | `sha256:d200098334938f24e51d023a15ccbe9ece49db6e0692ca35d83bdc86d264b076` |
-| `ghcr.io/otfabric/ads-interop-pyads:v0.13.0` | `sha256:62ddb4c0aa44bccc33c41b3146c31578bf12677160b8e66f09aceef44a27393e` |
-| `ghcr.io/otfabric/ads-interop-beckhoff-dotnet-mqtt:v0.13.0` | `sha256:3e4212fd5994f47b90526a22c58abe93c9edb58500cc6c441074afbeae95a2ca` |
-| `ghcr.io/otfabric/ads-interop-aioads:v0.13.0` | `sha256:8f657690b7c4d387eb5dce8aac3981cd69e9b87aa9e483340c94651e63be681b` |
+| `ghcr.io/otfabric/ads-interop-beckhoff-dotnet:v0.14.0` | `sha256:0fe9c04d2c111d17ce95526b95f826305242196fd5c4d5b760d8ef209de5a7b5` |
+| `ghcr.io/otfabric/ads-interop-adslib:v0.14.0` | `sha256:7118e9ee0447a02a3271c3f0ab3cbae21ecb0481661f7245d0811e0e9346db9a` |
+| `ghcr.io/otfabric/ads-interop-ads-rs:v0.14.0` | `sha256:7180a52633e22d9caa31c6b83d8ded61597c15ddd24dd2c1477dd3a8bc9018ba` |
+| `ghcr.io/otfabric/ads-interop-ads-client:v0.14.0` | `sha256:37425f6057b8cd74c4fb9acf055145e8108ad4d04fc8955430134e174ecf461e` |
+| `ghcr.io/otfabric/ads-interop-ads-async:v0.14.0` | `sha256:41cce50dd986235d98dc69768dd97813ca6a96b1ce63f9a7458bb5d19e9adc60` |
+| `ghcr.io/otfabric/ads-interop-plc4x:v0.14.0` | `sha256:80f32c8c524d250f19e33c2e58e1f14d5300ecd82477bf730c1388d512f648df` |
+| `ghcr.io/otfabric/ads-interop-pyads:v0.14.0` | `sha256:f20fc4509f5448aa87b86f0861da11598c842856457ad355f356cd85446f35b4` |
+| `ghcr.io/otfabric/ads-interop-beckhoff-dotnet-mqtt:v0.14.0` | `sha256:c743705786868c39bb0537d76e438ad861b53056552817742c5273bbee6870b6` |
+| `ghcr.io/otfabric/ads-interop-aioads:v0.14.0` | `sha256:83045b852b182437e38c6d884cb6ee0a7e1d8b17fb9426a79606a0c140958809` |
 
 ```bash
 docker pull ghcr.io/otfabric/ads-interop-adslib@sha256:38c85e1b4ba28ed8f26d5edd3cd86a728d38ea119e479b2d8521133bf6b5fc90
