@@ -140,7 +140,7 @@ class ReleaseResults(unittest.TestCase):
                 self.assertEqual((self.tmp / "out" / ("%s-%s.json" % (suite, arch))).read_bytes(), self.path(suite, arch).read_bytes())
         text = (self.tmp / "out" / "results.md").read_text()
         for arch in release.MACHINES:
-            self.assertRegex(text, r"### Outcomes, %s\n\n\| \| Cases \| Passed \| Documented difference \| Unsupported or not tested \| Failed \|\n(.*\n)+?\| \*\*Total\*\* \| (\d+ \| ){4}0 \|\n" % arch)
+            self.assertRegex(text, r"### Outcomes, %s\n\n\| \| Cases \| Passed \| Documented difference \| Unsupported \| Not tested \| Failed \| Infrastructure error \|\n(.*\n)+?\| \*\*Total\*\* \| (\d+ \| ){5}0 \| 0 \|\n" % arch)
         self.assertRegex(text, r"\| aioads \| beckhoff-dotnet-mqtt \| different engines \| direct \| 3 pass, .*\n\| aioads \| beckhoff-dotnet-mqtt \| different engines \| relay \| 135 pass, ")
         # One engine on both sides is said so: it is no independent verification.
         self.assertIn("| beckhoff-dotnet-mqtt | beckhoff-dotnet-mqtt | same engine | direct |", text)

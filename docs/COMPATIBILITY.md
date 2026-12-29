@@ -43,10 +43,10 @@ The pins are those of [versions.yaml](../versions.yaml). adslib is built from a 
 
 `=` marks a pair with the same protocol engine on both sides: it shows that the engine agrees with itself.
 
-| | Cases | Passed | Documented difference | Unsupported or not tested | Failed |
-|---|---:|---:|---:|---:|---:|
-| `make matrix` | 9984 | 2727 | 763 | 6494 | 0 |
-| Share | 100.00 % | 27.31 % | 7.64 % | 65.04 % | 0.00 % |
+| | Cases | Passed | Documented difference | Unsupported | Not tested | Failed | Infrastructure error |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `make matrix` | 9984 | 2727 | 763 | 3200 | 3294 | 0 | 0 |
+| Share | 100.00 % | 27.31 % | 7.64 % | 32.05 % | 32.99 % | 0.00 % | 0.00 % |
 
 3490 cases were exercised, and 78.14 % of them passed without a documented difference.
 

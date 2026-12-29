@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Tests of scripts/join-images.sh, which never replaces a published tag, with a docker that only plays a registry."""
+"""Tests of scripts/join-images.sh and scripts/push-image.sh, which never replace a published tag, with a docker that only plays a registry."""
 
 import json
 import os
@@ -10,12 +10,20 @@ import unittest
 from pathlib import Path
 
 JOIN = Path(__file__).resolve().parent / "join-images.sh"
+PUSH = JOIN.with_name("push-image.sh")
 # $REGISTRY has a file for each reference, with its digests: one line is a single image, more are an index.
 DOCKER = r"""#!/usr/bin/env python3
 import json, os, sys
 from pathlib import Path
 args, registry = sys.argv[3:], Path(os.environ["REGISTRY"])
 place = lambda ref: registry / ref.replace("/", "_")
+if sys.argv[1] == "image":  # inspect: the id is the name of the local image
+    print(sys.argv[-1])
+    sys.exit(0)
+if sys.argv[1] in ("tag", "push"):
+    with (registry / "log").open("a") as log:
+        log.write(" ".join(sys.argv[1:]) + "\n")
+    sys.exit(0)
 if args[0] == "create":
     tag, sources = args[2], args[3:]
     place(tag).write_text("".join(place(s).read_text() for s in sources))
@@ -26,7 +34,7 @@ if not place(args[-1]).exists():
     sys.exit("ERROR: %s: not found" % args[-1])
 digests = place(args[-1]).read_text().split()
 if "--raw" in args:
-    print(json.dumps({"manifests": [{"digest": d} for d in digests]} if len(digests) > 1 else {"config": {}}))
+    print(json.dumps({"manifests": [{"digest": d} for d in digests]} if len(digests) > 1 else {"config": {"digest": digests[0].replace("sha256:", "sha256:config-")}}))
 else:
     print(digests[0])
 """
@@ -87,6 +95,35 @@ class Join(unittest.TestCase):
 
     def test_usage(self):
         self.assertEqual(self.join().returncode, 2)
+
+    def push(self, image, **env):
+        done = subprocess.run([PUSH, image, "r/x:b1-amd64"], env={**self.env, **env}, capture_output=True, text=True, timeout=60)
+        log = self.registry / "log"
+        return done, log.read_text().splitlines() if log.exists() else []
+
+    def test_push_a_free_tag(self):
+        (self.registry / "r_x:b1-amd64").unlink()
+        done, did = self.push("sha256:config-new")
+        self.assertEqual((done.returncode, did), (0, ["tag sha256:config-new r/x:b1-amd64", "push --quiet r/x:b1-amd64"]))
+
+    def test_push_the_same_image_again(self):
+        for image in ("sha256:config-a1", "sha256:a1"):  # the id is that of the configuration, or of the manifest
+            with self.subTest(image):
+                done, did = self.push(image)
+                self.assertEqual((done.returncode, done.stdout, did), (0, "ok   r/x:b1-amd64 is this image already\n", []))
+
+    def test_push_another_image_replaces_nothing(self):
+        done, did = self.push("sha256:config-a2")
+        self.assertEqual((done.returncode, did), (1, []))
+        self.assertIn("a published tag is not replaced", done.stderr)
+
+    def test_push_when_the_registry_does_not_say(self):
+        done, did = self.push("sha256:config-a1", BROKEN=":b1-amd64")
+        self.assertEqual((done.returncode, did), (1, []))
+        self.assertIn("is not known", done.stderr)
+
+    def test_push_usage(self):
+        self.assertEqual(subprocess.run([PUSH, "one"], env=self.env, capture_output=True, timeout=60).returncode, 2)
 
 
 if __name__ == "__main__":
