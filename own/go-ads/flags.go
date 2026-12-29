@@ -20,6 +20,7 @@ type flags struct {
 	rest   []string // behind "--"
 }
 
+// parseFlags reads the flags. The last one counts when a flag is there twice, as at the references.
 func parseFlags(args []string, known []string, repeat ...string) (flags, error) {
 	f := flags{values: map[string]string{}, many: map[string][]string{}}
 	for i := 0; i < len(args); i += 2 {
@@ -40,9 +41,6 @@ func parseFlags(args []string, known []string, repeat ...string) (flags, error) 
 		if contains(repeat, name) {
 			f.many[name] = append(f.many[name], args[i+1])
 			continue
-		}
-		if _, twice := f.values[name]; twice {
-			return f, usagef("--%s is there twice", name)
 		}
 		f.values[name] = args[i+1]
 	}

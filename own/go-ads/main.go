@@ -59,7 +59,7 @@ var serverOperations = []string{
 	"file-delete", "file-list", "file-append", "file-rename", "system-state",
 }
 
-var fixtureNames = []string{"baseline", "files", "methods", "shapes", "transactions", "types"}
+var fixtureNames = []string{"baseline", "files", "methods", "shapes", "transactions", "transactions-other-layout", "types"}
 
 func clientOperations() []string {
 	return slices.DeleteFunc(slices.Clone(operations), func(o string) bool { _, no := clientUnsupported[o]; return no })

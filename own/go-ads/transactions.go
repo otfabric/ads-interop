@@ -107,6 +107,7 @@ func (r *record) settle(state, reason byte) {
 type generation struct {
 	id      []byte
 	records map[string]*record
+	pending []*record // in the order they came, which is the one in which they are decided
 }
 
 type program struct {
@@ -143,7 +144,7 @@ func random16() []byte {
 
 // startProgram adds the methods and the controls of the program to a device, and runs its task until ctx ends.
 func startProgram(ctx context.Context, s *server.Server, f Fixture, def *Program) error {
-	p := &program{s: s, f: f, p: def, now: &generation{random16(), map[string]*record{}}}
+	p := &program{s: s, f: f, p: def, now: &generation{id: random16(), records: map[string]*record{}}}
 	var err error
 	if p.schema, err = hex.DecodeString(def.Schema); err != nil || len(p.schema) != 16 {
 		return fmt.Errorf("the schema of the program is not 16 bytes")
@@ -250,7 +251,9 @@ func keyOf(identity []byte) string        { return string(identity[36:52]) }
 // cycle decides about one transaction, or ends a generation in which all are decided.
 func (p *program) cycle() {
 	if p.now != nil {
-		for _, r := range p.now.records {
+		for len(p.now.pending) > 0 {
+			r := p.now.pending[0]
+			p.now.pending = p.now.pending[1:]
 			if r.state == statePending {
 				p.decide(r)
 				return
@@ -291,7 +294,7 @@ func (p *program) begin(keep bool) {
 	if keep && p.now != nil {
 		p.previous = p.now
 	}
-	p.now, p.closing = &generation{random16(), map[string]*record{}}, false
+	p.now, p.closing = &generation{id: random16(), records: map[string]*record{}}, false
 }
 
 // written does what a command says. The lock is held.
@@ -388,6 +391,7 @@ func (p *program) submit(identity, values []byte) (byte, *record) {
 		r.settle(stateRejected, reasonRevision)
 	}
 	p.now.records[keyOf(identity)] = r
+	p.now.pending = append(p.now.pending, r)
 	return answerRecord, r
 }
 

@@ -147,7 +147,6 @@ func TestUsage(t *testing.T) {
 		"missing flag":            {"client", "state"},
 		"unknown flag":            client("state", "--nonsense", "1"),
 		"missing value":           client("state", "--port"),
-		"twice":                   client("state", "--port", "1", "--port", "2"),
 		"flag of another":         client("state", "--symbol", "Main.int1"),
 		"number":                  client("read", "--symbol", "Main.int1", "--length", "0"),
 		"not a number":            client("read", "--symbol", "Main.int1", "--length", "two"),
@@ -183,7 +182,6 @@ func TestUsage(t *testing.T) {
 		"server route":            {"server", "--route", "nonsense"},
 		"server route address":    {"server", "--route", "192.0.2.2.1.1=host"},
 		"server fixture":          {"server", "--fixture", "nonsense"},
-		"server other layout":     {"server", "--fixture", "transactions-other-layout"},
 		"server local router":     {"server", "--local-router", "nonsense"},
 		"server ads port":         {"server", "--ads-port", "25000"},
 		"server mqtt with port":   {"server", "--mqtt", "127.0.0.1:1883", "--mqtt-network", "Net", "--port", "48898"},
@@ -442,7 +440,6 @@ func TestBaseline(t *testing.T) {
 	refused(t, a, 1808, "read", "--symbol", "Main.nope", "--length", "2")
 	want(t, a, `{}`, "write", "--symbol", "Main.scratchDint", "--data", "15cd5b07")
 	want(t, a, `{"data":"15cd5b07"}`, "read-by-name", "--symbol", "Main.scratchDint", "--length", "4")
-	refused(t, a, 1796, "write", "--symbol", "Main.int1", "--data", "0000")
 	want(t, a, `{"data":"c7cf"}`, "read-write", "--index-group", "61444", "--index-offset", "0", "--length", "2", "--data", "4d61696e2e696e743100")
 	want(t, a, `{"name":"Main.struct1","type":"ST_Sample","size":16,"indexGroup":16416,"indexOffset":168}`, "symbol-info", "--symbol", "Main.struct1")
 	want(t, a, `{"value":{"flag":true,"count":77,"ratio":-0.25}}`, "read-value", "--symbol", "Main.struct1")
@@ -558,6 +555,26 @@ func TestTypesAndShapes(t *testing.T) {
 }
 
 // TestTransactions is the way of one set of values through the program of docs/TRANSACTIONS.md.
+// TestOtherLayout is the fixture whose identity has two members in another order: a client has to see that by itself.
+func TestOtherLayout(t *testing.T) {
+	want(t, device(t, "transactions-other-layout"), `{"name":"Main.recipe","type":"FB_Recipe","size":2,"indexGroup":16416,"indexOffset":0}`, "symbol-info", "--symbol", "Main.recipe")
+}
+
+// TestLastFlag gives a flag twice: the last one counts.
+func TestLastFlag(t *testing.T) {
+	f, err := parseFlags([]string{"--port", "1", "--port", "2"}, []string{"port"})
+	if err != nil || f.get("port") != "2" {
+		t.Fatal(f.values, err)
+	}
+}
+
+// TestEverySymbolIsWritable writes a symbol that no case of the harness writes, as the references let a client do.
+func TestEverySymbolIsWritable(t *testing.T) {
+	a := device(t, "baseline")
+	want(t, a, `{}`, "write", "--symbol", "Main.int1", "--data", "0700")
+	want(t, a, `{"data":"0700"}`, "read", "--symbol", "Main.int1", "--length", "2")
+}
+
 func TestTransactions(t *testing.T) {
 	a := device(t, "transactions")
 	call := func(method, arguments string) map[string]any {
