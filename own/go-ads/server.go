@@ -342,16 +342,10 @@ func newRouter(ctx context.Context, cfg serverConfig, f Fixture, addr ams.Addr, 
 	return router, errors.Join(router.Add(device), router.Add(system))
 }
 
-// writable says which symbols a client may write: the ones that the cases of the harness write.
-func writable(fixture, name string) bool {
-	name = strings.ToLower(name)
-	switch fixture {
-	case "types", "shapes":
-		return true
-	case "transactions":
-		return name == "test.hold" || name == "test.fault"
-	}
-	return strings.Contains(name, "scratch") || strings.Contains(name, "watched")
+// writable says which symbols a client may write: all of them, as at the servers of the references, and in a fixture
+// with a program only its controls.
+func writable(program *Program, name string) bool {
+	return program == nil || strings.EqualFold(name, program.Controls+".hold") || strings.EqualFold(name, program.Controls+".fault")
 }
 
 // newDevice makes the device of a fixture: its symbols, its types, its methods and its state.
@@ -387,7 +381,7 @@ func newDevice(ctx context.Context, f Fixture, addr ams.Addr) (*server.Server, e
 		if err != nil {
 			return nil, err
 		}
-		symbol := server.Symbol{Name: sym.Name, Type: sym.Type, Data: data, Writable: writable(f.Name, sym.Name)}
+		symbol := server.Symbol{Name: sym.Name, Type: sym.Type, Data: data, Writable: writable(program, sym.Name)}
 		if program != nil && !symbol.Writable {
 			symbol.Refusal = adscodec.CodeAccessDenied // what docs/TRANSACTIONS.md has for what the program protects
 		}

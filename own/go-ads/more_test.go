@@ -162,6 +162,25 @@ func TestTransactionRefusals(t *testing.T) {
 	}
 }
 
+// TestTransactionOrder has several pending when the task starts: they are applied in the order they came, so the last one stays.
+func TestTransactionOrder(t *testing.T) {
+	r := newRecipe(t, device(t, "transactions"))
+	r.control("hold", 1)
+	for id := byte(1); id <= 6; id++ {
+		got := short(r.call("Submit", fmt.Sprintf(`{"identity":%s,"values":{"enabled":true,"speed":%d,"ratio":0.5,"name":"a"}}`, r.identity(id), id)))
+		if got != "[1] [1] [0]" {
+			t.Fatalf("submit %d: %s", id, got)
+		}
+	}
+	r.control("hold", 0)
+	for id := byte(1); id <= 6; id++ {
+		if got := r.settled(id); got != "[1] [2] [0]" {
+			t.Fatalf("%d: %s", id, got)
+		}
+	}
+	want(t, r.a, `{"value":{"enabled":true,"speed":6,"ratio":0.5,"name":"a"}}`, "read-value", "--symbol", "Main.active")
+}
+
 // TestTransactionGenerations is the end of a generation, and what a client is told about the one before.
 func TestTransactionGenerations(t *testing.T) {
 	r := newRecipe(t, device(t, "transactions"))
