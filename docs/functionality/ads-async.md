@@ -310,7 +310,7 @@ Read at revision `7aa39244e9657904f97a21d7754230d5bb7ff8c7`.
 | type-table.guid | unsupported | unsupported |  |  | D |  |  |
 | type-table.methods | unsupported | unsupported |  |  | D |  |  |
 | type-table.inheritance | unsupported | unsupported |  |  |  |  |  |
-| type-table.tmc | partial | unsupported | `symbols.TmcDatabase` | ads_async/symbols.py:196-278,457-501 | S |  | Symbols and members of a .tmc file for the server, with the package pytmc, which is optional. No description of types |
+| type-table.tmc | partial | unsupported | `symbols.TmcDatabase` | ads_async/symbols.py:196-278,457-501 | S |  | Symbols and members of a .tmc file for the server, with the package pytmc, which is optional. No description of types, and no start values: its memory begins with zeros |
 | type-table.string-encoding | unsupported | unsupported |  |  | D |  |  |
 | type-table.enum-comments | unsupported | unsupported |  |  | D |  |  |
 | type-table.deref-item | unsupported | unsupported |  |  | D |  |  |
