@@ -1061,10 +1061,12 @@
     "access": "high",
     "api": "symbols.TmcDatabase",
     "evidence": "ads_async/symbols.py:196-278,457-501",
-    "note": "Symbols and members of a .tmc file for the server, with the package pytmc, which is optional. No description of types",
+    "note": "Symbols and members of a .tmc file for the server, with the package pytmc, which is optional. No description of types, and no start values: its memory begins with zeros",
     "aspects": {
      "types": "unsupported",
-     "symbols": "supported"
+     "symbols": "supported",
+     "start-values": "unsupported",
+     "methods": "unsupported"
     }
    }
   },

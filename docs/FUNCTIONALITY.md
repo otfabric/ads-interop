@@ -45,8 +45,8 @@ The basis of a feature is `documented` when a page or manual of Beckhoff describ
 | [beckhoff-dotnet](functionality/beckhoff-dotnet.md) | 8.0.123 | C# | Beckhoff.TwinCAT.Ads | yes |
 | [plc4x](functionality/plc4x.md) | 1.0.0 | Java | Apache PLC4X, plc4j-driver-ads | yes |
 | [pyads](functionality/pyads.md) | 3.6.0 | Python | client: Beckhoff AdsLib<br>server: pyads | yes |
-| [adsctl](functionality/adsctl.md) | 0.23.0 | Go | that of go-ads | no |
-| [go-ads](functionality/go-ads.md) | 0.28.0 | Go | its own | no |
+| [adsctl](functionality/adsctl.md) | 0.24.0 | Go | that of go-ads | no |
+| [go-ads](functionality/go-ads.md) | 0.30.0 | Go | its own | no |
 
 Three things are counted, each by its own rule, and never added up. Adapters that share an engine, as a binding, a wrapper or another version of one library, are all run and all shown: they are compatibility evidence of their own. They count once where independent verification is counted.
 
@@ -83,7 +83,7 @@ Three questions, each with an answer of its own. OT Fabric extensions are left o
 | pyads | client | 70 of 209 (33 %) | 37 | 18 | 42 of 70 (60 %) | 24 of 70 (34 %) | 3 | 11 | 0 |
 | pyads | server | 44 of 187 (23 %) | 0 | 0 | 12 of 44 (27 %) | 0 of 44 (0 %) | 3 | 9 | 0 |
 | adsctl | client | 149 of 209 (71 %) | 127 | 1 | – | 54 of 149 (36 %) | 11 | 0 | 4 |
-| adsctl | server | 84 of 190 (44 %) | 73 | 0 | – | 20 of 84 (23 %) | 7 | 0 | 2 |
+| adsctl | server | 92 of 190 (48 %) | 81 | 0 | – | 25 of 92 (27 %) | 7 | 0 | 2 |
 | go-ads | client | 185 of 209 (88 %) | 176 | 4 | – | 69 of 185 (37 %) | 12 | 0 | 4 |
 | go-ads | server | 168 of 190 (88 %) | 157 | 0 | – | 86 of 168 (51 %) | 17 | 0 | 5 |
 
@@ -105,7 +105,7 @@ The union is what at least one reference provides, whole or in part. Where they 
 | Role | Matches | Exceeds | Only a part of it | Lacks | Nobody has it |
 |---|---|---|---|---|---|
 | client | 98 | 38 | 13 | 38 | 22 |
-| server | 43 | 36 | 5 | 30 | 76 |
+| server | 50 | 37 | 5 | 22 | 76 |
 
 | Lacks, whole or in part | Role | Here | Missing parts | References that have them |
 |---|---|---|---|---|
@@ -181,15 +181,7 @@ The union is what at least one reference provides, whole or in part. Where they 
 | sum.add-notification | server | no |  | ads-rs (part) |
 | sum.delete-notification | server | no |  | ads-rs |
 | sum.without-results | server | no |  | ads-async (part) |
-| rpc.call | server | no |  | beckhoff-dotnet |
-| rpc.signature | server | no |  | beckhoff-dotnet |
-| rpc.elementary | server | no |  | beckhoff-dotnet |
-| rpc.return | server | no |  | beckhoff-dotnet |
-| rpc.outputs | server | no |  | beckhoff-dotnet |
-| rpc.struct | server | no |  | beckhoff-dotnet (part) |
-| rpc.array | server | no |  | beckhoff-dotnet |
-| rpc.string | server | no |  | beckhoff-dotnet |
-| rpc.in-out | server | no |  | beckhoff-dotnet (part) |
+| rpc.in-out | server | ? |  | beckhoff-dotnet (part) |
 | service.file-open-close | server | no |  | ads-rs (part) |
 | service.file-read-write | server | no |  | ads-rs (part) |
 | service.file-delete | server | no |  | ads-rs (part) |
@@ -198,7 +190,7 @@ The union is what at least one reference provides, whole or in part. Where they 
 
 In the client it has these, or parts of them, and no reference has: transport.ams-serial, transport.mqtt-tls, discovery.add-route-ads, discovery.remove-route-ads, discovery.list-routes-ads, discovery.mqtt, discovery.connect-by-address, symbol.online-change, symbol.static-address, symbol.image-size, symbol.bit-by-address, type.ldate, type.union, type.pointer, type.variant, type.any-size-array, rpc.in-out, rpc.online-change, service.start-process, service.target-info, service.rt-info, service.time, service.router-info, service.io-devices, service.time-set, service.net-info, service.coe, service.soe, service.ethercat-master, service.ipc-diagnostics, service.nc, service.target-project, service.ethercat-command, service.system-log-write, service.task-data, service.cpu-load, service.host-shutdown, service.product-version.
 
-In the server it has these, or parts of them, and no reference has: transport.secure-ads, transport.mqtt, transport.mqtt-tls, discovery.identify, discovery.broadcast, discovery.mqtt, discovery.remote-fingerprint, command.notification, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.online-change, symbol.dereference, symbol.flags, symbol.static-address, symbol.image-size, symbol.retain-data-area, symbol.bit-by-address, type-table.tmc, type.subrange, type.union, type.pointer, type.reference, type.variant, sum.read, sum.read-ex2, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, notification.max-delay, notification.multi-sample, notification.cleanup, service.plc-control.
+In the server it has these, or parts of them, and no reference has: transport.secure-ads, transport.mqtt, transport.mqtt-tls, discovery.identify, discovery.broadcast, discovery.mqtt, discovery.remote-fingerprint, command.notification, symbol.upload-info, symbol.info-by-name, symbol.value-by-name, symbol.version, symbol.version-changed, symbol.online-change, symbol.dereference, symbol.flags, symbol.static-address, symbol.image-size, symbol.retain-data-area, symbol.bit-by-address, type-table.tmc, type.subrange, type.union, type.pointer, type.reference, type.variant, sum.read, sum.read-ex2, sum.handle-get, sum.handle-release, sum.handle-read, sum.handle-write, notification.max-delay, notification.multi-sample, notification.cleanup, rpc.struct, service.plc-control.
 
 ### go-ads
 
@@ -547,15 +539,15 @@ What the clients do with each type: **D** describe, **R** read, **C** decode, **
 
 | Feature | Mechanism | Basis | ads-async | ads-client | ads-rs | adslib | aioads | beckhoff-dotnet | plc4x | pyads | adsctl | go-ads |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **call**<br>Calls a method of a function block | handle of instance#method, ReadWrite 0xF005 | [documented](https://infosys.beckhoff.com/content/1033/tc3_adssamples_net/18014399555831179.html) | raw / no | yes / – | raw / no | raw / – | no / – | yes / yes | no / – | raw / no | yes / no | yes / yes |
-| **signature**<br>Finds methods and their parameters | type table | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | raw / – | no / no | yes / no | yes / yes |
-| **elementary**<br>Elementary inputs | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | no / – | raw / no | yes / no | yes / yes |
-| **return**<br>Return value | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | no / – | raw / no | yes / no | yes / yes |
-| **outputs**<br>Outputs | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | no / – | no / no | yes / no | yes / yes |
-| **struct**<br>Structures as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | part / part | no / – | no / no | yes / no | yes / yes |
-| **array**<br>Arrays as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | no / – | no / no | yes / no | yes / yes |
-| **string**<br>Strings as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | no / – | no / no | yes / no | yes / yes |
-| **in-out**<br>Pointers whose length another parameter gives (TcRpcLengthIs) | 0xF005 | [documented](https://infosys.beckhoff.com/content/1033/tc3_adssamples_net/18014399555831179.html) | no / no | no / – | no / no | no / – | no / – | part / part | no / – | no / no | yes / no | yes / yes |
+| **call**<br>Calls a method of a function block | handle of instance#method, ReadWrite 0xF005 | [documented](https://infosys.beckhoff.com/content/1033/tc3_adssamples_net/18014399555831179.html) | raw / no | yes / – | raw / no | raw / – | no / – | yes / yes | no / – | raw / no | yes / yes | yes / yes |
+| **signature**<br>Finds methods and their parameters | type table | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | raw / – | no / no | yes / yes | yes / yes |
+| **elementary**<br>Elementary inputs | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | no / – | raw / no | yes / yes | yes / yes |
+| **return**<br>Return value | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | no / – | raw / no | yes / yes | yes / yes |
+| **outputs**<br>Outputs | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | no / – | no / no | yes / yes | yes / yes |
+| **struct**<br>Structures as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | part / part | no / – | no / no | yes / yes | yes / yes |
+| **array**<br>Arrays as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | no / – | no / no | yes / yes | yes / yes |
+| **string**<br>Strings as parameters | 0xF005 | observed | no / no | yes / – | no / no | no / – | no / – | yes / yes | no / – | no / no | yes / yes | yes / yes |
+| **in-out**<br>Pointers whose length another parameter gives (TcRpcLengthIs) | 0xF005 | [documented](https://infosys.beckhoff.com/content/1033/tc3_adssamples_net/18014399555831179.html) | no / no | no / – | no / no | no / – | no / – | part / part | no / – | no / no | yes / ? | yes / yes |
 | **online-change**<br>Notices an online change around a call | library | observed | no / – | no / – | no / – | no / – | no / – | no / – | no / – | no / – | yes / – | yes / – |
 
 ### Other ADS services
@@ -737,7 +729,7 @@ Each line has the number of cases of this repository for the feature, and the pa
 | guid | none | none | none | none | none | none | – / – | own / own | no |
 | methods | none | none | none | none | none | none | behaviour / – | behaviour / behaviour | no |
 | inheritance | none | none | none | none | none | none | – / – | own / partial | no |
-| tmc | none | none | none | none | none | none | – / own | own / behaviour | no |
+| tmc | none | none | none | none | none | none | – / behaviour | own / behaviour | no |
 | string-encoding | none | none | none | none | none | none | own / – | own / behaviour | no |
 | base-types-tc2 | none | none | none | none | none | none | none / – | own / – | no |
 | enum-comments | none | none | none | none | none | none | – / – | own / own | no |
@@ -822,14 +814,14 @@ Each line has the number of cases of this repository for the feature, and the pa
 
 | Feature | Cases | Pairs of different engines that pass | Engine pairs | Answer only | Same engine only | Known differences | adsctl | go-ads | TwinCAT |
 |---|---|---|---|---|---|---|---|---|---|
-| call | 10 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / – | behaviour / behaviour | no |
-| signature | none | none | none | none | none | none | behaviour / – | behaviour / behaviour | no |
-| elementary | 2 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / – | behaviour / behaviour | no |
-| return | 2 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / – | behaviour / behaviour | no |
-| outputs | 1 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / – | behaviour / behaviour | no |
-| struct | 1 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / – | behaviour / behaviour | no |
-| array | 1 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / – | behaviour / behaviour | no |
-| string | 1 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / – | behaviour / behaviour | no |
+| call | 10 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / behaviour | behaviour / behaviour | no |
+| signature | none | none | none | none | none | none | behaviour / behaviour | behaviour / behaviour | no |
+| elementary | 2 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / behaviour | behaviour / behaviour | no |
+| return | 2 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / behaviour | behaviour / behaviour | no |
+| outputs | 1 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / none | behaviour / behaviour | no |
+| struct | 1 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / none | behaviour / behaviour | no |
+| array | 1 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / none | behaviour / behaviour | no |
+| string | 1 | beckhoff-dotnet: ads-client | 1 | none | none | none | behaviour / none | behaviour / behaviour | no |
 | in-out | none | none | none | none | none | none | own / – | own / own | no |
 | online-change | none | none | none | none | none | none | own / – | behaviour / – | no |
 

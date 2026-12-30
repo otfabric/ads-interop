@@ -727,7 +727,9 @@
      "aspects": {
       "server": [
        "types",
-       "symbols"
+       "symbols",
+       "start-values",
+       "methods"
       ]
      }
     },
