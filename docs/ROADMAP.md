@@ -2,7 +2,14 @@
 
 Done: the [container contract](CONTAINER_CONTRACT.md), the fixtures `baseline`, `types`, `methods`, `shapes`, `files` and `transactions`, the adapters of the [README](../README.md), the [functionality matrix](FUNCTIONALITY.md), servers with sum commands, identification and routes over UDP, method calls, and a program for transactions ([TRANSACTIONS.md](TRANSACTIONS.md)), a server that keeps files ([FILES.md](FILES.md)), Secure ADS with certificates, ADS over MQTT with two adapters of its own, and OT Fabric's own stack behind the contract, apart from the references ([own/go-ads](../own/go-ads/README.md)).
 
-## Next
+## Now
+
+This harness is maintained and not extended: the pins are checked every day and moved when a new version appears, defects are repaired, and results stay reproducible. The functionality of [go-ads](https://github.com/otfabric/go-ads/blob/main/docs/ROADMAP.md) and adsctl is frozen since go-ads v0.31.0.
+
+## Backlog
+
+Ideas without a date or an order. Each waits for a release of somebody else, for evidence, or for somebody who needs it. An issue that says what you need it for is how to begin.
+
 
 - **A per-item error in a sum read with 0xF080.** No released server here gives one ([COMPATIBILITY.md](COMPATIBILITY.md)).
 - **Changes to the route table over ADS** (index groups 801 and 802). No server here has them; the list (803) is in beckhoff-dotnet, without a case.
