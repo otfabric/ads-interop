@@ -3,6 +3,7 @@
 """Tests of what scripts/retry.sh repeats, with a server that refuses at first."""
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,34 @@ class Retry(unittest.TestCase):
                 done = subprocess.run([RETRY, "sh", "-c", script, "sh", str(count), str(good_at)],
                                       env={**os.environ, "RETRY_ATTEMPTS": "3", "RETRY_DELAY": "0"}, capture_output=True, text=True, timeout=60)
                 self.assertEqual((done.returncode, len(count.read_text().splitlines())), (code, runs), done.stderr)
+
+    def attempts(self, line, to, **env):
+        """The exit code for a command that prints this line and fails, and how often it ran."""
+        with tempfile.TemporaryDirectory() as tmp:
+            count = Path(tmp) / "count"
+            script = 'echo x >> "$1"; echo "$2" >' + to + "; exit 1"
+            done = subprocess.run([RETRY, "sh", "-c", script, "sh", count, line],
+                                  env={**os.environ, "RETRY_ATTEMPTS": "2", "RETRY_DELAY": "0", **env},
+                                  capture_output=True, text=True, timeout=60)
+            return done.returncode, len(count.read_text().splitlines())
+
+    def test_the_whole_output_is_read_before_it_decides(self):
+        """A tee that is slower than the command: what it has not written yet is not "no reason to repeat"."""
+        with tempfile.TemporaryDirectory() as tmp:
+            slow = Path(tmp) / "tee"
+            slow.write_text('#!/bin/sh\nsleep 0.3\nexec "%s" "$@"\n' % shutil.which("tee"))
+            slow.chmod(0o755)
+            path = tmp + os.pathsep + os.environ["PATH"]
+            for to in ("&1", "&2"):
+                with self.subTest(to):
+                    line = "received unexpected HTTP status: 503 Service Unavailable"
+                    self.assertEqual(self.attempts(line, to, PATH=path), (1, 2))
+                    self.assertEqual(self.attempts("a build that is broken", to, PATH=path), (1, 1))
+
+    def test_the_streams_stay_apart(self):
+        done = subprocess.run([RETRY, "sh", "-c", "echo out; echo err >&2; cat; exit 3"], input="in\n",
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual((done.returncode, done.stdout, done.stderr), (3, "out\nin\n", "err\n"))
 
 
 
