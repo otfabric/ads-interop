@@ -50,11 +50,13 @@ trap 'rm -f "${log}"' EXIT
 attempt=1
 while true; do
     : > "${log}"
-    # Keep the two streams apart for the caller and record both.
-    "$@" > >(tee -a "${log}") 2> >(tee -a "${log}" >&2)
-    code=$?
-    # Let the two tee processes finish writing.
-    wait 2>/dev/null
+    # Keep the two streams apart for the caller and record both. With pipes, as the
+    # shell waits for the end of a pipeline: it goes on before the end of a >(tee),
+    # also after a wait, and the log would be read before it is whole.
+    {
+        { "$@" 2>&3 3>&- 4>&- | tee -a "${log}" 3>&- 4>&-; exit "${PIPESTATUS[0]}"; } 3>&1 1>&4 | tee -a "${log}" >&2 4>&-
+        code="${PIPESTATUS[0]}"
+    } 4>&1
     [[ "${code}" -eq 0 ]] && exit 0
 
     if ! grep -qE "${transient}" "${log}"; then
